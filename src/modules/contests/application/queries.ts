@@ -1,4 +1,5 @@
 import { ApiContestsListParams } from 'shared/api/orval/generated/endpoints/index.schemas';
+import { getErrorStatus } from 'shared/lib/detailRouteNotFound';
 import useSWR, { SWRConfiguration } from 'swr';
 import { contestsRepository } from '../data-access';
 import {
@@ -89,7 +90,15 @@ export const useContest = (contestId?: number | string, options?: SWRConfigurati
   useSWR<ContestDetail>(
     contestId ? ['contest', contestId] : null,
     () => contestsRepository.getById(contestId!),
-    options,
+    {
+      shouldRetryOnError: (error: unknown) => {
+        const status = getErrorStatus(error);
+        return status === undefined || status === 408 || status === 429 || status >= 500;
+      },
+      errorRetryCount: 2,
+      errorRetryInterval: 1_500,
+      ...options,
+    },
   );
 
 export const useContestProblems = (
