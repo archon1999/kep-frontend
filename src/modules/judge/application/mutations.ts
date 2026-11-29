@@ -1,6 +1,7 @@
 import { judgeRepository } from '../data-access';
 
 export const {
+  item: loadItem,
   team,
   setting,
   grant,

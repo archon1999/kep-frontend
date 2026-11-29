@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Alert, Box, Button, Chip, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { getResourceById, resources } from 'app/routes/resources';
-import { action, save, useLibrary } from '../../../../application';
+import { action, loadItem, save, useLibrary } from '../../../../application';
 import type { Fields, Item, Lang } from '../../../../domain';
 import EventForm from './EventForm';
 import { Field, Section, SelectField, useLabels } from './FormParts';
 import ProblemForm from './ProblemForm';
 import QuestionForm from './QuestionForm';
 import RejudgeForm from './RejudgeForm';
+import RevisionConflict from './RevisionConflict';
 import { Assistant, HistoryPanel, Preview, type Run } from './StudioTools';
 
 export function issues(value: unknown): string[] {
@@ -33,13 +34,40 @@ export default function Editor({
   busy: boolean;
 }) {
   const l = useLabels();
+  const [baseline, setBaseline] = useState(item);
+  const [correctionReason, setCorrectionReason] = useState('');
   const [fields, setFields] = useState<Fields>(item.data ?? {});
   const [title, setTitle] = useState(item.title);
   const [tab, setTab] = useState('edit');
   const [note, setNote] = useState('');
   const [lang, setLang] = useState<Lang>('uz');
   const catalog = useLibrary(item.actions.includes('content') ? user : undefined, item.id);
-  const dirty = title !== item.title || JSON.stringify(fields) !== JSON.stringify(item.data ?? {});
+  const dirty =
+    title !== baseline.title || JSON.stringify(fields) !== JSON.stringify(baseline.data ?? {});
+  const newer = item.version > baseline.version;
+  const conflict = newer && dirty;
+  if (newer && !dirty) {
+    setBaseline(item);
+    setTitle(item.title);
+    setFields(item.data ?? {});
+    setCorrectionReason('');
+  }
+  const correction = item.state === 'published';
+  const saveDraft = async () => {
+    let next: Item;
+    try {
+      next = await save(baseline, title, fields, correction ? correctionReason.trim() : '');
+    } catch (error) {
+      if ((error as { status?: number })?.status !== 409) throw error;
+      await update(await loadItem(item.id));
+      return;
+    }
+    setBaseline(next);
+    setTitle(next.title);
+    setFields(next.data ?? {});
+    setCorrectionReason('');
+    await update(next);
+  };
   const writable = item.actions.includes('save');
   const set = (v: Fields) => setFields((f) => ({ ...f, ...v }));
   const props = { kind: item.kind, data: fields, set, lang, library: catalog.data };
@@ -76,6 +104,20 @@ export default function Editor({
         }}
       >
         <Stack gap={2} minWidth={0}>
+          {conflict && item.data && (
+            <RevisionConflict
+              key={item.version}
+              base={{ ...baseline.data, title: baseline.title }}
+              local={{ ...fields, title }}
+              latest={{ ...item.data, title: item.title }}
+              version={item.version}
+              accept={({ title: mergedTitle, ...merged }) => {
+                setBaseline(item);
+                setTitle(mergedTitle);
+                setFields(merged);
+              }}
+            />
+          )}
           <Tabs value={tab} onChange={(_, v) => setTab(v)}>
             {(item.data ? ['edit', 'preview', 'history'] : ['edit', 'history']).map((v) => (
               <Tab key={v} value={v} label={l(v)} />
@@ -109,7 +151,7 @@ export default function Editor({
               ) : (
                 <Box
                   component="fieldset"
-                  disabled={!writable || busy}
+                  disabled={!writable || busy || conflict}
                   sx={{ border: 0, p: 0, m: 0, minWidth: 0, '&:disabled': { opacity: 0.88 } }}
                 >
                   <Stack gap={2}>
@@ -169,11 +211,27 @@ export default function Editor({
                   .join(' · ')}
               </Alert>
             ))}
+            {writable && dirty && correction && (
+              <TextField
+                label={l('correctionReason')}
+                size="small"
+                multiline
+                value={correctionReason}
+                onChange={(event) => setCorrectionReason(event.target.value)}
+                slotProps={{ htmlInput: { maxLength: 1500 } }}
+              />
+            )}
             {writable && (
               <Button
                 variant="contained"
-                disabled={!dirty || busy || !title.trim()}
-                onClick={() => run(async () => update(await save(item, title, fields)))}
+                disabled={
+                  !dirty ||
+                  busy ||
+                  conflict ||
+                  !title.trim() ||
+                  (correction && !correctionReason.trim())
+                }
+                onClick={() => run(saveDraft)}
               >
                 {l('save')}
               </Button>

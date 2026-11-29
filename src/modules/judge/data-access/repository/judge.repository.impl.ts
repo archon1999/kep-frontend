@@ -44,8 +44,8 @@ export const judgeRepository: JudgeRepository = {
   async create(id, kind, title, data) {
     return (await instance.post(team(id), { kind, title, data })).data;
   },
-  async save(row, title, data) {
-    return (await instance.put(item(row.id), { version: row.version, title, data })).data;
+  async save(row, title, data, note = '') {
+    return (await instance.put(item(row.id), { version: row.version, title, data, note })).data;
   },
   async action(row, action, note) {
     return (await instance.post(item(row.id) + action + '/', { version: row.version, note })).data;

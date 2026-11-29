@@ -26,7 +26,7 @@ export interface JudgeRepository {
   grant(id: number, username: string, role: Role, material: number | null): Promise<void>;
   revoke(id: number, grant: number): Promise<void>;
   create(team: number, kind: Kind, title: string, data: Fields): Promise<Item>;
-  save(item: Item, title: string, data: Fields): Promise<Item>;
+  save(item: Item, title: string, data: Fields, note?: string): Promise<Item>;
   action(item: Item, action: string, note: string): Promise<Item>;
   preview(item: Item, answer: string | number[]): Promise<{ correct: boolean }>;
   version(id: number, version: number): Promise<Snapshot>;

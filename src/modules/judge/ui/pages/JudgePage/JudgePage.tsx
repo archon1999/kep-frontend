@@ -175,7 +175,7 @@ export default function JudgePage() {
               ← {l('workspace')}
             </Button>
             <Editor
-              key={item.data.id + '-' + item.data.version}
+              key={username + '-' + item.data.id}
               item={item.data}
               user={username}
               allowAi={!!team?.allowAi}
