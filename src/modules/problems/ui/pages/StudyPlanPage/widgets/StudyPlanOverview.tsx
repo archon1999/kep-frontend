@@ -1,5 +1,7 @@
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Stack, Typography } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
+import { Box, Button, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { resources } from 'app/routes/resources';
 import { detailTitleColor } from 'app/theme/styles/pageHeader';
 import type {
@@ -7,14 +9,13 @@ import type {
   StudyPlanDetail,
 } from 'modules/problems/domain/entities/problem.entity';
 import StudyPlanCounts from 'modules/problems/ui/shared/components/StudyPlanCounts';
-import StudyPlanLogo from 'modules/problems/ui/shared/components/StudyPlanLogo';
+import StudyPlanEmblem from 'modules/problems/ui/shared/components/StudyPlanEmblem';
 import StudyPlanPurchaseButton from 'modules/problems/ui/shared/components/StudyPlanPurchaseButton';
 import { getStudyPlanBranding } from 'modules/problems/ui/shared/utils/studyPlanBranding';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import MathJaxView from 'shared/components/base/MathJaxView';
 import KepcoinValue from 'shared/components/common/KepcoinValue';
 import MixedText from 'shared/components/common/MixedText';
-import BackToListButton from 'shared/components/sections/common/BackToListButton';
 import { PageHeroPattern } from 'shared/components/sections/common/PageHeader';
 import StudyPlanProgress from './StudyPlanProgress';
 
@@ -26,7 +27,30 @@ const StudyPlanOverview = ({
   nextProblem?: StudyPlanDayProblem;
 }) => {
   const { t } = useTranslation();
+  const theme = useTheme();
+  const compact = useMediaQuery(theme.breakpoints.down('md'));
   const { iconSrc } = getStudyPlanBranding(plan);
+  const descriptionId = useId();
+  const [descriptionOpen, setDescriptionOpen] = useState(false);
+  const canFoldDescription = Boolean(plan.isPurchased && compact);
+  const description = (plan.description || plan.descriptionShort) && (
+    <Box
+      sx={{
+        maxWidth: '68ch',
+        color: 'text.secondary',
+        overflowX: 'auto',
+        overflowWrap: 'anywhere',
+        '& p': { my: 0 },
+        '& img': { maxWidth: '100%', height: 'auto' },
+      }}
+    >
+      {plan.description ? (
+        <MathJaxView rawHtml={plan.description} />
+      ) : (
+        <Typography variant="body2">{plan.descriptionShort}</Typography>
+      )}
+    </Box>
+  );
 
   return (
     <Box
@@ -38,38 +62,51 @@ const StudyPlanOverview = ({
         borderBottom: 1,
         borderColor: 'divider',
         px: 'var(--kep-content-inset)',
-        py: { xs: 2.5, md: 3.5 },
+        py: { xs: 1.75, md: 3 },
+        '--study-emblem-size': { xs: '50px', sm: '66px', lg: '82px' },
         '& .kep-page-hero-pattern': { opacity: 0.32, zIndex: -1, pointerEvents: 'none' },
       }}
     >
       <PageHeroPattern />
-      <BackToListButton to={resources.StudyPlans} label={t('problems.studyPlans.backToPlans')} />
+      <Button
+        component={RouterLink}
+        to={resources.StudyPlans}
+        variant="text"
+        size="small"
+        startIcon={<IconifyIcon icon="mdi:arrow-left" aria-hidden />}
+        sx={{
+          color: 'text.secondary',
+          minHeight: 32,
+          px: 0.5,
+          ml: -0.5,
+          '&:hover': { color: 'primary.main' },
+        }}
+      >
+        {t('problems.studyPlans.backToPlans')}
+      </Button>
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(240px, 28%)' },
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(255px, 30%)' },
           alignItems: 'center',
-          gap: { xs: 2.5, md: 4, lg: 6 },
-          mt: { xs: 2, md: 2.5 },
+          columnGap: { md: 4, lg: 6 },
+          rowGap: 1.5,
+          mt: { xs: 1, md: 1.75 },
         }}
       >
         <Box sx={{ minWidth: 0 }}>
-          <Stack direction="row" gap={{ xs: 1.5, sm: 2.25 }} alignItems="center">
-            {iconSrc && (
-              <StudyPlanLogo
-                src={iconSrc}
-                sx={{ width: { xs: 38, sm: 54 }, objectFit: 'contain' }}
-              />
-            )}
+          <Stack direction="row" gap={{ xs: 1.5, md: 2.25 }} alignItems="center">
+            {iconSrc && <StudyPlanEmblem src={iconSrc} />}
             <Typography
               component="h1"
               id="study-plan-heading"
               sx={{
                 ...detailTitleColor,
-                fontSize: 'clamp(1.65rem, 3.1vw, 2.85rem)',
+                minWidth: 0,
+                fontSize: 'clamp(1.6rem, 3.1vw, 2.85rem)',
                 fontFamily: 'var(--kep-reading-font)',
                 fontWeight: 500,
-                lineHeight: 1.12,
+                lineHeight: 1.08,
                 letterSpacing: '-.035em',
                 overflowWrap: 'anywhere',
               }}
@@ -77,51 +114,69 @@ const StudyPlanOverview = ({
               <MixedText>{plan.title}</MixedText>
             </Typography>
           </Stack>
-          <Box
-            sx={{
-              mt: 1.5,
-              maxWidth: '72ch',
-              color: 'text.secondary',
-              overflowX: 'auto',
-              overflowWrap: 'anywhere',
-              '& p': { my: 0 },
-              '& img': { maxWidth: '100%', height: 'auto' },
-            }}
+          <Stack
+            direction="row"
+            gap={0.75}
+            alignItems="center"
+            flexWrap="wrap"
+            mt={{ xs: 1, md: 1.75 }}
           >
-            {plan.description ? (
-              <MathJaxView rawHtml={plan.description} />
-            ) : (
-              <Typography variant="body2">{plan.descriptionShort}</Typography>
-            )}
-          </Box>
-          <Stack direction="row" gap={1} flexWrap="wrap" mt={2}>
             <StudyPlanCounts
               daysCount={plan.daysCount ?? plan.days.length}
               problemsCount={plan.problemsCount}
             />
+            {description && canFoldDescription && (
+              <Button
+                variant="text"
+                size="small"
+                aria-controls={descriptionId}
+                aria-expanded={descriptionOpen}
+                onClick={() => setDescriptionOpen(!descriptionOpen)}
+                endIcon={
+                  <IconifyIcon
+                    icon={descriptionOpen ? 'mdi:chevron-up' : 'mdi:chevron-down'}
+                    aria-hidden
+                  />
+                }
+                sx={{
+                  color: 'text.secondary',
+                  typography: 'caption',
+                  px: 0.5,
+                  minHeight: 36,
+                  ml: 'auto',
+                }}
+              >
+                {t('problems.studyPlans.aboutPlan')}
+              </Button>
+            )}
           </Stack>
+          {description && (
+            <Box id={descriptionId} hidden={canFoldDescription && !descriptionOpen} mt={1.25}>
+              {description}
+            </Box>
+          )}
         </Box>
         <Box
           sx={{
             minWidth: 0,
-            borderTop: { xs: 1, md: 0 },
-            borderLeft: { md: 1 },
-            borderColor: { xs: 'divider', md: 'divider' },
-            pt: { xs: 2, md: 0 },
-            pl: { md: 3.5 },
+            bgcolor: 'background.paper',
+            border: 1,
+            borderColor: 'divider',
+            p: { xs: 1.5, md: 2 },
+            boxShadow: 'inset 2px 0 color-mix(in srgb, var(--kep-logo-ice) 55%, var(--kep-line))',
           }}
         >
           {plan.isPurchased ? (
             <StudyPlanProgress plan={plan} nextProblem={nextProblem} />
           ) : (
-            <Stack gap={1.5} alignItems="flex-start">
+            <Stack gap={1.25} alignItems="flex-start">
               <Stack direction="row" gap={1} alignItems="center">
                 <IconifyIcon
                   icon="mdi:lock-outline"
                   aria-hidden
-                  sx={{ fontSize: 18, color: 'text.secondary' }}
+                  sx={{ fontSize: 17, color: 'text.secondary' }}
                 />
-                <Typography variant="subtitle2">{t('problems.studyPlans.priceLabel')}</Typography>
+                <Typography variant="label">{t('problems.studyPlans.priceLabel')}</Typography>
                 <KepcoinValue value={plan.kepcoinValue} iconSize={18} />
               </Stack>
               <Typography variant="body2" color="text.secondary">

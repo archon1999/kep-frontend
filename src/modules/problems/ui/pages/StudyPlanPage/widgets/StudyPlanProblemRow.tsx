@@ -10,9 +10,11 @@ import IconifyIcon from 'shared/components/base/IconifyIcon';
 const StudyPlanProblemRow = ({
   problem,
   planId,
+  upNext,
 }: {
   problem: StudyPlanDayProblem;
   planId: number;
+  upNext: boolean;
 }) => {
   const { t } = useTranslation();
   const solved = problem.userInfo?.hasSolved;
@@ -36,6 +38,10 @@ const StudyPlanProblemRow = ({
         to={getStudyPlanProblemPath(planId, problem.id)}
         sx={{
           ...interactiveContentSx,
+          ...(upNext && {
+            bgcolor: 'color-mix(in srgb, var(--kep-logo-ice) 6%, var(--kep-bg))',
+            boxShadow: 'inset 2px 0 var(--kep-logo-ice)',
+          }),
           display: 'grid',
           gridTemplateColumns: {
             xs: '20px minmax(0, 1fr) 18px',
@@ -84,6 +90,15 @@ const StudyPlanProblemRow = ({
           />
         </Box>
         <Box sx={{ gridArea: 'name', minWidth: 0 }}>
+          {upNext && (
+            <Typography
+              component="span"
+              variant="label"
+              sx={{ display: 'block', color: 'primary.main', fontSize: 10, mb: 0.3 }}
+            >
+              {t('problems.studyPlans.upNext')}
+            </Typography>
+          )}
           <Typography
             component="span"
             variant="caption"

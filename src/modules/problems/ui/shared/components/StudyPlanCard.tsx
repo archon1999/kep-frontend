@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import {
   Box,
   ButtonBase,
   Card,
   CardActionArea,
-  CardContent,
   Chip,
+  IconButton,
   LinearProgress,
   Stack,
   Typography,
@@ -15,12 +15,14 @@ import {
 import { useColorScheme } from '@mui/material/styles';
 import { getResourceById, resources } from 'app/routes/resources';
 import { detailTitleColor } from 'app/theme/styles/pageHeader';
-import { contentEntranceStyles, motion } from 'app/theme/styles/transitions';
+import { contentEntranceStyles } from 'app/theme/styles/transitions';
 import type { StudyPlanListItem } from 'modules/problems/domain/entities/problem.entity.ts';
 import StudyPlanCounts from 'modules/problems/ui/shared/components/StudyPlanCounts';
+import StudyPlanEmblem from 'modules/problems/ui/shared/components/StudyPlanEmblem';
 import StudyPlanLogo from 'modules/problems/ui/shared/components/StudyPlanLogo';
 import StudyPlanPreviewDialog from 'modules/problems/ui/shared/components/StudyPlanPreviewDialog.tsx';
 import { getStudyPlanBranding } from 'modules/problems/ui/shared/utils/studyPlanBranding.ts';
+import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepcoinValue from 'shared/components/common/KepcoinValue.tsx';
 import MixedText from 'shared/components/common/MixedText';
 
@@ -160,140 +162,133 @@ const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) =
   return (
     <>
       <Card
+        component="article"
         variant={isCompact ? 'section' : 'panel'}
         sx={{
           ...contentEntranceStyles,
+          display: 'flex',
+          flexDirection: 'column',
           height: '100%',
           borderRadius: 0,
-          overflow: 'hidden',
+          '--study-emblem-size': { xs: '54px', sm: isCompact ? '60px' : '76px' },
         }}
       >
         <CardActionArea
-          onClick={handleOpen}
-          sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}
+          component={RouterLink}
+          to={getResourceById(resources.StudyPlan, studyPlan.id)}
+          aria-label={studyPlan.title}
+          sx={{
+            flex: 1,
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'flex-start',
+            gap: { xs: 1.5, sm: 2.25 },
+            p: { xs: 2, sm: 2.75 },
+            color: 'text.primary',
+            textDecoration: 'none',
+            '&:focus-visible': {
+              outline: '2px solid',
+              outlineColor: 'primary.main',
+              outlineOffset: -2,
+            },
+          }}
         >
-          <Box
-            sx={{
-              minHeight: isCompact ? 108 : 144,
-              flex: 1,
-              position: 'relative',
-              bgcolor: 'background.default',
-              color: 'text.primary',
-              borderBottom: '1px solid',
-              borderBottomColor: 'divider',
-            }}
-          >
-            <CardContent
+          {branding.iconSrc && <StudyPlanEmblem src={branding.iconSrc} />}
+          <Box sx={{ minWidth: 0, flex: 1, alignSelf: 'center' }}>
+            <Typography
+              component={isCompact ? 'h3' : 'h2'}
               sx={{
-                position: 'relative',
-                height: '100%',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: isCompact ? 1.5 : 2,
-                p: isCompact ? 2.25 : { xs: 2.25, sm: 3 },
+                ...detailTitleColor,
+                width: 'fit-content',
+                maxWidth: '100%',
+                fontFamily: 'var(--kep-reading-font)',
+                fontSize: isCompact ? '1.35rem' : 'clamp(1.4rem, 2.1vw, 1.95rem)',
+                fontWeight: 500,
+                lineHeight: 1.16,
+                letterSpacing: '-.025em',
+                overflowWrap: 'anywhere',
               }}
             >
+              <MixedText>{studyPlan.title}</MixedText>
+            </Typography>
+            {!isCompact && studyPlan.descriptionShort && (
+              <Typography
+                mt={1}
+                variant="body2"
+                color="text.secondary"
+                sx={{ overflowWrap: 'anywhere' }}
+              >
+                {studyPlan.descriptionShort}
+              </Typography>
+            )}
+          </Box>
+          <IconifyIcon
+            icon="mdi:arrow-top-right"
+            aria-hidden
+            sx={{ color: 'text.secondary', fontSize: 18, flexShrink: 0 }}
+          />
+        </CardActionArea>
+
+        <Box sx={{ borderTop: 1, borderColor: 'divider', px: { xs: 2, sm: 2.75 }, py: 1.25 }}>
+          <Stack direction="row" alignItems="center" gap={0.75} flexWrap="wrap">
+            <StudyPlanCounts
+              daysCount={studyPlan.daysCount}
+              problemsCount={studyPlan.problemsCount}
+            />
+            <Stack direction="row" alignItems="center" gap={1} sx={{ ml: 'auto' }}>
               {studyPlan.isPurchased ? (
                 <Chip
+                  component="span"
                   size="small"
-                  label={t('problems.studyPlans.purchased')}
                   variant="status"
                   color="success"
-                  sx={{ alignSelf: 'flex-start' }}
+                  label={t('problems.studyPlans.purchased')}
                 />
-              ) : null}
-
-              <Stack direction="row" gap={{ xs: 1.5, sm: 2 }} alignItems="center" sx={{ flex: 1 }}>
-                <Box sx={{ minWidth: 0, flex: 1 }}>
-                  <Typography
-                    component="h2"
-                    variant={isCompact ? 'h6' : 'h5'}
-                    sx={{
-                      ...detailTitleColor,
-                      width: 'fit-content',
-                      maxWidth: '100%',
-                      fontFamily: 'var(--kep-reading-font)',
-                      fontSize: isCompact ? '1.35rem' : 'clamp(1.625rem, 2.6vw, 2.375rem)',
-                      fontWeight: 500,
-                      lineHeight: 1.2,
-                      letterSpacing: '-.025em',
-                      overflowWrap: 'anywhere',
-                    }}
+              ) : (
+                <>
+                  {studyPlan.kepcoinValue != null && (
+                    <KepcoinValue value={studyPlan.kepcoinValue} iconSize={18} />
+                  )}
+                  <IconButton
+                    aria-label={t('problems.studyPlans.previewPlan', {
+                      title: studyPlan.title,
+                      interpolation: { escapeValue: false },
+                    })}
+                    title={t('problems.studyPlans.preview')}
+                    size="small"
+                    onClick={() => setIsPreviewOpen(true)}
+                    sx={{ width: 36, height: 36, border: 1, borderColor: 'divider' }}
                   >
-                    <MixedText>{studyPlan.title}</MixedText>
-                  </Typography>
-                  {!isCompact ? (
-                    <Typography mt={1.25} variant="body2" color="text.secondary">
-                      {studyPlan.descriptionShort}
-                    </Typography>
-                  ) : null}
-                </Box>
-
-                {branding.iconSrc ? (
-                  <StudyPlanLogo
-                    src={branding.iconSrc}
-                    sx={{
-                      flexShrink: 0,
-                      transition: `transform 260ms ${motion.easing}`,
-                      '.MuiCardActionArea-root:hover &': { transform: 'translateY(-3px)' },
-                      [motion.reduced]: {
-                        transition: 'none',
-                        '.MuiCardActionArea-root:hover &': { transform: 'none' },
-                      },
-                      width: { xs: 48, sm: isCompact ? 56 : 80 },
-                      maxHeight: { xs: 48, sm: isCompact ? 56 : 80 },
-                      objectFit: 'contain',
-                      opacity: isCompact ? 0.95 : 1,
-                    }}
-                  />
-                ) : null}
-              </Stack>
-            </CardContent>
-          </Box>
-
-          <CardContent sx={{ p: isCompact ? 2 : 2.5 }}>
-            <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
-              <StudyPlanCounts
-                daysCount={studyPlan.daysCount}
-                problemsCount={studyPlan.problemsCount}
-              />
-              {!studyPlan.isPurchased && studyPlan.kepcoinValue != null ? (
-                <Box sx={{ ml: 'auto' }}>
-                  <KepcoinValue value={studyPlan.kepcoinValue} iconSize={18} />
-                </Box>
-              ) : null}
+                    <IconifyIcon icon="mdi:eye-outline" aria-hidden />
+                  </IconButton>
+                </>
+              )}
             </Stack>
-
-            {studyPlan.isPurchased && studyPlan.problemsCount ? (
-              <Stack spacing={0.75} mt={2}>
-                <Stack direction="row" justifyContent="space-between" alignItems="center">
-                  <Typography variant="caption" color="text.secondary">
-                    {t('problems.studyPlans.completed')}
-                  </Typography>
-                  <Typography variant="caption" fontWeight={700}>
-                    {solvedCount} / {studyPlan.problemsCount}
-                  </Typography>
-                </Stack>
-                <LinearProgress
-                  variant="determinate"
-                  value={progressPercent}
-                  sx={{
-                    height: 8,
-                    borderRadius: 0,
-                    bgcolor: branding.progressTrackColor,
-                    '& .MuiLinearProgress-bar': {
-                      borderRadius: 0,
-                      bgcolor: branding.accentColor,
-                    },
-                  }}
-                />
-              </Stack>
-            ) : null}
-          </CardContent>
-        </CardActionArea>
+          </Stack>
+          {studyPlan.isPurchased && Boolean(studyPlan.problemsCount) && (
+            <Stack gap={0.75} mt={1}>
+              <Typography variant="caption" color="text.secondary">
+                {t('problems.studyPlans.progressSubtitle', {
+                  solved: solvedCount,
+                  total: studyPlan.problemsCount,
+                })}
+              </Typography>
+              <LinearProgress
+                aria-label={t('problems.studyPlans.progressTitle')}
+                variant="determinate"
+                value={progressPercent}
+                sx={{
+                  height: 4,
+                  bgcolor: 'divider',
+                  '& .MuiLinearProgress-bar': {
+                    background: 'linear-gradient(90deg, var(--kep-logo-sand), var(--kep-logo-ice))',
+                  },
+                }}
+              />
+            </Stack>
+          )}
+        </Box>
       </Card>
-
       <StudyPlanPreviewDialog
         open={isPreviewOpen}
         studyPlanId={studyPlan.id}

@@ -5,6 +5,7 @@ import { contentInsetSx } from 'app/theme/styles/content';
 import { useStudyPlanPage } from 'modules/problems/application/hooks/useStudyPlanPage';
 import FramedPage from 'shared/components/sections/common/FramedPage';
 import PageHeader from 'shared/components/sections/common/PageHeader';
+import StudyPlanCatalogLinks from './widgets/StudyPlanCatalogLinks';
 import StudyPlanOverview from './widgets/StudyPlanOverview';
 import StudyPlanSchedule from './widgets/StudyPlanSchedule';
 
@@ -16,10 +17,15 @@ const StudyPlanPage = () => {
     <FramedPage>
       {studyPlan ? (
         <>
-          <StudyPlanOverview plan={studyPlan} nextProblem={nextProblem} />
+          <StudyPlanOverview key={studyPlan.id} plan={studyPlan} nextProblem={nextProblem} />
+          {!studyPlan.isPurchased && <StudyPlanCatalogLinks planId={studyPlan.id} />}
           {studyPlan.isPurchased &&
             (selectedDay ? (
-              <StudyPlanSchedule plan={studyPlan} selectedDay={selectedDay} />
+              <StudyPlanSchedule
+                plan={studyPlan}
+                selectedDay={selectedDay}
+                nextProblemId={nextProblem?.id}
+              />
             ) : (
               <Box sx={contentInsetSx}>
                 <Alert severity="info">{t('problems.studyPlans.noDays')}</Alert>

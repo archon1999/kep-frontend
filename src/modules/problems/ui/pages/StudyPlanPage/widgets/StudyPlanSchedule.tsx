@@ -1,7 +1,7 @@
-import { useId } from 'react';
+import { type MouseEvent, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
-import { Box, ButtonBase, Chip, IconButton, Stack, Typography } from '@mui/material';
+import { Box, Button, Chip, Stack, Typography } from '@mui/material';
 import { contentInsetSx } from 'app/theme/styles/content';
 import type {
   StudyPlanDay,
@@ -10,269 +10,148 @@ import type {
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import MathJaxView from 'shared/components/base/MathJaxView';
 import MixedText from 'shared/components/common/MixedText';
+import StudyPlanDayNavigation from './StudyPlanDayNavigation';
 import StudyPlanProblemRow from './StudyPlanProblemRow';
-
-const solvedInDay = (day: StudyPlanDay) => day.problems.filter((p) => p.userInfo?.hasSolved).length;
 
 const StudyPlanSchedule = ({
   plan,
   selectedDay,
+  nextProblemId,
 }: {
   plan: StudyPlanDetail;
   selectedDay: StudyPlanDay;
+  nextProblemId?: number;
 }) => {
   const { t } = useTranslation();
-  const [params, setParams] = useSearchParams();
-  const selectId = useId();
+  const [params] = useSearchParams();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const revealDay = useRef<number | null>(null);
   const searchFor = (day: number) => {
     const next = new URLSearchParams(params);
     next.set('day', String(day));
-    return next;
+    return next.toString();
   };
   const position = plan.days.findIndex((day) => day.day === selectedDay.day);
-  const dayLabel = (n: number) => t('problems.studyPlans.dayLabel', { day: n });
-  const title = selectedDay.title || dayLabel(selectedDay.day);
-  const solved = solvedInDay(selectedDay);
-  const directions = [
-    {
-      label: t('problems.studyPlans.previousDay'),
-      day: plan.days[position - 1],
-      icon: 'mdi:chevron-left',
-    },
-    {
-      label: t('problems.studyPlans.nextDay'),
-      day: plan.days[position + 1],
-      icon: 'mdi:chevron-right',
-    },
+  const dayLabel = t('problems.studyPlans.dayLabel', { day: selectedDay.day });
+  const solved = selectedDay.problems.filter((p) => p.userInfo?.hasSolved).length;
+  const adjacentDays = [
+    { label: t('problems.studyPlans.previousDay'), day: plan.days[position - 1], backward: true },
+    { label: t('problems.studyPlans.nextDay'), day: plan.days[position + 1], backward: false },
   ];
+
+  const keepLessonInView = (event: MouseEvent<HTMLAnchorElement>, fromFooter = false) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    const top = heading.current?.getBoundingClientRect().top;
+    if (fromFooter || (top != null && (top < 0 || top > window.innerHeight))) {
+      revealDay.current = Number(new URL(event.currentTarget.href).searchParams.get('day'));
+    }
+  };
+
+  useEffect(() => {
+    if (revealDay.current !== selectedDay.day) return;
+    revealDay.current = null;
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: 'start' });
+  }, [selectedDay.day]);
 
   return (
     <Box
       sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(220px, 27%) minmax(0, 1fr)' },
+        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(235px, 27%) minmax(0, 1fr)' },
         alignItems: 'start',
         borderBottom: 1,
         borderColor: 'divider',
       }}
     >
-      <Box
-        component="nav"
-        aria-label={t('problems.studyPlans.scheduleTitle')}
-        sx={{
-          display: { xs: 'none', md: 'block' },
-          borderRight: 1,
-          borderColor: 'divider',
-          alignSelf: 'stretch',
-          bgcolor: 'background.paper',
-        }}
-      >
-        <Typography
-          component="h2"
-          variant="subtitle1"
-          sx={{ px: 'var(--kep-content-inset)', pt: 3, pb: 1.5, fontWeight: 600 }}
-        >
-          {t('problems.studyPlans.scheduleTitle')}
-        </Typography>
-        <Box component="ol" sx={{ p: 0, m: 0, mb: 2, listStyle: 'none' }}>
-          {plan.days.map((day) => {
-            const count = solvedInDay(day);
-            const active = day.day === selectedDay.day;
-            const complete = day.problems.length > 0 && count === day.problems.length;
-            return (
-              <Box component="li" key={day.day}>
-                <ButtonBase
-                  component={RouterLink}
-                  to={{ search: searchFor(day.day).toString() }}
-                  preventScrollReset
-                  aria-current={active ? 'step' : undefined}
-                  aria-label={`${dayLabel(day.day)}. ${day.title}. ${t('problems.studyPlans.progressSubtitle', { solved: count, total: day.problems.length })}`}
-                  sx={{
-                    width: '100%',
-                    textAlign: 'start',
-                    justifyContent: 'flex-start',
-                    gap: 1.25,
-                    pl: 'var(--kep-content-inset)',
-                    pr: { md: 2, lg: 3 },
-                    py: 1.25,
-                    minHeight: 46,
-                    borderRadius: 0,
-                    '&:hover': { bgcolor: 'action.hover' },
-                    '&[aria-current="step"]': {
-                      bgcolor: 'color-mix(in srgb, var(--kep-logo-ice) 9%, var(--kep-panel))',
-                      boxShadow: 'inset 3px 0 var(--kep-logo-ice)',
-                    },
-                    '&:focus-visible': {
-                      outline: '2px solid',
-                      outlineColor: 'primary.main',
-                      outlineOffset: -2,
-                    },
-                  }}
-                >
-                  <Typography
-                    component="span"
-                    variant="metric"
-                    sx={{
-                      flexShrink: 0,
-                      fontSize: 15,
-                      minWidth: '2ch',
-                      color: active ? 'primary.main' : 'text.secondary',
-                    }}
-                  >
-                    {String(day.day).padStart(2, '0')}
-                  </Typography>
-                  <Typography
-                    component="span"
-                    variant="body2"
-                    sx={{
-                      flex: 1,
-                      minWidth: 0,
-                      overflowWrap: 'anywhere',
-                      fontWeight: active ? 650 : 450,
-                    }}
-                  >
-                    {day.title || dayLabel(day.day)}
-                  </Typography>
-                  {complete ? (
-                    <IconifyIcon
-                      icon="mdi:check-circle-outline"
-                      aria-hidden
-                      sx={{ fontSize: 16, color: 'success.main' }}
-                    />
-                  ) : (
-                    <Typography
-                      component="span"
-                      variant="caption"
-                      color="text.secondary"
-                      sx={{ flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}
-                    >
-                      {count}/{day.problems.length}
-                    </Typography>
-                  )}
-                </ButtonBase>
-              </Box>
-            );
-          })}
-        </Box>
-      </Box>
+      <StudyPlanDayNavigation
+        days={plan.days}
+        currentDay={selectedDay.day}
+        searchFor={searchFor}
+        onDayClick={keepLessonInView}
+      />
       <Box
         component="section"
         aria-labelledby="study-day-heading"
         sx={{ ...contentInsetSx, minWidth: 0 }}
       >
-        <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1.25}>
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          gap={1}
+          flexWrap="wrap"
+        >
           <Chip
             component="span"
             variant="category"
             icon={<span className="kep-pixel-cross" aria-hidden="true" />}
-            label={dayLabel(selectedDay.day)}
-            sx={{ display: { xs: 'none', md: 'inline-flex' } }}
+            label={dayLabel}
           />
-          <Box sx={{ flex: 1, minWidth: 0, display: { xs: 'block', md: 'none' } }}>
-            <Typography
-              component="label"
-              htmlFor={selectId}
-              variant="caption"
-              color="text.secondary"
-              sx={{ display: 'block', mb: 0.5 }}
-            >
-              {t('problems.studyPlans.scheduleTitle')}
+          {selectedDay.problems.length > 0 && (
+            <Typography variant="caption" color="text.secondary">
+              {t('problems.studyPlans.progressSubtitle', {
+                solved,
+                total: selectedDay.problems.length,
+              })}
             </Typography>
-            <Box
-              id={selectId}
-              component="select"
-              value={selectedDay.day}
-              onChange={(event) =>
-                setParams(searchFor(Number(event.target.value)), { preventScrollReset: true })
-              }
-              sx={{
-                maxWidth: '100%',
-                width: '100%',
-                minHeight: 38,
-                border: 1,
-                borderColor: 'divider',
-                color: 'text.primary',
-                bgcolor: 'background.paper',
-                font: 'inherit',
-                fontSize: 14,
-                px: 1,
-                '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' },
-              }}
-            >
-              {plan.days.map((day) => (
-                <option key={day.day} value={day.day}>
-                  {dayLabel(day.day)}
-                  {day.title && ` · ${day.title}`}
-                </option>
-              ))}
-            </Box>
-          </Box>
-          <Stack direction="row" gap={0.5} alignSelf={{ xs: 'flex-end', md: 'center' }}>
-            {directions.map(({ day, label, icon }) => (
-              <IconButton
-                key={icon}
-                component={RouterLink}
-                to={{ search: searchFor(day?.day ?? selectedDay.day).toString() }}
-                preventScrollReset
-                disabled={!day}
-                aria-label={label}
-                title={label}
-                sx={{ width: 38, height: 38, border: 1, borderColor: 'divider' }}
-              >
-                <IconifyIcon icon={icon} aria-hidden sx={{ fontSize: 20 }} />
-              </IconButton>
-            ))}
-          </Stack>
-        </Stack>
-        <Box sx={{ mt: { xs: 2.25, md: 1.25 } }}>
-          <Typography
-            id="study-day-heading"
-            component="h2"
-            aria-live="polite"
-            sx={{
-              fontFamily: 'var(--kep-reading-font)',
-              fontSize: 'clamp(1.5rem, 2.4vw, 2.125rem)',
-              fontWeight: 500,
-              lineHeight: 1.2,
-              letterSpacing: '-.025em',
-              overflowWrap: 'anywhere',
-            }}
-          >
-            <MixedText>{title}</MixedText>
-          </Typography>
-          {selectedDay.description && (
-            <MathJaxView
-              rawHtml={selectedDay.description}
-              sx={{
-                mt: 1,
-                color: 'text.secondary',
-                overflowX: 'auto',
-                overflowWrap: 'anywhere',
-                '& p': { my: 0.35 },
-                '& img': { maxWidth: '100%', height: 'auto' },
-              }}
-            />
           )}
-        </Box>
+        </Stack>
+        <Typography
+          ref={heading}
+          tabIndex={-1}
+          id="study-day-heading"
+          component="h2"
+          aria-live="polite"
+          sx={{
+            mt: 1,
+            fontFamily: 'var(--kep-reading-font)',
+            fontSize: 'clamp(1.5rem, 2.4vw, 2.125rem)',
+            fontWeight: 500,
+            lineHeight: 1.2,
+            letterSpacing: '-.025em',
+            overflowWrap: 'anywhere',
+            scrollMarginTop: 'calc(var(--kep-header-height) + 12px)',
+            '&:focus-visible': {
+              outline: '2px solid',
+              outlineColor: 'primary.main',
+              outlineOffset: 3,
+            },
+          }}
+        >
+          <MixedText>{selectedDay.title || dayLabel}</MixedText>
+        </Typography>
+        {selectedDay.description && (
+          <MathJaxView
+            rawHtml={selectedDay.description}
+            sx={{
+              mt: 0.75,
+              color: 'text.secondary',
+              overflowX: 'auto',
+              overflowWrap: 'anywhere',
+              '& p': { my: 0.25 },
+              '& img': { maxWidth: '100%', height: 'auto' },
+            }}
+          />
+        )}
+
         {selectedDay.problems.length ? (
-          <Box sx={{ mt: { xs: 2.5, md: 3 } }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
-              <Typography component="h3" variant="label">
-                {t('problems.title')}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {t('problems.studyPlans.progressSubtitle', {
-                  solved,
-                  total: selectedDay.problems.length,
-                })}
-              </Typography>
-            </Stack>
+          <Box sx={{ mt: { xs: 1.75, md: 2.5 } }}>
+            <Typography component="h3" variant="label" mb={0.8}>
+              {t('problems.title')}
+            </Typography>
             <Box
               component="ul"
               sx={{ listStyle: 'none', p: 0, m: 0, borderBottom: 1, borderColor: 'divider' }}
             >
               {selectedDay.problems.map((problem) => (
-                <StudyPlanProblemRow key={problem.id} problem={problem} planId={plan.id} />
+                <StudyPlanProblemRow
+                  key={problem.id}
+                  problem={problem}
+                  planId={plan.id}
+                  upNext={problem.id === nextProblemId}
+                />
               ))}
             </Box>
           </Box>
@@ -281,9 +160,31 @@ const StudyPlanSchedule = ({
             {t('problems.studyPlans.noProblems')}
           </Typography>
         )}
+        {plan.days.length > 1 && (
+          <Stack direction="row" justifyContent="space-between" flexWrap="wrap" gap={1} mt={2}>
+            {adjacentDays.map(
+              ({ label, day, backward }) =>
+                day && (
+                  <Button
+                    component={RouterLink}
+                    key={day.day}
+                    to={{ search: searchFor(day.day) }}
+                    preventScrollReset
+                    onClick={(event) => keepLessonInView(event, true)}
+                    variant={backward ? 'text' : 'outlined'}
+                    size="small"
+                    startIcon={backward && <IconifyIcon icon="mdi:arrow-left" aria-hidden />}
+                    endIcon={!backward && <IconifyIcon icon="mdi:arrow-right" aria-hidden />}
+                    sx={{ minHeight: 40, ml: backward ? 0 : 'auto' }}
+                  >
+                    {label}
+                  </Button>
+                ),
+            )}
+          </Stack>
+        )}
       </Box>
     </Box>
   );
 };
-
 export default StudyPlanSchedule;
