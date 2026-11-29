@@ -1,5 +1,14 @@
 {
   "judge": {
+    "views": "Ko‘rinishlar",
+    "newMaterial": "Material yaratish",
+    "materialKind": "Material turi",
+    "noMaterials": "Hozircha material yo‘q",
+    "clearFilters": "Filtrlarni tozalash",
+    "noWorkspace": "Hozircha ish maydoni yo‘q",
+    "loadFailed": "Ish maydonini yuklab bo‘lmadi",
+    "retry": "Qayta urinish",
+    "close": "Yopish",
     "participantView": "Ishtirokchi ko‘rinishi",
     "before": "Boshlanishidan oldin",
     "during": "Kontest davomida",

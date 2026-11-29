@@ -42,6 +42,7 @@ export default function ProblemForm({ data, set }: FormProps) {
                       name={f}
                       value={row[f]}
                       multi
+                      code
                       onChange={(v) => set({ [key]: replaced(rows, i, { ...row, [f]: v }) })}
                     />
                   ))}
@@ -81,6 +82,7 @@ export default function ProblemForm({ data, set }: FormProps) {
               <Field
                 name={key}
                 multi
+                code
                 value={prog.source}
                 onChange={(v) => set({ [key]: { ...prog, source: v } })}
               />
@@ -88,6 +90,7 @@ export default function ProblemForm({ data, set }: FormProps) {
                 <Field
                   name="invalid"
                   multi
+                  code
                   value={data.invalid}
                   onChange={(invalid) => set({ invalid })}
                 />

@@ -1,10 +1,24 @@
 import { useState } from 'react';
-import { Alert, Box, Button, Chip, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
+import {
+  Alert,
+  Box,
+  Button,
+  ButtonGroup,
+  Stack,
+  Tab,
+  Tabs,
+  TextField,
+  Typography,
+} from '@mui/material';
 import { getResourceById, resources } from 'app/routes/resources';
+import IconifyIcon from 'shared/components/base/IconifyIcon';
+import KepIcon from 'shared/components/base/KepIcon';
+import PageHeader from 'shared/components/sections/common/PageHeader';
 import { action, loadItem, save, useLibrary } from '../../../../application';
 import type { Fields, Item, Lang } from '../../../../domain';
 import EventForm from './EventForm';
-import { Field, Section, SelectField, useLabels } from './FormParts';
+import { Field, FormLocked, Section, useLabels } from './FormParts';
+import { MaterialState } from './MaterialBoard';
 import ProblemForm from './ProblemForm';
 import QuestionForm from './QuestionForm';
 import RejudgeForm from './RejudgeForm';
@@ -22,6 +36,7 @@ export default function Editor({
   item,
   user,
   allowAi,
+  backTo,
   update,
   run,
   busy,
@@ -29,6 +44,7 @@ export default function Editor({
   item: Item;
   user: string;
   allowAi: boolean;
+  backTo: string;
   update: (i: Item) => Promise<void>;
   run: Run;
   busy: boolean;
@@ -80,198 +96,299 @@ export default function Editor({
   }[item.kind];
   return (
     <>
-      <Stack direction="row" flexWrap="wrap" gap={1} alignItems="center">
-        <Chip label={l(item.kind)} size="small" />
-        <Chip label={l(item.state)} color="primary" size="small" />
-        <Typography color="text.secondary" variant="caption">
-          {item.author} · v{item.version}
-        </Typography>
-        {item.live && livePath && (
-          <Button size="small" href={getResourceById(livePath, item.live)}>
-            {l('openLive')} ↗
-          </Button>
-        )}
-      </Stack>
-      <Typography variant="h3" sx={{ overflowWrap: 'anywhere' }}>
-        {item.title}
-      </Typography>
+      <PageHeader
+        variant="detail"
+        title={item.title}
+        titleId="judge-material-title"
+        backTo={backTo}
+        backLabel={l('workspace')}
+        actionComponent={
+          item.live && livePath ? (
+            <Button
+              size="small"
+              href={getResourceById(livePath, item.live)}
+              endIcon={<IconifyIcon icon="mdi:arrow-top-right" />}
+            >
+              {l('openLive')}
+            </Button>
+          ) : undefined
+        }
+        navigationComponent={
+          <Stack
+            direction="row"
+            alignItems="center"
+            gap={1.25}
+            flexWrap="wrap"
+            sx={{ pb: { xs: 0, sm: 1.75 } }}
+          >
+            <Stack direction="row" alignItems="center" gap={0.65} color="text.secondary">
+              <KepIcon name={item.kind} sx={{ fontSize: 17 }} />
+              <Typography variant="body2">{l(item.kind)}</Typography>
+            </Stack>
+            <MaterialState state={item.state} />
+            <Typography
+              color="text.secondary"
+              variant="caption"
+              sx={{ borderInlineStart: '1px solid var(--kep-line)', pl: 1.25 }}
+            >
+              {item.author} · v{item.version}
+            </Typography>
+          </Stack>
+        }
+      />
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(250px, 310px)' },
-          gap: 2,
+          gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(260px, 30%)' },
           alignItems: 'start',
         }}
       >
-        <Stack gap={2} minWidth={0}>
-          {conflict && item.data && (
-            <RevisionConflict
-              key={item.version}
-              base={{ ...baseline.data, title: baseline.title }}
-              local={{ ...fields, title }}
-              latest={{ ...item.data, title: item.title }}
-              version={item.version}
-              accept={({ title: mergedTitle, ...merged }) => {
-                setBaseline(item);
-                setTitle(mergedTitle);
-                setFields(merged);
-              }}
-            />
-          )}
-          <Tabs value={tab} onChange={(_, v) => setTab(v)}>
-            {(item.data ? ['edit', 'preview', 'history'] : ['edit', 'history']).map((v) => (
-              <Tab key={v} value={v} label={l(v)} />
-            ))}
-          </Tabs>
-          {tab === 'history' ? (
-            <HistoryPanel item={item} run={run} />
-          ) : item.data === null ? (
-            <Alert severity="info">{l('metadataOnly')}</Alert>
-          ) : (
-            <>
-              <SelectField
-                name="language"
-                value={lang}
-                options={[
-                  ['uz', 'O‘zbekcha'],
-                  ['ru', 'Русский'],
-                  ['en', 'English'],
-                ]}
-                onChange={(v) => setLang(v as Lang)}
-              />
-              {tab === 'preview' ? (
-                <Preview
-                  item={{ ...item, title }}
-                  data={fields}
-                  lang={lang}
-                  run={run}
-                  dirty={dirty}
-                  library={catalog.data}
-                />
-              ) : (
-                <Box
-                  component="fieldset"
-                  disabled={!writable || busy || conflict}
-                  sx={{ border: 0, p: 0, m: 0, minWidth: 0, '&:disabled': { opacity: 0.88 } }}
-                >
-                  <Stack gap={2}>
-                    <Section title={l('statement')}>
-                      <Field name="title" value={title} onChange={setTitle} />
-                      {(item.kind === 'problem'
-                        ? (['body', 'input', 'output'] as const)
-                        : item.kind === 'arena'
-                          ? []
-                          : (['body'] as const)
-                      ).map((k) => (
-                        <Field
-                          key={k}
-                          name={k}
-                          value={fields[k]?.[lang]}
-                          multi
-                          onChange={(v) => set({ [k]: { ...fields[k], [lang]: v } })}
-                        />
-                      ))}
-                    </Section>
-                    {item.kind === 'problem' ? (
-                      <ProblemForm {...props} />
-                    ) : item.kind === 'question' ? (
-                      <QuestionForm {...props} />
-                    ) : (
-                      <EventForm
-                        {...props}
-                        item={item}
-                        user={user}
-                        run={run}
-                        refreshLibrary={() => catalog.mutate()}
-                      />
-                    )}
-                  </Stack>
-                </Box>
-              )}
-            </>
-          )}
-        </Stack>
-        <Stack gap={2} sx={{ position: { md: 'sticky' }, top: { md: 88 } }}>
-          <Section title={l('workflow')}>
-            <Typography variant="body2" color="text.secondary">
-              {l('status')} · {l(item.validation.status ?? 'unchecked')}
-            </Typography>
-            {item.validation.total !== undefined && (
-              <Typography variant="body2">
-                {l('totalTests')} · {item.validation.total}
-                <br />
-                {l('caught')} · {item.validation.caught?.join(', ')}
-              </Typography>
-            )}
-            {issues(item.validation.errors).map((message, i) => (
-              <Alert severity="warning" key={i}>
-                {message
-                  .split(' · ')
-                  .map((x) => (l(x) === 'judge.' + x ? x : l(x)))
-                  .join(' · ')}
-              </Alert>
-            ))}
-            {writable && dirty && correction && (
-              <TextField
-                label={l('correctionReason')}
-                size="small"
-                multiline
-                value={correctionReason}
-                onChange={(event) => setCorrectionReason(event.target.value)}
-                slotProps={{ htmlInput: { maxLength: 1500 } }}
-              />
-            )}
-            {writable && (
-              <Button
-                variant="contained"
-                disabled={
-                  !dirty ||
-                  busy ||
-                  conflict ||
-                  !title.trim() ||
-                  (correction && !correctionReason.trim())
-                }
-                onClick={() => run(saveDraft)}
-              >
-                {l('save')}
-              </Button>
-            )}
-            {dirty && <Typography variant="caption">{l('unsaved')}</Typography>}
-            {item.actions.includes('return') && (
-              <TextField
-                size="small"
-                label={l('note')}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                multiline
-              />
-            )}
-            {['validate', 'submit', 'approve', 'return', 'publish']
-              .filter((v) => item.actions.includes(v))
-              .map((v) => (
-                <Button
+        <Box
+          sx={{
+            minWidth: 0,
+            order: { xs: 2, md: 0 },
+            borderInlineEnd: { md: '1px solid var(--kep-line)' },
+          }}
+        >
+          <Stack
+            direction="row"
+            flexWrap="wrap"
+            alignItems="center"
+            justifyContent="space-between"
+            columnGap={1}
+            sx={{ px: 'var(--kep-content-inset)', borderBottom: 1, borderColor: 'divider' }}
+          >
+            <Tabs
+              value={tab}
+              variant="scrollable"
+              scrollButtons={false}
+              aria-label={l('materials')}
+              onChange={(_, v) => setTab(v)}
+              sx={{ maxWidth: '100%', minWidth: 0 }}
+            >
+              {(item.data ? ['edit', 'preview', 'history'] : ['edit', 'history']).map((v) => (
+                <Tab
                   key={v}
-                  variant={v === 'publish' ? 'contained' : 'outlined'}
-                  color={v === 'return' ? 'warning' : 'primary'}
-                  disabled={
-                    dirty ||
-                    busy ||
-                    (v === 'validate' && waiting) ||
-                    (v === 'return' && !note.trim())
-                  }
-                  onClick={() => run(async () => update(await action(item, v, note)))}
-                >
-                  {l(v)}
-                </Button>
+                  id={'studio-tab-' + v}
+                  aria-controls="studio-tabpanel"
+                  value={v}
+                  label={l(v === 'edit' && !writable ? 'statement' : v)}
+                />
               ))}
-          </Section>
-          {item.live && item.actions.includes('rejudge') ? (
-            <RejudgeForm item={item} update={update} run={run} busy={busy} />
-          ) : null}
-          {allowAi && item.kind !== 'arena' && item.actions.includes('assist') && (
-            <Assistant item={item} lang={lang} apply={set} run={run} disabled={dirty || busy} />
-          )}
-        </Stack>
+            </Tabs>
+            {tab !== 'history' && item.data && item.kind !== 'arena' && (
+              <ButtonGroup aria-label={l('language')} size="small" sx={{ my: 0.75 }}>
+                {(['uz', 'ru', 'en'] as const).map((v, i) => (
+                  <Button
+                    key={v}
+                    aria-label={['O‘zbekcha', 'Русский', 'English'][i]}
+                    aria-pressed={lang === v}
+                    variant={lang === v ? 'contained' : 'text'}
+                    onClick={() => setLang(v)}
+                    sx={{ minWidth: '35px!important', px: 1 }}
+                  >
+                    {v.toUpperCase()}
+                  </Button>
+                ))}
+              </ButtonGroup>
+            )}
+          </Stack>
+          <Box id="studio-tabpanel" role="tabpanel" aria-labelledby={'studio-tab-' + tab}>
+            {conflict && item.data && (
+              <RevisionConflict
+                key={item.version}
+                base={{ ...baseline.data, title: baseline.title }}
+                local={{ ...fields, title }}
+                latest={{ ...item.data, title: item.title }}
+                version={item.version}
+                accept={({ title: mergedTitle, ...merged }) => {
+                  setBaseline(item);
+                  setTitle(mergedTitle);
+                  setFields(merged);
+                }}
+              />
+            )}
+            {tab === 'history' ? (
+              <HistoryPanel item={item} run={run} />
+            ) : item.data === null ? (
+              <Alert severity="info">{l('metadataOnly')}</Alert>
+            ) : (
+              <>
+                {tab === 'preview' ? (
+                  <Preview
+                    item={{ ...item, title }}
+                    data={fields}
+                    lang={lang}
+                    run={run}
+                    dirty={dirty}
+                    library={catalog.data}
+                  />
+                ) : (
+                  <Box
+                    component="fieldset"
+                    disabled={!writable || busy || conflict}
+                    sx={{ border: 0, p: 0, m: 0, minWidth: 0, '&:disabled': { opacity: 0.88 } }}
+                  >
+                    <FormLocked.Provider value={!writable || busy || conflict}>
+                      <Stack>
+                        <Section title={l('statement')}>
+                          <Field name="title" value={title} onChange={setTitle} />
+                          {(item.kind === 'problem'
+                            ? (['body', 'input', 'output'] as const)
+                            : item.kind === 'arena'
+                              ? []
+                              : (['body'] as const)
+                          ).map((k) => (
+                            <Field
+                              key={k}
+                              name={k}
+                              value={fields[k]?.[lang]}
+                              multi
+                              onChange={(v) => set({ [k]: { ...fields[k], [lang]: v } })}
+                            />
+                          ))}
+                        </Section>
+                        {item.kind === 'problem' ? (
+                          <ProblemForm {...props} />
+                        ) : item.kind === 'question' ? (
+                          <QuestionForm {...props} />
+                        ) : (
+                          <EventForm
+                            {...props}
+                            item={item}
+                            user={user}
+                            run={run}
+                            refreshLibrary={() => catalog.mutate()}
+                          />
+                        )}
+                      </Stack>
+                    </FormLocked.Provider>
+                  </Box>
+                )}
+              </>
+            )}
+          </Box>
+        </Box>
+        <Box
+          component="aside"
+          aria-label={l('workflow')}
+          sx={{
+            display: { xs: 'contents', md: 'block' },
+            minWidth: 0,
+            position: { md: 'sticky' },
+            top: { md: 0 },
+            '--kep-content-inset': { md: 'clamp(16px, 1.8vw, 28px)' },
+          }}
+        >
+          <Box sx={{ order: { xs: 1, md: 0 }, minWidth: 0 }}>
+            <Section title={l('workflow')}>
+              <Stack
+                direction="row"
+                alignItems="center"
+                justifyContent="space-between"
+                flexWrap="wrap"
+                gap={0.75}
+              >
+                <Typography variant="body2" color="text.secondary">
+                  {l('status')}
+                </Typography>
+                <Typography
+                  variant="body2"
+                  fontWeight={600}
+                  color={item.validation.status === 'passed' ? 'success.main' : 'text.primary'}
+                >
+                  {l(item.validation.status ?? 'unchecked')}
+                </Typography>
+              </Stack>
+              {item.validation.total !== undefined && (
+                <Typography variant="body2">
+                  {l('totalTests')} · {item.validation.total}
+                  <br />
+                  {l('caught')} · {item.validation.caught?.join(', ')}
+                </Typography>
+              )}
+              {issues(item.validation.errors).map((message, i) => (
+                <Alert severity="warning" key={i}>
+                  {message
+                    .split(' · ')
+                    .map((x) => (l(x) === 'judge.' + x ? x : l(x)))
+                    .join(' · ')}
+                </Alert>
+              ))}
+              <Box
+                sx={{
+                  display: 'flex',
+                  gap: 1,
+                  flexWrap: 'wrap',
+                  '& > .MuiButton-root': { flex: { xs: '1 1 auto', md: '1 1 100%' } },
+                  '& > .MuiTextField-root, & > .MuiTypography-root': { width: '100%' },
+                }}
+              >
+                {writable && dirty && correction && (
+                  <TextField
+                    label={l('correctionReason')}
+                    size="small"
+                    multiline
+                    value={correctionReason}
+                    onChange={(event) => setCorrectionReason(event.target.value)}
+                    slotProps={{ htmlInput: { maxLength: 1500 } }}
+                  />
+                )}
+                {writable && (
+                  <Button
+                    variant="contained"
+                    disabled={
+                      !dirty ||
+                      busy ||
+                      conflict ||
+                      !title.trim() ||
+                      (correction && !correctionReason.trim())
+                    }
+                    onClick={() => run(saveDraft)}
+                  >
+                    {l('save')}
+                  </Button>
+                )}
+                {dirty && <Typography variant="caption">{l('unsaved')}</Typography>}
+                {item.actions.includes('return') && (
+                  <TextField
+                    size="small"
+                    label={l('note')}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    multiline
+                  />
+                )}
+                {['validate', 'submit', 'approve', 'return', 'publish']
+                  .filter((v) => item.actions.includes(v))
+                  .map((v) => (
+                    <Button
+                      key={v}
+                      variant={v === 'publish' ? 'contained' : 'outlined'}
+                      color={v === 'return' ? 'warning' : 'primary'}
+                      disabled={
+                        dirty ||
+                        busy ||
+                        (v === 'validate' && waiting) ||
+                        (v === 'return' && !note.trim())
+                      }
+                      onClick={() => run(async () => update(await action(item, v, note)))}
+                    >
+                      {l(v)}
+                    </Button>
+                  ))}
+              </Box>
+            </Section>
+          </Box>
+          <Box sx={{ order: 3, minWidth: 0 }}>
+            {item.live && item.actions.includes('rejudge') ? (
+              <RejudgeForm item={item} update={update} run={run} busy={busy} />
+            ) : null}
+            {allowAi && item.kind !== 'arena' && item.actions.includes('assist') && (
+              <Assistant item={item} lang={lang} apply={set} run={run} disabled={dirty || busy} />
+            )}
+          </Box>
+        </Box>
       </Box>
     </>
   );

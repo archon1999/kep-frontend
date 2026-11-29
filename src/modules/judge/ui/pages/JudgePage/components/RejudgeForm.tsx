@@ -23,7 +23,7 @@ export default function RejudgeForm({
   const [queued, setQueued] = useState<number | null>(null);
   const valid = /^[1-9]\d{0,9}$/.test(number) && Number(number) <= 2147483647;
   return (
-    <Section title={l('rejudge')}>
+    <Section title={l('rejudge')} collapsible>
       <Stack
         component="form"
         gap={1.5}

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, createContext, useContext, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Box,
@@ -6,17 +6,19 @@ import {
   Checkbox,
   FormControlLabel,
   MenuItem,
-  Paper,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
+import { contentHeadingSx } from 'app/theme/styles/content';
+import IconifyIcon from 'shared/components/base/IconifyIcon';
 import type { Fields, Kind, Lang, Library } from '../../../../domain';
 
 export const useLabels = () => {
   const { t } = useTranslation();
   return (key: string) => t('judge.' + key);
 };
+export const FormLocked = createContext(false);
 export type FormProps = {
   kind: Kind;
   data: Fields;
@@ -24,14 +26,68 @@ export type FormProps = {
   lang: Lang;
   library?: Library;
 };
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({
+  title,
+  children,
+  collapsible = false,
+}: {
+  title: string;
+  children: ReactNode;
+  collapsible?: boolean;
+}) {
+  const id = useId();
+  const heading = (
+    <Typography
+      id={id}
+      component={collapsible ? 'span' : 'h2'}
+      sx={{ ...contentHeadingSx, fontSize: { xs: '1.05rem', md: '1.2rem' } }}
+    >
+      {title}
+    </Typography>
+  );
+  const body = (
+    <Stack spacing={2} sx={{ mt: 1.75, minWidth: 0 }}>
+      {children}
+    </Stack>
+  );
+  const sx = {
+    px: 'var(--kep-content-inset)',
+    py: { xs: 2, md: 2.5 },
+    minWidth: 0,
+    borderBottom: '1px solid var(--kep-line)',
+  };
+  if (collapsible)
+    return (
+      <Box
+        component="details"
+        sx={{ ...sx, '&[open] > summary .studio-chevron': { transform: 'rotate(180deg)' } }}
+      >
+        <Box
+          component="summary"
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 1,
+            cursor: 'pointer',
+            '&::-webkit-details-marker': { display: 'none' },
+          }}
+        >
+          {heading}
+          <IconifyIcon
+            className="studio-chevron"
+            icon="mdi:chevron-down"
+            sx={{ fontSize: 18, color: 'text.secondary' }}
+          />
+        </Box>
+        {body}
+      </Box>
+    );
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 }, minWidth: 0 }}>
-      <Stack spacing={2}>
-        <Typography variant="h5">{title}</Typography>
-        {children}
-      </Stack>
-    </Paper>
+    <Box component="section" aria-labelledby={id} sx={sx}>
+      {heading}
+      {body}
+    </Box>
   );
 }
 export function Field({
@@ -39,6 +95,7 @@ export function Field({
   value,
   onChange,
   multi = false,
+  code = false,
   type = 'text',
   min,
   max,
@@ -47,6 +104,7 @@ export function Field({
   value?: string | number;
   onChange: (s: string) => void;
   multi?: boolean;
+  code?: boolean;
   type?: string;
   min?: number;
   max?: number;
@@ -62,7 +120,22 @@ export function Field({
       onChange={(e) => onChange(e.target.value)}
       multiline={multi}
       minRows={multi ? 3 : undefined}
-      slotProps={{ inputLabel: { shrink: true }, htmlInput: { min, max } }}
+      slotProps={{
+        inputLabel: { shrink: true },
+        htmlInput: { min, max, ...(code ? { spellCheck: false, autoCapitalize: 'none' } : {}) },
+      }}
+      sx={
+        code
+          ? {
+              '& textarea': {
+                fontFamily: 'monospace',
+                fontSize: '0.875rem',
+                lineHeight: 1.6,
+                tabSize: 4,
+              },
+            }
+          : undefined
+      }
     />
   );
 }
@@ -78,8 +151,12 @@ export function SelectField({
   onChange: (v: string) => void;
 }) {
   const l = useLabels();
+  const id = useId();
+  const locked = useContext(FormLocked);
   return (
     <TextField
+      disabled={locked}
+      id={id}
       size="small"
       fullWidth
       select

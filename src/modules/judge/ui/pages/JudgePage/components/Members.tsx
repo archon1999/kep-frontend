@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, Stack, Typography } from '@mui/material';
 import { grant, revoke, setting, useMembers } from '../../../../application';
 import { type Role, type Row, type Team, roles } from '../../../../domain';
-import { Columns, Field, Remove, Section, SelectField, Toggle, useLabels } from './FormParts';
+import { Columns, Field, Remove, SelectField, Toggle, useLabels } from './FormParts';
 import type { Run } from './StudioTools';
 
 export default function Members({
@@ -24,7 +24,7 @@ export default function Members({
   const [role, setRole] = useState<Role>('setter');
   const [scope, setScope] = useState(0);
   return (
-    <Section title={l('members')}>
+    <Stack gap={2}>
       <Toggle
         name="allowAi"
         checked={team.allowAi}
@@ -93,6 +93,6 @@ export default function Members({
           />
         </Stack>
       ))}
-    </Section>
+    </Stack>
   );
 }

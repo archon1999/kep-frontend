@@ -1,59 +1,48 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   Alert,
   Box,
   Button,
-  Chip,
-  Container,
-  Paper,
-  Skeleton,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Stack,
-  Tab,
-  Tabs,
-  TextField,
-  Typography,
 } from '@mui/material';
 import { useAuth } from 'app/providers/AuthProvider';
 import { getResourceById, resources } from 'app/routes/resources';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
-import PatternArtwork from 'shared/components/common/PatternArtwork';
-import { createCalendarDateFormatter } from 'shared/lib/calendarDateFormat';
+import EmptyState from 'shared/components/common/EmptyState';
+import FramedPage from 'shared/components/sections/common/FramedPage';
+import PageHeader from 'shared/components/sections/common/PageHeader';
 import { create, team as createTeam, useBoard, useItem, useTeams } from '../../../application';
-import type { Item, Kind } from '../../../domain';
+import type { Item } from '../../../domain';
 import { initialFields } from '../../../domain/utils/defaults';
+import CreateMaterialDialog from './components/CreateMaterialDialog';
 import Editor, { issues } from './components/Editor';
-import { Field, Section, SelectField, Toggle, useLabels } from './components/FormParts';
+import { Field, SelectField, Toggle, useLabels } from './components/FormParts';
+import MaterialBoard from './components/MaterialBoard';
 import Members from './components/Members';
+import StudioSkeleton from './components/StudioSkeleton';
 
-const icons: Record<Kind, string> = {
-  problem: 'mdi:code-braces',
-  question: 'mdi:comment-question-outline',
-  contest: 'mdi:trophy-outline',
-  arena: 'mdi:sword-cross',
-};
 export default function JudgePage() {
   const l = useLabels();
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
+  const location = useLocation();
   const { id } = useParams();
+  const [params, setParams] = useSearchParams();
   const { currentUser } = useAuth();
   const username = currentUser?.username;
   const teams = useTeams(username);
   const item = useItem(username, Number(id) || 0);
-  const [chosen, setChosen] = useState(0);
-  const active = item.data?.workspace ?? (chosen || teams.data?.teams[0]?.id || 0);
+  const selected = teams.data?.teams.find((t) => t.id === Number(params.get('workspace')));
+  const active = id ? (item.data?.workspace ?? 0) : ((selected ?? teams.data?.teams[0])?.id ?? 0);
   const board = useBoard(username, active);
-  const team = teams.data?.teams.find((v) => v.id === active);
-  const [showTeam, setShowTeam] = useState(false);
+  const team = teams.data?.teams.find((t) => t.id === active);
+  const [dialog, setDialog] = useState<'team' | 'members' | 'material' | null>(null);
   const [teamName, setTeamName] = useState('');
   const [allow, setAllow] = useState(false);
-  const [filter, setFilter] = useState('all');
-  const [search, setSearch] = useState('');
-  const [kind, setKind] = useState<Kind | null>(null);
-  const [title, setTitle] = useState('');
-  const [members, setMembers] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const run = async (work: () => Promise<void>) => {
@@ -99,264 +88,231 @@ export default function JudgePage() {
       setBusy(false);
     }
   };
-  const go = (r: Item | { id: number }) => navigate(getResourceById(resources.JudgeItem, r.id));
-  const select = (v: number) => {
-    setChosen(v);
-    setMembers(false);
-    setKind(null);
-    setFilter('all');
-    setError('');
-    navigate(resources.Judge);
-  };
+
   const update = async (next: Item) => {
     await item.mutate(next, { revalidate: false });
     await board.mutate();
   };
-  const rows = (board.data?.items ?? []).filter((row) => {
-    if (!(row.title + ' ' + row.author).toLowerCase().includes(search.toLowerCase())) return false;
-    if (filter === 'myDrafts') return row.state === 'draft' && row.author === username;
-    if (filter === 'mine') return row.author === username;
-    if (filter === 'upcoming') return !!row.starts && Date.parse(row.starts) > Date.now();
-    return filter === 'all' || row.state === filter;
-  });
-  if (filter === 'upcoming') rows.sort((a, b) => Date.parse(a.starts!) - Date.parse(b.starts!));
-  const eventDate = createCalendarDateFormatter(i18n.resolvedLanguage, 'dateTime');
-  return (
-    <Container maxWidth="xl" sx={{ py: { xs: 2, md: 4 } }}>
-      <Stack gap={2.5}>
-        <Paper
-          variant="outlined"
-          sx={{
-            p: { xs: 2.5, md: 4 },
-            position: 'relative',
-            overflow: 'hidden',
-            borderTop: 3,
-            borderTopColor: 'primary.main',
-            backgroundImage: 'linear-gradient(110deg, transparent 45%, rgba(84,164,177,.13))',
-          }}
+  const open = (what: typeof dialog) => {
+    setError('');
+    setDialog(what);
+  };
+  const select = (v: number) => {
+    open(null);
+    setParams({ workspace: String(v) });
+  };
+  const alert = error ? (
+    <Alert severity="error" onClose={() => setError('')}>
+      {error}
+    </Alert>
+  ) : null;
+  const readError = teams.error || (id ? item.error : board.error);
+  const forbidden = [403, 404].includes(readError?.status);
+  const waiting = !teams.data || (id ? !item.data : !!active && !board.data);
+  const allowCreate = !id && !!board.data?.create.length;
+  const savedSearch = location.state?.boardSearch;
+  const backParams = new URLSearchParams(typeof savedSearch === 'string' ? savedSearch : '');
+  if (item.data && teams.data?.teams[0]?.id !== item.data.workspace)
+    backParams.set('workspace', String(item.data.workspace));
+  const backTo = resources.Judge + (backParams.size ? '?' + backParams.toString() : '');
+  const manage = (teams.data?.create || board.data?.manage) && (
+    <>
+      {board.data?.manage && (
+        <Button
+          size="small"
+          onClick={() => open('members')}
+          startIcon={<IconifyIcon icon="mdi:account-multiple-outline" />}
         >
-          <PatternArtwork
-            kind="writing"
-            sx={{
-              position: 'absolute',
-              right: '4%',
-              top: '-15%',
-              height: '135%',
-              width: { xs: 110, md: 220 },
-              opacity: 0.25,
-              pointerEvents: 'none',
+          {l('members')}
+        </Button>
+      )}
+      {teams.data?.create && (
+        <Button
+          size="small"
+          onClick={() => open('team')}
+          startIcon={<IconifyIcon icon="mdi:folder-plus-outline" />}
+        >
+          {l('newTeam')}
+        </Button>
+      )}
+    </>
+  );
+  return (
+    <FramedPage>
+      {(!id || !item.data || !!readError) && (
+        <PageHeader
+          variant="detail"
+          title={l('studio')}
+          titleId="judge-studio-title"
+          subtitle={!id && teams.data?.teams.length === 1 ? team?.name : undefined}
+          actionComponent={
+            !id && (allowCreate || (teams.data?.teams.length ?? 0) > 1) ? (
+              <Stack direction="row" gap={1.25} alignItems="center" flexWrap="wrap">
+                {(teams.data?.teams.length ?? 0) > 1 && (
+                  <Box sx={{ minWidth: 160, maxWidth: '100%' }}>
+                    <SelectField
+                      name="workspace"
+                      value={active}
+                      options={teams.data!.teams.map((v) => [v.id, v.name])}
+                      onChange={(v) => select(Number(v))}
+                    />
+                  </Box>
+                )}
+                {allowCreate && (
+                  <Button
+                    variant="contained"
+                    startIcon={<IconifyIcon icon="mdi:plus" />}
+                    onClick={() => open('material')}
+                  >
+                    {l('newMaterial')}
+                  </Button>
+                )}
+              </Stack>
+            ) : undefined
+          }
+        />
+      )}
+      {!dialog && alert}
+      {readError ? (
+        <EmptyState
+          compact
+          kind="empty"
+          title={l(forbidden ? 'denied' : 'loadFailed')}
+          action={
+            forbidden && id ? (
+              <Button href={backTo}>{l('workspace')}</Button>
+            ) : (
+              <Button
+                onClick={() => {
+                  if (teams.error) void teams.mutate();
+                  else if (id) void item.mutate();
+                  else void board.mutate();
+                }}
+              >
+                {l('retry')}
+              </Button>
+            )
+          }
+        />
+      ) : waiting ? (
+        <StudioSkeleton editor={!!id} />
+      ) : id && item.data && username ? (
+        <Editor
+          key={username + '-' + item.data.id}
+          item={item.data}
+          user={username}
+          allowAi={!!team?.allowAi}
+          backTo={backTo}
+          update={update}
+          run={run}
+          busy={busy}
+        />
+      ) : team && board.data && username ? (
+        <MaterialBoard
+          key={username + '-' + team.id}
+          board={board.data}
+          user={username}
+          manage={manage}
+        />
+      ) : (
+        <EmptyState
+          kind="writing"
+          title={l('noWorkspace')}
+          description={l(teams.data?.create ? 'firstTeam' : 'noAccess')}
+          action={
+            teams.data?.create ? (
+              <Button variant="contained" onClick={() => open('team')}>
+                {l('newTeam')}
+              </Button>
+            ) : undefined
+          }
+        />
+      )}
+      {dialog === 'material' && allowCreate && board.data && (
+        <CreateMaterialDialog
+          kinds={board.data.create}
+          busy={busy}
+          error={alert}
+          onClose={() => open(null)}
+          onCreate={(kind, title) =>
+            run(async () => {
+              const row = await create(active, kind, title, initialFields(kind));
+              setDialog(null);
+              void board.mutate();
+              navigate(getResourceById(resources.JudgeItem, row.id), {
+                state: { boardSearch: location.search },
+              });
+            })
+          }
+        />
+      )}
+      {dialog === 'team' && teams.data?.create && (
+        <Dialog
+          open
+          onClose={busy ? undefined : () => open(null)}
+          fullWidth
+          maxWidth="sm"
+          aria-labelledby="studio-team-title"
+        >
+          <Box
+            component="form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (teamName.trim())
+                void run(async () => {
+                  const t = await createTeam(teamName.trim(), allow);
+                  await teams.mutate();
+                  select(t.id);
+                  setTeamName('');
+                  setAllow(false);
+                });
             }}
-          />
-          <Typography variant="h2" component="h1" sx={{ position: 'relative' }}>
-            {l('studio')}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1, maxWidth: '70%' }}>
-            {team?.name ?? l('workspace')}
-          </Typography>
-        </Paper>
-        {error && (
-          <Alert severity="error" onClose={() => setError('')}>
-            {error}
-          </Alert>
-        )}
-        {teams.error || item.error || board.error ? (
-          <Alert severity="error">
-            {l('denied')}{' '}
-            <Button onClick={() => navigate(resources.Judge)}>{l('workspace')}</Button>
-          </Alert>
-        ) : !teams.data || (id && !item.data) ? (
-          <Stack spacing={1}>
-            {[90, 50, 120].map((h) => (
-              <Skeleton variant="rectangular" height={h} key={h} />
-            ))}
-          </Stack>
-        ) : id && item.data && username ? (
-          <>
-            <Button
-              sx={{ alignSelf: 'start' }}
-              onClick={() => {
-                setChosen(active);
-                navigate(resources.Judge);
-              }}
-            >
-              ← {l('workspace')}
-            </Button>
-            <Editor
-              key={username + '-' + item.data.id}
-              item={item.data}
-              user={username}
-              allowAi={!!team?.allowAi}
-              update={update}
-              run={run}
-              busy={busy}
-            />
-          </>
-        ) : (
-          <>
-            <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} gap={1.5}>
-              {!!teams.data.teams.length && (
-                <Box minWidth={210}>
-                  <SelectField
-                    name="workspace"
-                    value={active}
-                    options={teams.data.teams.map((v) => [v.id, v.name])}
-                    onChange={(v) => select(Number(v))}
-                  />
-                </Box>
-              )}
-              {teams.data.create && (
-                <Button onClick={() => setShowTeam(!showTeam)}>{l('newTeam')}</Button>
-              )}
-              {board.data?.manage && (
-                <Button onClick={() => setMembers(!members)}>{l('members')}</Button>
-              )}
-            </Stack>
-            {showTeam && (
-              <Section title={l('newTeam')}>
+          >
+            <DialogTitle id="studio-team-title">{l('newTeam')}</DialogTitle>
+            <DialogContent dividers>
+              <Stack gap={2}>
+                {alert}
                 <Field name="name" value={teamName} onChange={setTeamName} />
                 <Toggle name="allowAi" checked={allow} onChange={setAllow} />
-                <Button
-                  disabled={busy || !teamName.trim()}
-                  variant="contained"
-                  onClick={() =>
-                    run(async () => {
-                      const t = await createTeam(teamName.trim(), allow);
-                      await teams.mutate();
-                      select(t.id);
-                      setShowTeam(false);
-                      setTeamName('');
-                    })
-                  }
-                >
-                  {l('create')}
-                </Button>
-              </Section>
-            )}
-            {members && team && board.data?.manage && username && (
-              <Members
-                team={team}
-                user={username}
-                items={board.data.items}
-                run={run}
-                refresh={async () => {
-                  await teams.mutate();
-                }}
-              />
-            )}
-            {!team ? (
-              <Alert severity="info">{l(teams.data.create ? 'firstTeam' : 'noAccess')}</Alert>
-            ) : !board.data ? (
-              <Skeleton variant="rectangular" height={200} />
-            ) : (
-              <>
-                <Box
-                  sx={{
-                    display: 'grid',
-                    gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4,minmax(0,1fr))' },
-                    gap: 1,
-                  }}
-                >
-                  {board.data.create.map((k) => (
-                    <Button
-                      key={k}
-                      variant="outlined"
-                      sx={{ justifyContent: 'flex-start', p: 2, gap: 1 }}
-                      onClick={() => {
-                        setKind(k);
-                        setTitle('');
-                      }}
-                    >
-                      <IconifyIcon icon={icons[k]} />
-                      {l('new' + k)}
-                    </Button>
-                  ))}
-                </Box>
-                {kind && (
-                  <Section title={l('new' + kind)}>
-                    <Field name="title" value={title} onChange={setTitle} />
-                    <Stack direction="row" gap={1}>
-                      <Button
-                        variant="contained"
-                        disabled={busy || !title.trim()}
-                        onClick={() =>
-                          run(async () => {
-                            const row = await create(
-                              active,
-                              kind,
-                              title.trim(),
-                              initialFields(kind),
-                            );
-                            await board.mutate();
-                            setKind(null);
-                            go(row);
-                          })
-                        }
-                      >
-                        {l('create')}
-                      </Button>
-                      <Button onClick={() => setKind(null)}>{l('cancel')}</Button>
-                    </Stack>
-                  </Section>
-                )}
-                <Section title={l('materials')}>
-                  <Tabs value={filter} variant="scrollable" onChange={(_, v) => setFilter(v)}>
-                    {['all', 'myDrafts', 'review', 'upcoming', 'approved', 'published', 'mine'].map(
-                      (v) => (
-                        <Tab key={v} value={v} label={l(v)} />
-                      ),
-                    )}
-                  </Tabs>
-                  <TextField
-                    size="small"
-                    type="search"
-                    label={l('search')}
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                  {!rows.length && <Typography color="text.secondary">{l('empty')}</Typography>}
-                  {rows.map((row) => (
-                    <Button
-                      variant="text"
-                      key={row.id}
-                      onClick={() => go(row)}
-                      sx={{
-                        width: '100%',
-                        justifyContent: 'space-between',
-                        textAlign: 'left',
-                        gap: 1,
-                        borderBottom: 1,
-                        borderColor: 'divider',
-                        py: 1.5,
-                      }}
-                    >
-                      <Stack direction="row" alignItems="center" gap={1.5}>
-                        <IconifyIcon icon={icons[row.kind]} />
-                        <Box>
-                          <Typography variant="subtitle1">{row.title}</Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {row.author} · v{row.version}
-                            {row.starts &&
-                              Number.isFinite(Date.parse(row.starts)) &&
-                              ' · ' + eventDate.format(new Date(row.starts))}
-                          </Typography>
-                        </Box>
-                      </Stack>
-                      <Stack alignItems="flex-end" gap={0.5}>
-                        <Chip size="small" label={l(row.state)} />
-                        {row.next && (
-                          <Typography variant="caption" color="text.secondary">
-                            {l(row.next)}
-                          </Typography>
-                        )}
-                      </Stack>
-                    </Button>
-                  ))}
-                </Section>
-              </>
-            )}
-          </>
-        )}
-      </Stack>
-    </Container>
+              </Stack>
+            </DialogContent>
+            <DialogActions>
+              <Button disabled={busy} onClick={() => open(null)}>
+                {l('cancel')}
+              </Button>
+              <Button type="submit" variant="contained" disabled={busy || !teamName.trim()}>
+                {l('create')}
+              </Button>
+            </DialogActions>
+          </Box>
+        </Dialog>
+      )}
+      {dialog === 'members' && team && username && board.data?.manage && (
+        <Dialog
+          open
+          onClose={() => open(null)}
+          fullWidth
+          maxWidth="sm"
+          aria-labelledby="studio-members-title"
+        >
+          <DialogTitle id="studio-members-title">{l('members')}</DialogTitle>
+          <DialogContent dividers>
+            {alert}
+            <Members
+              team={team}
+              user={username}
+              items={board.data.items}
+              run={run}
+              refresh={async () => {
+                await teams.mutate();
+              }}
+            />
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => open(null)}>{l('close')}</Button>
+          </DialogActions>
+        </Dialog>
+      )}
+    </FramedPage>
   );
 }

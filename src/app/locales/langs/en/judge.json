@@ -1,5 +1,14 @@
 {
   "judge": {
+    "views": "Views",
+    "newMaterial": "New material",
+    "materialKind": "Material type",
+    "noMaterials": "No materials yet",
+    "clearFilters": "Clear filters",
+    "noWorkspace": "No workspace yet",
+    "loadFailed": "Could not load the workspace",
+    "retry": "Try again",
+    "close": "Close",
     "participantView": "Participant view",
     "before": "Before start",
     "during": "During the contest",

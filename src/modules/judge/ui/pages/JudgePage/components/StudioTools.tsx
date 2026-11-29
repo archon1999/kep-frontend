@@ -159,7 +159,7 @@ export function Assistant({
     ...(item.kind === 'question' ? ['options'] : []),
   ];
   return (
-    <Section title="GPT-6 Luna">
+    <Section title="GPT-6 Luna" collapsible>
       <SelectField
         name="task"
         value={task}
