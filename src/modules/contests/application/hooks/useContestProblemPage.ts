@@ -60,9 +60,12 @@ export const useContestProblemPage = () => {
     error: problemError,
     mutate: mutateProblem,
   } = useContestProblem(contestId, problemSymbol);
-  const { data: contestant, mutate: mutateContestant } = useContestContestant(contestId, {
-    refreshInterval: 30000,
-  });
+  const canReadContestant =
+    currentUser && contest && contest.statusCode !== ContestStatus.NotStarted;
+  const { data: contestant, mutate: mutateContestant } = useContestContestant(
+    canReadContestant ? contestId : undefined,
+    { refreshInterval: contest?.statusCode === ContestStatus.Already ? 30_000 : 120_000 },
+  );
   const problem = contestProblem?.symbol === problemSymbol ? contestProblem?.problem : undefined;
   const isContestLocked = !contest || contest.statusCode === ContestStatus.NotStarted;
   const isSubmissionLocked = isContestLocked || Boolean(contestant?.isDisqualified);

@@ -1,3 +1,4 @@
+import { useAuth } from 'app/providers/AuthProvider';
 import { ApiContestsListParams } from 'shared/api/orval/generated/endpoints/index.schemas';
 import { getErrorStatus } from 'shared/lib/detailRouteNotFound';
 import useSWR, { SWRConfiguration } from 'swr';
@@ -98,26 +99,30 @@ const contestReadRetry = {
   errorRetryInterval: 1_500,
 };
 
-export const useContest = (contestId?: number | string, options?: SWRConfiguration) =>
-  useSWR<ContestDetail>(
-    contestId ? ['contest', contestId] : null,
+export const useContest = (contestId?: number | string, options?: SWRConfiguration) => {
+  const { currentUser } = useAuth();
+  return useSWR<ContestDetail>(
+    contestId ? ['contest', contestId, currentUser?.username] : null,
     () => contestsRepository.getById(contestId!),
     {
       ...contestReadRetry,
       ...options,
     },
   );
+};
 
 export const useContestProblems = (
   contestId?: number | string,
   options?: SWRConfiguration,
   enabled = true,
-) =>
-  useSWR<ContestProblemEntity[]>(
-    contestId && enabled ? ['contest-problems', contestId] : null,
+) => {
+  const { currentUser } = useAuth();
+  return useSWR<ContestProblemEntity[]>(
+    contestId && enabled ? ['contest-problems', contestId, currentUser?.username] : null,
     () => contestsRepository.getProblems(contestId!),
     options,
   );
+};
 
 export const useContestProblem = (contestId?: number | string, symbol?: string) =>
   useSWR<ContestProblemEntity>(
@@ -125,12 +130,14 @@ export const useContestProblem = (contestId?: number | string, symbol?: string) 
     () => contestsRepository.getProblem(contestId!, symbol!),
   );
 
-export const useContestContestant = (contestId?: number | string, options?: SWRConfiguration) =>
-  useSWR<ContestantEntity | null>(
-    contestId ? ['contest-contestant', contestId] : null,
+export const useContestContestant = (contestId?: number | string, options?: SWRConfiguration) => {
+  const { currentUser } = useAuth();
+  return useSWR<ContestantEntity | null>(
+    contestId ? ['contest-contestant', contestId, currentUser?.username] : null,
     () => contestsRepository.getContestant(contestId!),
     options,
   );
+};
 
 export const useContestFilters = (contestId?: number | string) =>
   useSWR<ContestFilter[]>(contestId ? ['contest-filters', contestId] : null, () =>
@@ -142,8 +149,9 @@ export const useContestStandings = (
   params?: ContestStandingsParams,
   refreshInterval?: number,
   canModerate = false,
-) =>
-  useSWR<PageResult<ContestantEntity>>(
+) => {
+  const { currentUser } = useAuth();
+  return useSWR<PageResult<ContestantEntity>>(
     contestId
       ? [
           'contest-standings',
@@ -157,11 +165,13 @@ export const useContestStandings = (
           params?.participant,
           params?.pinCurrentUser,
           canModerate,
+          currentUser?.username,
         ]
       : null,
     () => contestsRepository.standings(contestId!, params),
     { ...contestReadRetry, refreshInterval },
   );
+};
 
 export const useContestFinalists = (contestId?: number | string) =>
   useSWR<ContestantEntity[]>(contestId ? ['contest-finalists', contestId] : null, () =>
