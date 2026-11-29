@@ -18,7 +18,7 @@ for route in / /problems /problems/rating /problems/study-plans /projects /tests
     printf 'SEO document OK: %s\n' "$route"
 done
 
-for route in /games/world /games/keppy-world /games/code-islands /games/bug-hunt /games/logic-circuit /games/memory-grid /problems/2349 /contests/502/standings /hackathons/3/projects/A /duels/320 /users/admin /settings/teams /admin/problems '/contests?page=2' '/problems?difficulty=3'; do
+for route in /games/world /games/keppy-world /games/code-islands /games/bug-hunt /games/logic-circuit /games/memory-grid /problems/2349 /contests/502/standings /hackathons/3/projects/A /duels/320 /users/admin /settings/teams /admin/problems /judge /judge/1 '/contests?page=2' '/problems?difficulty=3'; do
     wget -q -O "$response" "http://127.0.0.1$route"
     cmp "$response" /usr/share/nginx/html/app.html
     printf 'SPA fallback OK: %s\n' "$route"

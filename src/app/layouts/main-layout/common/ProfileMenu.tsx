@@ -21,6 +21,8 @@ import { demoUser, useAuth } from 'app/providers/AuthProvider';
 import { useBreakpoints } from 'app/providers/BreakpointsProvider';
 import { getResourceByUsername, resources } from 'app/routes/resources';
 import { authPaths } from 'app/routes/route-config';
+import { judgeMenuItem } from 'app/routes/sitemap';
+import { useTeams } from 'modules/judge/application/queries';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import StatusAvatar from 'shared/components/base/StatusAvatar';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
@@ -58,6 +60,7 @@ const ProfileMenu = ({ type = 'default' }: ProfileMenuProps) => {
   );
 
   const open = Boolean(anchorEl);
+  const studios = useTeams(open ? currentUser?.username : undefined);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
   };
@@ -190,6 +193,15 @@ const ProfileMenu = ({ type = 'default' }: ProfileMenuProps) => {
         </Stack>
         <Divider />
         <Box sx={{ py: 1 }}>
+          {(currentUser?.isSuperuser || Boolean(studios.data?.teams.length)) && (
+            <ProfileMenuItem
+              href={judgeMenuItem.path}
+              icon={judgeMenuItem.icon}
+              onClick={handleClose}
+            >
+              {t(judgeMenuItem.key)}
+            </ProfileMenuItem>
+          )}
           {(currentUser?.isSuperuser || currentUser?.isStaff) && (
             <ProfileMenuItem
               href={resources.Admin}

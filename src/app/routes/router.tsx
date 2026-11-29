@@ -122,6 +122,7 @@ const RevoCup2025Page = lazy(
 const RevoCup2026Page = lazy(
   () => import('modules/contests/ui/pages/RevoCup2026Page/RevoCup2026Page'),
 );
+const JudgePage = lazy(() => import('modules/judge/ui/pages/JudgePage/JudgePage'));
 const GamesPage = lazy(() => import('modules/games/ui/pages/GamesPage/GamesPage'));
 const KeppyWorldPage = lazy(
   () => import('modules/keppy-world/ui/pages/KeppyWorldPage/KeppyWorldPage'),
@@ -459,6 +460,11 @@ export const routes: RouteObject[] = [
             element: <ProblemsListPage />,
             handle: { titleKey: 'pageTitles.problems' },
           },
+          ...[resources.Judge, resources.JudgeItem].map((path) => ({
+            path,
+            element: withAuthGuard(withSuspense(<JudgePage />)),
+            handle: { titleKey: 'judge.studio' },
+          })),
           {
             path: resources.StudyPlans,
             element: <StudyPlansPage />,

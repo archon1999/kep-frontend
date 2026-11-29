@@ -13,6 +13,14 @@ export interface MenuItem {
   items?: MenuItem[];
 }
 
+export const judgeMenuItem = {
+  name: 'Judge Studio',
+  key: 'judge.studio',
+  path: resources.Judge,
+  pathName: 'judge',
+  icon: 'mdi:code-braces',
+} satisfies MenuItem;
+
 export const revoCup2026MenuItem = {
   name: 'Revo Cup 2026',
   key: 'menu.revoCup2026',

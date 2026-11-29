@@ -14,6 +14,7 @@ import games from './games.json';
 import giveaways from './giveaways.json';
 import hackathons from './hackathons.json';
 import homePage from './home-page.json';
+import judge from './judge.json';
 import kepCover from './kep-cover.json';
 import kepcoinPage from './kepcoin-page.json';
 import keppyWorld from './keppy-world.json';
@@ -39,6 +40,7 @@ export const enTranslation = {
   ...keppyWorld,
   ...gamesMinis,
   ...admin,
+  ...judge,
   ...common,
   ...seo,
   ...menu,

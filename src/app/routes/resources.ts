@@ -6,6 +6,8 @@ export const resources = {
   NotFound: '/404',
   Forbidden: '/403',
 
+  Judge: '/judge',
+  JudgeItem: '/judge/:id',
   Admin: '/admin',
   AdminCatalog: '/admin/catalog',
   AdminIntegrity: '/admin/contest-integrity',
