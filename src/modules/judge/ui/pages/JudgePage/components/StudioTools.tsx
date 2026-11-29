@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Box, Button, Chip, Paper, Stack, Typography } from '@mui/material';
 import { assist, preview, version } from '../../../../application';
 import type { Fields, Item, Lang, Library, Proposal, Snapshot } from '../../../../domain';
+import { isChoiceQuestion, suggestedDistractors } from '../../../../domain/utils/questionOptions';
 import { Field, Section, SelectField, useLabels } from './FormParts';
 
 export const displayText = (value: unknown): string =>
@@ -24,6 +25,7 @@ export function Preview({
   const l = useLabels();
   const [stage, setStage] = useState('before');
   const [answer, setAnswer] = useState('');
+  const questionType = Number(data.type ?? 1);
   const [ids, setIds] = useState<number[]>([]);
   const [result, setResult] = useState<boolean | null>(null);
   const text = (values?: Partial<Record<Lang, string>>) =>
@@ -51,17 +53,17 @@ export function Preview({
       )}
       {item.kind === 'question' && (
         <>
-          {data.type === 3 ? (
+          {questionType === 3 ? (
             <Field name="answer" value={answer} onChange={setAnswer} />
           ) : (
             data.options?.map((o, i) => (
               <label key={i}>
                 <input
-                  type={data.type === 1 ? 'radio' : 'checkbox'}
+                  type={questionType === 1 ? 'radio' : 'checkbox'}
                   checked={ids.includes(i + 1)}
                   onChange={(e) =>
                     setIds(
-                      data.type === 1
+                      questionType === 1
                         ? [i + 1]
                         : e.target.checked
                           ? [...ids, i + 1]
@@ -77,7 +79,7 @@ export function Preview({
             disabled={dirty}
             onClick={() =>
               run(async () =>
-                setResult((await preview(item, data.type === 3 ? answer : ids)).correct),
+                setResult((await preview(item, questionType === 3 ? answer : ids)).correct),
               )
             }
           >
@@ -148,7 +150,7 @@ export function Assistant({
   disabled: boolean;
 }) {
   const l = useLabels();
-  const [task, setTask] = useState('translate');
+  const [preferredTask, setTask] = useState('translate');
   const [field, setField] = useState<'body' | 'input' | 'output'>('body');
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const tasks = [
@@ -156,8 +158,13 @@ export function Assistant({
     'translate',
     'consistency',
     ...(item.kind === 'problem' ? ['edge_cases'] : []),
-    ...(item.kind === 'question' ? ['options'] : []),
+    ...(item.kind === 'question' && isChoiceQuestion(item.data?.type) ? ['options'] : []),
   ];
+  const task = tasks.includes(preferredTask) ? preferredTask : 'translate';
+  const additions =
+    proposal?.task === 'options'
+      ? suggestedDistractors(item.data?.options ?? [], proposal.language, proposal.suggestion)
+      : [];
   return (
     <Section title="GPT-6 Luna" collapsible>
       <SelectField
@@ -206,21 +213,10 @@ export function Assistant({
             <Typography sx={{ whiteSpace: 'pre-wrap' }}>{proposal.suggestion}</Typography>
             {['edit', 'translate', 'options'].includes(proposal.task) && (
               <Button
-                disabled={disabled}
+                disabled={disabled || (proposal.task === 'options' && !additions.length)}
                 onClick={() => {
                   if (proposal.task === 'options') {
-                    const old = item.data?.options ?? [];
-                    apply({
-                      options: [
-                        ...old,
-                        ...proposal.suggestion
-                          .split('\n')
-                          .map((s) => s.trim())
-                          .filter(Boolean)
-                          .slice(0, Math.max(0, 12 - old.length))
-                          .map((s) => ({ text: { [proposal.language]: s }, correct: false })),
-                      ],
-                    });
+                    apply({ options: [...(item.data?.options ?? []), ...additions] });
                   } else {
                     apply({
                       [proposal.field]: {
