@@ -137,6 +137,7 @@ export const useContestStandings = (
           params?.filter,
           params?.following,
           params?.official,
+          params?.search,
           params?.participant,
           params?.pinCurrentUser,
           canModerate,

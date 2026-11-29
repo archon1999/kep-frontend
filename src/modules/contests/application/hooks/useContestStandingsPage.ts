@@ -80,6 +80,7 @@ export const useContestStandingsPage = () => {
   } = usePaginatedRouteState({
     defaults: {
       selectedFilter: '',
+      contestantSearch: '',
       followingOnly: false,
       officialOnly: true,
     },
@@ -88,6 +89,7 @@ export const useContestStandingsPage = () => {
         ...stringParam(),
         param: 'filter',
       },
+      contestantSearch: { ...stringParam(), param: 'search' },
       followingOnly: {
         ...booleanFlagParam(),
         param: 'following',
@@ -100,14 +102,19 @@ export const useContestStandingsPage = () => {
     },
   });
   const selectedFilter = state.selectedFilter;
+  const search = state.contestantSearch.trim();
   const followingOnly = state.followingOnly;
   const officialOnly = state.officialOnly;
-  const activeFiltersCount = useMemo(
-    () => Number(Boolean(selectedFilter)) + Number(followingOnly) + Number(!officialOnly),
-    [followingOnly, officialOnly, selectedFilter],
-  );
+  const activeFiltersCount =
+    Number(Boolean(selectedFilter)) +
+    Number(followingOnly) +
+    Number(!officialOnly) +
+    Number(Boolean(search));
   const shouldAutoLocateParticipant =
-    Boolean(participantUsername) && !searchParams.has('page') && !searchParams.has('pageSize');
+    !search &&
+    Boolean(participantUsername) &&
+    !searchParams.has('page') &&
+    !searchParams.has('pageSize');
 
   const {
     data: standings,
@@ -121,8 +128,9 @@ export const useContestStandingsPage = () => {
       filter: selectedFilter || null,
       following: followingOnly,
       official: officialOnly,
-      participant: participantUsername,
-      pinCurrentUser: Boolean(currentUser?.username),
+      search: search || undefined,
+      participant: search ? undefined : participantUsername,
+      pinCurrentUser: Boolean(currentUser?.username) && !search,
     },
     refreshInterval,
     canModerate,
@@ -136,7 +144,7 @@ export const useContestStandingsPage = () => {
     [standings?.data, standings?.pinnedRows],
   );
   const participantTarget = useMemo(() => {
-    if (!normalizedParticipantUsername) {
+    if (search || !normalizedParticipantUsername) {
       return null;
     }
 
@@ -151,7 +159,7 @@ export const useContestStandingsPage = () => {
       rowId: getStandingsRowId(contestants[rowIndex]),
       rowIndex,
     };
-  }, [contestants, normalizedParticipantUsername]);
+  }, [contestants, normalizedParticipantUsername, search]);
 
   const rowCountRef = useRef(0);
   const total = useMemo(() => {
@@ -163,12 +171,12 @@ export const useContestStandingsPage = () => {
   }, [standings?.total]);
 
   useEffect(() => {
-    if (searchParams.has('page') || !standings?.page || standings.page === pageParams.page) {
+    if (!shouldAutoLocateParticipant || !standings?.page || standings.page === pageParams.page) {
       return;
     }
 
     setPage(standings.page);
-  }, [pageParams.page, searchParams, setPage, standings?.page]);
+  }, [pageParams.page, setPage, shouldAutoLocateParticipant, standings?.page]);
 
   return {
     contestId,
@@ -178,6 +186,7 @@ export const useContestStandingsPage = () => {
     contestProblems,
     contestFilters,
     selectedFilter,
+    contestantSearch: state.contestantSearch,
     followingOnly,
     officialOnly,
     activeFiltersCount,

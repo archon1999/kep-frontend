@@ -227,6 +227,7 @@
       "saveError": "Could not update the finalists list."
     },
     "standings": {
+      "searchContestants": "Search contestants",
       "entrantExcluded": "Contestant disqualified.",
       "entrantReinstated": "Contest disqualification lifted.",
       "moderationError": "Could not update the contest disqualification.",

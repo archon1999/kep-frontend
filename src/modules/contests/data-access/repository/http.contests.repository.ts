@@ -123,6 +123,7 @@ export class HttpContestsRepository implements ContestsRepository {
       filter: params?.filter !== null ? params?.filter?.toString() : undefined,
       following: params?.following ? 'true' : undefined,
       official: params?.official ? 'true' : undefined,
+      search: params?.search,
       participant: params?.participant,
       pin_current_user: params?.pinCurrentUser ? 'true' : undefined,
     } as any);

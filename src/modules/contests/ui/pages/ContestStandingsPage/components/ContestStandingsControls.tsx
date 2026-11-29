@@ -14,12 +14,15 @@ import { ContestStatus } from 'modules/contests/domain/entities/contest-status';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import FilterButton from 'shared/components/common/FilterButton';
 import FilterPopover from 'shared/components/common/FilterPopover';
+import SearchTextField from 'shared/components/common/SearchTextField';
+import useDebouncedInput from 'shared/hooks/useDebouncedInput';
 
 type Props = Pick<
   ContestStandingsPageModel,
   | 'contest'
   | 'contestFilters'
   | 'selectedFilter'
+  | 'contestantSearch'
   | 'followingOnly'
   | 'officialOnly'
   | 'activeFiltersCount'
@@ -30,6 +33,7 @@ const ContestStandingsControls = ({
   contest,
   contestFilters,
   selectedFilter,
+  contestantSearch,
   followingOnly,
   officialOnly,
   activeFiltersCount,
@@ -38,6 +42,9 @@ const ContestStandingsControls = ({
   onReplay,
 }: Props) => {
   const { t } = useTranslation();
+  const searchInput = useDebouncedInput(contestantSearch, (value) =>
+    onFiltersChange({ contestantSearch: value }),
+  );
   const [filtersAnchor, setFiltersAnchor] = useState<HTMLElement | null>(null);
   const filtersOpen = Boolean(filtersAnchor);
   const handleFiltersToggle = (event: MouseEvent<HTMLElement>) => {
@@ -45,6 +52,7 @@ const ContestStandingsControls = ({
   };
 
   const handleFiltersClose = () => {
+    searchInput.commit();
     setFiltersAnchor(null);
   };
 
@@ -78,13 +86,35 @@ const ContestStandingsControls = ({
         title={t('contests.filters.toggle')}
         anchorEl={filtersAnchor}
         onClose={handleFiltersClose}
-        onReset={onClearFilters}
-        hasActiveFilters={Boolean(selectedFilter) || followingOnly || !officialOnly}
+        onReset={() => {
+          searchInput.setValue('');
+          onClearFilters();
+        }}
+        hasActiveFilters={Boolean(activeFiltersCount || searchInput.value.trim())}
         resetLabel={t('contests.filter.reset')}
         doneLabel={t('contests.filters.done')}
         align="right"
       >
         <Stack direction="column" spacing={2.5}>
+          <SearchTextField
+            fullWidth
+            value={searchInput.value}
+            placeholder={t('contests.standings.searchContestants')}
+            onChange={(event) => searchInput.setValue(event.target.value)}
+            onClear={() => searchInput.setValue('')}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !searchInput.isComposing) {
+                event.preventDefault();
+                searchInput.commit();
+              }
+            }}
+            slotProps={{
+              htmlInput: {
+                onCompositionStart: () => searchInput.setIsComposing(true),
+                onCompositionEnd: () => searchInput.setIsComposing(false),
+              },
+            }}
+          />
           <Stack
             direction="row"
             alignItems="center"

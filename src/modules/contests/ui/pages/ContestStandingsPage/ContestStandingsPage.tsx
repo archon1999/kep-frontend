@@ -28,6 +28,7 @@ const ContestStandingsPage = () => {
     contestProblems,
     contestFilters,
     selectedFilter,
+    contestantSearch,
     followingOnly,
     officialOnly,
     activeFiltersCount,
@@ -77,6 +78,7 @@ const ContestStandingsPage = () => {
               contest={contest}
               contestFilters={contestFilters}
               selectedFilter={selectedFilter}
+              contestantSearch={contestantSearch}
               followingOnly={followingOnly}
               officialOnly={officialOnly}
               activeFiltersCount={activeFiltersCount}

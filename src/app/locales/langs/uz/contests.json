@@ -245,6 +245,7 @@
       "saveError": "Finalchilar ro‘yxatini yangilab bo‘lmadi."
     },
     "standings": {
+      "searchContestants": "Ishtirokchi qidirish",
       "entrantExcluded": "Ishtirokchi musobaqadan chetlashtirildi.",
       "entrantReinstated": "Musobaqa bo‘yicha cheklov bekor qilindi.",
       "moderationError": "Chetlashtirish holatini yangilab bo‘lmadi.",

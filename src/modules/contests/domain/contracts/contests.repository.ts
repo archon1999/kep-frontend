@@ -85,6 +85,7 @@ export interface ContestsRepository {
 }
 
 export interface ContestStandingsParams {
+  search?: string;
   page?: number;
   pageSize?: number;
   filter?: number | string | null;
