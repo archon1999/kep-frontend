@@ -261,6 +261,12 @@ const AttemptDetailDialog = ({
   );
   const detail = loadedDetail?.id === detailId ? loadedDetail : null;
   const baseAttempt = detail ?? attempt;
+  const buildDiagnostic =
+    detail &&
+    (detail.testCaseNumber ?? 0) === 0 &&
+    (detail.verdict === Verdicts.CompilationError || detail.verdict === Verdicts.SyntaxError)
+      ? detail.errorMessage?.trim()
+      : undefined;
   const canViewAttempt = Boolean(baseAttempt?.canView);
   const canViewTest = Boolean(baseAttempt?.canTestView);
   const isOwner =
@@ -454,7 +460,7 @@ const AttemptDetailDialog = ({
                 ) : null}
               </Alert>
             ) : null}
-            {detail?.errorMessage?.trim() ? (
+            {buildDiagnostic ? (
               <Alert
                 severity="error"
                 icon={<IconifyIcon icon="mdi:alert-octagon-outline" width={20} height={20} />}
@@ -476,7 +482,7 @@ const AttemptDetailDialog = ({
                     overflow: 'auto',
                   }}
                 >
-                  {detail.errorMessage?.trim()}
+                  {buildDiagnostic}
                 </Box>
               </Alert>
             ) : null}
