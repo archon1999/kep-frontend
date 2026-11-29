@@ -3,11 +3,13 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from 'app/providers/AuthProvider';
 import { useDocumentTitle } from 'app/providers/DocumentTitleProvider';
 import {
+  isTransientContestError,
   useContest,
   useContestFilters,
   useContestProblems,
   useContestStandings,
 } from 'modules/contests/application/queries';
+import type { ContestDetail } from 'modules/contests/domain/entities/contest-detail.entity';
 import { ContestStatus } from 'modules/contests/domain/entities/contest-status';
 import usePaginatedRouteState from 'shared/hooks/usePaginatedRouteState';
 import { mergePinnedRows } from 'shared/lib/pinnedRows';
@@ -30,6 +32,16 @@ const decodeRouteParam = (value?: string) => {
   }
 };
 
+const metadataInterval = (contest?: ContestDetail) => {
+  if (!contest) return 30_000;
+  const nextChange =
+    contest.statusCode === ContestStatus.NotStarted ? contest.startTime : contest.finishTime;
+  if (!nextChange || contest.statusCode === ContestStatus.Finished) return 120_000;
+  const remaining = Date.parse(nextChange) - Date.now();
+  if (!Number.isFinite(remaining)) return 30_000;
+  return Math.min(120_000, Math.max(5_000, remaining + 1_000));
+};
+
 export const useContestStandingsPage = () => {
   const { id, username: participantParam } = useParams<{ id: string; username?: string }>();
   const contestId = id ? Number(id) : undefined;
@@ -40,14 +52,13 @@ export const useContestStandingsPage = () => {
   const participantUsername = useMemo(() => decodeRouteParam(participantParam), [participantParam]);
   const normalizedParticipantUsername = normalizeUsername(participantUsername);
 
-  const refreshInterval = 30000;
-
   const {
     data: contest,
     isLoading: isContestLoading,
     error: contestError,
+    mutate: refreshContest,
   } = useContest(contestId, {
-    refreshInterval,
+    refreshInterval: metadataInterval,
   });
   const canLoadContestProblems = Boolean(
     contest && contest.statusCode !== ContestStatus.NotStarted,
@@ -55,7 +66,7 @@ export const useContestStandingsPage = () => {
   const { data: contestProblems = [] } = useContestProblems(
     contestId,
     {
-      refreshInterval,
+      refreshInterval: 120_000,
     },
     canLoadContestProblems,
   );
@@ -120,6 +131,7 @@ export const useContestStandingsPage = () => {
     data: standings,
     isLoading,
     error: sectionError,
+    mutate: refreshStandings,
   } = useContestStandings(
     contestId,
     {
@@ -132,7 +144,7 @@ export const useContestStandingsPage = () => {
       participant: search ? undefined : participantUsername,
       pinCurrentUser: Boolean(currentUser?.username) && !search,
     },
-    refreshInterval,
+    contest?.statusCode === ContestStatus.Already ? 30_000 : 120_000,
     canModerate,
   );
 
@@ -178,11 +190,16 @@ export const useContestStandingsPage = () => {
     setPage(standings.page);
   }, [pageParams.page, setPage, shouldAutoLocateParticipant, standings?.page]);
 
+  const keepContest = Boolean(contest && isTransientContestError(contestError));
+  const keepStandings = Boolean(standings && isTransientContestError(sectionError));
+
   return {
     contestId,
     contest,
     isContestLoading,
-    error: contestError || sectionError,
+    error: (!keepContest && contestError) || (!keepStandings && sectionError),
+    showingPreviousResults: keepContest || keepStandings,
+    refresh: () => Promise.allSettled([refreshContest(), refreshStandings()]),
     contestProblems,
     contestFilters,
     selectedFilter,

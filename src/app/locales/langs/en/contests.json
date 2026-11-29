@@ -371,6 +371,7 @@
       "announcement": "Announcement",
       "navigation": "Contest navigation",
       "loadError": "Could not load this contest. Please try again.",
+      "standingsRefreshFailed": "Could not refresh the standings. Showing the last successful update.",
       "dataError": "Could not load this section. Please try again.",
       "problemSet": "Problem set",
       "solve": "Solve problem",

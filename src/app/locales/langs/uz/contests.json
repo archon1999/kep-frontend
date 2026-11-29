@@ -371,6 +371,7 @@
       "announcement": "E’lon",
       "navigation": "Musobaqa bo‘limlari",
       "loadError": "Musobaqani yuklab bo‘lmadi. Qayta urinib ko‘ring.",
+      "standingsRefreshFailed": "Jadvalni yangilab bo‘lmadi. Oxirgi yuklangan natijalar ko‘rsatilmoqda.",
       "dataError": "Bo‘limni yuklab bo‘lmadi. Qayta urinib ko‘ring.",
       "problemSet": "Masalalar to‘plami",
       "solve": "Masalani yechish",

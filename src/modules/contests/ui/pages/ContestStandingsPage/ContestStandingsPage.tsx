@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Alert, Button } from '@mui/material';
 import { useContestStandingsPage } from 'modules/contests/application/hooks/useContestStandingsPage';
 import { ContestStatus } from 'modules/contests/domain/entities/contest-status';
 import { ContestantEntity } from 'modules/contests/domain/entities/contestant.entity';
@@ -25,6 +26,8 @@ const ContestStandingsPage = () => {
     contest,
     isContestLoading,
     error,
+    showingPreviousResults,
+    refresh,
     contestProblems,
     contestFilters,
     selectedFilter,
@@ -90,6 +93,14 @@ const ContestStandingsPage = () => {
         />
       }
     >
+      {showingPreviousResults && (
+        <Alert
+          severity="warning"
+          action={<Button onClick={() => void refresh()}>{t('common.retry')}</Button>}
+        >
+          {t('contests.detail.standingsRefreshFailed')}
+        </Alert>
+      )}
       {contest ? <ContestStandingsCountdown contest={contest} /> : null}
 
       {replayOpen && contest?.statusCode === ContestStatus.Finished && contestId && (

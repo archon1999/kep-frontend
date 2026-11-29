@@ -86,17 +86,24 @@ export const useContestTopContestants = (contestId?: number | string, enabled = 
     contestsRepository.top3Contestants(contestId!),
   );
 
+export const isTransientContestError = (error: unknown) => {
+  if (!error) return false;
+  const status = getErrorStatus(error);
+  return status === undefined || status === 408 || status === 429 || status >= 500;
+};
+
+const contestReadRetry = {
+  shouldRetryOnError: isTransientContestError,
+  errorRetryCount: 2,
+  errorRetryInterval: 1_500,
+};
+
 export const useContest = (contestId?: number | string, options?: SWRConfiguration) =>
   useSWR<ContestDetail>(
     contestId ? ['contest', contestId] : null,
     () => contestsRepository.getById(contestId!),
     {
-      shouldRetryOnError: (error: unknown) => {
-        const status = getErrorStatus(error);
-        return status === undefined || status === 408 || status === 429 || status >= 500;
-      },
-      errorRetryCount: 2,
-      errorRetryInterval: 1_500,
+      ...contestReadRetry,
       ...options,
     },
   );
@@ -153,7 +160,7 @@ export const useContestStandings = (
         ]
       : null,
     () => contestsRepository.standings(contestId!, params),
-    refreshInterval ? { refreshInterval } : undefined,
+    { ...contestReadRetry, refreshInterval },
   );
 
 export const useContestFinalists = (contestId?: number | string) =>
