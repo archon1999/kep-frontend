@@ -216,6 +216,8 @@
       "stats": "Stats"
     },
     "finalists": {
+      "place": "Place (overall)",
+      "result": "Result",
       "empty": "No finalists have been selected yet.",
       "qualified": "Qualified for the final",
       "add": "Add to finalists",

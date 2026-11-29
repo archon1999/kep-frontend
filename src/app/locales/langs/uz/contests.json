@@ -234,6 +234,8 @@
       "stats": "Statistika"
     },
     "finalists": {
+      "place": "O‘rin (umumiy)",
+      "result": "Natija",
       "empty": "Hali finalchilar tanlanmagan.",
       "qualified": "Finalga o‘tgan",
       "add": "Finalga qo‘shish",

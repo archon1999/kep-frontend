@@ -10,11 +10,15 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
+import { getRankColor } from 'app/theme/colors/medals';
 import { useContestFinalistsPage } from 'modules/contests/application/hooks/useContestFinalistsPage';
 import ContestPageHeader from 'modules/contests/ui/shared/components/ContestPageHeader';
 import ContestPageLayout from 'modules/contests/ui/shared/components/ContestPageLayout';
 import ContestantView from 'modules/contests/ui/shared/components/ContestantView';
-import { formatContestPoints } from 'modules/contests/ui/shared/utils/contestType';
+import {
+  contestHasPenalties,
+  formatContestPoints,
+} from 'modules/contests/ui/shared/utils/contestType';
 import { Page404 } from 'modules/errors/ui/pages';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 
@@ -23,6 +27,7 @@ const ContestFinalistsPage = () => {
   const { contestId, contest, finalists, contestLoading, loading, error, notFound } =
     useContestFinalistsPage();
   const title = t('contests.tabs.finalists');
+  const showPenalties = contestHasPenalties(contest?.type, contest?.typeInfo);
 
   if (notFound) return <Page404 />;
 
@@ -71,43 +76,96 @@ const ContestFinalistsPage = () => {
             </Typography>
           )}
         </Stack>
-        {loading ? (
-          <Stack spacing={1.5} sx={{ px: 'var(--kep-content-inset)', py: 2 }}>
-            {Array.from({ length: 4 }, (_, index) => (
-              <Stack key={index} direction="row" justifyContent="space-between" alignItems="center">
-                <Skeleton width="40%" height={30} />
-                <Skeleton width={38} height={30} />
-              </Stack>
-            ))}
-          </Stack>
-        ) : finalists?.length ? (
-          <Table size="small" aria-label={title}>
+        {loading || finalists?.length ? (
+          <Table
+            size="small"
+            aria-label={title}
+            aria-busy={loading}
+            sx={{
+              tableLayout: 'fixed',
+              '& tr > :first-child': { pl: 'var(--kep-content-inset)', pr: { xs: 0.5, sm: 2 } },
+              '& tr > :last-child': { pr: 'var(--kep-content-inset)', pl: { xs: 0.5, sm: 2 } },
+            }}
+          >
             <TableHead>
               <TableRow>
-                <TableCell sx={{ pl: 'var(--kep-content-inset)' }}>
+                <TableCell sx={{ width: { xs: 86, sm: 134 } }}>
+                  {t('contests.finalists.place')}
+                </TableCell>
+                <TableCell sx={{ px: { xs: 1, sm: 2 } }}>
                   {t('contests.standings.contestant')}
                 </TableCell>
-                <TableCell align="right" sx={{ pr: 'var(--kep-content-inset)' }}>
-                  {t('contests.standings.points')}
+                <TableCell align="right" sx={{ width: { xs: 96, sm: 128 } }}>
+                  {t('contests.finalists.result')}
                 </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {finalists.map((finalist) => (
-                <TableRow key={finalist.id} hover>
-                  <TableCell sx={{ pl: 'var(--kep-content-inset)', py: 1 }}>
-                    <ContestantView contestant={finalist} imgSize={26} showCountry />
-                  </TableCell>
-                  <TableCell
-                    align="right"
-                    sx={{ pr: 'var(--kep-content-inset)', whiteSpace: 'nowrap' }}
-                  >
-                    <Typography fontWeight={700} color="primary.main">
-                      {formatContestPoints(finalist.points)}
-                    </Typography>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {loading
+                ? Array.from({ length: 4 }, (_, index) => (
+                    <TableRow key={index}>
+                      <TableCell sx={{ py: 1 }}>
+                        <Skeleton width={42} height={26} sx={{ maxWidth: '100%' }} />
+                      </TableCell>
+                      <TableCell sx={{ px: { xs: 1, sm: 2 } }}>
+                        <Skeleton width="65%" height={32} />
+                      </TableCell>
+                      <TableCell align="right">
+                        <Skeleton width={42} height={26} sx={{ maxWidth: '100%', ml: 'auto' }} />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                : finalists?.map((finalist, index) => {
+                    const place = index + 1;
+                    return (
+                      <TableRow key={finalist.id} hover>
+                        <TableCell
+                          sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
+                        >
+                          <Typography
+                            component="span"
+                            variant="body2"
+                            fontWeight={800}
+                            color={getRankColor(place, 'text.primary')}
+                          >
+                            {place}
+                          </Typography>{' '}
+                          <Typography component="span" variant="caption" color="text.secondary">
+                            ({finalist.rank || '—'})
+                          </Typography>
+                        </TableCell>
+                        <TableCell sx={{ px: { xs: 1, sm: 2 }, py: 1, overflow: 'hidden' }}>
+                          <ContestantView contestant={finalist} imgSize={26} showCountry />
+                        </TableCell>
+                        <TableCell
+                          align="right"
+                          sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
+                        >
+                          <Typography
+                            component="span"
+                            variant="body2"
+                            fontWeight={800}
+                            color="primary.main"
+                          >
+                            {formatContestPoints(finalist.points)}
+                          </Typography>
+                          {showPenalties && (
+                            <>
+                              {' '}
+                              <Typography
+                                component="span"
+                                variant="caption"
+                                color="error.main"
+                                title={t('contests.standings.penalties')}
+                              >
+                                ({finalist.penalties ?? 0})
+                              </Typography>
+                            </>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
             </TableBody>
           </Table>
         ) : (
