@@ -6,6 +6,7 @@ import {
 } from 'shared/api/orval/generated/endpoints/index.schemas';
 import {
   AttemptsListParams,
+  ContestantAttemptsParams,
   PageResult,
   ProblemSolversParams,
   ProblemsListParams,
@@ -335,6 +336,19 @@ export class HttpProblemsRepository implements ProblemsRepository {
 
   async listAttempts(params: AttemptsListParams): Promise<PageResult<AttemptListItem>> {
     const response = await problemsApiClient.listAttempts(mapAttemptsFilter(params));
+    return mapAttemptsPage(response);
+  }
+
+  async listContestantAttempts({
+    contestId,
+    contestantId,
+    page,
+    pageSize,
+  }: ContestantAttemptsParams): Promise<PageResult<AttemptListItem>> {
+    const response = await problemsApiClient.listContestantAttempts(contestId, contestantId, {
+      page,
+      pageSize,
+    });
     return mapAttemptsPage(response);
   }
 

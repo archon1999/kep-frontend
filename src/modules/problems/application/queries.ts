@@ -3,6 +3,7 @@ import { problemsRepository } from '../data-access';
 import type { ProblemsRepository } from '../domain/contracts/problems.repository';
 import {
   AttemptsListParams,
+  ContestantAttemptsParams,
   ProblemSolversParams,
   ProblemsListParams,
   ProblemsRatingHistoryParams,
@@ -81,6 +82,13 @@ export const useAttemptsList = (params: AttemptsListParams) =>
     keepPreviousData: true,
     revalidateOnFocus: false,
   });
+
+export const useContestantAttempts = (params: ContestantAttemptsParams, viewer: string) =>
+  useSWR(
+    ['contestant-attempts', viewer, params],
+    () => problemsRepository.listContestantAttempts(params),
+    { keepPreviousData: true, revalidateOnFocus: false },
+  );
 
 export const useAttemptVerdicts = () =>
   useSWR(['attempts-verdicts'], () => problemsRepository.listVerdicts());

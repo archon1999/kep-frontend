@@ -239,6 +239,7 @@
       "allFilters": "All filters",
       "problemTotals": "{{solved}} solved / {{attempts}} attempts",
       "contestantResults": "Contestant results",
+      "resultsTab": "Results",
       "progressChart": "Solved problems over time",
       "problem": "Problem",
       "solved": "solved",

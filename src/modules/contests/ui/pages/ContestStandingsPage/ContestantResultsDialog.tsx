@@ -1,5 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import TabContext from '@mui/lab/TabContext';
+import TabList from '@mui/lab/TabList';
+import TabPanel from '@mui/lab/TabPanel';
 import {
   Alert,
   Avatar,
@@ -11,10 +14,12 @@ import {
   Divider,
   Skeleton,
   Stack,
+  Tab,
   Typography,
   useMediaQuery,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
+import { useAuth } from 'app/providers/AuthProvider';
 import { getRankColor } from 'app/theme/colors/medals';
 import { LineChart } from 'echarts/charts';
 import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
@@ -31,6 +36,10 @@ import { getColor } from 'shared/lib/echart-utils';
 import ContestantAutocomplete from './ContestantAutocomplete';
 
 echarts.use([GridComponent, LegendComponent, TooltipComponent, LineChart, CanvasRenderer]);
+
+const ContestantAttemptsPanel = lazy(() => import('./components/ContestantAttemptsPanel'));
+
+type ResultsTab = 'results' | 'attempts';
 
 interface ContestantResultsDialogProps {
   open: boolean;
@@ -174,6 +183,9 @@ const ContestantResultsDialog = ({
 }: ContestantResultsDialogProps) => {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { currentUser } = useAuth();
+  const [activeTab, setActiveTab] = useState<ResultsTab>('results');
+  const canViewAttempts = currentUser?.isSuperuser && contestId && contestantId;
   const mobile = useMediaQuery(theme.breakpoints.down('sm'));
   const [comparisonContestant, setComparisonContestant] = useState<ContestantEntity | null>(null);
   const {
@@ -193,7 +205,8 @@ const ContestantResultsDialog = ({
 
   useEffect(() => {
     setComparisonContestant(null);
-  }, [contestantId, open]);
+    setActiveTab('results');
+  }, [contestId, contestantId, open]);
 
   const contestant = timeline?.contestant ?? fallbackContestant ?? null;
   const points = timeline?.points ?? [];
@@ -347,12 +360,52 @@ const ContestantResultsDialog = ({
     ],
   );
 
+  const results = (
+    <Stack spacing={3}>
+      {error || comparisonError ? (
+        <Alert severity="error">{t('contests.detail.dataError')}</Alert>
+      ) : null}
+      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems="stretch">
+        <Box flex={1} minWidth={0}>
+          <ContestantSummaryRow
+            contestant={contestant}
+            loading={isLoading}
+            showPenalties={showPenalties}
+          />
+        </Box>
+
+        <Stack spacing={1} flex={1} minWidth={0}>
+          <ContestantAutocomplete
+            contestId={contestId}
+            value={comparisonContestant}
+            onChange={setComparisonContestant}
+            excludeContestantId={contestantId}
+            disabled={isLoading}
+          />
+        </Stack>
+      </Stack>
+
+      <Divider />
+
+      <Box>
+        <Typography variant="label" component="h3" sx={{ mb: 2 }}>
+          {t('contests.standings.progressChart')}
+        </Typography>
+        {isLoading || isComparisonLoading ? (
+          <Skeleton variant="rectangular" height={320} />
+        ) : (
+          <ReactEchart echarts={echarts} option={chartOption} style={{ height: 320 }} />
+        )}
+      </Box>
+    </Stack>
+  );
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
       fullWidth
-      maxWidth="md"
+      maxWidth={canViewAttempts ? 'lg' : 'md'}
       fullScreen={mobile}
       aria-labelledby="contestant-results-title"
     >
@@ -361,45 +414,40 @@ const ContestantResultsDialog = ({
         title={t('contests.standings.contestantResults')}
         onClose={onClose}
       />
-      <DialogContent dividers>
-        <Stack spacing={3}>
-          {error || comparisonError ? (
-            <Alert severity="error">{t('contests.detail.dataError')}</Alert>
-          ) : null}
-          <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems="stretch">
-            <Box flex={1} minWidth={0}>
-              <ContestantSummaryRow
-                contestant={contestant}
-                loading={isLoading}
-                showPenalties={showPenalties}
-              />
-            </Box>
-
-            <Stack spacing={1} flex={1} minWidth={0}>
-              <ContestantAutocomplete
-                contestId={contestId}
-                value={comparisonContestant}
-                onChange={setComparisonContestant}
-                excludeContestantId={contestantId}
-                disabled={isLoading}
-              />
-            </Stack>
-          </Stack>
-
-          <Divider />
-
-          <Box>
-            <Typography variant="label" component="h3" sx={{ mb: 2 }}>
-              {t('contests.standings.progressChart')}
-            </Typography>
-            {isLoading || isComparisonLoading ? (
-              <Skeleton variant="rectangular" height={320} />
-            ) : (
-              <ReactEchart echarts={echarts} option={chartOption} style={{ height: 320 }} />
-            )}
-          </Box>
-        </Stack>
-      </DialogContent>
+      {canViewAttempts ? (
+        <TabContext value={activeTab}>
+          <TabList
+            aria-labelledby="contestant-results-title"
+            onChange={(_, tab: ResultsTab) => setActiveTab(tab)}
+            sx={{ px: { xs: 2, sm: 3 } }}
+          >
+            <Tab value="results" label={t('contests.standings.resultsTab')} />
+            <Tab value="attempts" label={t('contests.standings.attempts')} />
+          </TabList>
+          <DialogContent dividers>
+            <TabPanel value="results" sx={{ p: 0 }}>
+              {results}
+            </TabPanel>
+            <TabPanel value="attempts" sx={{ p: 0 }}>
+              <Stack spacing={2}>
+                <ContestantSummaryRow contestant={contestant} showPenalties={showPenalties} />
+                {open ? (
+                  <Suspense fallback={<Skeleton variant="rectangular" height={260} />}>
+                    <ContestantAttemptsPanel
+                      key={`${contestId}:${contestantId}:${currentUser.username}`}
+                      contestId={contestId}
+                      contestantId={contestantId}
+                      viewer={currentUser.username}
+                    />
+                  </Suspense>
+                ) : null}
+              </Stack>
+            </TabPanel>
+          </DialogContent>
+        </TabContext>
+      ) : (
+        <DialogContent dividers>{results}</DialogContent>
+      )}
     </Dialog>
   );
 };

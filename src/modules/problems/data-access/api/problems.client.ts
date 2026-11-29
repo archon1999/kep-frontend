@@ -1,6 +1,7 @@
 import { apiClient } from 'shared/api';
 import { axiosMutator } from 'shared/api/http/axiosMutator.ts';
 import {
+  ApiAttemptsList200,
   ApiAttemptsListParams,
   ApiProblemsLastContestParams,
   ApiProblemsListParams,
@@ -74,6 +75,16 @@ export const problemsApiClient = {
   purchaseAttemptTest: (attemptId: number | string) =>
     apiClient.apiAttemptsPurchaseTest(String(attemptId), {} as AttemptListBody),
   listAttempts: (params: ApiAttemptsListParams) => apiClient.apiAttemptsList(params),
+  listContestantAttempts: (
+    contestId: number | string,
+    contestantId: number | string,
+    { page, pageSize }: { page: number; pageSize: number },
+  ) =>
+    axiosMutator<ApiAttemptsList200>({
+      url: `/api/contests/${contestId}/new-contestants/${contestantId}/attempts`,
+      method: 'GET',
+      params: { page, page_size: pageSize },
+    }),
   listVerdicts: () => apiClient.apiAttemptsVerdicts(),
   rerunAttempt: (attemptId: number) =>
     apiClient.apiAttemptsRerun(attemptId.toString(), {} as AttemptListBody),

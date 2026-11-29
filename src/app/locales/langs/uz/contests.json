@@ -257,6 +257,7 @@
       "allFilters": "Barcha filtrlar",
       "problemTotals": "{{solved}} yechildi / {{attempts}} urinish",
       "contestantResults": "Ishtirokchi natijalari",
+      "resultsTab": "Natijalar",
       "progressChart": "Vaqt bo'yicha yechilgan masalalar",
       "problem": "Masala",
       "solved": "yechildi",

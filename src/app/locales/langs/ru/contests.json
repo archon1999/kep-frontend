@@ -263,6 +263,7 @@
       "officialOnly": "Only official",
       "problemTotals": "{{solved}} решено / {{attempts}} попыток",
       "contestantResults": "Результаты участника",
+      "resultsTab": "Результаты",
       "progressChart": "Решенные задачи по времени",
       "problem": "Задача",
       "solved": "решено",

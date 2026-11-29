@@ -81,6 +81,13 @@ export type AttemptsListParams = {
   pageSize?: number;
 };
 
+export type ContestantAttemptsParams = {
+  contestId: number | string;
+  contestantId: number | string;
+  page: number;
+  pageSize: number;
+};
+
 export type ProblemsStatisticsParams = {
   year?: number;
   days?: number;
@@ -158,6 +165,7 @@ export interface ProblemsRepository {
     params: ProblemsRatingHistoryParams,
   ): Promise<PageResult<ProblemsRatingHistoryEntry>>;
   listAttempts(params: AttemptsListParams): Promise<PageResult<AttemptListItem>>;
+  listContestantAttempts(params: ContestantAttemptsParams): Promise<PageResult<AttemptListItem>>;
   getAttempt(attemptId: number): Promise<AttemptDetail>;
   purchaseAttempt(attemptId: number): Promise<void>;
   purchaseAttemptTest(attemptId: number): Promise<void>;
