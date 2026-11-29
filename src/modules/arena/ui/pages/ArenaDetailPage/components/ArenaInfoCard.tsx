@@ -54,7 +54,7 @@ const InfoRow = ({
   >
     <Stack component="dt" direction="row" gap={1} alignItems="center" sx={{ minWidth: 0 }}>
       <IconifyIcon icon={icon} color="primary.main" fontSize={16} />
-      <Typography component="span" variant="label" color="text.secondary">
+      <Typography component="span" variant="label" color="var(--kep-event-label)">
         {label}
       </Typography>
     </Stack>

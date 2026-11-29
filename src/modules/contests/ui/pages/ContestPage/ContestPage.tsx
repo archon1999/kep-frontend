@@ -173,7 +173,7 @@ const ContestPage = () => {
                           <Stack spacing={0.25} minWidth={0}>
                             <Typography
                               variant="label"
-                              color="text.secondary"
+                              color="var(--kep-event-label)"
                               sx={{ minHeight: '3em' }}
                             >
                               {item.label}

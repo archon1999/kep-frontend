@@ -37,6 +37,7 @@ export const themeCssVariables = (theme: Theme) => ({
   '--kep-panel': theme.vars.palette.background.paper,
   '--kep-text': theme.vars.palette.text.primary,
   '--kep-muted': theme.vars.palette.text.secondary,
+  '--kep-event-label': theme.vars.palette.common.white,
   '--kep-gold': designTokens.medal.dark.gold,
   '--kep-silver': designTokens.medal.dark.silver,
   '--kep-bronze': designTokens.medal.dark.bronze,

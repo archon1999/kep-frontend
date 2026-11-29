@@ -430,7 +430,7 @@ export const cardStyles: CSSObject[] = [
       width: 'fit-content',
       background: 'var(--kep-bg)',
       paddingRight: '10px',
-      color: 'var(--kep-muted)',
+      color: 'var(--kep-event-label)',
       marginBottom: '8px',
     },
   },
@@ -501,7 +501,7 @@ export const cardStyles: CSSObject[] = [
       gap: '0',
       margin: '0',
       fontSize: '11px',
-      color: 'var(--kep-muted)',
+      color: 'var(--kep-event-label)',
     },
   },
   {

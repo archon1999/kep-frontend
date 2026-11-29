@@ -45,7 +45,12 @@ const HackathonSummaryCard = ({ hackathon }: { hackathon: Hackathon }) => {
           { label: 'hackathons.endsAt', value: hackathon.finishTime },
         ].map((item) => (
           <Box key={item.label}>
-            <Typography component="dt" variant="label" color="text.secondary" sx={{ mb: 1 }}>
+            <Typography
+              component="dt"
+              variant="label"
+              color="var(--kep-event-label)"
+              sx={{ mb: 1 }}
+            >
               {t(item.label)}
             </Typography>
             <Box component="dd" sx={{ m: 0 }}>
@@ -98,7 +103,7 @@ const HackathonSummaryCard = ({ hackathon }: { hackathon: Hackathon }) => {
           >
             <Typography
               variant="label"
-              color="text.secondary"
+              color="var(--kep-event-label)"
               sx={{ fontSize: { xs: 10, sm: 12 }, overflowWrap: 'anywhere' }}
             >
               {t(item.label)}

@@ -193,7 +193,7 @@ const EventListCard = ({
           <Typography
             component="dt"
             variant="label"
-            color="text.secondary"
+            color="var(--kep-event-label)"
             sx={{ display: 'flex', gap: 0.75, alignItems: 'center', mb: 1 }}
           >
             {loading ? (
@@ -223,7 +223,7 @@ const EventListCard = ({
             <Typography
               component="dt"
               variant="label"
-              color="text.secondary"
+              color="var(--kep-event-label)"
               sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
             >
               {loading ? (

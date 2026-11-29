@@ -71,7 +71,7 @@ const ContestAnnouncement = ({ contest }: { contest: ContestDetail }) => {
             <Typography
               component="dt"
               variant="label"
-              color="text.secondary"
+              color="var(--kep-event-label)"
               sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}
             >
               <IconifyIcon icon={field.icon} sx={{ fontSize: 16, color: 'primary.main' }} />

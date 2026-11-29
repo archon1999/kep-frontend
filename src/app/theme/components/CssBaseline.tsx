@@ -39,6 +39,7 @@ const CssBaseline: Components<Omit<Theme, 'components'>>['MuiCssBaseline'] = {
         ...themeCssVariables(theme),
         fontSize: theme.typography.fontSize,
         '&[data-kep-color-scheme="light"]': {
+          '--kep-event-label': theme.vars.palette.text.secondary,
           '--kep-gold': designTokens.medal.light.gold,
           '--kep-silver': designTokens.medal.light.silver,
           '--kep-bronze': designTokens.medal.light.bronze,
