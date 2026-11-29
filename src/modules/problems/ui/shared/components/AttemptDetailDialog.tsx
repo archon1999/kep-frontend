@@ -470,10 +470,14 @@ const AttemptDetailDialog = ({
                 </Typography>
                 <Box
                   component="pre"
+                  tabIndex={0}
                   sx={{
                     whiteSpace: 'pre-wrap',
+                    overflowWrap: 'anywhere',
                     fontFamily: 'monospace',
                     fontSize: 13,
+                    maxHeight: '12rem',
+                    m: 0,
                     p: 1.5,
                     borderRadius: 0,
                     bgcolor: 'background.paper',
