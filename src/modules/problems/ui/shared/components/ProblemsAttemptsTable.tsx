@@ -270,7 +270,7 @@ const ProblemsAttemptsTable = ({
       {
         field: 'created',
         headerName: t('problems.attempts.columns.submitted'),
-        minWidth: 150,
+        minWidth: 160,
         flex: 0.8,
         sortable: false,
         renderCell: ({ row }) => (

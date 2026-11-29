@@ -2,25 +2,27 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createCalendarDateFormatter } from './calendarDateFormat.ts';
 
-test('Uzbek timestamps use Latin month names for all twelve months', () => {
+test('Uzbek timestamps use abbreviated months in lists and full months in long dates', () => {
   const months = [
-    'yanvar',
-    'fevral',
-    'mart',
-    'aprel',
-    'may',
-    'iyun',
-    'iyul',
-    'avgust',
-    'sentabr',
-    'oktabr',
-    'noyabr',
-    'dekabr',
+    ['yan', 'yanvar'],
+    ['fev', 'fevral'],
+    ['mar', 'mart'],
+    ['apr', 'aprel'],
+    ['may', 'may'],
+    ['iyun', 'iyun'],
+    ['iyul', 'iyul'],
+    ['avg', 'avgust'],
+    ['sen', 'sentabr'],
+    ['okt', 'oktabr'],
+    ['noy', 'noyabr'],
+    ['dek', 'dekabr'],
   ];
-  const formatter = createCalendarDateFormatter('uz-UZ', 'dateTime');
-  months.forEach((month, index) => {
-    const date = new Date(2026, index, 28, 22, 58);
-    assert.equal(formatter.format(date), `2026-yil 28-${month}, 22:58`);
+  const compact = createCalendarDateFormatter('uz-UZ', 'dateTime');
+  const long = createCalendarDateFormatter('uz-UZ', 'longDateTime');
+  months.forEach(([shortMonth, fullMonth], index) => {
+    const date = new Date(2026, index, 28, 0, 18);
+    assert.equal(compact.format(date), `28-${shortMonth} 2026, 00:18`);
+    assert.equal(long.format(date), `2026-yil 28-${fullMonth}, 00:18`);
   });
 });
 

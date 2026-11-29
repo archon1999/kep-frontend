@@ -7,11 +7,10 @@ dayjs.extend(utc);
 dayjs.extend(timezone);
 
 const uzDate = 'YYYY[-yil] D-MMMM';
-const uzDateTime = `${uzDate}, HH:mm`;
 
 const formats = {
-  dateTime: [{ dateStyle: 'medium', timeStyle: 'short' }, uzDateTime],
-  longDateTime: [{ dateStyle: 'long', timeStyle: 'short' }, uzDateTime],
+  dateTime: [{ dateStyle: 'medium', timeStyle: 'short' }, 'D-MMM YYYY, HH:mm'],
+  longDateTime: [{ dateStyle: 'long', timeStyle: 'short' }, `${uzDate}, HH:mm`],
   date: [{ day: 'numeric', month: 'long', year: 'numeric' }, uzDate],
   weekdayDate: [{ weekday: 'long', day: 'numeric', month: 'long' }, 'dddd, D-MMMM'],
   shortMonth: [{ month: 'short' }, 'MMM'],
