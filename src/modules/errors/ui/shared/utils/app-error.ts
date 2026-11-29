@@ -2,7 +2,7 @@ export type AppErrorKind = 'stale-client' | 'unexpected';
 
 const STALE_CLIENT_PATTERNS = [
   /ChunkLoadError/i,
-  /Loading chunk [\w-]+ failed/i,
+  /Loading (?:CSS )?chunk [\w-]+ failed/i,
   /Failed to fetch dynamically imported module/i,
   /Importing a module script failed/i,
   /error loading dynamically imported module/i,
@@ -15,7 +15,7 @@ const getErrorMessage = (error: unknown): string => {
   }
 
   if (error instanceof Error) {
-    return error.message;
+    return `${error.name}: ${error.message}`;
   }
 
   if (error && typeof error === 'object') {
@@ -42,4 +42,27 @@ export const resolveAppErrorKind = (error: unknown): AppErrorKind => {
   }
 
   return 'unexpected';
+};
+
+const LAST_RELOAD_KEY = 'kep.stale-client-reload-at';
+const RELOAD_COOLDOWN_MS = 60_000;
+let reloadPending = false;
+
+export const reloadStaleClient = (): boolean => {
+  if (reloadPending) return true;
+  if (!window.navigator.onLine) return false;
+
+  try {
+    const now = Date.now();
+    const lastReload = Number(window.sessionStorage.getItem(LAST_RELOAD_KEY));
+    if (lastReload > now - RELOAD_COOLDOWN_MS && lastReload <= now) return false;
+
+    window.sessionStorage.setItem(LAST_RELOAD_KEY, String(now));
+    reloadPending = true;
+    window.location.reload();
+    return true;
+  } catch {
+    reloadPending = false;
+    return false;
+  }
 };

@@ -11,8 +11,18 @@ import VisionModeProvider from 'app/providers/VisionModeProvider';
 import router from 'app/routes/router';
 import 'devicon/devicon.min.css';
 import { AppErrorBoundary } from 'modules/errors/ui';
+import { reloadStaleClient, resolveAppErrorKind } from 'modules/errors/ui/shared/utils/app-error';
 import { DateTimeLocalizationProvider } from 'shared/lib/dateTime';
 import SWRConfiguration from 'shared/services/configuration/SWRConfiguration';
+
+if (import.meta.env.PROD) {
+  window.addEventListener('vite:preloadError', ({ payload }) => {
+    if (resolveAppErrorKind(payload) === 'stale-client') {
+      // Let Vite propagate the original import error to its caller during recovery.
+      reloadStaleClient();
+    }
+  });
+}
 
 const isMonacoCancellation = (reason: unknown) => {
   if (!reason || typeof reason !== 'object') {

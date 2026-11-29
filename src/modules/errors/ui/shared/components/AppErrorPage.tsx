@@ -1,21 +1,19 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, Stack, Typography } from '@mui/material';
-import { useStaleClientContent, useUnexpectedErrorContent } from 'modules/errors/application';
+import { useUnexpectedErrorContent } from 'modules/errors/application';
 import MixedText from 'shared/components/common/MixedText';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
 import StandalonePage from 'shared/components/sections/common/StandalonePage';
-import type { AppErrorKind } from '../utils/app-error';
+import { type AppErrorKind, reloadStaleClient } from '../utils/app-error';
 
 interface AppErrorPageProps {
   kind: AppErrorKind;
 }
 
-const AppErrorPage = ({ kind }: AppErrorPageProps) => {
+const ErrorContent = () => {
   const { t } = useTranslation();
-  const staleClientContent = useStaleClientContent();
-  const unexpectedContent = useUnexpectedErrorContent();
-  const content = kind === 'stale-client' ? staleClientContent : unexpectedContent;
-  const isStaleClient = kind === 'stale-client';
+  const content = useUnexpectedErrorContent();
 
   const handleReload = () => {
     window.location.reload();
@@ -28,19 +26,17 @@ const AppErrorPage = ({ kind }: AppErrorPageProps) => {
   return (
     <StandalonePage maxWidth={760}>
       <Stack spacing={3} sx={{ p: { xs: 3, sm: 5 } }}>
-        <PatternArtwork kind={isStaleClient ? 'loading' : 'error'} sx={{ width: 240 }} />
+        <PatternArtwork kind="error" sx={{ width: 240 }} />
         <Stack spacing={1.5}>
           <Typography
             variant="overline"
             sx={{
               fontWeight: 700,
               letterSpacing: 1.6,
-              color: isStaleClient ? 'warning.main' : 'error.main',
+              color: 'error.main',
             }}
           >
-            {isStaleClient
-              ? t('errors.staleClientLabel', { defaultValue: 'Yangi versiya mavjud' })
-              : t('errors.unexpectedLabel', { defaultValue: 'Frontend xatoligi' })}
+            {t('errors.unexpectedLabel', { defaultValue: 'Frontend xatoligi' })}
           </Typography>
           <Typography
             component="h1"
@@ -58,29 +54,34 @@ const AppErrorPage = ({ kind }: AppErrorPageProps) => {
           </Typography>
         </Stack>
 
-        <Alert severity={isStaleClient ? 'warning' : 'error'} variant="outlined">
-          {isStaleClient
-            ? t('errors.staleClientHint', {
-                defaultValue: 'Update olish uchun sahifani qayta yuklang.',
-              })
-            : t('errors.unexpectedHint', {
-                defaultValue: 'Xatolik tafsilotlari konsolda saqlanadi.',
-              })}
+        <Alert severity="error" variant="outlined">
+          {t('errors.unexpectedHint', { defaultValue: 'Xatolik tafsilotlari konsolda saqlanadi.' })}
         </Alert>
 
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
           <Button size="large" variant="contained" onClick={handleReload}>
             {content.ctaLabel}
           </Button>
-          {!isStaleClient && (
-            <Button size="large" variant="outlined" onClick={handleGoHome}>
-              {t('errors.goHome', { defaultValue: "Bosh sahifaga o'tish" })}
-            </Button>
-          )}
+          <Button size="large" variant="outlined" onClick={handleGoHome}>
+            {t('errors.goHome', { defaultValue: "Bosh sahifaga o'tish" })}
+          </Button>
         </Stack>
       </Stack>
     </StandalonePage>
   );
 };
+
+const StaleClientRecovery = () => {
+  const [showError, setShowError] = useState(false);
+
+  useEffect(() => {
+    if (!reloadStaleClient()) setShowError(true);
+  }, []);
+
+  return showError ? <ErrorContent /> : null;
+};
+
+const AppErrorPage = ({ kind }: AppErrorPageProps) =>
+  kind === 'stale-client' ? <StaleClientRecovery /> : <ErrorContent />;
 
 export default AppErrorPage;

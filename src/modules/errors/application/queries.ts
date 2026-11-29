@@ -13,7 +13,3 @@ export const useForbiddenContent = (): ErrorPageContent => {
 export const useUnexpectedErrorContent = (): ErrorPageContent => {
   return useMemo(() => errorsRepository.getUnexpectedErrorContent(), []);
 };
-
-export const useStaleClientContent = (): ErrorPageContent => {
-  return useMemo(() => errorsRepository.getStaleClientContent(), []);
-};

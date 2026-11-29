@@ -28,16 +28,6 @@ export class ErrorsRepositoryImpl implements ErrorsRepository {
       ctaHref: '/',
     };
   }
-
-  getStaleClientContent(): ErrorPageContent {
-    return {
-      title: 'Loyiha yangilandi',
-      description:
-        "Saytning yangi versiyasi deploy qilindi. Eng so'nggi fayllarni olish uchun sahifani qayta yuklang.",
-      ctaLabel: 'Qayta yuklash',
-      ctaHref: '/',
-    };
-  }
 }
 
 export const errorsRepository = new ErrorsRepositoryImpl();

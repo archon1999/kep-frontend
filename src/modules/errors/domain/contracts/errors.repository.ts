@@ -4,5 +4,4 @@ export interface ErrorsRepository {
   getForbiddenContent: () => ErrorPageContent;
   getNotFoundContent: () => ErrorPageContent;
   getUnexpectedErrorContent: () => ErrorPageContent;
-  getStaleClientContent: () => ErrorPageContent;
 }
