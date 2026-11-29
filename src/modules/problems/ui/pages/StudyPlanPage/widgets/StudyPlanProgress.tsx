@@ -39,17 +39,16 @@ const StudyPlanProgress = ({
   return (
     <Stack gap={1.1}>
       <Stack direction="row" justifyContent="space-between" alignItems="baseline" gap={1}>
-        <Typography component="h2" variant="subtitle2">
+        <Typography component="h2" variant="label">
           {t('problems.studyPlans.progressTitle')}
         </Typography>
         <Typography
           component="span"
+          variant="metric"
           sx={{
             color: 'primary.main',
-            fontWeight: 650,
-            fontSize: 23,
+            fontSize: { xs: 27, md: 32 },
             lineHeight: 1,
-            fontVariantNumeric: 'tabular-nums',
           }}
         >
           {percent}%

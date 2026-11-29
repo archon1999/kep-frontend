@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, Chip, Stack, Typography } from '@mui/material';
 import { getStudyPlanProblemPath } from 'app/routes/resources';
 import { interactiveContentSx } from 'app/theme/styles/content';
 import { getDifficultyColor, getDifficultyLabelKey } from 'modules/problems/config/difficulty';
@@ -99,8 +99,8 @@ const StudyPlanProblemRow = ({
           <Typography
             className="problem-name"
             component="span"
-            variant="subtitle2"
-            sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}
+            variant="body1"
+            sx={{ fontWeight: 550, overflowWrap: 'anywhere' }}
           >
             {problem.title}
           </Typography>
@@ -123,21 +123,13 @@ const StudyPlanProblemRow = ({
           sx={{ gridArea: 'meta', color: 'text.secondary' }}
         >
           {difficultyLabel && (
-            <Stack component="span" direction="row" alignItems="center" gap={0.5}>
-              <Box
-                component="span"
-                aria-hidden
-                sx={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: '50%',
-                  bgcolor: `${getDifficultyColor(problem.difficulty)}.main`,
-                }}
-              />
-              <Typography component="span" variant="caption">
-                {difficultyLabel}
-              </Typography>
-            </Stack>
+            <Chip
+              component="span"
+              variant="status"
+              size="small"
+              color={getDifficultyColor(problem.difficulty)}
+              label={difficultyLabel}
+            />
           )}
           {rating && (
             <Typography variant="caption" sx={{ fontVariantNumeric: 'tabular-nums' }}>

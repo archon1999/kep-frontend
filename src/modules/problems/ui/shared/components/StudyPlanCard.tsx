@@ -14,10 +14,12 @@ import {
 } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import { getResourceById, resources } from 'app/routes/resources';
+import { detailTitleColor } from 'app/theme/styles/pageHeader';
 import { contentEntranceStyles, motion } from 'app/theme/styles/transitions';
 import type { StudyPlanListItem } from 'modules/problems/domain/entities/problem.entity.ts';
-import StudyPlanPreviewDialog from 'modules/problems/ui/shared/components/StudyPlanPreviewDialog.tsx';
+import StudyPlanCounts from 'modules/problems/ui/shared/components/StudyPlanCounts';
 import StudyPlanLogo from 'modules/problems/ui/shared/components/StudyPlanLogo';
+import StudyPlanPreviewDialog from 'modules/problems/ui/shared/components/StudyPlanPreviewDialog.tsx';
 import { getStudyPlanBranding } from 'modules/problems/ui/shared/utils/studyPlanBranding.ts';
 import KepcoinValue from 'shared/components/common/KepcoinValue.tsx';
 import MixedText from 'shared/components/common/MixedText';
@@ -196,7 +198,9 @@ const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) =
                 <Chip
                   size="small"
                   label={t('problems.studyPlans.purchased')}
-                  sx={{ alignSelf: 'flex-start', color: 'success.main', bgcolor: 'action.hover' }}
+                  variant="status"
+                  color="success"
+                  sx={{ alignSelf: 'flex-start' }}
                 />
               ) : null}
 
@@ -205,8 +209,17 @@ const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) =
                   <Typography
                     component="h2"
                     variant={isCompact ? 'h6' : 'h5'}
-                    fontWeight={600}
-                    lineHeight={1.3}
+                    sx={{
+                      ...detailTitleColor,
+                      width: 'fit-content',
+                      maxWidth: '100%',
+                      fontFamily: 'var(--kep-reading-font)',
+                      fontSize: isCompact ? '1.35rem' : 'clamp(1.625rem, 2.6vw, 2.375rem)',
+                      fontWeight: 500,
+                      lineHeight: 1.2,
+                      letterSpacing: '-.025em',
+                      overflowWrap: 'anywhere',
+                    }}
                   >
                     <MixedText>{studyPlan.title}</MixedText>
                   </Typography>
@@ -241,20 +254,10 @@ const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) =
 
           <CardContent sx={{ p: isCompact ? 2 : 2.5 }}>
             <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
-              {studyPlan.daysCount ? (
-                <Chip
-                  size="small"
-                  variant="outlined"
-                  label={t('problems.studyPlans.daysCount', { count: studyPlan.daysCount })}
-                />
-              ) : null}
-              {studyPlan.problemsCount ? (
-                <Chip
-                  size="small"
-                  variant="outlined"
-                  label={t('problems.studyPlans.problemsCount', { count: studyPlan.problemsCount })}
-                />
-              ) : null}
+              <StudyPlanCounts
+                daysCount={studyPlan.daysCount}
+                problemsCount={studyPlan.problemsCount}
+              />
               {!studyPlan.isPurchased && studyPlan.kepcoinValue != null ? (
                 <Box sx={{ ml: 'auto' }}>
                   <KepcoinValue value={studyPlan.kepcoinValue} iconSize={18} />

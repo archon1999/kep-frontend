@@ -6,12 +6,14 @@ import type {
   StudyPlanDayProblem,
   StudyPlanDetail,
 } from 'modules/problems/domain/entities/problem.entity';
+import StudyPlanCounts from 'modules/problems/ui/shared/components/StudyPlanCounts';
 import StudyPlanLogo from 'modules/problems/ui/shared/components/StudyPlanLogo';
 import StudyPlanPurchaseButton from 'modules/problems/ui/shared/components/StudyPlanPurchaseButton';
 import { getStudyPlanBranding } from 'modules/problems/ui/shared/utils/studyPlanBranding';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import MathJaxView from 'shared/components/base/MathJaxView';
 import KepcoinValue from 'shared/components/common/KepcoinValue';
+import MixedText from 'shared/components/common/MixedText';
 import BackToListButton from 'shared/components/sections/common/BackToListButton';
 import { PageHeroPattern } from 'shared/components/sections/common/PageHeader';
 import StudyPlanProgress from './StudyPlanProgress';
@@ -65,13 +67,14 @@ const StudyPlanOverview = ({
               sx={{
                 ...detailTitleColor,
                 fontSize: 'clamp(1.65rem, 3.1vw, 2.85rem)',
-                fontWeight: 550,
+                fontFamily: 'var(--kep-reading-font)',
+                fontWeight: 500,
                 lineHeight: 1.12,
                 letterSpacing: '-.035em',
                 overflowWrap: 'anywhere',
               }}
             >
-              {plan.title}
+              <MixedText>{plan.title}</MixedText>
             </Typography>
           </Stack>
           <Box
@@ -91,27 +94,11 @@ const StudyPlanOverview = ({
               <Typography variant="body2">{plan.descriptionShort}</Typography>
             )}
           </Box>
-          <Stack direction="row" gap={{ xs: 2, sm: 3 }} flexWrap="wrap" mt={2}>
-            <Stack direction="row" gap={0.75} alignItems="center">
-              <IconifyIcon
-                icon="mdi:calendar-blank-outline"
-                aria-hidden
-                sx={{ fontSize: 17, color: 'text.secondary' }}
-              />
-              <Typography variant="body2">
-                {t('problems.studyPlans.daysCount', { count: plan.daysCount ?? plan.days.length })}
-              </Typography>
-            </Stack>
-            <Stack direction="row" gap={0.75} alignItems="center">
-              <IconifyIcon
-                icon="mdi:format-list-checks"
-                aria-hidden
-                sx={{ fontSize: 18, color: 'text.secondary' }}
-              />
-              <Typography variant="body2">
-                {t('problems.studyPlans.problemsCount', { count: plan.problemsCount ?? 0 })}
-              </Typography>
-            </Stack>
+          <Stack direction="row" gap={1} flexWrap="wrap" mt={2}>
+            <StudyPlanCounts
+              daysCount={plan.daysCount ?? plan.days.length}
+              problemsCount={plan.problemsCount}
+            />
           </Stack>
         </Box>
         <Box

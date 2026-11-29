@@ -18,6 +18,7 @@ import {
 import { useColorScheme } from '@mui/material/styles';
 import { getResourceById, resources } from 'app/routes/resources';
 import { useStudyPlan } from 'modules/problems/application/queries.ts';
+import StudyPlanCounts from 'modules/problems/ui/shared/components/StudyPlanCounts';
 import StudyPlanLogo from 'modules/problems/ui/shared/components/StudyPlanLogo';
 import { getStudyPlanBranding } from 'modules/problems/ui/shared/utils/studyPlanBranding.ts';
 import MathJaxView from 'shared/components/base/MathJaxView.tsx';
@@ -99,37 +100,19 @@ const StudyPlanPreviewDialog = ({ open, studyPlanId, onClose }: StudyPlanPreview
                     <Chip
                       size="small"
                       label={t('problems.studyPlans.purchased')}
-                      sx={{ alignSelf: 'flex-start', color: 'success.main', bgcolor: 'action.hover' }}
+                      variant="status"
+                      color="success"
+                      sx={{ alignSelf: 'flex-start' }}
                     />
                   ) : null}
 
                   <Stack direction="row" spacing={{ xs: 1.5, sm: 2.5 }} alignItems="center">
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                        {studyPlan.daysCount ? (
-                          <Chip
-                            size="small"
-                            label={t('problems.studyPlans.daysCount', {
-                              count: studyPlan.daysCount,
-                            })}
-                            sx={{
-                              color: branding.accentColor,
-                              bgcolor: branding.surfaceStrongColor,
-                            }}
-                          />
-                        ) : null}
-                        {studyPlan.problemsCount ? (
-                          <Chip
-                            size="small"
-                            label={t('problems.studyPlans.problemsCount', {
-                              count: studyPlan.problemsCount,
-                            })}
-                            sx={{
-                              color: branding.accentColor,
-                              bgcolor: branding.surfaceStrongColor,
-                            }}
-                          />
-                        ) : null}
+                        <StudyPlanCounts
+                          daysCount={studyPlan.daysCount}
+                          problemsCount={studyPlan.problemsCount}
+                        />
                       </Stack>
                     </Box>
 

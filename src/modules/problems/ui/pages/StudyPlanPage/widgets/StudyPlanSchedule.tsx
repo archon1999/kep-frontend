@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
-import { Box, ButtonBase, IconButton, Stack, Typography } from '@mui/material';
+import { Box, ButtonBase, Chip, IconButton, Stack, Typography } from '@mui/material';
 import { contentInsetSx } from 'app/theme/styles/content';
 import type {
   StudyPlanDay,
@@ -9,6 +9,7 @@ import type {
 } from 'modules/problems/domain/entities/problem.entity';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import MathJaxView from 'shared/components/base/MathJaxView';
+import MixedText from 'shared/components/common/MixedText';
 import StudyPlanProblemRow from './StudyPlanProblemRow';
 
 const solvedInDay = (day: StudyPlanDay) => day.problems.filter((p) => p.userInfo?.hasSolved).length;
@@ -110,12 +111,12 @@ const StudyPlanSchedule = ({
                 >
                   <Typography
                     component="span"
-                    variant="caption"
+                    variant="metric"
                     sx={{
                       flexShrink: 0,
+                      fontSize: 15,
                       minWidth: '2ch',
                       color: active ? 'primary.main' : 'text.secondary',
-                      fontFamily: 'var(--kep-code-font)',
                     }}
                   >
                     {String(day.day).padStart(2, '0')}
@@ -160,14 +161,13 @@ const StudyPlanSchedule = ({
         sx={{ ...contentInsetSx, minWidth: 0 }}
       >
         <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1.25}>
-          <Typography
+          <Chip
             component="span"
-            variant="subtitle2"
-            color="primary.main"
-            sx={{ display: { xs: 'none', md: 'inline' } }}
-          >
-            {dayLabel(selectedDay.day)}
-          </Typography>
+            variant="category"
+            icon={<span className="kep-pixel-cross" aria-hidden="true" />}
+            label={dayLabel(selectedDay.day)}
+            sx={{ display: { xs: 'none', md: 'inline-flex' } }}
+          />
           <Box sx={{ flex: 1, minWidth: 0, display: { xs: 'block', md: 'none' } }}>
             <Typography
               component="label"
@@ -230,14 +230,15 @@ const StudyPlanSchedule = ({
             component="h2"
             aria-live="polite"
             sx={{
-              fontSize: { xs: '1.4rem', sm: '1.75rem' },
-              fontWeight: 600,
-              lineHeight: 1.24,
+              fontFamily: 'var(--kep-reading-font)',
+              fontSize: 'clamp(1.5rem, 2.4vw, 2.125rem)',
+              fontWeight: 500,
+              lineHeight: 1.2,
               letterSpacing: '-.025em',
               overflowWrap: 'anywhere',
             }}
           >
-            {title}
+            <MixedText>{title}</MixedText>
           </Typography>
           {selectedDay.description && (
             <MathJaxView
@@ -256,7 +257,7 @@ const StudyPlanSchedule = ({
         {selectedDay.problems.length ? (
           <Box sx={{ mt: { xs: 2.5, md: 3 } }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
-              <Typography component="h3" variant="subtitle2">
+              <Typography component="h3" variant="label">
                 {t('problems.title')}
               </Typography>
               <Typography variant="caption" color="text.secondary">
