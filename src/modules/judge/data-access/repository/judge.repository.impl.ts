@@ -5,6 +5,7 @@ import { type TeamDto, mapTeam } from '../mappers';
 const base = '/api/judge/';
 const team = (id: number) => base + 'teams/' + id + '/';
 const item = (id: number) => base + 'items/' + id + '/';
+const rejudgeUrl = (id: number, attempt: number) => item(id) + 'attempts/' + attempt + '/rejudge/';
 export const judgeRepository: JudgeRepository = {
   async teams() {
     const res = await instance.get<{ teams: TeamDto[]; create: boolean }>(base + 'teams/');
@@ -54,6 +55,12 @@ export const judgeRepository: JudgeRepository = {
   },
   async version(id, number) {
     return (await instance.get(item(id) + 'versions/' + number + '/')).data;
+  },
+  async rejudgeTarget(id, attempt) {
+    return (await instance.get(rejudgeUrl(id, attempt))).data;
+  },
+  async rejudge(id, target, note) {
+    return (await instance.post(rejudgeUrl(id, target.id), { updated: target.updated, note })).data;
   },
   async assist(row, field, language, task) {
     return (

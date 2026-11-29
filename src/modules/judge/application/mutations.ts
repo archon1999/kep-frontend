@@ -9,6 +9,8 @@ export const {
   save,
   action,
   assist,
+  rejudgeTarget,
+  rejudge,
   preview,
   version,
   pinCatalog,

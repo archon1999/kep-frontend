@@ -73,14 +73,24 @@ export default function JudgePage() {
             .join(' · '),
         )
         .join(' · ');
+      const errorDetails =
+        problem.data && typeof problem.data === 'object' && 'detail' in problem.data
+          ? problem.data.detail
+          : undefined;
       const code =
         problem.status === 409
-          ? 'conflict'
-          : problem.status === 403
-            ? 'denied'
-            : problem.status === 503
-              ? 'assistantUnavailable'
-              : 'failed';
+          ? errorDetails === 'attempt_changed'
+            ? 'attempt_changed'
+            : 'conflict'
+          : problem.status === 404 && errorDetails === 'attempt_not_found'
+            ? 'attempt_not_found'
+            : problem.status === 403
+              ? 'denied'
+              : problem.status === 503
+                ? errorDetails === 'assistant_region_unavailable'
+                  ? 'assistantRegionUnavailable'
+                  : 'assistantUnavailable'
+                : 'failed';
       setError(code === 'failed' && message ? l(code) + ' · ' + message : l(code));
     } finally {
       setBusy(false);

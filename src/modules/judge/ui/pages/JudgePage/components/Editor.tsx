@@ -7,6 +7,7 @@ import EventForm from './EventForm';
 import { Field, Section, SelectField, useLabels } from './FormParts';
 import ProblemForm from './ProblemForm';
 import QuestionForm from './QuestionForm';
+import RejudgeForm from './RejudgeForm';
 import { Assistant, HistoryPanel, Preview, type Run } from './StudioTools';
 
 export function issues(value: unknown): string[] {
@@ -206,6 +207,9 @@ export default function Editor({
                 </Button>
               ))}
           </Section>
+          {item.live && item.actions.includes('rejudge') ? (
+            <RejudgeForm item={item} update={update} run={run} busy={busy} />
+          ) : null}
           {allowAi && item.kind !== 'arena' && item.actions.includes('assist') && (
             <Assistant item={item} lang={lang} apply={set} run={run} disabled={dirty || busy} />
           )}

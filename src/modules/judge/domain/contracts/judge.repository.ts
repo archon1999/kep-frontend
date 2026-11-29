@@ -7,6 +7,7 @@ import type {
   Library,
   Member,
   Proposal,
+  RejudgeAttempt,
   Snapshot,
   Teams,
 } from '../entities';
@@ -29,5 +30,7 @@ export interface JudgeRepository {
   action(item: Item, action: string, note: string): Promise<Item>;
   preview(item: Item, answer: string | number[]): Promise<{ correct: boolean }>;
   version(id: number, version: number): Promise<Snapshot>;
+  rejudgeTarget(itemId: number, attemptId: number): Promise<RejudgeAttempt>;
+  rejudge(itemId: number, target: RejudgeAttempt, note: string): Promise<Item>;
   assist(item: Item, field: string, language: Lang, task: string): Promise<Proposal>;
 }

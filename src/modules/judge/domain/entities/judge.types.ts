@@ -105,6 +105,15 @@ export interface Member {
   role: Role;
   material: number | null;
 }
+export interface RejudgeAttempt {
+  id: number;
+  contestant: string;
+  problem: string;
+  verdict: string;
+  version: number;
+  updated: string;
+  ready: boolean;
+}
 export interface Proposal {
   version: number;
   field: 'body' | 'input' | 'output';

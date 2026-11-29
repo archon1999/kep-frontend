@@ -154,6 +154,7 @@ export function Assistant({
   const tasks = [
     'edit',
     'translate',
+    'consistency',
     ...(item.kind === 'problem' ? ['edge_cases'] : []),
     ...(item.kind === 'question' ? ['options'] : []),
   ];
@@ -184,54 +185,58 @@ export function Assistant({
       >
         {l('suggest')} · {lang.toUpperCase()}
       </Button>
-      {proposal?.version === item.version && (
-        <>
-          {['translate', 'edit'].includes(proposal.task) &&
-            item.data?.[proposal.field]?.[proposal.language] && (
-              <Box>
-                <Typography variant="caption">{l('currentText')}</Typography>
-                <Typography sx={{ whiteSpace: 'pre-wrap' }}>
-                  {item.data[proposal.field]?.[proposal.language]}
-                </Typography>
-              </Box>
+      {proposal?.version === item.version &&
+        proposal.field === field &&
+        proposal.language === lang &&
+        proposal.task === task && (
+          <>
+            {['translate', 'edit'].includes(proposal.task) &&
+              item.data?.[proposal.field]?.[proposal.language] && (
+                <Box>
+                  <Typography variant="caption">{l('currentText')}</Typography>
+                  <Typography sx={{ whiteSpace: 'pre-wrap' }}>
+                    {item.data[proposal.field]?.[proposal.language]}
+                  </Typography>
+                </Box>
+              )}
+            <Typography variant="caption">
+              {l(proposal.task === 'consistency' ? 'reviewFindings' : 'suggestion')} ·{' '}
+              {proposal.language.toUpperCase()}
+            </Typography>
+            <Typography sx={{ whiteSpace: 'pre-wrap' }}>{proposal.suggestion}</Typography>
+            {['edit', 'translate', 'options'].includes(proposal.task) && (
+              <Button
+                disabled={disabled}
+                onClick={() => {
+                  if (proposal.task === 'options') {
+                    const old = item.data?.options ?? [];
+                    apply({
+                      options: [
+                        ...old,
+                        ...proposal.suggestion
+                          .split('\n')
+                          .map((s) => s.trim())
+                          .filter(Boolean)
+                          .slice(0, Math.max(0, 12 - old.length))
+                          .map((s) => ({ text: { [proposal.language]: s }, correct: false })),
+                      ],
+                    });
+                  } else {
+                    apply({
+                      [proposal.field]: {
+                        ...item.data?.[proposal.field],
+                        [proposal.language]: proposal.suggestion,
+                      },
+                    });
+                  }
+                  setProposal(null);
+                }}
+              >
+                {l('apply')}
+              </Button>
             )}
-          <Typography variant="caption">
-            {l('suggestion')} · {proposal.language.toUpperCase()}
-          </Typography>
-          <Typography sx={{ whiteSpace: 'pre-wrap' }}>{proposal.suggestion}</Typography>
-          {['edit', 'translate', 'options'].includes(proposal.task) && (
-            <Button
-              disabled={disabled}
-              onClick={() => {
-                if (proposal.task === 'options') {
-                  const old = item.data?.options ?? [];
-                  apply({
-                    options: [
-                      ...old,
-                      ...proposal.suggestion
-                        .split('\n')
-                        .map((s) => s.trim())
-                        .filter(Boolean)
-                        .slice(0, Math.max(0, 12 - old.length))
-                        .map((s) => ({ text: { [proposal.language]: s }, correct: false })),
-                    ],
-                  });
-                } else {
-                  apply({
-                    [proposal.field]: {
-                      ...item.data?.[proposal.field],
-                      [proposal.language]: proposal.suggestion,
-                    },
-                  });
-                }
-                setProposal(null);
-              }}
-            >
-              {l('apply')}
-            </Button>
-          )}
-        </>
-      )}
+          </>
+        )}
     </Section>
   );
 }
