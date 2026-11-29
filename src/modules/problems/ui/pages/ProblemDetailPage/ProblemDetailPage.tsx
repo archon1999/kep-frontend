@@ -26,7 +26,7 @@ const ProblemDetailPage = () => {
     handleSubmit,
     isSubmitting,
     problemId,
-    studyPlanId,
+    studyPlanPath,
     mutateProblem,
     showAnswerForInputAction,
     handlePrev,
@@ -58,7 +58,7 @@ const ProblemDetailPage = () => {
   return (
     <WorkspaceRoot>
       <ProblemHeader
-        studyPlanId={studyPlanId}
+        studyPlanPath={studyPlanPath}
         onPrev={handlePrev}
         onNext={handleNext}
         canGoPrevious={model.canGoPrevious}

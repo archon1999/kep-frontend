@@ -183,6 +183,10 @@ export function getResourceById(resource: string, id: number | string) {
   return resource.replace(':id', id.toString());
 }
 
+export function getStudyPlanProblemPath(planId: number, problemId: number) {
+  return `${getResourceById(resources.Problem, problemId)}?study-plan=${planId}`;
+}
+
 export function getResourceByUsername(resource: string, username: string) {
   return resource.replace(':username', username);
 }

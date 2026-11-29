@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useAuth } from 'app/providers/AuthProvider';
 import { useDocumentTitle } from 'app/providers/DocumentTitleProvider';
-import { getResourceById, resources } from 'app/routes/resources';
+import { getResourceById, getStudyPlanProblemPath, resources } from 'app/routes/resources';
 import { useScopedAsyncTask } from 'shared/hooks/useScopedAsyncTask';
 import { useLoginRedirect } from 'shared/lib/authRedirect';
 import { isNotFoundError } from 'shared/lib/detailRouteNotFound';
@@ -38,6 +38,8 @@ export const useProblemDetailPage = () => {
   const studyPlanId = Number.isInteger(plan) && plan > 0 ? plan : null;
   const { data: studyPlan } = useStudyPlan(studyPlanId ?? undefined);
   const neighbors = getStudyPlanNeighbors(studyPlan?.days ?? [], problemId);
+  const planPath = studyPlanId ? getResourceById(resources.StudyPlan, studyPlanId) : undefined;
+  const studyPlanPath = planPath && neighbors.day ? `${planPath}?day=${neighbors.day}` : planPath;
   const route = useProblemWorkspaceRoute();
   const detail = useProblemDetail(Number.isFinite(problemId) ? problemId : undefined);
   // SWR keeps the previous response while fetching a new ID; it must never become the new editor's problem.
@@ -81,8 +83,7 @@ export const useProblemDetailPage = () => {
     if (!problem) return;
     if (studyPlanId) {
       const adjacent = neighbors[direction];
-      if (adjacent)
-        navigate(getResourceById(resources.Problem, adjacent) + '?study-plan=' + studyPlanId);
+      if (adjacent) navigate(getStudyPlanProblemPath(studyPlanId, adjacent));
       return;
     }
     return navigation.run(
@@ -148,7 +149,7 @@ export const useProblemDetailPage = () => {
     problem,
     problemId,
     currentUser,
-    studyPlanId,
+    studyPlanPath,
     attemptsPage,
     mutateAttempts,
     isAttemptsLoading,

@@ -3,7 +3,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { Box, Button, Divider, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import AppbarActionItems from 'app/layouts/main-layout/common/AppbarActionItems';
 import { useAuth } from 'app/providers/AuthProvider';
-import { getResourceById, resources } from 'app/routes/resources';
+import { resources } from 'app/routes/resources';
 import { ProblemDetail } from 'modules/problems/domain/entities/problem.entity';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepcoinSpendConfirm from 'shared/components/common/KepcoinSpendConfirm';
@@ -13,7 +13,7 @@ import { ScrambleText } from 'shared/components/motion/InteractionEffects';
 import { useLoginRedirect } from 'shared/lib/authRedirect';
 
 interface ProblemHeaderProps {
-  studyPlanId?: number | null;
+  studyPlanPath?: string;
   onPrev: () => void;
   onNext: () => void;
   canGoPrevious: boolean;
@@ -36,7 +36,7 @@ interface ProblemHeaderProps {
 }
 
 export const ProblemHeader = ({
-  studyPlanId,
+  studyPlanPath,
   onPrev,
   onNext,
   canGoPrevious,
@@ -106,10 +106,11 @@ export const ProblemHeader = ({
         <Logo showName={false} />
         <Divider orientation="vertical" flexItem />
         <Stack direction="row" alignItems="center" sx={{ flexShrink: 0 }}>
-          {studyPlanId ? (
+          {studyPlanPath ? (
             <Button
               component={RouterLink}
-              to={getResourceById(resources.StudyPlan, studyPlanId)}
+              to={studyPlanPath}
+              aria-label={t('problems.studyPlans.returnToPlan')}
               variant="text"
               color="secondary"
               startIcon={<IconifyIcon icon="mdi:map-outline" />}
@@ -123,7 +124,7 @@ export const ProblemHeader = ({
               }}
             >
               <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-                {t('problems.studyPlans.pageTitle')}
+                {t('problems.studyPlans.returnToPlan')}
               </Box>
             </Button>
           ) : null}
@@ -298,9 +299,7 @@ export const ProblemHeader = ({
         <Tooltip title={t('common.back')}>
           <IconButton
             component={RouterLink}
-            to={
-              studyPlanId ? getResourceById(resources.StudyPlan, studyPlanId) : resources.Problems
-            }
+            to={studyPlanPath ?? resources.Problems}
             color="primary"
             aria-label={t('common.back')}
             sx={{ width: 44, height: 44, flexShrink: 0 }}

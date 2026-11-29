@@ -1,6 +1,14 @@
 import type { CSSObject } from '@mui/material/styles';
 import { contentEntranceStyles } from './transitions';
 
+export const detailTitleColor = {
+  color: 'transparent',
+  backgroundImage:
+    'linear-gradient(105deg, var(--kep-logo-sand), var(--kep-logo-mid) 40%, var(--kep-logo-ice))',
+  backgroundClip: 'text',
+  '@media (forced-colors: active)': { color: 'CanvasText', backgroundImage: 'none' },
+};
+
 export const pageHeaderStyles: CSSObject[] = [
   {
     '&.kep-page-hero, & .kep-page-hero': {
@@ -210,10 +218,7 @@ export const pageHeaderStyles: CSSObject[] = [
       '& h1': {
         margin: 0,
         fontSize: 'clamp(30px, 3.5vw, 48px)',
-        color: 'transparent',
-        background:
-          'linear-gradient(105deg, var(--kep-logo-sand), var(--kep-logo-mid) 40%, var(--kep-logo-ice))',
-        backgroundClip: 'text',
+        ...detailTitleColor,
         width: 'fit-content',
         maxWidth: '100%',
       },

@@ -35,7 +35,10 @@ const BackToListButton = ({ to, label, onClick }: BackToListButtonProps) => {
   const text =
     label ??
     (destinationKey
-      ? t('common.backTo', { destination: t(destinationKey) })
+      ? t('common.backTo', {
+          destination: t(destinationKey),
+          interpolation: { escapeValue: false },
+        })
       : t('common.backToList'));
 
   return (

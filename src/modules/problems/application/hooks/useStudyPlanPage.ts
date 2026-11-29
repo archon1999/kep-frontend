@@ -1,16 +1,17 @@
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useDocumentTitle } from 'app/providers/DocumentTitleProvider';
 import { useStudyPlan } from 'modules/problems/application/queries.ts';
+import { getStudyPlanReadingPosition } from '../../domain/utils/study-plan-navigation';
 
 export const useStudyPlanPage = () => {
   const params = useParams<{ id: string }>();
 
   const studyPlanId = Number(params.id);
+  const [search] = useSearchParams();
 
   const {
     data: studyPlan,
     isLoading,
-    error,
     mutate,
   } = useStudyPlan(Number.isInteger(studyPlanId) && studyPlanId > 0 ? studyPlanId : undefined);
 
@@ -22,8 +23,7 @@ export const useStudyPlanPage = () => {
   return {
     studyPlan,
     isLoading,
-    error,
     retry: mutate,
-    solvedPercent: studyPlan?.progressPercent ?? 0,
+    ...getStudyPlanReadingPosition(studyPlan?.isPurchased ? studyPlan.days : [], search.get('day')),
   };
 };
