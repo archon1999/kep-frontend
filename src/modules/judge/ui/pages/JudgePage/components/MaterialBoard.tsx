@@ -305,7 +305,12 @@ export default function MaterialBoard({ board, user, manage }: Props) {
                       <Typography
                         variant="caption"
                         color="text.secondary"
-                        sx={{ display: { xs: 'none', sm: 'block' } }}
+                        sx={{
+                          display: {
+                            xs: row.next === 'reviseDraft' ? 'block' : 'none',
+                            sm: 'block',
+                          },
+                        }}
                       >
                         {l(row.next)}
                       </Typography>

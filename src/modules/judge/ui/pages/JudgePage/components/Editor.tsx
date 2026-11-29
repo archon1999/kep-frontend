@@ -62,6 +62,7 @@ export default function Editor({
     setTitle(item.title);
     setFields(item.data ?? {});
     setCorrectionReason('');
+    setNote('');
   }
   const correction = item.state === 'published';
   const saveDraft = async () => {
@@ -277,6 +278,20 @@ export default function Editor({
         >
           <Box sx={{ order: { xs: 1, md: 0 }, minWidth: 0 }}>
             <Section title={l('workflow')}>
+              {item.reviewFeedback && (
+                <Alert severity="warning" role="note" aria-label={l('changesRequested')}>
+                  <Typography variant="subtitle2">{l('changesRequested')}</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {item.reviewFeedback.reviewer} · v{item.reviewFeedback.version}
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    sx={{ mt: 0.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+                  >
+                    {item.reviewFeedback.note}
+                  </Typography>
+                </Alert>
+              )}
               <Stack
                 direction="row"
                 alignItems="center"
@@ -354,6 +369,7 @@ export default function Editor({
                     label={l('note')}
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
+                    slotProps={{ htmlInput: { maxLength: 1500 } }}
                     multiline
                   />
                 )}
@@ -370,7 +386,14 @@ export default function Editor({
                         (v === 'validate' && waiting) ||
                         (v === 'return' && !note.trim())
                       }
-                      onClick={() => run(async () => update(await action(item, v, note)))}
+                      onClick={() =>
+                        run(async () => {
+                          const reviewNote = v === 'approve' || v === 'return' ? note.trim() : '';
+                          const next = await action(item, v, reviewNote);
+                          setNote('');
+                          await update(next);
+                        })
+                      }
                     >
                       {l(v)}
                     </Button>

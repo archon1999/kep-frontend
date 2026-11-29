@@ -76,6 +76,7 @@ export interface Item extends Row {
   versions: number[];
   live: number | null;
   history: Event[];
+  reviewFeedback?: { reviewer: string; version: number; note: string } | null;
 }
 export interface Board {
   items: (Row & { starts?: string | null; next?: string })[];
