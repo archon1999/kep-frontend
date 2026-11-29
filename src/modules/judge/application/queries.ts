@@ -15,5 +15,11 @@ export const useItem = (user: string | undefined, id: number) =>
   });
 export const useLibrary = (user: string | undefined, id: number) =>
   useSWR(judgeKey(user, 'library', id), () => repo.library(id), options);
+export const useCatalogSearch = (user: string, id: number, query: string, language: string) =>
+  useSWR(
+    query ? ['judge', user, 'catalog', id, query, language] : null,
+    () => repo.searchCatalog(id, query),
+    options,
+  );
 export const useMembers = (user: string | undefined, id: number) =>
   useSWR(judgeKey(user, 'members', id), () => repo.members(id), options);

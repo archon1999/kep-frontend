@@ -163,6 +163,16 @@
     "rejected_case": "Validator testni rad etdi",
     "empty_text": "Kamida bitta tilda matn kiriting",
     "event_already_started": "Musobaqa allaqachon boshlangan",
+    "catalog": "KEP masalalar katalogi",
+    "catalogHint": "Masala nomi yoki raqamini kiriting",
+    "catalogLoading": "Qidirilmoqda…",
+    "catalogEmpty": "Mos masala topilmadi",
+    "catalogCustom": "Maxsus tekshiruv",
+    "catalogAdd": "Kontestga qo‘shish",
+    "catalog_format_unavailable": "Bu masalaning tekshiruv turini katalogdan ko‘chirish hozircha qo‘llanmaydi.",
+    "catalog_size_limit": "Test paketi 8 MiB chegaradan oshgan.",
+    "catalog_changed": "Paket hozir yangilandi. Masalani qayta tanlang.",
+    "catalog_tests_unavailable": "Bu masalaning test to‘plami mavjud emas.",
     "has_submissions": "Bu masalada kontest natijalari mavjud"
   }
 }

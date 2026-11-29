@@ -108,8 +108,11 @@ export function Preview({
           {stage === 'during' &&
             data.slots?.map((s) => (
               <Typography key={s.symbol}>
-                {s.symbol} · {library?.releases.find((r) => r.id === s.release)?.title} · {s.points}{' '}
-                {l('points')}
+                {s.symbol} ·{' '}
+                {s.catalog
+                  ? library?.catalog?.find((r) => r.id === s.catalog)?.title
+                  : library?.releases.find((r) => r.id === s.release)?.title}{' '}
+                · {s.points} {l('points')}
               </Typography>
             ))}
         </>

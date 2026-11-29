@@ -163,6 +163,16 @@
     "rejected_case": "Validator rejected test",
     "empty_text": "Add text in at least one language",
     "event_already_started": "The event has already started",
+    "catalog": "KEP problem catalogue",
+    "catalogHint": "Search by problem title or number",
+    "catalogLoading": "Searching…",
+    "catalogEmpty": "No matching problems",
+    "catalogCustom": "Custom checker",
+    "catalogAdd": "Add to contest",
+    "catalog_format_unavailable": "This problem’s checker or package size is not supported by the catalogue importer.",
+    "catalog_size_limit": "The test package exceeds the 8 MiB limit.",
+    "catalog_changed": "The package changed. Select the problem again.",
+    "catalog_tests_unavailable": "The archived tests for this problem are unavailable.",
     "has_submissions": "This problem already has contest results"
   }
 }

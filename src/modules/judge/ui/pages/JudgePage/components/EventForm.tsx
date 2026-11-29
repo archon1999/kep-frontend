@@ -1,4 +1,6 @@
 import { Button, Checkbox, FormControlLabel, Stack, Typography } from '@mui/material';
+import type { Item } from '../../../../domain';
+import CatalogPicker from './CatalogPicker';
 import {
   Columns,
   Field,
@@ -10,6 +12,7 @@ import {
   replaced,
   useLabels,
 } from './FormParts';
+import type { Run } from './StudioTools';
 
 function localTime(value?: string) {
   if (!value) return '';
@@ -17,10 +20,36 @@ function localTime(value?: string) {
   if (!Number.isFinite(date.valueOf())) return '';
   return new Date(date.valueOf() - 60000 * date.getTimezoneOffset()).toISOString().slice(0, 16);
 }
-export default function EventForm({ data, set, kind, library }: FormProps) {
+type EventProps = FormProps & {
+  item: Item;
+  user: string;
+  run: Run;
+  refreshLibrary: () => Promise<unknown>;
+};
+
+export default function EventForm({
+  data,
+  set,
+  kind,
+  library,
+  item,
+  user,
+  run,
+  refreshLibrary,
+}: EventProps) {
   const l = useLabels();
   const releases = library?.releases ?? [];
   const slots = data.slots ?? [];
+  const nextSymbol = () => {
+    const used = new Set(slots.map((s) => s.symbol));
+    for (let index = 0; index < 50; index++) {
+      const symbol =
+        index < 26 ? String.fromCharCode(65 + index) : 'A' + String.fromCharCode(65 + index - 26);
+      if (!used.has(symbol)) return symbol;
+    }
+    return '';
+  };
+  const available = releases.find((r) => !slots.some((s) => s.release === r.id));
   const pool = data.pool ?? [];
   const chapters = data.chapters ?? [];
   return (
@@ -74,12 +103,23 @@ export default function EventForm({ data, set, kind, library }: FormProps) {
           </Columns>
           {slots.map((s, i) => (
             <Stack key={i} gap={1}>
-              <SelectField
-                name="problem"
-                value={s.release || ''}
-                options={releases.map((r) => [r.id, r.title + ' · v' + r.version])}
-                onChange={(v) => set({ slots: replaced(slots, i, { ...s, release: Number(v) }) })}
-              />
+              {s.catalog ? (
+                <Typography variant="subtitle1">
+                  {(() => {
+                    const entry = library?.catalog?.find((r) => r.id === s.catalog);
+                    return entry
+                      ? '#' + entry.source + ' · ' + entry.title + ' · ' + entry.fingerprint
+                      : l('catalog');
+                  })()}
+                </Typography>
+              ) : (
+                <SelectField
+                  name="problem"
+                  value={s.release || ''}
+                  options={releases.map((r) => [r.id, r.title + ' · v' + r.version])}
+                  onChange={(v) => set({ slots: replaced(slots, i, { ...s, release: Number(v) }) })}
+                />
+              )}
               <Columns>
                 <Field
                   name="symbol"
@@ -96,24 +136,41 @@ export default function EventForm({ data, set, kind, library }: FormProps) {
               <Remove click={() => set({ slots: slots.filter((_, n) => n !== i) })} />
             </Stack>
           ))}
-          <Button
-            disabled={!releases.length}
-            onClick={() =>
-              set({
-                slots: [
-                  ...slots,
-                  {
-                    release: releases.find((r) => !slots.some((s) => s.release === r.id))?.id ?? 0,
-                    symbol: String.fromCharCode(65 + slots.length),
-                    points: 1,
-                  },
-                ],
-              })
-            }
-          >
-            {l('addProblem')}
-          </Button>
-          {!releases.length && <Typography color="text.secondary">{l('needsProblem')}</Typography>}
+          {releases.length > 0 && (
+            <Button
+              disabled={!available || slots.length >= 50}
+              onClick={() =>
+                set({
+                  slots: [
+                    ...slots,
+                    {
+                      release: available?.id,
+                      symbol: nextSymbol(),
+                      points: 1,
+                    },
+                  ],
+                })
+              }
+            >
+              {l('addProblem')}
+            </Button>
+          )}
+          {item.actions.includes('save') && slots.length < 50 && (
+            <CatalogPicker
+              user={user}
+              item={item}
+              run={run}
+              used={(library?.catalog ?? [])
+                .filter((v) => slots.some((s) => s.catalog === v.id))
+                .map((v) => v.source)}
+              onPin={async (version) => {
+                await refreshLibrary();
+                set({
+                  slots: [...slots, { catalog: version.id, symbol: nextSymbol(), points: 1 }],
+                });
+              }}
+            />
+          )}
         </Section>
       ) : (
         <Section title={l('arenaSetup')}>

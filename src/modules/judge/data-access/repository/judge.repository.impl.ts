@@ -19,6 +19,12 @@ export const judgeRepository: JudgeRepository = {
   async library(id) {
     return (await instance.get(item(id) + 'library/')).data;
   },
+  async searchCatalog(id, query) {
+    return (await instance.get(item(id) + 'catalog/', { params: { q: query } })).data;
+  },
+  async pinCatalog(row, problem) {
+    return (await instance.post(item(row.id) + 'catalog/', { version: row.version, problem })).data;
+  },
   async members(id) {
     return (await instance.get(team(id) + 'members/')).data;
   },

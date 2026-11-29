@@ -62,7 +62,16 @@ export default function JudgePage() {
     } catch (e) {
       const problem = e as { status?: number; data?: unknown };
       const message = issues(problem.data)
-        .map((v) => v.replace(/^detail · /, ''))
+        .map((v) =>
+          v
+            .replace(/^detail · /, '')
+            .split(' · ')
+            .map((part) => {
+              const translated = l(part);
+              return translated === 'judge.' + part ? part : translated;
+            })
+            .join(' · '),
+        )
         .join(' · ');
       const code =
         problem.status === 409

@@ -4,7 +4,7 @@ export type LocalText = Partial<Record<Lang, string>>;
 export type Program = { lang: string; source: string };
 export type Example = { input: string; output: string };
 export type Option = { text: LocalText; correct: boolean };
-export type Slot = { release: number; symbol: string; points: number };
+export type Slot = { release?: number; catalog?: number; symbol: string; points: number };
 export interface Fields {
   body?: LocalText;
   input?: LocalText;
@@ -87,7 +87,15 @@ export interface Source {
   title: string;
   version?: number;
 }
+export interface CatalogCandidate extends Source {
+  supported: boolean;
+}
+export interface CatalogSource extends Source {
+  source: number;
+  fingerprint: string;
+}
 export interface Library {
+  catalog: CatalogSource[];
   releases: Source[];
   chapters: Source[];
 }

@@ -134,7 +134,13 @@ export default function Editor({
                     ) : item.kind === 'question' ? (
                       <QuestionForm {...props} />
                     ) : (
-                      <EventForm {...props} />
+                      <EventForm
+                        {...props}
+                        item={item}
+                        user={user}
+                        run={run}
+                        refreshLibrary={() => catalog.mutate()}
+                      />
                     )}
                   </Stack>
                 </Box>

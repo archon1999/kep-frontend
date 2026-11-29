@@ -1,4 +1,15 @@
-import type { Board, Fields, Item, Library, Member, Proposal, Snapshot, Teams } from '../entities';
+import type {
+  Board,
+  CatalogCandidate,
+  CatalogSource,
+  Fields,
+  Item,
+  Library,
+  Member,
+  Proposal,
+  Snapshot,
+  Teams,
+} from '../entities';
 import type { Kind, Lang, Role } from '../enums';
 
 export interface JudgeRepository {
@@ -6,6 +17,8 @@ export interface JudgeRepository {
   board(id: number): Promise<Board>;
   item(id: number): Promise<Item>;
   library(id: number): Promise<Library>;
+  searchCatalog(id: number, query: string): Promise<CatalogCandidate[]>;
+  pinCatalog(item: Item, problem: number): Promise<CatalogSource>;
   members(id: number): Promise<Member[]>;
   team(name: string, ai: boolean): Promise<{ id: number }>;
   setting(id: number, ai: boolean): Promise<void>;
