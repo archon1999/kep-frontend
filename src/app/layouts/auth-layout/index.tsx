@@ -11,7 +11,7 @@ const AuthLayout = () => {
     disableNavColorSection: true,
   });
   return (
-    <Suspense fallback={<PageLoader sx={{ minHeight: '100vh' }} />}>
+    <Suspense fallback={<PageLoader />}>
       <Outlet />
     </Suspense>
   );

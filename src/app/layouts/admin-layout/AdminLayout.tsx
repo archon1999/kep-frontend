@@ -252,14 +252,16 @@ export default function AdminLayout({ children }: PropsWithChildren) {
         <ThemeToggler />
         <ProfileMenu type="slim" />
       </Box>
-      <Box sx={{ display: 'flex', minWidth: 0 }}>
+      <Box
+        sx={{ '--kep-page-content-height': 'calc(100dvh - 64px)', display: 'flex', minWidth: 0 }}
+      >
         <Box
           component="aside"
           sx={{
             display: { xs: 'none', md: 'block' },
             width: 248,
             flexShrink: 0,
-            height: 'calc(100dvh - 64px)',
+            height: 'var(--kep-page-content-height)',
             position: 'sticky',
             top: 64,
             borderRight: 1,

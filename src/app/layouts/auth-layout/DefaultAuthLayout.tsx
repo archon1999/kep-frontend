@@ -55,7 +55,7 @@ const DefaultAuthLayout = ({ children }: PropsWithChildren) => {
             {t('auth.platformDescription')}
           </Typography>
         </Stack>
-        <Box sx={{ minWidth: 0, py: { xs: 1, md: 3 } }}>
+        <Box sx={{ '--kep-page-content-height': '100%', minWidth: 0, py: { xs: 1, md: 3 } }}>
           <Suspense fallback={<DefaultLoader />}>{children}</Suspense>
         </Box>
       </Box>

@@ -83,7 +83,10 @@ const MainLayout = ({
         <LandingHeader />
         <main id="main-content" tabIndex={-1} className="kep-landing-main">
           <div className="kep-landing-rails" aria-hidden="true" />
-          <SimpleBar autoHide={false}>
+          <SimpleBar
+            autoHide={false}
+            sx={{ '--kep-page-content-height': 'calc(100dvh - var(--kep-header-height))' }}
+          >
             {children}
             <Footer />
           </SimpleBar>
@@ -175,7 +178,7 @@ const MainLayout = ({
               flexGrow: 1,
               minWidth: 0,
               p: 0,
-              minHeight: '100vh',
+              minHeight: '100dvh',
               overflow: 'visible',
               width: isGameDetail ? '100%' : { xs: '100%', md: `calc(100% - ${drawerWidth}px)` },
               display: 'flex',
@@ -196,13 +199,13 @@ const MainLayout = ({
                 display: 'flex',
                 flex: '1 0 auto',
                 flexDirection: 'column',
-                minHeight: isGameDetail
-                  ? '100vh'
-                  : theme.mixins.contentHeight(
-                      navigationMenuType === 'topnav'
-                        ? theme.mixins.topbar[topnavType]
-                        : theme.mixins.topbar.default,
+                '--kep-page-top-offset': isGameDetail
+                  ? '0px'
+                  : theme.mixins.topOffset(
+                      theme.mixins.topbar[navigationMenuType === 'topnav' ? topnavType : 'default'],
                     ),
+                '--kep-page-content-height': 'calc(100dvh - var(--kep-page-top-offset))',
+                minHeight: 'var(--kep-page-content-height)',
               })}
             >
               <Box sx={{ flex: '1 0 auto', minWidth: 0 }}>{children}</Box>

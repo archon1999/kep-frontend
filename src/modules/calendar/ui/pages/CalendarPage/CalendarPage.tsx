@@ -15,7 +15,7 @@ import {
 import type { CalendarEventEntity } from 'modules/calendar/domain';
 import FullCalendar from 'shared/components/base/FullCalendar';
 import EmptyState from 'shared/components/common/EmptyState';
-import DefaultLoader from 'shared/components/loading/DefaultLoader';
+import PageLoader from 'shared/components/loading/PageLoader';
 import FramedPage from 'shared/components/sections/common/FramedPage';
 import PageHeader from 'shared/components/sections/common/PageHeader';
 import SectionHeader from 'shared/components/sections/common/SectionHeader';
@@ -118,6 +118,8 @@ const CalendarPage = () => {
     calendarRef.current?.getApi().next();
   };
 
+  if (isLoading && !error) return <PageLoader />;
+
   return (
     <FramedPage>
       <PageHeader title={t('calendar.title')} subtitle={t('calendar.subtitle')} variant="detail" />
@@ -128,10 +130,6 @@ const CalendarPage = () => {
         >
           {t('calendar.loadError')}
         </Alert>
-      ) : isLoading ? (
-        <Box sx={{ height: 420 }}>
-          <DefaultLoader />
-        </Box>
       ) : (
         <Box
           sx={{ ...contentGridSx, gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) 300px' } }}

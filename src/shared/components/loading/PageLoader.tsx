@@ -8,7 +8,7 @@ const pageLoaderSx = {
   display: 'flex',
   flex: 1,
   justifyContent: 'center',
-  minHeight: '60dvh',
+  minHeight: 'var(--kep-page-content-height, 100dvh)',
   width: 1,
 };
 
