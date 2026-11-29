@@ -7,6 +7,7 @@ export interface CompetitionStage {
   mode: 'online' | 'offline';
   problems: number;
   contestId?: number;
+  finalistsEnabled?: boolean;
 }
 
 export interface CompetitionPrize {

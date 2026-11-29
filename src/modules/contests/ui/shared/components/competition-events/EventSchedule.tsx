@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 import { Box, Button, Chip, Stack, Typography } from '@mui/material';
 import { getResourceById, resources } from 'app/routes/resources';
@@ -6,6 +7,7 @@ import IconifyIcon from 'shared/components/base/IconifyIcon';
 import { EventSection } from './EventSection';
 
 export const EventSchedule = ({ model }: { model: CompetitionEventModel }) => {
+  const { t } = useTranslation();
   const { event, common, copy, formatters } = model;
   return (
     <EventSection id="schedule" title={common('sections.schedule')}>
@@ -57,6 +59,7 @@ export const EventSchedule = ({ model }: { model: CompetitionEventModel }) => {
               </Stack>
               <Typography
                 className="event-round-title"
+                id={`schedule-${stage.key}`}
                 component="h3"
                 variant="subtitle1"
                 sx={{ minHeight: 28 }}
@@ -86,15 +89,33 @@ export const EventSchedule = ({ model }: { model: CompetitionEventModel }) => {
                   </Typography>
                 )}
                 {stage.contestId && (
-                  <Button
-                    component={RouterLink}
-                    to={getResourceById(resources.Contest, stage.contestId)}
-                    size="small"
-                    variant="text"
-                    endIcon={<IconifyIcon icon="mdi:arrow-top-right" />}
+                  <Stack
+                    role="group"
+                    aria-labelledby={`schedule-${stage.key}`}
+                    direction="row"
+                    gap={1}
+                    flexWrap="wrap"
                   >
-                    {common('openRound')}
-                  </Button>
+                    <Button
+                      component={RouterLink}
+                      to={getResourceById(resources.Contest, stage.contestId)}
+                      size="small"
+                      variant="text"
+                      endIcon={<IconifyIcon icon="mdi:arrow-top-right" />}
+                    >
+                      {common('openRound')}
+                    </Button>
+                    {stage.finalistsEnabled && (
+                      <Button
+                        component={RouterLink}
+                        to={getResourceById(resources.ContestFinalists, stage.contestId)}
+                        size="small"
+                        variant="outlined"
+                      >
+                        {t('contests.tabs.finalists')}
+                      </Button>
+                    )}
+                  </Stack>
                 )}
               </Stack>
             </Box>

@@ -172,6 +172,8 @@ export const competitionEvents: CompetitionEvent[] = [
         end: '2026-11-28T22:05:00+05:00',
         mode: 'online',
         problems: 15,
+        contestId: 505,
+        finalistsEnabled: true,
       },
       {
         key: 'qualifier2',
@@ -179,6 +181,8 @@ export const competitionEvents: CompetitionEvent[] = [
         end: '2026-11-29T22:05:00+05:00',
         mode: 'online',
         problems: 15,
+        contestId: 506,
+        finalistsEnabled: true,
       },
       {
         key: 'final',
