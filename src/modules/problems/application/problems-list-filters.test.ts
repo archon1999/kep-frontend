@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   buildAdvisorFilterPatch,
+  buildAdvisorPreviewParams,
   buildProblemsListFilter,
   buildProblemsListPatch,
   problemsListQueryDefaults,
@@ -60,4 +61,24 @@ test('advisor replaces its managed criteria without losing user search, favorite
   assert.deepEqual(next.groups, [9]);
   assert.equal(next.problem_rating_min, '1200');
   assert.equal(next.problem_rating_max, '1600');
+});
+
+test('preview requests the first problem from the same filtered catalogue the viewer will open', () => {
+  const current = {
+    ...problemsListQueryDefaults,
+    search: 'graph',
+    favorites: true,
+    groups: [3],
+    status: 1,
+    lang: 'sql',
+    page: 4,
+    pageSize: 30,
+  };
+  const option = { tags: [61], ordering: '-problem_rating,solved', competitive_langs_only: 'true' };
+  const catalogue = buildProblemsListFilter({ ...current, ...buildAdvisorFilterPatch(option) });
+  const preview = buildAdvisorPreviewParams(buildProblemsListFilter(current), option);
+  assert.deepEqual(preview, { ...catalogue, pageSize: 1 });
+  assert.equal(preview.page, 1);
+  assert.equal(preview.search, 'graph');
+  assert.equal(preview.favorites, true);
 });

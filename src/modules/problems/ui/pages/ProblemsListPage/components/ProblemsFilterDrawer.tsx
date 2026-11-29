@@ -16,6 +16,7 @@ import {
   formLabelClasses,
   useTheme,
 } from '@mui/material';
+import { clearedProblemsListFilters } from 'modules/problems/application/problems-list-filters';
 import { difficultyOptions } from 'modules/problems/config/difficulty';
 import { ProblemsListParams } from 'modules/problems/domain/contracts/problems.repository.ts';
 import {
@@ -167,6 +168,7 @@ const ProblemsFilterDrawerContent = ({
   const hasActiveFilters = Boolean(
     filter.lang ||
     filter.exclusive_lang ||
+    filter.competitive_langs_only === 'true' ||
     filter.favorites ||
     (filter.groups?.length ?? 0) > 0 ||
     filter.category ||
@@ -183,21 +185,7 @@ const ProblemsFilterDrawerContent = ({
   );
 
   const handleClearFilters = () => {
-    onPatch({
-      lang: undefined,
-      exclusive_lang: undefined,
-      favorites: undefined,
-      groups: [],
-      category: undefined,
-      tags: [],
-      difficulty: undefined,
-      status: undefined,
-      problem_rating_min: undefined,
-      problem_rating_max: undefined,
-      has_solution: undefined,
-      has_checker: undefined,
-      partial_solvable: undefined,
-    });
+    onPatch(clearedProblemsListFilters);
   };
 
   const handleTagsToggle = (event: MouseEvent<HTMLElement>) => {

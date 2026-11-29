@@ -113,6 +113,23 @@ const normalizeProblemsListValue = <K extends keyof ProblemsListParams>(
   return value as ProblemsListQueryState[keyof ProblemsListQueryState];
 };
 
+export const clearedProblemsListFilters: Partial<ProblemsListParams> = {
+  lang: undefined,
+  exclusive_lang: undefined,
+  competitive_langs_only: undefined,
+  favorites: undefined,
+  groups: [],
+  category: undefined,
+  tags: [],
+  difficulty: undefined,
+  status: undefined,
+  problem_rating_min: undefined,
+  problem_rating_max: undefined,
+  has_solution: undefined,
+  has_checker: undefined,
+  partial_solvable: undefined,
+};
+
 const advisorManagedFilterKeys = [
   'category',
   'tags',
@@ -154,3 +171,14 @@ export const buildAdvisorFilterPatch = (
     groups: patch.groups ?? [],
   };
 };
+
+export const buildAdvisorPreviewParams = (
+  currentFilters: Partial<ProblemsListParams>,
+  patch: Partial<ProblemsListParams>,
+): ProblemsListParams =>
+  buildProblemsListFilter({
+    ...problemsListQueryDefaults,
+    ...buildProblemsListPatch(currentFilters),
+    ...buildAdvisorFilterPatch(patch),
+    pageSize: 1,
+  });

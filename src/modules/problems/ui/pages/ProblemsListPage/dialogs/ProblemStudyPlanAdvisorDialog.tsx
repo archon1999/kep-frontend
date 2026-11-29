@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   CardActionArea,
+  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -13,256 +14,173 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
+import { useAuth } from 'app/providers/AuthProvider';
 import { getResourceById, resources } from 'app/routes/resources';
-import { useRecommendationResolve } from 'modules/problems/application/queries.ts';
-import type { ProblemsListParams } from 'modules/problems/domain/contracts/problems.repository.ts';
-import type { StudyPlanListItem } from 'modules/problems/domain/entities/problem.entity.ts';
-import StudyPlanPreviewDialog from 'modules/problems/ui/shared/components/StudyPlanPreviewDialog.tsx';
+import { useResolveRecommendation } from 'modules/problems/application/mutations';
+import type { ProblemsListParams } from 'modules/problems/domain/contracts/problems.repository';
+import type { StudyPlanListItem } from 'modules/problems/domain/entities/problem.entity';
 import DialogHeader from 'shared/components/common/DialogHeader';
+import ProblemAdvisorResult from './ProblemAdvisorResult';
 
-type StudyPlanAdvisorDialogProps = {
-  open: boolean;
+type AdvisorProps = {
   onClose: () => void;
   studyPlans: StudyPlanListItem[];
   currentFilters: Partial<ProblemsListParams>;
   onApplyFilters: (patch: Partial<ProblemsListParams>) => void;
 };
 
-type AnswerHistoryItem = {
-  questionId: string;
-  value: string;
-  label: string;
-};
+type Answer = [questionId: string, value: string];
 
-const ProblemStudyPlanAdvisorDialog = ({
-  open,
-  onClose,
-  studyPlans,
-  currentFilters,
-  onApplyFilters,
-}: StudyPlanAdvisorDialogProps) => {
+const AdvisorSession = ({ onClose, ...resultProps }: AdvisorProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [answerHistory, setAnswerHistory] = useState<AnswerHistoryItem[]>([]);
-  const [previewPlanId, setPreviewPlanId] = useState<number | null>(null);
+  const [history, setHistory] = useState<Answer[]>([]);
+  const { data, error, trigger, reset } = useResolveRecommendation();
 
-  const { data, error, isLoading, mutate } = useRecommendationResolve(
-    open
-      ? {
-          answers,
-          currentFilters,
-        }
-      : undefined,
+  const resolve = useCallback(
+    (answers: Answer[]) => {
+      reset();
+      void trigger({ answers: Object.fromEntries(answers) });
+    },
+    [reset, trigger],
   );
 
   useEffect(() => {
-    if (!open) {
-      setAnswers({});
-      setAnswerHistory([]);
-      setPreviewPlanId(null);
-    }
-  }, [open]);
+    resolve([]);
+    return reset;
+  }, [resolve, reset]);
 
+  const directProblemId = data?.status === 'result' ? data.directProblemId : undefined;
   useEffect(() => {
-    if (!open || data?.status !== 'result' || !data.directProblemId) {
-      return;
+    if (directProblemId) {
+      onClose();
+      navigate(getResourceById(resources.Problem, directProblemId));
     }
+  }, [directProblemId, navigate, onClose]);
 
-    navigate(getResourceById(resources.Problem, data.directProblemId));
-    setAnswers({});
-    setAnswerHistory([]);
-    setPreviewPlanId(null);
-    onClose();
-  }, [data, navigate, onClose, open]);
+  const changeAnswers = (next: Answer[]) => {
+    setHistory(next);
+    resolve(next);
+  };
+  const back = () => changeAnswers(history.slice(0, -1));
+  const question = data?.status === 'question' ? data.question : undefined;
+  const answered = data?.progress.answered ?? 0;
+  const recentLanguage =
+    question?.id === 'backend_language' ? data?.profile.inferredLanguage : null;
 
-  const suggestedPlan = useMemo(
-    () =>
-      data?.status === 'result' && data.suggestedStudyPlanId
-        ? studyPlans.find((item) => item.id === data.suggestedStudyPlanId)
-        : undefined,
-    [data, studyPlans],
+  if (data?.status === 'result' && data.profile.track !== 'random' && !directProblemId) {
+    return <ProblemAdvisorResult result={data} onBack={back} onClose={onClose} {...resultProps} />;
+  }
+
+  return (
+    <>
+      <DialogContent dividers>
+        {error ? (
+          <Alert
+            severity="error"
+            action={
+              <Button color="inherit" onClick={() => resolve(history)}>
+                {t('common.retry')}
+              </Button>
+            }
+          >
+            {t('problems.recommendation.loadError')}
+          </Alert>
+        ) : question ? (
+          <Stack spacing={2}>
+            <div aria-live="polite">
+              <Typography variant="body2" color="text.secondary">
+                {t('problems.recommendation.step', { count: answered + 1 })}
+              </Typography>
+              <Typography component="h3" variant="h6" mt={0.5}>
+                {question.title}
+              </Typography>
+              {question.subtitle && (
+                <Typography variant="body2" color="text.secondary" mt={0.5}>
+                  {question.subtitle}
+                </Typography>
+              )}
+            </div>
+            <Stack spacing={1}>
+              {question.options.map((option) => (
+                <Card key={option.id} variant="outlined">
+                  <CardActionArea
+                    aria-label={option.label}
+                    aria-describedby={
+                      [
+                        option.helper && `advisor-help-${option.id}`,
+                        option.id === recentLanguage && 'advisor-recent-language',
+                      ]
+                        .filter(Boolean)
+                        .join(' ') || undefined
+                    }
+                    onClick={() =>
+                      changeAnswers([...history.slice(0, answered), [question.id, option.id]])
+                    }
+                    sx={{ px: 2, py: 1.5, textAlign: 'start' }}
+                  >
+                    <Stack spacing={0.5} alignItems="flex-start">
+                      <Typography variant="subtitle2">{option.label}</Typography>
+                      {option.helper && (
+                        <Typography
+                          id={`advisor-help-${option.id}`}
+                          variant="body2"
+                          color="text.secondary"
+                        >
+                          {option.helper}
+                        </Typography>
+                      )}
+                      {option.id === recentLanguage && (
+                        <Chip
+                          id="advisor-recent-language"
+                          size="small"
+                          label={t('problems.recommendation.recentLanguage')}
+                        />
+                      )}
+                    </Stack>
+                  </CardActionArea>
+                </Card>
+              ))}
+            </Stack>
+          </Stack>
+        ) : data?.status === 'result' && !directProblemId ? (
+          <Alert severity="info">{data.primary.subtitle}</Alert>
+        ) : (
+          <Stack role="status" spacing={1.5} py={1}>
+            <Typography color="text.secondary">{t('problems.recommendation.loading')}</Typography>
+            <LinearProgress aria-label={t('problems.recommendation.loading')} />
+          </Stack>
+        )}
+      </DialogContent>
+      <DialogActions>
+        <Button color="inherit" onClick={history.length ? back : onClose}>
+          {t(history.length ? 'common.back' : 'common.close')}
+        </Button>
+      </DialogActions>
+    </>
   );
+};
 
-  const primaryResult = data?.status === 'result' ? data.primary : undefined;
-
-  const handleClose = () => {
-    setAnswers({});
-    setAnswerHistory([]);
-    setPreviewPlanId(null);
-    onClose();
-  };
-
-  const handleAnswer = (questionId: string, value: string, label: string) => {
-    setAnswers((prev) => ({ ...prev, [questionId]: value }));
-    setAnswerHistory((prev) => [
-      ...prev.filter((item) => item.questionId !== questionId),
-      { questionId, value, label },
-    ]);
-  };
-
-  const handleBack = () => {
-    const lastAnswer = answerHistory[answerHistory.length - 1];
-    if (!lastAnswer) {
-      handleClose();
-      return;
-    }
-
-    setAnswers((prev) => {
-      const next = { ...prev };
-      delete next[lastAnswer.questionId];
-      return next;
-    });
-    setAnswerHistory((prev) => prev.slice(0, -1));
-  };
-
-  const handleApply = () => {
-    if (!primaryResult) return;
-    onApplyFilters(primaryResult.filterPatch);
-    handleClose();
-  };
-
-  const handleOpenPlan = () => {
-    const studyPlanId = data?.status === 'result' ? data.suggestedStudyPlanId : undefined;
-    if (!studyPlanId) return;
-
-    if (suggestedPlan?.isPurchased) {
-      navigate(getResourceById(resources.StudyPlan, studyPlanId));
-      handleClose();
-      return;
-    }
-
-    setPreviewPlanId(studyPlanId);
-  };
-
-  const progressValue = data?.progress.percent ?? 0;
+const ProblemStudyPlanAdvisorDialog = ({ open, ...props }: AdvisorProps & { open: boolean }) => {
+  const { t, i18n } = useTranslation();
+  const { currentUser } = useAuth();
 
   return (
     <Dialog
       aria-labelledby="study-plan-advisor-title"
       open={open}
-      onClose={handleClose}
+      onClose={props.onClose}
       fullWidth
       maxWidth="sm"
     >
       <DialogHeader
         id="study-plan-advisor-title"
         title={t('problems.recommendation.title')}
-        onClose={handleClose}
+        onClose={props.onClose}
       />
-      <DialogContent sx={{ pt: 1 }}>
-        <Stack spacing={2.5}>
-          <LinearProgress
-            variant={isLoading && !data ? 'indeterminate' : 'determinate'}
-            value={progressValue}
-            sx={{ height: 4, borderRadius: 0 }}
-          />
-
-          {error ? (
-            <Alert
-              severity="error"
-              action={
-                <Button color="inherit" size="small" onClick={() => void mutate()}>
-                  {t('problems.attempts.refresh')}
-                </Button>
-              }
-            >
-              {t('problems.detail.error')}
-            </Alert>
-          ) : null}
-
-          {!data && isLoading ? (
-            <Stack spacing={1}>
-              <Typography variant="h6">{t('problems.recommendation.title')}</Typography>
-              <Typography variant="body2" color="text.secondary">
-                {t('problems.emptySubtitle')}
-              </Typography>
-            </Stack>
-          ) : null}
-
-          {data?.status === 'question' ? (
-            <>
-              <div>
-                <Typography variant="h6">{data.question.title}</Typography>
-                {data.question.subtitle ? (
-                  <Typography variant="body2" color="text.secondary" mt={0.75}>
-                    {data.question.subtitle}
-                  </Typography>
-                ) : null}
-              </div>
-
-              <Stack spacing={1.25}>
-                {data.question.options.map((option) => (
-                  <Card key={option.id} variant="outlined" sx={{ borderRadius: 0 }}>
-                    <CardActionArea
-                      onClick={() => handleAnswer(data.question.id, option.id, option.label)}
-                      sx={{
-                        px: 2,
-                        py: 1.75,
-                        textAlign: 'left',
-                        alignItems: 'stretch',
-                      }}
-                    >
-                      <Stack alignItems="flex-start" spacing={0.35}>
-                        <Typography variant="subtitle2" color="text.primary">
-                          {option.label}
-                        </Typography>
-                        {option.helper ? (
-                          <Typography variant="body2" color="text.secondary">
-                            {option.helper}
-                          </Typography>
-                        ) : null}
-                      </Stack>
-                    </CardActionArea>
-                  </Card>
-                ))}
-              </Stack>
-            </>
-          ) : null}
-
-          {data?.status === 'result' ? (
-            <Stack spacing={2.5}>
-              <Card variant="section" sx={{ borderRadius: 0, p: 0 }}>
-                <Typography variant="body2" color="text.secondary">
-                  {data.why}
-                </Typography>
-                <Typography variant="subtitle1" fontWeight={700} mt={1.5}>
-                  {data.primary.title}
-                </Typography>
-                <Typography variant="body2" color="text.secondary" mt={0.75}>
-                  {data.primary.subtitle}
-                </Typography>
-                {suggestedPlan ? (
-                  <Typography variant="body2" mt={1.5}>
-                    {t('problems.recommendation.planSuggestion', { title: suggestedPlan.title })}
-                  </Typography>
-                ) : null}
-              </Card>
-            </Stack>
-          ) : null}
-        </Stack>
-      </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2.5 }}>
-        <Button onClick={answerHistory.length === 0 ? handleClose : handleBack} color="inherit">
-          {t('common.back')}
-        </Button>
-        {data?.status === 'result' && data.suggestedStudyPlanId ? (
-          <Button onClick={handleOpenPlan} color="inherit">
-            {t('problems.recommendation.openPlan')}
-          </Button>
-        ) : null}
-        {data?.status === 'result' && !data.directProblemId ? (
-          <Button onClick={handleApply} variant="contained" disabled={!primaryResult}>
-            {t('problems.recommendation.applyProblems')}
-          </Button>
-        ) : null}
-      </DialogActions>
-
-      <StudyPlanPreviewDialog
-        open={Boolean(previewPlanId)}
-        studyPlanId={previewPlanId}
-        onClose={() => setPreviewPlanId(null)}
-      />
+      {open && (
+        <AdvisorSession key={JSON.stringify([currentUser?.username, i18n.language])} {...props} />
+      )}
     </Dialog>
   );
 };

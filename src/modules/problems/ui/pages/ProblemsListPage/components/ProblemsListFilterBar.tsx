@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Stack } from '@mui/material';
+import { clearedProblemsListFilters } from 'modules/problems/application/problems-list-filters';
 import { difficultyOptions } from 'modules/problems/config/difficulty';
 import { ProblemsListParams } from 'modules/problems/domain/contracts/problems.repository.ts';
 import {
@@ -110,6 +111,14 @@ const ProblemsListFilterBar = ({
         key: 'exclusive-lang',
         label: `${t('problems.language')}: ${langTitle} (${t('problems.recommendation.exclusiveOnly')})`,
         onRemove: () => onChange('exclusive_lang', undefined),
+      });
+    }
+
+    if (filter.competitive_langs_only === 'true') {
+      items.push({
+        key: 'competitive-languages',
+        label: t('problems.recommendation.competitiveLanguages'),
+        onRemove: () => onChange('competitive_langs_only', undefined),
       });
     }
 
@@ -223,21 +232,7 @@ const ProblemsListFilterBar = ({
   }, [categories, filter, groupsById, languages, onChange, onPatch, t, tags]);
 
   const handleClearFilters = () => {
-    onPatch({
-      lang: undefined,
-      exclusive_lang: undefined,
-      favorites: undefined,
-      groups: [],
-      category: undefined,
-      tags: [],
-      difficulty: undefined,
-      status: undefined,
-      problem_rating_min: undefined,
-      problem_rating_max: undefined,
-      has_solution: undefined,
-      has_checker: undefined,
-      partial_solvable: undefined,
-    });
+    onPatch(clearedProblemsListFilters);
   };
 
   return (
@@ -281,6 +276,7 @@ const ProblemsListFilterBar = ({
                 color="primary"
                 startIcon={<IconifyIcon icon="mdi:star-four-points-circle-outline" />}
                 onClick={onOpenAdvisor}
+                aria-haspopup="dialog"
                 sx={{ width: { xs: 1, sm: 'auto' }, whiteSpace: 'nowrap' }}
               >
                 {t('problems.recommendation.cta')}

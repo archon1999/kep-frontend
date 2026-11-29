@@ -1,5 +1,17 @@
+import useSWRMutation from 'swr/mutation';
 import { problemsRepository } from '../data-access';
-import type { ProblemsRepository } from '../domain/contracts/problems.repository';
+import type {
+  ProblemsRepository,
+  RecommendationResolveParams,
+} from '../domain/contracts/problems.repository';
+
+export const useResolveRecommendation = () =>
+  useSWRMutation(
+    'problems-recommendation-resolve',
+    (_, { arg }: { arg: RecommendationResolveParams }) =>
+      problemsRepository.resolveRecommendation(arg),
+    { throwOnError: false },
+  );
 
 export const submitProblemSolution = (...args: Parameters<ProblemsRepository['submitSolution']>) =>
   problemsRepository.submitSolution(...args);

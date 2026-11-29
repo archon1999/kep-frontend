@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { useAuth } from 'app/providers/AuthProvider';
 import useSWR from 'swr';
 import { problemsRepository } from '../data-access';
 import type { ProblemsRepository } from '../domain/contracts/problems.repository';
@@ -9,11 +11,16 @@ import {
   ProblemsRatingHistoryParams,
   ProblemsRatingParams,
   ProblemsStatisticsParams,
-  RecommendationResolveParams,
 } from '../domain/contracts/problems.repository.ts';
 
-export const useProblemsList = (params: ProblemsListParams | null) =>
-  useSWR(params ? ['problems-list', params] : null, () => problemsRepository.list(params!));
+export const useProblemsList = (params: ProblemsListParams | null) => {
+  const { currentUser } = useAuth();
+  const { i18n } = useTranslation();
+  return useSWR(
+    params ? ['problems-list', currentUser?.username, i18n.language, params] : null,
+    () => problemsRepository.list(params!),
+  );
+};
 
 export const useProblemLanguages = () =>
   useSWR(['problems-languages'], () => problemsRepository.listLanguages());
@@ -28,16 +35,6 @@ export const useStudyPlans = () =>
   useSWR(['study-plans'], () => problemsRepository.listStudyPlans(), {
     revalidateOnFocus: false,
   });
-
-export const useRecommendationResolve = (payload?: RecommendationResolveParams) =>
-  useSWR(
-    payload ? ['problems-recommendation-resolve', payload] : null,
-    () => problemsRepository.resolveRecommendation(payload!),
-    {
-      keepPreviousData: true,
-      revalidateOnFocus: false,
-    },
-  );
 
 export const useStudyPlan = (studyPlanId?: number) =>
   useSWR(
