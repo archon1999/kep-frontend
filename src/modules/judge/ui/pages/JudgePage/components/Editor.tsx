@@ -16,6 +16,7 @@ import KepIcon from 'shared/components/base/KepIcon';
 import PageHeader from 'shared/components/sections/common/PageHeader';
 import { action, loadItem, save, useLibrary } from '../../../../application';
 import type { Fields, Item, Lang } from '../../../../domain';
+import { validationMessages } from '../../../shared/helpers/validationMessages';
 import EventForm from './EventForm';
 import { Field, FormLocked, Section, useLabels } from './FormParts';
 import { MaterialState } from './MaterialBoard';
@@ -25,13 +26,6 @@ import RejudgeForm from './RejudgeForm';
 import RevisionConflict from './RevisionConflict';
 import { Assistant, HistoryPanel, Preview, type Run } from './StudioTools';
 
-export function issues(value: unknown): string[] {
-  if (typeof value === 'string') return [value];
-  if (Array.isArray(value)) return value.flatMap(issues);
-  if (value && typeof value === 'object')
-    return Object.entries(value).flatMap(([key, v]) => issues(v).map((m) => key + ' · ' + m));
-  return [];
-}
 export default function Editor({
   item,
   user,
@@ -50,6 +44,7 @@ export default function Editor({
   busy: boolean;
 }) {
   const l = useLabels();
+  const validationErrors = validationMessages(item.validation.errors, l);
   const [baseline, setBaseline] = useState(item);
   const [correctionReason, setCorrectionReason] = useState('');
   const [fields, setFields] = useState<Fields>(item.data ?? {});
@@ -307,14 +302,17 @@ export default function Editor({
                   {l('caught')} · {item.validation.caught?.join(', ')}
                 </Typography>
               )}
-              {issues(item.validation.errors).map((message, i) => (
-                <Alert severity="warning" key={i}>
-                  {message
-                    .split(' · ')
-                    .map((x) => (l(x) === 'judge.' + x ? x : l(x)))
-                    .join(' · ')}
+              {validationErrors.length > 0 && (
+                <Alert severity="warning">
+                  <Stack spacing={0.75}>
+                    {validationErrors.map((message, i) => (
+                      <Typography variant="body2" key={i}>
+                        {message}
+                      </Typography>
+                    ))}
+                  </Stack>
                 </Alert>
-              ))}
+              )}
               <Box
                 sx={{
                   display: 'flex',

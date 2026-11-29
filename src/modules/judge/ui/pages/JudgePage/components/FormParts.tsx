@@ -16,7 +16,7 @@ import type { Fields, Kind, Lang, Library } from '../../../../domain';
 
 export const useLabels = () => {
   const { t } = useTranslation();
-  return (key: string) => t('judge.' + key);
+  return (key: string, values?: Record<string, number>) => t('judge.' + key, values);
 };
 export const FormLocked = createContext(false);
 export type FormProps = {

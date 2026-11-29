@@ -19,8 +19,9 @@ import PageHeader from 'shared/components/sections/common/PageHeader';
 import { create, team as createTeam, useBoard, useItem, useTeams } from '../../../application';
 import type { Item } from '../../../domain';
 import { initialFields } from '../../../domain/utils/defaults';
+import { validationMessages } from '../../shared/helpers/validationMessages';
 import CreateMaterialDialog from './components/CreateMaterialDialog';
-import Editor, { issues } from './components/Editor';
+import Editor from './components/Editor';
 import { Field, SelectField, Toggle, useLabels } from './components/FormParts';
 import MaterialBoard from './components/MaterialBoard';
 import Members from './components/Members';
@@ -53,18 +54,7 @@ export default function JudgePage() {
       await work();
     } catch (e) {
       const problem = e as { status?: number; data?: unknown };
-      const message = issues(problem.data)
-        .map((v) =>
-          v
-            .replace(/^detail · /, '')
-            .split(' · ')
-            .map((part) => {
-              const translated = l(part);
-              return translated === 'judge.' + part ? part : translated;
-            })
-            .join(' · '),
-        )
-        .join(' · ');
+      const message = validationMessages(problem.data, l).join(' · ');
       const errorDetails =
         problem.data && typeof problem.data === 'object' && 'detail' in problem.data
           ? problem.data.detail
