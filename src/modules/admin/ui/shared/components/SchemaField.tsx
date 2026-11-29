@@ -321,6 +321,9 @@ export default function SchemaField(props: Props) {
     );
   const select = ['select', 'multiselect', 'nullableBoolean'].includes(field.kind);
   const multiple = field.kind === 'multiselect';
+  const contestAccessField =
+    props.resourceKey === 'backend.contest' &&
+    (name === 'registration_type' || name === 'problems_visibility');
   return (
     <TextField
       fullWidth
@@ -401,7 +404,9 @@ export default function SchemaField(props: Props) {
               )}
               {field.name === 'usable_password'
                 ? t(`admin.console.passwordModes.${item.value}`, { defaultValue: item.label })
-                : item.label}
+                : contestAccessField
+                  ? t(`contests.access.${item.value}`, { defaultValue: item.label })
+                  : item.label}
             </MenuItem>
           ))}
     </TextField>

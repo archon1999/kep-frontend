@@ -206,6 +206,32 @@ const AdminContestFormPage = () => {
                   </MenuItem>
                 ))}
               </TextField>
+              <TextField
+                select
+                fullWidth
+                label={t('contests.access.registrationType')}
+                helperText={t('contests.access.registrationHelp')}
+                value={form.registrationType}
+                onChange={({ target }) =>
+                  setField('registrationType', target.value === 'closed' ? 'closed' : 'open')
+                }
+              >
+                <MenuItem value="open">{t('contests.access.open')}</MenuItem>
+                <MenuItem value="closed">{t('contests.access.closed')}</MenuItem>
+              </TextField>
+              <TextField
+                select
+                fullWidth
+                label={t('contests.access.problemsVisibility')}
+                helperText={t('contests.access.problemsHelp')}
+                value={form.problemsVisibility}
+                onChange={({ target }) =>
+                  setField('problemsVisibility', target.value === 'closed' ? 'closed' : 'open')
+                }
+              >
+                <MenuItem value="open">{t('contests.access.open')}</MenuItem>
+                <MenuItem value="closed">{t('contests.access.closed')}</MenuItem>
+              </TextField>
               <Stack spacing={0.5}>
                 <FormControlLabel
                   control={

@@ -61,7 +61,7 @@ export const useContestStandingsPage = () => {
     refreshInterval: metadataInterval,
   });
   const canLoadContestProblems = Boolean(
-    contest && contest.statusCode !== ContestStatus.NotStarted,
+    contest?.canViewProblems && contest.statusCode !== ContestStatus.NotStarted,
   );
   const { data: contestProblems = [] } = useContestProblems(
     contestId,

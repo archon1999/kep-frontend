@@ -74,6 +74,9 @@ const ContestProblemPage = () => {
       {model.contestant?.isDisqualified && (
         <Alert severity="warning">{t('contests.contestantStatus.disqualified')}</Alert>
       )}
+      {model.requiresRegistration && (
+        <Alert severity="info">{t('contests.access.registrationRequired')}</Alert>
+      )}
       <ProblemWorkspaceLayout
         isMobile={isMobile}
         showEditor={model.activeTab === 'code'}

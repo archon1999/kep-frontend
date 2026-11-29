@@ -894,6 +894,8 @@
         "temp": "Vaqtinchalik ma’lumot",
         "problem_index": "Masala tartib raqami",
         "participation_type": "Ishtirok turi",
+        "registration_type": "Ro‘yxatdan o‘tish turi",
+        "problems_visibility": "Masalalar ko‘rinishi",
         "is_rated": "Reytingli",
         "private": "Yopiq",
         "private_link": "Taklif havolasi",

@@ -7,6 +7,9 @@ export const ContestFinalistsPage = lazy(
 export const ContestPage = lazy(() => import('./ContestPage/ContestPage'));
 export const ContestProblemPage = lazy(() => import('./ContestProblemPage/ContestProblemPage'));
 export const ContestProblemsPage = lazy(() => import('./ContestProblemsPage/ContestProblemsPage'));
+export const ContestProblemsAccess = lazy(
+  () => import('../shared/components/ContestProblemsAccess'),
+);
 export const ContestQuestionsPage = lazy(
   () => import('./ContestQuestionsPage/ContestQuestionsPage'),
 );

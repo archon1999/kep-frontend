@@ -29,6 +29,8 @@ const emptyContest: AdminContestPayload = {
   type: '',
   category: 1,
   participationType: 1,
+  registrationType: 'open',
+  problemsVisibility: 'open',
   isRated: true,
   private: false,
   privateLink: '',
@@ -79,6 +81,8 @@ export const useAdminContestFormPage = (confirm: (message: string) => Promise<bo
         start_time?: string;
         finish_time?: string;
         participation_type?: number;
+        registration_type?: AdminContestPayload['registrationType'];
+        problems_visibility?: AdminContestPayload['problemsVisibility'];
         creator_username?: string;
         private_link?: string | null;
         logo_url?: string | null;
@@ -117,6 +121,9 @@ export const useAdminContestFormPage = (confirm: (message: string) => Promise<bo
         startTime: formatDateTimeLocalInputValue(contestAny.startTime ?? contestAny.start_time),
         finishTime: formatDateTimeLocalInputValue(contestAny.finishTime ?? contestAny.finish_time),
         participationType: contestAny.participationType ?? contestAny.participation_type,
+        registrationType: contestAny.registrationType ?? contestAny.registration_type ?? 'open',
+        problemsVisibility:
+          contestAny.problemsVisibility ?? contestAny.problems_visibility ?? 'open',
         privateLink: contestAny.privateLink ?? contestAny.private_link ?? null,
         descriptionUz: normalizedDescriptionUz,
         descriptionEn: normalizedDescriptionEn,

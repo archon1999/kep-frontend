@@ -68,7 +68,13 @@ export const useContestProblemPage = () => {
   );
   const problem = contestProblem?.symbol === problemSymbol ? contestProblem?.problem : undefined;
   const isContestLocked = !contest || contest.statusCode === ContestStatus.NotStarted;
-  const isSubmissionLocked = isContestLocked || Boolean(contestant?.isDisqualified);
+  const requiresRegistration =
+    contest?.registrationType === 'closed' &&
+    contest.statusCode === ContestStatus.Already &&
+    !contest.userInfo?.isRegistered &&
+    !contestant?.isVirtual;
+  const isSubmissionLocked =
+    isContestLocked || requiresRegistration || Boolean(contestant?.isDisqualified);
   const scope = `contest:${id}:${problemSymbol}:${currentUser?.username ?? ''}:${isContestLocked}`;
   const workspace = useProblemWorkspace({
     problem,
@@ -171,6 +177,7 @@ export const useContestProblemPage = () => {
     isSubmitting: submission.isPending,
     isContestLocked,
     isSubmissionLocked,
+    requiresRegistration,
     timeLeft,
     upsolveHref,
     canOpenOriginalProblem,

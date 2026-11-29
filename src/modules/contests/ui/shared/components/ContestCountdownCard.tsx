@@ -240,12 +240,16 @@ const ContestCountdownCard = ({ contest, isLoading = false }: ContestCountdownCa
         <DialogContent dividers>
           <Typography variant="body1">
             {activeModal === 'start'
-              ? t('contests.countdownCard.startedBody')
+              ? t(
+                  contest?.canViewProblems
+                    ? 'contests.countdownCard.startedBody'
+                    : 'contests.access.problemsRestricted',
+                )
               : t('contests.countdownCard.finishedBody')}
           </Typography>
         </DialogContent>
         <DialogActions>
-          {activeModal === 'start' ? (
+          {activeModal === 'start' && contest?.canViewProblems ? (
             <Button
               variant="contained"
               color="primary"

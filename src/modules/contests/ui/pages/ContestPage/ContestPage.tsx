@@ -53,6 +53,13 @@ const ContestPage = () => {
   const { t } = useTranslation();
 
   const registrationCta = useMemo(() => {
+    if (
+      contest?.registrationType === 'closed' &&
+      contest.statusCode !== ContestStatus.Finished &&
+      !contest.userInfo?.isRegistered
+    ) {
+      return <Alert severity="info">{t('contests.access.registrationClosed')}</Alert>;
+    }
     if (!canRegister || !contest) return null;
     const isRegistered = Boolean(contest.userInfo?.isRegistered);
     return (
@@ -69,7 +76,7 @@ const ContestPage = () => {
   }, [canRegister, contest, handleRegistrationToggle, isRegistrationLoading, t]);
 
   const virtualContestCta = useMemo(() => {
-    if (!contest || contest.statusCode !== ContestStatus.Finished) return null;
+    if (!contest?.canViewProblems || contest.statusCode !== ContestStatus.Finished) return null;
 
     const availableStarts = contest.userInfo?.virtualContestAvailable ?? 0;
     const canStart = availableStarts > 0;
@@ -217,7 +224,9 @@ const ContestPage = () => {
               </Box>
             ) : null}
 
-            {showProblemsPreview && problemsError ? (
+            {contest?.canViewProblems === false ? (
+              <Alert severity="info">{t('contests.access.problemsRestricted')}</Alert>
+            ) : showProblemsPreview && problemsError ? (
               <Alert severity="error">{t('contests.detail.dataError')}</Alert>
             ) : showProblemsPreview ? (
               <ContestPageProblemsPreviewCard

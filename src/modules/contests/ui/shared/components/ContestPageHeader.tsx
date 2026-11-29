@@ -41,6 +41,7 @@ const ContestPageHeader = ({
           status={contest?.statusCode ?? ContestStatus.Already}
           isRated={contest?.isRated ?? isRated}
           finalistsEnabled={contest?.finalistsEnabled}
+          canViewProblems={contest?.canViewProblems}
         />
       ))
     }

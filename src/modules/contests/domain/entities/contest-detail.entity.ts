@@ -1,4 +1,8 @@
-import { ContestParticipationType, ContestType } from 'modules/contests/domain/enums/contest.enums';
+import {
+  ContestAccess,
+  ContestParticipationType,
+  ContestType,
+} from 'modules/contests/domain/enums/contest.enums';
 import { ContestStatus } from './contest-status';
 import { ContestListItem } from './contest.entity';
 
@@ -19,5 +23,8 @@ export interface ContestDetail extends ContestListItem {
   type: ContestType;
   finalistsEnabled?: boolean;
   participationType: ContestParticipationType;
+  registrationType: ContestAccess;
+  problemsVisibility: ContestAccess;
+  canViewProblems: boolean;
   userInfo?: ContestUserInfo | null;
 }

@@ -103,20 +103,23 @@ const ContestStandingsPage = () => {
       )}
       {contest ? <ContestStandingsCountdown contest={contest} /> : null}
 
-      {replayOpen && contest?.statusCode === ContestStatus.Finished && contestId && (
-        <Suspense fallback={<DialogLoading onClose={() => setReplayOpen(false)} />}>
-          <ContestReplayDialog
-            key={contestId}
-            contestId={contestId}
-            title={contest.title}
-            contestType={contest.type}
-            typeInfo={contest.typeInfo}
-            problemDetails={contestProblems}
-            showPenalties={contestHasPenalties(contest.type, contest.typeInfo)}
-            onClose={() => setReplayOpen(false)}
-          />
-        </Suspense>
-      )}
+      {replayOpen &&
+        contest?.canViewProblems &&
+        contest.statusCode === ContestStatus.Finished &&
+        contestId && (
+          <Suspense fallback={<DialogLoading onClose={() => setReplayOpen(false)} />}>
+            <ContestReplayDialog
+              key={contestId}
+              contestId={contestId}
+              title={contest.title}
+              contestType={contest.type}
+              typeInfo={contest.typeInfo}
+              problemDetails={contestProblems}
+              showPenalties={contestHasPenalties(contest.type, contest.typeInfo)}
+              onClose={() => setReplayOpen(false)}
+            />
+          </Suspense>
+        )}
 
       <ContestStandingsTable
         contest={contest}
@@ -136,6 +139,7 @@ const ContestStandingsPage = () => {
         canSelectFinalists={canSelectFinalists}
         onModerate={openModeration}
         onContestantClick={(contestant) => {
+          if (!contest?.canViewProblems) return;
           setResultsRequested(true);
           setSelectedContestant(contestant);
         }}
@@ -151,7 +155,7 @@ const ContestStandingsPage = () => {
         />
       )}
 
-      {resultsRequested && (
+      {resultsRequested && contest?.canViewProblems && (
         <Suspense
           fallback={
             selectedContestantId ? (

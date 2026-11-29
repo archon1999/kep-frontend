@@ -1,4 +1,5 @@
 ﻿import { AdminChoiceOption } from 'modules/admin/shared/domain/types.ts';
+import type { ContestAccess } from 'modules/contests/domain/enums/contest.enums';
 
 export interface AdminContestProblem {
   id?: number;
@@ -23,6 +24,8 @@ export interface AdminContest {
   type: string;
   category: number;
   participationType: number;
+  registrationType: ContestAccess;
+  problemsVisibility: ContestAccess;
   isRated: boolean;
   private: boolean;
   privateLink?: string | null;

@@ -39,7 +39,7 @@ export const useContestPage = () => {
   } = useContest(contestId);
 
   const canLoadContestProblems = Boolean(
-    contest && contest.statusCode !== ContestStatus.NotStarted,
+    contest?.canViewProblems && contest.statusCode !== ContestStatus.NotStarted,
   );
 
   const {
@@ -52,7 +52,7 @@ export const useContestPage = () => {
     data: statisticsSummary,
     isLoading: isStatisticsSummaryLoading,
     error: statisticsError,
-  } = useContestStatisticsSummary(contestId);
+  } = useContestStatisticsSummary(canLoadContestProblems ? contestId : undefined);
 
   const [isRegistrationLoading, setIsRegistrationLoading] = useState(false);
 
@@ -64,7 +64,12 @@ export const useContestPage = () => {
 
   const showStatisticsSummary = canLoadContestProblems;
 
-  const canRegister = contest ? contest.statusCode !== ContestStatus.Finished : false;
+  const canRegister = Boolean(
+    contest &&
+    (contest.userInfo?.isRegistered
+      ? contest.statusCode === ContestStatus.NotStarted
+      : contest.registrationType === 'open' && contest.statusCode !== ContestStatus.Finished),
+  );
 
   const isPreviewLoading = isContestLoading || (canLoadContestProblems && problemsLoading);
 
@@ -123,7 +128,7 @@ export const useContestPage = () => {
   );
 
   const handleRegistrationToggle = useCallback(async () => {
-    if (!contestId || !contest) return;
+    if (!contestId || !contest || !canRegister) return;
     if (!currentUser) {
       redirectToLogin();
       return;
@@ -131,10 +136,6 @@ export const useContestPage = () => {
 
     setIsRegistrationLoading(true);
     try {
-      if (contest.userInfo?.isRegistered && contest.statusCode === ContestStatus.Already) {
-        return;
-      }
-
       if (contest.userInfo?.isRegistered) {
         await cancelContestRegistration(contest.id);
       } else {
@@ -144,10 +145,10 @@ export const useContestPage = () => {
     } finally {
       setIsRegistrationLoading(false);
     }
-  }, [contest, contestId, currentUser, mutateContest, redirectToLogin]);
+  }, [canRegister, contest, contestId, currentUser, mutateContest, redirectToLogin]);
 
   const handleStartVirtualContest = useCallback(async () => {
-    if (!contest) return;
+    if (!contest?.canViewProblems) return;
     if (!currentUser) {
       redirectToLogin();
       return;

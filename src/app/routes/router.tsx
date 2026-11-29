@@ -60,6 +60,7 @@ import {
   ContestFinalistsPage,
   ContestPage,
   ContestProblemPage,
+  ContestProblemsAccess,
   ContestProblemsPage,
   ContestQuestionsPage,
   ContestRatingChangesPage,
@@ -611,7 +612,11 @@ export const routes: RouteObject[] = [
           },
           {
             path: resources.ContestProblems,
-            element: <ContestProblemsPage />,
+            element: (
+              <ContestProblemsAccess>
+                <ContestProblemsPage />
+              </ContestProblemsAccess>
+            ),
             handle: {
               titleKey: 'pageTitles.contestProblems',
               fallbackTitleKey: 'pageTitles.contests',
@@ -619,7 +624,11 @@ export const routes: RouteObject[] = [
           },
           {
             path: resources.ContestAttempts,
-            element: <ContestAttemptsPage />,
+            element: (
+              <ContestProblemsAccess>
+                <ContestAttemptsPage />
+              </ContestProblemsAccess>
+            ),
             handle: {
               titleKey: 'pageTitles.contestAttempts',
               fallbackTitleKey: 'pageTitles.contests',
@@ -627,7 +636,11 @@ export const routes: RouteObject[] = [
           },
           {
             path: resources.ContestStatistics,
-            element: <ContestStatisticsPage />,
+            element: (
+              <ContestProblemsAccess>
+                <ContestStatisticsPage />
+              </ContestProblemsAccess>
+            ),
             handle: {
               titleKey: 'pageTitles.contestStatistics',
               fallbackTitleKey: 'pageTitles.contests',
@@ -675,7 +688,11 @@ export const routes: RouteObject[] = [
           },
           {
             path: resources.ContestQuestions,
-            element: <ContestQuestionsPage />,
+            element: (
+              <ContestProblemsAccess>
+                <ContestQuestionsPage />
+              </ContestProblemsAccess>
+            ),
             handle: {
               titleKey: 'pageTitles.contestQuestions',
               fallbackTitleKey: 'pageTitles.contests',
@@ -859,7 +876,11 @@ export const routes: RouteObject[] = [
       },
       {
         path: resources.ContestProblem,
-        element: withSuspense(<ContestProblemPage />),
+        element: withSuspense(
+          <ContestProblemsAccess>
+            <ContestProblemPage />
+          </ContestProblemsAccess>,
+        ),
         handle: { titleKey: 'pageTitles.contestProblem', fallbackTitleKey: 'pageTitles.contests' },
       },
       {

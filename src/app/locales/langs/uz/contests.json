@@ -84,6 +84,17 @@
     "emptySubtitle": "Ko‘rsatish uchun musobaqa yo‘q.",
     "viewRating": "Kontestlar reytingi",
     "viewMyStats": "Mening statistikam",
+    "access": {
+      "registrationType": "Ro‘yxatdan o‘tish turi",
+      "problemsVisibility": "Masalalar ko‘rinishi",
+      "open": "Ochiq",
+      "closed": "Yopiq",
+      "registrationHelp": "Ro‘yxatdan o‘tish yopiq bo‘lsa, ishtirokchilarni administrator qo‘shadi.",
+      "problemsHelp": "Yopiq masalalarni ro‘yxatdan o‘tgan ishtirokchilar va administratorlar ko‘ra oladi.",
+      "registrationClosed": "Ro‘yxatdan o‘tish yopiq.",
+      "registrationRequired": "Yechim yuborish uchun kontestga ro‘yxatdan o‘tgan bo‘lishingiz kerak.",
+      "problemsRestricted": "Bu kontest masalalarini ro‘yxatdan o‘tgan ishtirokchilar va administratorlar ko‘ra oladi."
+    },
     "register": "Roʻyxatdan oʻtish",
     "unregister": "Roʻyxatdan bekor qilish",
     "purchaseVirtualContest": "Virtual kontest sotib olish",

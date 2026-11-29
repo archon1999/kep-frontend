@@ -25,6 +25,7 @@ const mapContestUserInfo = (payload: any): ContestUserInfo => ({
 
 export const mapContestDetail = (payload: Contest | any): ContestDetail => {
   const base = mapContest(payload as Contest);
+  const problemsVisibility = payload?.problemsVisibility ?? payload?.problems_visibility ?? 'open';
 
   return {
     ...base,
@@ -34,6 +35,10 @@ export const mapContestDetail = (payload: Contest | any): ContestDetail => {
     finishTime: payload?.finishTime ?? (payload as any)?.finish_time ?? base.finishTime,
     participationType:
       payload?.participationType ?? (payload as any)?.participation_type ?? base.participationType,
+    registrationType: payload?.registrationType ?? payload?.registration_type ?? 'open',
+    problemsVisibility,
+    canViewProblems:
+      payload?.canViewProblems ?? payload?.can_view_problems ?? problemsVisibility === 'open',
     userInfo:
       payload?.userInfo || (payload as any)?.user_info
         ? mapContestUserInfo(payload?.userInfo ?? (payload as any)?.user_info)

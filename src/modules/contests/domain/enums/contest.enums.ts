@@ -18,6 +18,8 @@ export const ContestType = {
 } as const;
 export type ContestType = (typeof ContestType)[keyof typeof ContestType];
 
+export type ContestAccess = 'open' | 'closed';
+
 export const ContestCategory = {
   NUMBER_1: 1,
   NUMBER_2: 2,

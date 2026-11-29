@@ -71,11 +71,14 @@ export const useContestsRating = (params?: ContestsRatingParams) =>
     () => contestsRepository.rating(params),
   );
 
-export const useContestUserStatistics = (username?: string) =>
-  useSWR<ContestUserStatistics | null>(
-    username ? ['contest-user-statistics', username] : null,
+export const useContestUserStatistics = (username?: string) => {
+  const { currentUser, isAuthLoading, sessionExpired } = useAuth();
+  const viewer = sessionExpired ? undefined : currentUser?.username;
+  return useSWR<ContestUserStatistics | null>(
+    username && !isAuthLoading ? ['contest-user-statistics', username, viewer] : null,
     () => contestsRepository.userStatistics(username!),
   );
+};
 
 export const useContestRatingChanges = (username?: string) =>
   useSWR<ContestRatingChange[]>(username ? ['contest-rating-changes', username] : null, () =>
@@ -100,15 +103,17 @@ const contestReadRetry = {
 };
 
 export const useContest = (contestId?: number | string, options?: SWRConfiguration) => {
-  const { currentUser } = useAuth();
-  return useSWR<ContestDetail>(
-    contestId ? ['contest', contestId, currentUser?.username] : null,
+  const { currentUser, isAuthLoading, sessionExpired } = useAuth();
+  const username = sessionExpired ? undefined : currentUser?.username;
+  const contest = useSWR<ContestDetail>(
+    contestId && !isAuthLoading ? ['contest', contestId, username] : null,
     () => contestsRepository.getById(contestId!),
     {
       ...contestReadRetry,
       ...options,
     },
   );
+  return { ...contest, isLoading: contest.isLoading || Boolean(contestId && isAuthLoading) };
 };
 
 export const useContestProblems = (
@@ -124,11 +129,13 @@ export const useContestProblems = (
   );
 };
 
-export const useContestProblem = (contestId?: number | string, symbol?: string) =>
-  useSWR<ContestProblemEntity>(
-    contestId && symbol ? ['contest-problem', contestId, symbol] : null,
+export const useContestProblem = (contestId?: number | string, symbol?: string) => {
+  const { currentUser } = useAuth();
+  return useSWR<ContestProblemEntity>(
+    contestId && symbol ? ['contest-problem', contestId, symbol, currentUser?.username] : null,
     () => contestsRepository.getProblem(contestId!, symbol!),
   );
+};
 
 export const useContestContestant = (contestId?: number | string, options?: SWRConfiguration) => {
   const { currentUser } = useAuth();

@@ -12,9 +12,16 @@ interface ContestTabsProps {
   status?: ContestStatus;
   isRated?: boolean;
   finalistsEnabled?: boolean;
+  canViewProblems?: boolean;
 }
 
-const ContestTabs = ({ contestId, status, isRated, finalistsEnabled }: ContestTabsProps) => {
+const ContestTabs = ({
+  contestId,
+  status,
+  isRated,
+  finalistsEnabled,
+  canViewProblems = true,
+}: ContestTabsProps) => {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
@@ -40,14 +47,14 @@ const ContestTabs = ({ contestId, status, isRated, finalistsEnabled }: ContestTa
         label: t('contests.tabs.problems'),
         icon: 'problem',
         to: getResourceById(resources.ContestProblems, contestId),
-        visible: status !== ContestStatus.NotStarted,
+        visible: canViewProblems && status !== ContestStatus.NotStarted,
       },
       {
         key: 'attempts',
         label: t('contests.tabs.attempts'),
         icon: 'attempt',
         to: getResourceById(resources.ContestAttempts, contestId),
-        visible: status !== ContestStatus.NotStarted,
+        visible: canViewProblems && status !== ContestStatus.NotStarted,
       },
       {
         key: 'standings',
@@ -75,17 +82,17 @@ const ContestTabs = ({ contestId, status, isRated, finalistsEnabled }: ContestTa
         label: t('contests.tabs.statistics'),
         icon: 'statistics',
         to: getResourceById(resources.ContestStatistics, contestId),
-        visible: status !== ContestStatus.NotStarted,
+        visible: canViewProblems && status !== ContestStatus.NotStarted,
       },
       {
         key: 'questions',
         label: t('contests.tabs.questions'),
         icon: 'question',
         to: getResourceById(resources.ContestQuestions, contestId),
-        visible: status !== ContestStatus.NotStarted,
+        visible: canViewProblems && status !== ContestStatus.NotStarted,
       },
     ],
-    [contestId, finalistsEnabled, isRated, status, t],
+    [canViewProblems, contestId, finalistsEnabled, isRated, status, t],
   );
 
   const visibleTabs = tabs.filter((tab) => tab.visible !== false);

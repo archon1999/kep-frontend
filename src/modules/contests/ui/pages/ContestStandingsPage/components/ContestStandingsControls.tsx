@@ -58,7 +58,7 @@ const ContestStandingsControls = ({
 
   return (
     <Stack direction="row" spacing={1} alignItems="center">
-      {contest?.statusCode === ContestStatus.Finished && (
+      {contest?.canViewProblems && contest.statusCode === ContestStatus.Finished && (
         <Button
           variant="outlined"
           color="primary"

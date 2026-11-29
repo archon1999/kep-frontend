@@ -84,6 +84,17 @@
     "emptySubtitle": "There are no contests to display.",
     "viewRating": "Contests rating",
     "viewMyStats": "My stats",
+    "access": {
+      "registrationType": "Registration type",
+      "problemsVisibility": "Problem visibility",
+      "open": "Open",
+      "closed": "Closed",
+      "registrationHelp": "When registration is closed, administrators add participants.",
+      "problemsHelp": "When problems are closed, only registered participants and administrators can view them.",
+      "registrationClosed": "Registration is closed.",
+      "registrationRequired": "You must be registered to submit to this contest.",
+      "problemsRestricted": "Only registered participants and administrators can view this contest’s problems."
+    },
     "register": "Register",
     "unregister": "Cancel registration",
     "purchaseVirtualContest": "Purchase virtual contest",
