@@ -19,6 +19,7 @@ import { useAuth } from 'app/providers/AuthProvider';
 import { getResourceById, resources } from 'app/routes/resources';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
+import { createCalendarDateFormatter } from 'shared/lib/calendarDateFormat';
 import { create, team as createTeam, useBoard, useItem, useTeams } from '../../../application';
 import type { Item, Kind } from '../../../domain';
 import { initialFields } from '../../../domain/utils/defaults';
@@ -119,10 +120,7 @@ export default function JudgePage() {
     return filter === 'all' || row.state === filter;
   });
   if (filter === 'upcoming') rows.sort((a, b) => Date.parse(a.starts!) - Date.parse(b.starts!));
-  const eventDate = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
+  const eventDate = createCalendarDateFormatter(i18n.resolvedLanguage, 'dateTime');
   return (
     <Container maxWidth="xl" sx={{ py: { xs: 2, md: 4 } }}>
       <Stack gap={2.5}>

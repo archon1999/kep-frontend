@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { createCalendarDateFormatter } from 'shared/lib/calendarDateFormat';
 import { competitionEvents } from '../../data-access/competition-events';
 import type { CompetitionEventId } from '../../domain/entities/competition-event.types';
 
@@ -24,13 +25,8 @@ export const useCompetitionEvent = (id: CompetitionEventId) => {
     () => ({
       number: new Intl.NumberFormat(locale),
       day: new Intl.DateTimeFormat(locale, { day: '2-digit', timeZone: 'Asia/Tashkent' }),
-      month: new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'Asia/Tashkent' }),
-      date: new Intl.DateTimeFormat(locale, {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'Asia/Tashkent',
-      }),
+      month: createCalendarDateFormatter(locale, 'shortMonth', 'Asia/Tashkent'),
+      date: createCalendarDateFormatter(locale, 'date', 'Asia/Tashkent'),
       time: new Intl.DateTimeFormat(locale, {
         hour: '2-digit',
         minute: '2-digit',

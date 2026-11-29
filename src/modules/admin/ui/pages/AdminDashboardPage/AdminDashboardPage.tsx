@@ -9,6 +9,7 @@ import EmptyState from 'shared/components/common/EmptyState';
 import MixedText from 'shared/components/common/MixedText';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
 import FramedPage from 'shared/components/sections/common/FramedPage';
+import { createCalendarDateFormatter } from 'shared/lib/calendarDateFormat';
 import { formatDateTime } from 'shared/lib/dateTime';
 import AuditList from '../../shared/components/AuditList';
 import { ConsoleError } from '../../shared/components/ConsoleState';
@@ -36,11 +37,9 @@ export default function AdminDashboardPage() {
       <WorkspaceHeader
         title={t('admin.console.dashboard')}
         icon="mdi:view-dashboard-outline"
-        subtitle={new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-        }).format(new Date())}
+        subtitle={createCalendarDateFormatter(i18n.resolvedLanguage, 'weekdayDate').format(
+          new Date(),
+        )}
       >
         <Tooltip title={t('admin.console.retry')}>
           <IconButton onClick={() => void mutate()} aria-label={t('admin.console.retry')}>

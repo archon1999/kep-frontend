@@ -4,9 +4,9 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { ConfigType, Dayjs, ManipulateType, OpUnitType, QUnitType } from 'dayjs';
 import duration from 'dayjs/plugin/duration';
 import relativeTime from 'dayjs/plugin/relativeTime';
+import { createCalendarDateFormatter } from './calendarDateFormat';
 import 'dayjs/locale/en';
 import 'dayjs/locale/ru';
-import 'dayjs/locale/uz-latn';
 
 dayjs.extend(duration);
 dayjs.extend(relativeTime);
@@ -25,12 +25,6 @@ const DAYJS_LOCALE_BY_LOCALE: Record<SupportedDateLocale, string> = {
   'en-US': 'en',
   'ru-RU': 'ru',
   'uz-UZ': 'uz-latn',
-};
-
-const INTL_LOCALE_BY_LOCALE: Record<SupportedDateLocale, string> = {
-  'en-US': 'en-US',
-  'ru-RU': 'ru-RU',
-  'uz-UZ': 'uz-Latn-UZ',
 };
 
 const USER_FACING_FORMATS = {
@@ -155,6 +149,8 @@ export const formatRelativeTime = (
 export const formatCalendarDateTime = (
   value: DateTimeInput,
   fallback: DateTimeFallback = DEFAULT_EMPTY_VALUE,
+  format: 'dateTime' | 'longDateTime' = 'dateTime',
+  locale = getCurrentDateLocale(),
 ) => {
   const parsed = toDateTime(value);
   if (!parsed) return fallback;
@@ -162,15 +158,9 @@ export const formatCalendarDateTime = (
   const date = parsed.toDate();
 
   try {
-    return new Intl.DateTimeFormat(INTL_LOCALE_BY_LOCALE[getCurrentDateLocale()], {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(date);
+    return createCalendarDateFormatter(locale, format).format(date);
   } catch {
-    return new Intl.DateTimeFormat(DEFAULT_LOCALE, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(date);
+    return createCalendarDateFormatter(DEFAULT_LOCALE, format).format(date);
   }
 };
 
@@ -182,8 +172,8 @@ export const formatAdminDateTimeValue = (
   if (!parsed) return fallback;
 
   const date = parsed.toDate();
-  const locale = INTL_LOCALE_BY_LOCALE[getCurrentDateLocale()];
-  const month = new Intl.DateTimeFormat(locale, { month: 'long' }).format(date);
+  const locale = getCurrentDateLocale();
+  const month = createCalendarDateFormatter(locale, 'longMonth').format(date);
   const time = new Intl.DateTimeFormat(locale, {
     hour: '2-digit',
     minute: '2-digit',

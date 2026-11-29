@@ -18,6 +18,7 @@ import Participants from 'modules/giveaways/ui/pages/GiveawayPage/components/Par
 import Roulette from 'modules/giveaways/ui/pages/GiveawayPage/components/Roulette';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import MixedText from 'shared/components/common/MixedText';
+import { formatCalendarDateTime } from 'shared/lib/dateTime';
 
 function GiveawayExperience({ id, username }: { id: string; username: string }) {
   const { t, i18n } = useTranslation();
@@ -85,10 +86,7 @@ function GiveawayExperience({ id, username }: { id: string; username: string }) 
           sx={{ mb: 4 }}
         >
           <Typography variant="body2" color="text.secondary">
-            {new Date(data.scheduledAt).toLocaleString(locale, {
-              dateStyle: 'long',
-              timeStyle: 'short',
-            })}
+            {formatCalendarDateTime(new Date(data.scheduledAt), '—', 'longDateTime', locale)}
           </Typography>
           {sourceLink && (
             <Button component={RouterLink} to={sourceLink} size="small">
