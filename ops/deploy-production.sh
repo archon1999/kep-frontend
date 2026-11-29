@@ -7,6 +7,13 @@ release_sha="${1:-}"
 project_root="$(realpath "${KEP_PROJECT_ROOT:-/home/KEP.uz}")"
 app_root="$project_root/frontend"
 compose_root="$project_root/backend"
+check_contest_window() {
+    if [[ -f /etc/kep/protected-contest ]]; then
+        bash "$compose_root/ops/production/check-contest-deploy-window.sh"
+    fi
+}
+check_contest_window
+
 upload_base="$(realpath "${KEP_DEPLOY_TEMP_ROOT:-/tmp}")"
 upload_root="$(realpath "${2:-$upload_base/kep-frontend-$release_sha}")"
 [[ "$upload_root" == "$upload_base/kep-frontend-$release_sha" ]]
@@ -56,6 +63,7 @@ if docker image inspect kep-frontend:latest >/dev/null 2>&1; then
     docker image tag kep-frontend:latest kep-frontend:rollback
     old_image_available=1
 fi
+check_contest_window
 rm -rf -- "$rollback_dist"
 rollback_needed=1
 if [[ -d "$app_root/dist" ]]; then mv -- "$app_root/dist" "$rollback_dist"; fi
