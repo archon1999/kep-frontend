@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import {
   Alert,
@@ -34,6 +35,7 @@ const icons: Record<Kind, string> = {
 export default function JudgePage() {
   const l = useLabels();
   const navigate = useNavigate();
+  const { i18n } = useTranslation();
   const { id } = useParams();
   const { currentUser } = useAuth();
   const username = currentUser?.username;
@@ -109,11 +111,18 @@ export default function JudgePage() {
     await item.mutate(next, { revalidate: false });
     await board.mutate();
   };
-  const rows = (board.data?.items ?? []).filter(
-    (r) =>
-      (filter === 'all' || r.state === filter || (filter === 'mine' && r.author === username)) &&
-      (r.title + ' ' + r.author).toLowerCase().includes(search.toLowerCase()),
-  );
+  const rows = (board.data?.items ?? []).filter((row) => {
+    if (!(row.title + ' ' + row.author).toLowerCase().includes(search.toLowerCase())) return false;
+    if (filter === 'myDrafts') return row.state === 'draft' && row.author === username;
+    if (filter === 'mine') return row.author === username;
+    if (filter === 'upcoming') return !!row.starts && Date.parse(row.starts) > Date.now();
+    return filter === 'all' || row.state === filter;
+  });
+  if (filter === 'upcoming') rows.sort((a, b) => Date.parse(a.starts!) - Date.parse(b.starts!));
+  const eventDate = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
   return (
     <Container maxWidth="xl" sx={{ py: { xs: 2, md: 4 } }}>
       <Stack gap={2.5}>
@@ -293,9 +302,11 @@ export default function JudgePage() {
                 )}
                 <Section title={l('materials')}>
                   <Tabs value={filter} variant="scrollable" onChange={(_, v) => setFilter(v)}>
-                    {['all', 'mine', 'review', 'approved', 'published'].map((v) => (
-                      <Tab key={v} value={v} label={l(v)} />
-                    ))}
+                    {['all', 'myDrafts', 'review', 'upcoming', 'approved', 'published', 'mine'].map(
+                      (v) => (
+                        <Tab key={v} value={v} label={l(v)} />
+                      ),
+                    )}
                   </Tabs>
                   <TextField
                     size="small"
@@ -326,10 +337,20 @@ export default function JudgePage() {
                           <Typography variant="subtitle1">{row.title}</Typography>
                           <Typography variant="caption" color="text.secondary">
                             {row.author} · v{row.version}
+                            {row.starts &&
+                              Number.isFinite(Date.parse(row.starts)) &&
+                              ' · ' + eventDate.format(new Date(row.starts))}
                           </Typography>
                         </Box>
                       </Stack>
-                      <Chip size="small" label={l(row.state)} />
+                      <Stack alignItems="flex-end" gap={0.5}>
+                        <Chip size="small" label={l(row.state)} />
+                        {row.next && (
+                          <Typography variant="caption" color="text.secondary">
+                            {l(row.next)}
+                          </Typography>
+                        )}
+                      </Stack>
                     </Button>
                   ))}
                 </Section>

@@ -78,7 +78,7 @@ export interface Item extends Row {
   history: Event[];
 }
 export interface Board {
-  items: Row[];
+  items: (Row & { starts?: string | null; next?: string })[];
   create: Kind[];
   manage: boolean;
 }
