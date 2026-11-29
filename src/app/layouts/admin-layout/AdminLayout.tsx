@@ -253,7 +253,12 @@ export default function AdminLayout({ children }: PropsWithChildren) {
         <ProfileMenu type="slim" />
       </Box>
       <Box
-        sx={{ '--kep-page-content-height': 'calc(100dvh - 64px)', display: 'flex', minWidth: 0 }}
+        sx={{
+          '--kep-page-top-offset': '64px',
+          '--kep-page-content-height': 'calc(100dvh - var(--kep-page-top-offset))',
+          display: 'flex',
+          minWidth: 0,
+        }}
       >
         <Box
           component="aside"

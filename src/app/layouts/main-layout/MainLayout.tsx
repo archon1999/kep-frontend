@@ -85,7 +85,10 @@ const MainLayout = ({
           <div className="kep-landing-rails" aria-hidden="true" />
           <SimpleBar
             autoHide={false}
-            sx={{ '--kep-page-content-height': 'calc(100dvh - var(--kep-header-height))' }}
+            sx={{
+              '--kep-page-top-offset': 'var(--kep-header-height)',
+              '--kep-page-content-height': 'calc(100dvh - var(--kep-page-top-offset))',
+            }}
           >
             {children}
             <Footer />

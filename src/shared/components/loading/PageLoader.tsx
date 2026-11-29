@@ -4,11 +4,12 @@ import { Box, BoxProps } from '@mui/material';
 import DefaultLoader from './DefaultLoader';
 
 const pageLoaderSx = {
-  alignItems: 'center',
-  display: 'flex',
+  display: 'grid',
   flex: 1,
-  justifyContent: 'center',
-  minHeight: 'var(--kep-page-content-height, 100dvh)',
+  height: 'var(--kep-page-content-height, 100dvh)',
+  // Match the header's inset below the loader, limited by the space its artwork needs.
+  gridTemplateRows: 'minmax(min-content, calc(100% - var(--kep-page-top-offset, 0px)))',
+  alignContent: 'start',
   width: 1,
 };
 
