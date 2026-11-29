@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Box, Grid, Skeleton, Stack } from '@mui/material';
+import { Alert, Box, Button, Grid, Skeleton, Stack } from '@mui/material';
 import { resources } from 'app/routes/resources';
 import { useStudyPlansPage } from 'modules/problems/application/hooks/useStudyPlansPage';
 import StudyPlanCard from 'modules/problems/ui/shared/components/StudyPlanCard.tsx';
@@ -7,7 +7,7 @@ import FramedPage from 'shared/components/sections/common/FramedPage';
 import PageHeader from 'shared/components/sections/common/PageHeader.tsx';
 
 const StudyPlansPage = () => {
-  const { studyPlans, isLoading } = useStudyPlansPage();
+  const { studyPlans, isLoading, error, retry } = useStudyPlansPage();
 
   const { t } = useTranslation();
 
@@ -17,6 +17,17 @@ const StudyPlansPage = () => {
 
       <Box sx={{ p: 'var(--kep-content-inset)' }}>
         <Stack spacing={3}>
+          {error && (
+            <Alert
+              severity="error"
+              action={<Button onClick={() => void retry()}>{t('common.retry')}</Button>}
+            >
+              {t('problems.studyPlans.loadError')}
+            </Alert>
+          )}
+          {!error && !isLoading && !studyPlans?.length && (
+            <Alert severity="info">{t('problems.studyPlans.empty')}</Alert>
+          )}
           <Grid container spacing={3}>
             {isLoading
               ? Array.from({ length: 3 }).map((_, index) => (

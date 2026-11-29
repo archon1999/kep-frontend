@@ -61,7 +61,8 @@ const ProblemDetailPage = () => {
         studyPlanId={studyPlanId}
         onPrev={handlePrev}
         onNext={handleNext}
-        canNavigate={Boolean(problem?.id)}
+        canGoPrevious={model.canGoPrevious}
+        canGoNext={model.canGoNext}
         problemId={problemId}
         problem={problem}
         hasCode={hasCode}

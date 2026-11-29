@@ -16,7 +16,8 @@ interface ProblemHeaderProps {
   studyPlanId?: number | null;
   onPrev: () => void;
   onNext: () => void;
-  canNavigate: boolean;
+  canGoPrevious: boolean;
+  canGoNext: boolean;
   problemId?: number;
   problem?: ProblemDetail | null;
   hasCode: boolean;
@@ -38,7 +39,8 @@ export const ProblemHeader = ({
   studyPlanId,
   onPrev,
   onNext,
-  canNavigate,
+  canGoPrevious,
+  canGoNext,
   problemId,
   problem,
   hasCode,
@@ -149,7 +151,7 @@ export const ProblemHeader = ({
               <IconButton
                 onClick={onPrev}
                 color="primary"
-                disabled={!canNavigate}
+                disabled={!canGoPrevious}
                 size="small"
                 aria-label={t('problems.detail.previousProblem')}
               >
@@ -162,7 +164,7 @@ export const ProblemHeader = ({
               <IconButton
                 onClick={onNext}
                 color="primary"
-                disabled={!canNavigate}
+                disabled={!canGoNext}
                 size="small"
                 aria-label={t('problems.detail.nextProblem')}
               >
@@ -314,7 +316,7 @@ export const ProblemHeader = ({
         </Typography>
         <IconButton
           onClick={onPrev}
-          disabled={!canNavigate}
+          disabled={!canGoPrevious}
           aria-label={t('problems.detail.previousProblem')}
           sx={{ width: 40, height: 44, flexShrink: 0 }}
         >
@@ -322,7 +324,7 @@ export const ProblemHeader = ({
         </IconButton>
         <IconButton
           onClick={onNext}
-          disabled={!canNavigate}
+          disabled={!canGoNext}
           aria-label={t('problems.detail.nextProblem')}
           sx={{ width: 40, height: 44, flexShrink: 0 }}
         >

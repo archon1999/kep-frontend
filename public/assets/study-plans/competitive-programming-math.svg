@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="brand" x1="4" y1="5" x2="60" y2="59" gradientUnits="userSpaceOnUse">
+      <stop class="sand" stop-color="#eacc9c"/>
+      <stop class="mid" offset=".48" stop-color="#c8d5c1"/>
+      <stop class="ice" offset="1" stop-color="#93d7e2"/>
+    </linearGradient>
+    <style>@media (prefers-color-scheme: light) { .sand { stop-color: #89632e } .mid { stop-color: #526d60 } .ice { stop-color: #296872 } }</style>
+  </defs>
+  <g fill="url(#brand)">
+    <path d="M8 7h47v6l-5 5H26l13 12v4L25 46h30v6l-5 5H8v-8l19-17L8 15z"/>
+  </g>
+</svg>

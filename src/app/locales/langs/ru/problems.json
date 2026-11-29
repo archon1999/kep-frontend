@@ -385,12 +385,13 @@
       "attemptsCount_other": "{{count}} попытки"
     },
     "studyPlans": {
+      "loadError": "Не удалось загрузить данные учебного плана.",
+      "empty": "Учебных планов пока нет.",
       "title": "Учебные планы",
       "pageTitle": "Учебные планы",
       "backToProblems": "Назад к задачам",
       "backToPlans": "Назад к учебным планам",
       "navButton": "Смотреть все",
-      "cardLabel": "Учебный план",
       "purchased": "Открыт",
       "daysCount": "{{count}} дн.",
       "problemsCount": "{{count}} задач",

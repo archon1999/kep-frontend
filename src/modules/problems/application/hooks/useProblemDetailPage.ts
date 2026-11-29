@@ -7,6 +7,7 @@ import { useScopedAsyncTask } from 'shared/hooks/useScopedAsyncTask';
 import { useLoginRedirect } from 'shared/lib/authRedirect';
 import { isNotFoundError } from 'shared/lib/detailRouteNotFound';
 import { toast } from 'sonner';
+import { getStudyPlanNeighbors } from '../../domain/utils/study-plan-navigation';
 import {
   addFavoriteProblem,
   dislikeProblem,
@@ -19,6 +20,7 @@ import {
   getPreviousProblemId,
   useAttemptsList,
   useProblemDetail,
+  useStudyPlan,
 } from '../queries';
 import { getWorkspaceErrorMessage } from '../workspace-error';
 import { useProblemWorkspace } from './useProblemWorkspace';
@@ -33,7 +35,9 @@ export const useProblemDetailPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const plan = Number(searchParams.get('study-plan'));
-  const studyPlanId = Number.isFinite(plan) && plan > 0 ? plan : null;
+  const studyPlanId = Number.isInteger(plan) && plan > 0 ? plan : null;
+  const { data: studyPlan } = useStudyPlan(studyPlanId ?? undefined);
+  const neighbors = getStudyPlanNeighbors(studyPlan?.days ?? [], problemId);
   const route = useProblemWorkspaceRoute();
   const detail = useProblemDetail(Number.isFinite(problemId) ? problemId : undefined);
   // SWR keeps the previous response while fetching a new ID; it must never become the new editor's problem.
@@ -75,15 +79,18 @@ export const useProblemDetailPage = () => {
   };
   const navigateProblem = (direction: 'previous' | 'next') => {
     if (!problem) return;
+    if (studyPlanId) {
+      const adjacent = neighbors[direction];
+      if (adjacent)
+        navigate(getResourceById(resources.Problem, adjacent) + '?study-plan=' + studyPlanId);
+      return;
+    }
     return navigation.run(
       () =>
         direction === 'previous' ? getPreviousProblemId(problem.id) : getNextProblemId(problem.id),
       {
         onSuccess: (nextId) => {
-          if (nextId)
-            navigate(
-              `${getResourceById(resources.Problem, nextId)}${studyPlanId ? `?study-plan=${studyPlanId}` : ''}`,
-            );
+          if (nextId) navigate(getResourceById(resources.Problem, nextId));
         },
         onError,
       },
@@ -155,6 +162,8 @@ export const useProblemDetailPage = () => {
       void Promise.allSettled([detail.mutate()]);
     },
     showAnswerForInputAction: Boolean(problem?.hasSolution && problem?.hasCheckInput),
+    canGoPrevious: Boolean(problem && (!studyPlanId || neighbors.previous)),
+    canGoNext: Boolean(problem && (!studyPlanId || neighbors.next)),
     handlePrev: () => navigateProblem('previous'),
     handleNext: () => navigateProblem('next'),
     handleSubmit,

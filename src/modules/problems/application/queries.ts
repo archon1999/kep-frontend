@@ -31,20 +31,27 @@ export const useProblemCategories = () =>
 export const useProblemGroups = () =>
   useSWR(['problems-groups'], () => problemsRepository.listGroups());
 
-export const useStudyPlans = () =>
-  useSWR(['study-plans'], () => problemsRepository.listStudyPlans(), {
+export const useStudyPlanKeys = (id?: number) => {
+  const { currentUser } = useAuth();
+  const { i18n } = useTranslation();
+  const scope = [currentUser?.username ?? null, i18n.resolvedLanguage ?? i18n.language] as const;
+  return {
+    list: ['study-plans', ...scope] as const,
+    detail: id ? (['study-plan', id, ...scope] as const) : null,
+  };
+};
+
+export const useStudyPlans = () => {
+  const keys = useStudyPlanKeys();
+  return useSWR(keys.list, () => problemsRepository.listStudyPlans(), { revalidateOnFocus: false });
+};
+
+export const useStudyPlan = (id?: number) => {
+  const keys = useStudyPlanKeys(id);
+  return useSWR(keys.detail, ([, studyPlanId]) => problemsRepository.getStudyPlan(studyPlanId), {
     revalidateOnFocus: false,
   });
-
-export const useStudyPlan = (studyPlanId?: number) =>
-  useSWR(
-    studyPlanId ? ['study-plan', studyPlanId] : null,
-    () => problemsRepository.getStudyPlan(studyPlanId!),
-    {
-      keepPreviousData: true,
-      revalidateOnFocus: false,
-    },
-  );
+};
 
 export const useMostViewedProblems = () =>
   useSWR(['problems-most-viewed'], () => problemsRepository.listMostViewed());
@@ -150,9 +157,6 @@ export const getNextProblemId = (...args: Parameters<ProblemsRepository['getProb
 
 export const getAttemptDetails = (...args: Parameters<ProblemsRepository['getAttempt']>) =>
   problemsRepository.getAttempt(...args);
-
-export const getStudyPlanDetails = (...args: Parameters<ProblemsRepository['getStudyPlan']>) =>
-  problemsRepository.getStudyPlan(...args);
 
 export const useProblemSuggestions = (search: string) =>
   useSWR(['attempts-problem-options', search], async () => {

@@ -380,12 +380,13 @@
       "attemptsCount_other": "{{count}} attempts"
     },
     "studyPlans": {
+      "loadError": "The study plan data could not be loaded.",
+      "empty": "No study plans are available yet.",
       "title": "Study plans",
       "pageTitle": "Study plans",
       "backToProblems": "Back to problems",
       "backToPlans": "Back to study plans",
       "navButton": "See all",
-      "cardLabel": "Study plan",
       "purchased": "Unlocked",
       "daysCount": "{{count}} days",
       "problemsCount": "{{count}} problems",

@@ -17,14 +17,13 @@ import {
 } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import { getResourceById, resources } from 'app/routes/resources';
-import { getStudyPlanDetails } from 'modules/problems/application/queries';
 import { useStudyPlan } from 'modules/problems/application/queries.ts';
+import StudyPlanLogo from 'modules/problems/ui/shared/components/StudyPlanLogo';
 import { getStudyPlanBranding } from 'modules/problems/ui/shared/utils/studyPlanBranding.ts';
 import MathJaxView from 'shared/components/base/MathJaxView.tsx';
 import DialogHeader from 'shared/components/common/DialogHeader';
-import KepcoinSpendConfirm from 'shared/components/common/KepcoinSpendConfirm.tsx';
 import KepcoinValue from 'shared/components/common/KepcoinValue.tsx';
-import { useSWRConfig } from 'swr';
+import StudyPlanPurchaseButton from './StudyPlanPurchaseButton';
 
 type StudyPlanPreviewDialogProps = {
   open: boolean;
@@ -36,7 +35,6 @@ const StudyPlanPreviewDialog = ({ open, studyPlanId, onClose }: StudyPlanPreview
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { mode, systemMode } = useColorScheme();
-  const { mutate: mutateCache } = useSWRConfig();
   const {
     data: studyPlan,
     isLoading,
@@ -51,38 +49,6 @@ const StudyPlanPreviewDialog = ({ open, studyPlanId, onClose }: StudyPlanPreview
     if (!studyPlanId) return;
     onClose();
     navigate(getResourceById(resources.StudyPlan, studyPlanId));
-  };
-
-  const handlePurchaseSuccess = async () => {
-    if (!studyPlanId) return;
-
-    try {
-      const refreshedPlan = await getStudyPlanDetails(studyPlanId);
-      await mutate(refreshedPlan, { revalidate: false });
-      await mutateCache(
-        ['study-plans'],
-        (current: any[] | undefined) =>
-          current?.map((item) =>
-            Number(item?.id) === studyPlanId ? { ...item, ...refreshedPlan } : item,
-          ),
-        { revalidate: false },
-      );
-      await mutateCache(['study-plan', studyPlanId], refreshedPlan, { revalidate: false });
-    } catch {
-      await mutate((current) => (current ? { ...current, isPurchased: true } : current), {
-        revalidate: true,
-      });
-      await mutateCache(
-        ['study-plans'],
-        (current: any[] | undefined) =>
-          current?.map((item) =>
-            Number(item?.id) === studyPlanId ? { ...item, isPurchased: true } : item,
-          ),
-        { revalidate: true },
-      );
-    }
-
-    handleOpenPlan();
   };
 
   const dialogTitle = useMemo(() => {
@@ -109,8 +75,11 @@ const StudyPlanPreviewDialog = ({ open, studyPlanId, onClose }: StudyPlanPreview
             <Skeleton variant="rounded" height={112} />
           </Stack>
         ) : !studyPlan ? (
-          <Alert severity="warning" variant="outlined">
-            {t('problems.emptySubtitle')}
+          <Alert
+            severity="error"
+            action={<Button onClick={() => void mutate()}>{t('common.retry')}</Button>}
+          >
+            {t('problems.studyPlans.loadError')}
           </Alert>
         ) : (
           <Stack spacing={2.5}>
@@ -126,32 +95,15 @@ const StudyPlanPreviewDialog = ({ open, studyPlanId, onClose }: StudyPlanPreview
             >
               <CardContent sx={{ p: 3 }}>
                 <Stack spacing={2.5}>
-                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
+                  {studyPlan.isPurchased ? (
                     <Chip
                       size="small"
-                      label={t('problems.studyPlans.cardLabel')}
-                      sx={{
-                        color: branding.accentColor,
-                        bgcolor: branding.surfaceStrongColor,
-                      }}
+                      label={t('problems.studyPlans.purchased')}
+                      sx={{ alignSelf: 'flex-start', color: 'success.main', bgcolor: 'action.hover' }}
                     />
-                    {studyPlan.isPurchased ? (
-                      <Chip
-                        size="small"
-                        label={t('problems.studyPlans.purchased')}
-                        sx={{
-                          color: 'success.main',
-                          bgcolor: 'action.hover',
-                        }}
-                      />
-                    ) : null}
-                  </Stack>
+                  ) : null}
 
-                  <Stack
-                    direction={{ xs: 'column', sm: 'row' }}
-                    spacing={2.5}
-                    alignItems={{ xs: 'flex-start', sm: 'center' }}
-                  >
+                  <Stack direction="row" spacing={{ xs: 1.5, sm: 2.5 }} alignItems="center">
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                         {studyPlan.daysCount ? (
@@ -182,15 +134,12 @@ const StudyPlanPreviewDialog = ({ open, studyPlanId, onClose }: StudyPlanPreview
                     </Box>
 
                     {branding.iconSrc ? (
-                      <Box
-                        component="img"
+                      <StudyPlanLogo
                         src={branding.iconSrc}
-                        alt={studyPlan.title}
                         sx={{
-                          width: 112,
-                          height: 112,
+                          width: { xs: 56, sm: 96 },
+                          height: { xs: 56, sm: 96 },
                           objectFit: 'contain',
-                          filter: branding.iconFilter,
                           flexShrink: 0,
                         }}
                       />
@@ -257,13 +206,7 @@ const StudyPlanPreviewDialog = ({ open, studyPlanId, onClose }: StudyPlanPreview
               {t('problems.recommendation.openPlan')}
             </Button>
           ) : (
-            <KepcoinSpendConfirm
-              value={studyPlan.kepcoinValue}
-              purchaseUrl={`/api/study-plans/${studyPlan.id}/purchase/`}
-              onSuccess={handlePurchaseSuccess}
-            >
-              <Button variant="contained">{t('problems.studyPlans.purchase')}</Button>
-            </KepcoinSpendConfirm>
+            <StudyPlanPurchaseButton plan={studyPlan} onPurchased={handleOpenPlan} />
           )
         ) : null}
       </DialogActions>

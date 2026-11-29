@@ -381,12 +381,13 @@
       "attemptsCount_other": "{{count}} ta urinish"
     },
     "studyPlans": {
+      "loadError": "O‘quv rejasi ma’lumotlarini yuklab bo‘lmadi.",
+      "empty": "Hozircha o‘quv rejasi mavjud emas.",
       "title": "O'quv rejalari",
       "pageTitle": "O'quv rejalari",
       "backToProblems": "Masalalarga qaytish",
       "backToPlans": "O'quv rejalariga qaytish",
       "navButton": "Hammasini ko'rish",
-      "cardLabel": "O'quv rejasi",
       "purchased": "Ochilgan",
       "daysCount": "{{count}} kun",
       "problemsCount": "{{count}} masala",

@@ -320,6 +320,7 @@ export interface ProblemsRatingSummary {
 }
 
 export interface StudyPlanListItem {
+  kepcoinValue?: number;
   id: number;
   code?: string;
   title: string;
@@ -335,6 +336,7 @@ export interface StudyPlanListItem {
 }
 
 export interface StudyPlanDayProblem {
+  problemRating?: number;
   id: number;
   title: string;
   difficulty: number;

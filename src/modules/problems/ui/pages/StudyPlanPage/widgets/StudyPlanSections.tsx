@@ -6,7 +6,6 @@ import {
   Card,
   CardContent,
   Chip,
-  Grid,
   LinearProgress,
   Skeleton,
   Stack,
@@ -20,6 +19,7 @@ import type {
   DifficultyBreakdown,
   StudyPlanDetail,
 } from 'modules/problems/domain/entities/problem.entity.ts';
+import StudyPlanLogo from 'modules/problems/ui/shared/components/StudyPlanLogo';
 import { getStudyPlanBranding } from 'modules/problems/ui/shared/utils/studyPlanBranding.ts';
 import IconifyIcon from 'shared/components/base/IconifyIcon.tsx';
 import MathJaxView from 'shared/components/base/MathJaxView.tsx';
@@ -54,35 +54,17 @@ const StudyPlanHero = ({ studyPlan, isLoading }: StudyPlanHeroProps) => {
       }}
     >
       <CardContent sx={contentInsetSx}>
-        <Grid container spacing={3} alignItems="center">
-          <Grid size={{ xs: 12, md: 8 }}>
-            <Box
-              sx={{
-                color: 'text.secondary',
-                '& p': { m: 0 },
-              }}
-            >
-              <MathJaxView rawHtml={studyPlan?.description} />
-            </Box>
-          </Grid>
-          <Grid size={{ xs: 12, md: 4 }} sx={{ display: { xs: 'none', md: 'block' } }}>
-            {branding.iconSrc ? (
-              <Box
-                component="img"
-                src={branding.iconSrc}
-                alt={studyPlan?.title}
-                sx={{
-                  width: '100%',
-                  maxWidth: 144,
-                  filter: branding.iconFilter,
-                  display: 'block',
-                  mx: { xs: 'auto', md: '0' },
-                  ml: { md: 'auto' },
-                }}
-              />
-            ) : null}
-          </Grid>
-        </Grid>
+        <Stack direction="row" gap={{ xs: 1.5, sm: 3 }} alignItems="center">
+          <Box sx={{ flex: 1, minWidth: 0, color: 'text.secondary', '& p': { m: 0 } }}>
+            <MathJaxView rawHtml={studyPlan?.description} />
+          </Box>
+          {branding.iconSrc ? (
+            <StudyPlanLogo
+              src={branding.iconSrc}
+              sx={{ width: { xs: 56, sm: 96, md: 128 }, objectFit: 'contain', flexShrink: 0 }}
+            />
+          ) : null}
+        </Stack>
       </CardContent>
     </Card>
   );
@@ -286,6 +268,11 @@ const StudyPlanDaysSection = ({ studyPlan }: { studyPlan: StudyPlanDetail }) => 
                               }}
                             />
                           ) : null}
+                          {problem.problemRating != null && (
+                            <Typography variant="body2" color="text.secondary">
+                              {t('problems.summaryRating', { value: problem.problemRating })}
+                            </Typography>
+                          )}
                           {problem.difficultyTitle ? (
                             <Chip
                               size="small"

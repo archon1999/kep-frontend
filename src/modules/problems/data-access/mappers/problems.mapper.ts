@@ -349,6 +349,7 @@ export const mapDifficultyBreakdown = (stats: any): DifficultyBreakdown => {
 };
 
 const mapStudyPlanDayProblem = (payload: any): StudyPlanDayProblem => ({
+  problemRating: toNullableNumber(payload?.problemRating ?? payload?.problem_rating),
   id: toNumber(payload?.id),
   title: payload?.title ?? '',
   difficulty: toNumber(payload?.difficulty),
@@ -372,6 +373,7 @@ const mapStudyPlanDay = (payload: any): StudyPlanDay => ({
 });
 
 export const mapStudyPlanListItem = (payload: any): StudyPlanListItem => ({
+  kepcoinValue: toNullableNumber(payload?.kepcoinValue ?? payload?.kepcoin_value),
   id: toNumber(payload?.id),
   code: payload?.code ?? undefined,
   title: payload?.title ?? '',

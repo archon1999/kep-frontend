@@ -17,6 +17,7 @@ import { getResourceById, resources } from 'app/routes/resources';
 import { contentEntranceStyles, motion } from 'app/theme/styles/transitions';
 import type { StudyPlanListItem } from 'modules/problems/domain/entities/problem.entity.ts';
 import StudyPlanPreviewDialog from 'modules/problems/ui/shared/components/StudyPlanPreviewDialog.tsx';
+import StudyPlanLogo from 'modules/problems/ui/shared/components/StudyPlanLogo';
 import { getStudyPlanBranding } from 'modules/problems/ui/shared/utils/studyPlanBranding.ts';
 import KepcoinValue from 'shared/components/common/KepcoinValue.tsx';
 import MixedText from 'shared/components/common/MixedText';
@@ -91,15 +92,12 @@ const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) =
               <MixedText>{studyPlan.title}</MixedText>
             </Typography>
             {branding.iconSrc && (
-              <Box
-                component="img"
+              <StudyPlanLogo
                 src={branding.iconSrc}
-                alt=""
                 sx={{
                   width: 40,
                   height: 40,
                   objectFit: 'contain',
-                  filter: branding.iconFilter,
                   flexShrink: 0,
                 }}
               />
@@ -136,9 +134,14 @@ const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) =
               <Typography variant="caption" color="success.main">
                 {t('problems.studyPlans.purchased')}
               </Typography>
-            ) : (
-              <KepcoinValue value={5} textVariant="metric" iconSize={20} fontWeight={500} />
-            )}
+            ) : studyPlan.kepcoinValue != null ? (
+              <KepcoinValue
+                value={studyPlan.kepcoinValue}
+                textVariant="metric"
+                iconSize={20}
+                fontWeight={500}
+              />
+            ) : null}
             <Typography variant="body2" color="primary.main" sx={{ fontSize: 13 }}>
               {t('problems.recommendation.openPlan')} <span aria-hidden="true">↗</span>
             </Typography>
@@ -169,7 +172,7 @@ const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) =
         >
           <Box
             sx={{
-              minHeight: isCompact ? 148 : 192,
+              minHeight: isCompact ? 108 : 144,
               flex: 1,
               position: 'relative',
               bgcolor: 'background.default',
@@ -186,31 +189,18 @@ const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) =
                 flexDirection: 'column',
                 justifyContent: 'space-between',
                 gap: isCompact ? 1.5 : 2,
-                p: isCompact ? 2.25 : 3,
+                p: isCompact ? 2.25 : { xs: 2.25, sm: 3 },
               }}
             >
-              <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+              {studyPlan.isPurchased ? (
                 <Chip
                   size="small"
-                  label={t('problems.studyPlans.cardLabel')}
-                  sx={{
-                    color: branding.accentColor,
-                    bgcolor: branding.surfaceStrongColor,
-                  }}
+                  label={t('problems.studyPlans.purchased')}
+                  sx={{ alignSelf: 'flex-start', color: 'success.main', bgcolor: 'action.hover' }}
                 />
-                {studyPlan.isPurchased ? (
-                  <Chip
-                    size="small"
-                    label={t('problems.studyPlans.purchased')}
-                    sx={{
-                      color: 'success.main',
-                      bgcolor: 'action.hover',
-                    }}
-                  />
-                ) : null}
-              </Stack>
+              ) : null}
 
-              <Stack direction="row" gap={2} alignItems="center" sx={{ flex: 1 }}>
+              <Stack direction="row" gap={{ xs: 1.5, sm: 2 }} alignItems="center" sx={{ flex: 1 }}>
                 <Box sx={{ minWidth: 0, flex: 1 }}>
                   <Typography
                     component="h2"
@@ -228,10 +218,8 @@ const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) =
                 </Box>
 
                 {branding.iconSrc ? (
-                  <Box
-                    component="img"
+                  <StudyPlanLogo
                     src={branding.iconSrc}
-                    alt=""
                     sx={{
                       flexShrink: 0,
                       transition: `transform 260ms ${motion.easing}`,
@@ -240,10 +228,9 @@ const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) =
                         transition: 'none',
                         '.MuiCardActionArea-root:hover &': { transform: 'none' },
                       },
-                      width: isCompact ? 56 : 80,
-                      maxHeight: isCompact ? 56 : 80,
+                      width: { xs: 48, sm: isCompact ? 56 : 80 },
+                      maxHeight: { xs: 48, sm: isCompact ? 56 : 80 },
                       objectFit: 'contain',
-                      filter: branding.iconFilter,
                       opacity: isCompact ? 0.95 : 1,
                     }}
                   />
@@ -253,7 +240,7 @@ const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) =
           </Box>
 
           <CardContent sx={{ p: isCompact ? 2 : 2.5 }}>
-            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+            <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
               {studyPlan.daysCount ? (
                 <Chip
                   size="small"
@@ -267,6 +254,11 @@ const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) =
                   variant="outlined"
                   label={t('problems.studyPlans.problemsCount', { count: studyPlan.problemsCount })}
                 />
+              ) : null}
+              {!studyPlan.isPurchased && studyPlan.kepcoinValue != null ? (
+                <Box sx={{ ml: 'auto' }}>
+                  <KepcoinValue value={studyPlan.kepcoinValue} iconSize={18} />
+                </Box>
               ) : null}
             </Stack>
 
@@ -294,11 +286,7 @@ const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) =
                   }}
                 />
               </Stack>
-            ) : (
-              <Box mt={2.8}>
-                <KepcoinValue value={5} />
-              </Box>
-            )}
+            ) : null}
           </CardContent>
         </CardActionArea>
       </Card>
