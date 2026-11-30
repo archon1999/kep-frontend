@@ -228,7 +228,10 @@ export default function MaterialBoard({ board, user, manage }: Props) {
                 <Box
                   component={Link}
                   to={getResourceById(resources.JudgeItem, row.id)}
-                  state={{ boardSearch: location.search }}
+                  state={{
+                    boardSearch: location.search,
+                    showValidation: row.kind === 'problem' && row.next === 'validationResult',
+                  }}
                   sx={{
                     ...interactiveContentSx,
                     display: 'grid',

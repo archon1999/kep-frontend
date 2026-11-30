@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 import {
   type DraftValues,
-  type FieldChoice,
+  type FieldChoices,
   reconcileDraft,
+  valueAt,
 } from '../../../../domain/utils/draftChanges';
 import { Section, useLabels } from './FormParts';
 import { displayText } from './StudioTools';
@@ -22,14 +23,16 @@ export default function RevisionConflict({
   accept: (draft: DraftValues) => void;
 }) {
   const l = useLabels();
-  const [choices, setChoices] = useState<Partial<Record<keyof DraftValues, FieldChoice>>>({});
+  const [choices, setChoices] = useState<FieldChoices>({});
   const { merged, overlaps } = reconcileDraft(base, local, latest, choices);
   return (
     <Section title={l('concurrentChanges')}>
       <Alert severity="info">{l(overlaps.length ? 'chooseChanges' : 'independentChanges')}</Alert>
       {overlaps.map((key) => (
         <Stack gap={1} key={key}>
-          <Typography variant="subtitle2">{l(key)}</Typography>
+          <Typography variant="subtitle2">
+            {l(key.split('.')[0])} {key.includes('.') && '· ' + key.split('.')[1].toUpperCase()}
+          </Typography>
           <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
             {(['local', 'latest'] as const).map((side) => (
               <Stack
@@ -56,7 +59,7 @@ export default function RevisionConflict({
                     fontSize: 12,
                   }}
                 >
-                  {displayText((side === 'local' ? local : latest)[key]) || '—'}
+                  {displayText(valueAt(side === 'local' ? local : latest, key)) || '—'}
                 </Box>
                 <Button
                   size="small"

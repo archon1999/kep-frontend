@@ -2,6 +2,33 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { reconcileDraft } from './draftChanges.ts';
 
+test('translations merge independently, including additions and removals', () => {
+  const base = { title: 'P', input: { uz: 'Eski', ru: 'Ввод' } };
+  const local = { title: 'P', input: { uz: 'Yangi' } };
+  const latest = { title: 'P', input: { ...base.input, en: 'Input' } };
+  assert.deepEqual(reconcileDraft(base, local, latest, {}), {
+    merged: { title: 'P', input: { uz: 'Yangi', en: 'Input' } },
+    overlaps: [],
+  });
+});
+
+test('choosing the conflicting language preserves edits to other languages', () => {
+  const base = { title: 'P', body: { uz: 'a' } };
+  const local = { title: 'P', body: { uz: 'b', ru: 'в' } };
+  const latest = { title: 'P', body: { uz: 'c', en: 'd' } };
+  assert.deepEqual(reconcileDraft(base, local, latest, {}).overlaps, ['body.uz']);
+  assert.deepEqual(reconcileDraft(base, local, latest, { 'body.uz': 'local' }).merged.body, {
+    uz: 'b',
+    ru: 'в',
+    en: 'd',
+  });
+  assert.deepEqual(reconcileDraft(base, local, latest, { 'body.uz': 'latest' }).merged.body, {
+    uz: 'c',
+    ru: 'в',
+    en: 'd',
+  });
+});
+
 test('independent edits and field removals survive a concurrent save', () => {
   const base = { title: 'A', time: 100, body: { uz: 'a' } };
   const local = { title: 'B', body: { uz: 'a' } };

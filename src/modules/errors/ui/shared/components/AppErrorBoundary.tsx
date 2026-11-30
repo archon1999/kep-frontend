@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type PropsWithChildren } from 'react';
+import { isDeferredResizeNotification, resolveAppErrorKind } from '../utils/app-error';
 import AppErrorPage from './AppErrorPage';
-import { resolveAppErrorKind } from '../utils/app-error';
 
 interface AppErrorBoundaryState {
   error: unknown;
@@ -44,6 +44,7 @@ class AppErrorBoundary extends Component<PropsWithChildren, AppErrorBoundaryStat
   }
 
   handleWindowError = (event: ErrorEvent) => {
+    if (isDeferredResizeNotification(event)) return;
     this.setState({
       error: event.error ?? new Error(event.message || 'Unhandled window error'),
     });

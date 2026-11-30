@@ -17,6 +17,7 @@ import PageHeader from 'shared/components/sections/common/PageHeader';
 import { action, loadItem, save, useLibrary } from '../../../../application';
 import type { Fields, Item, Lang } from '../../../../domain';
 import { validationMessages } from '../../../shared/helpers/validationMessages';
+import DraftNavigationGuard from './DraftNavigationGuard';
 import EventForm from './EventForm';
 import { Field, FormLocked, Section, useLabels } from './FormParts';
 import { MaterialState } from './MaterialBoard';
@@ -25,12 +26,14 @@ import QuestionForm from './QuestionForm';
 import RejudgeForm from './RejudgeForm';
 import RevisionConflict from './RevisionConflict';
 import { Assistant, HistoryPanel, Preview, type Run } from './StudioTools';
+import ValidationReport from './ValidationReport';
 
 export default function Editor({
   item,
   user,
   allowAi,
   backTo,
+  showValidation,
   update,
   run,
   busy,
@@ -39,20 +42,28 @@ export default function Editor({
   user: string;
   allowAi: boolean;
   backTo: string;
+  showValidation: boolean;
   update: (i: Item) => Promise<void>;
   run: Run;
   busy: boolean;
 }) {
   const l = useLabels();
-  const validationErrors = validationMessages(item.validation.errors, l);
+  const validationErrors = validationMessages(
+    item.validation.errors,
+    l,
+    item.validation.caseResults,
+  );
   const [baseline, setBaseline] = useState(item);
   const [correctionReason, setCorrectionReason] = useState('');
   const [fields, setFields] = useState<Fields>(item.data ?? {});
   const [title, setTitle] = useState(item.title);
-  const [tab, setTab] = useState('edit');
+  const [tab, setTab] = useState(showValidation ? 'testResults' : 'edit');
   const [note, setNote] = useState('');
   const [lang, setLang] = useState<Lang>('uz');
-  const catalog = useLibrary(item.actions.includes('content') ? user : undefined, item.id);
+  const catalog = useLibrary(
+    item.kind !== 'problem' && item.actions.includes('content') ? user : undefined,
+    item.id,
+  );
   const dirty =
     title !== baseline.title || JSON.stringify(fields) !== JSON.stringify(baseline.data ?? {});
   const newer = item.version > baseline.version;
@@ -81,6 +92,14 @@ export default function Editor({
     await update(next);
   };
   const writable = item.actions.includes('save');
+  const reportAvailable = item.kind === 'problem' && !!item.data;
+  const tabs = [
+    'edit',
+    ...(item.data ? ['preview'] : []),
+    ...(reportAvailable ? ['testResults'] : []),
+    'history',
+  ];
+  const activeTab = tabs.includes(tab) ? tab : 'edit';
   const set = (v: Fields) => setFields((f) => ({ ...f, ...v }));
   const props = { kind: item.kind, data: fields, set, lang, library: catalog.data };
   const waiting = ['queued', 'running'].includes(item.validation.status ?? '');
@@ -92,6 +111,9 @@ export default function Editor({
   }[item.kind];
   return (
     <>
+      <DraftNavigationGuard
+        dirty={(writable && dirty) || (item.actions.includes('return') && !!note.trim())}
+      />
       <PageHeader
         variant="detail"
         title={item.title}
@@ -155,14 +177,14 @@ export default function Editor({
             sx={{ px: 'var(--kep-content-inset)', borderBottom: 1, borderColor: 'divider' }}
           >
             <Tabs
-              value={tab}
+              value={activeTab}
               variant="scrollable"
               scrollButtons={false}
               aria-label={l('materials')}
               onChange={(_, v) => setTab(v)}
               sx={{ maxWidth: '100%', minWidth: 0 }}
             >
-              {(item.data ? ['edit', 'preview', 'history'] : ['edit', 'history']).map((v) => (
+              {tabs.map((v) => (
                 <Tab
                   key={v}
                   id={'studio-tab-' + v}
@@ -172,7 +194,7 @@ export default function Editor({
                 />
               ))}
             </Tabs>
-            {tab !== 'history' && item.data && item.kind !== 'arena' && (
+            {['edit', 'preview'].includes(activeTab) && item.data && item.kind !== 'arena' && (
               <ButtonGroup aria-label={l('language')} size="small" sx={{ my: 0.75 }}>
                 {(['uz', 'ru', 'en'] as const).map((v, i) => (
                   <Button
@@ -189,7 +211,7 @@ export default function Editor({
               </ButtonGroup>
             )}
           </Stack>
-          <Box id="studio-tabpanel" role="tabpanel" aria-labelledby={'studio-tab-' + tab}>
+          <Box id="studio-tabpanel" role="tabpanel" aria-labelledby={'studio-tab-' + activeTab}>
             {conflict && item.data && (
               <RevisionConflict
                 key={item.version}
@@ -204,19 +226,23 @@ export default function Editor({
                 }}
               />
             )}
-            {tab === 'history' ? (
+            {activeTab === 'history' ? (
               <HistoryPanel item={item} run={run} />
+            ) : activeTab === 'testResults' ? (
+              <ValidationReport report={item.validation} errors={validationErrors} />
             ) : item.data === null ? (
               <Alert severity="info">{l('metadataOnly')}</Alert>
             ) : (
               <>
-                {tab === 'preview' ? (
+                {activeTab === 'preview' ? (
                   <Preview
+                    key={item.version + '-' + lang}
                     item={{ ...item, title }}
                     data={fields}
                     lang={lang}
                     run={run}
                     dirty={dirty}
+                    busy={busy}
                     library={catalog.data}
                   />
                 ) : (
@@ -310,14 +336,21 @@ export default function Editor({
                   {l(item.validation.status ?? 'unchecked')}
                 </Typography>
               </Stack>
-              {item.validation.total !== undefined && (
-                <Typography variant="body2">
-                  {l('totalTests')} · {item.validation.total}
-                  <br />
-                  {l('caught')} · {item.validation.caught?.join(', ')}
-                </Typography>
-              )}
-              {validationErrors.length > 0 && (
+              {reportAvailable && (item.validation.caseResults?.length || item.validation.total) ? (
+                <Button
+                  size="small"
+                  sx={{ alignSelf: 'flex-start' }}
+                  endIcon={<IconifyIcon icon="mdi:arrow-right" />}
+                  onClick={() => {
+                    setTab('testResults');
+                    document.getElementById('studio-tab-testResults')?.focus();
+                  }}
+                >
+                  {l('testResults')} ·{' '}
+                  {item.validation.caseResults?.length ?? item.validation.total}
+                </Button>
+              ) : null}
+              {validationErrors.length > 0 && activeTab !== 'testResults' && (
                 <Alert severity="warning">
                   <Stack spacing={0.75}>
                     {validationErrors.map((message, i) => (

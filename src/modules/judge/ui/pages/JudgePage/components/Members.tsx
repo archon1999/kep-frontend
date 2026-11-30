@@ -5,6 +5,13 @@ import { type Role, type Row, type Team, roles } from '../../../../domain';
 import { Columns, Field, Remove, SelectField, Toggle, useLabels } from './FormParts';
 import type { Run } from './StudioTools';
 
+function canScope(role: Role, item: Row) {
+  if (role === 'setter') return item.kind === 'problem';
+  if (role === 'editor') return item.kind === 'question';
+  if (role === 'organizer') return item.kind === 'contest' || item.kind === 'arena';
+  return role !== 'admin';
+}
+
 export default function Members({
   team,
   user,
@@ -22,7 +29,9 @@ export default function Members({
   const query = useMembers(user, team.id);
   const [name, setName] = useState('');
   const [role, setRole] = useState<Role>('setter');
-  const [scope, setScope] = useState(0);
+  const [scope, setScope] = useState<number | ''>(0);
+  const scopedItems = items.filter((item) => canScope(role, item));
+  const validScope = scope === 0 || scopedItems.some((item) => item.id === scope);
   return (
     <Stack gap={2}>
       <Toggle
@@ -43,22 +52,27 @@ export default function Members({
           options={roles.map((v) => [v, l(v)])}
           onChange={(v) => {
             setRole(v as Role);
-            if (v === 'admin') setScope(0);
+            if (
+              scope !== 0 &&
+              !items.some((item) => item.id === scope && canScope(v as Role, item))
+            )
+              setScope('');
           }}
         />
       </Columns>
       <SelectField
         name="scope"
-        value={scope}
+        value={validScope ? scope : ''}
         options={[
+          ...(!validScope ? [['', l('chooseScope')] as [string, string]] : []),
           [0, l('wholeTeam')],
-          ...(role === 'admin' ? [] : items).map((r) => [r.id, r.title] as [number, string]),
+          ...scopedItems.map((r) => [r.id, r.title] as [number, string]),
         ]}
-        onChange={(v) => setScope(Number(v))}
+        onChange={(v) => setScope(v === '' ? '' : Number(v))}
       />
       <Button
         variant="outlined"
-        disabled={!name.trim()}
+        disabled={!name.trim() || !validScope}
         onClick={() =>
           run(async () => {
             await grant(team.id, name.trim(), role, scope || null);
@@ -81,7 +95,11 @@ export default function Members({
           <Typography>
             {m.username} · {l(m.role)}
             <br />
-            <small>{items.find((r) => r.id === m.material)?.title ?? l('wholeTeam')}</small>
+            <small>
+              {m.material === null
+                ? l('wholeTeam')
+                : (items.find((r) => r.id === m.material)?.title ?? '#' + m.material)}
+            </small>
           </Typography>
           <Remove
             click={() =>

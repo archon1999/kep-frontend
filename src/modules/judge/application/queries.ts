@@ -10,6 +10,9 @@ export const useBoard = (user: string | undefined, id: number) =>
 export const useItem = (user: string | undefined, id: number) =>
   useSWR(judgeKey(user, 'item', id), () => repo.item(id), {
     ...options,
+    revalidateOnFocus: true,
+    revalidateOnReconnect: true,
+    dedupingInterval: 2000,
     refreshInterval: (data) =>
       ['queued', 'running'].includes(data?.validation.status ?? '') ? 2200 : 0,
   });

@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { reloadStaleClient, resolveAppErrorKind } from './app-error.ts';
+import {
+  isDeferredResizeNotification,
+  reloadStaleClient,
+  resolveAppErrorKind,
+} from './app-error.ts';
+
+test('responsive layouts survive a browser-deferred resize notification and still report thrown errors', () => {
+  const message = 'ResizeObserver loop completed with undelivered notifications.';
+  assert.equal(isDeferredResizeNotification({ message, error: null }), true);
+  assert.equal(isDeferredResizeNotification({ message, error: new Error(message) }), false);
+  assert.equal(isDeferredResizeNotification({ message: 'Script error.', error: null }), false);
+});
 
 test('only asset loading failures trigger stale client recovery', () => {
   for (const message of [

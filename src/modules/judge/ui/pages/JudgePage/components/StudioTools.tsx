@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Alert, Box, Button, Chip, Paper, Stack, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
+import { Alert, Box, Button, Chip, Stack, Typography } from '@mui/material';
+import { createCalendarDateFormatter } from 'shared/lib/calendarDateFormat';
 import { assist, preview, version } from '../../../../application';
 import type { Fields, Item, Lang, Library, Proposal, Snapshot } from '../../../../domain';
 import { isChoiceQuestion, suggestedDistractors } from '../../../../domain/utils/questionOptions';
@@ -7,12 +9,20 @@ import { Field, Section, SelectField, useLabels } from './FormParts';
 
 export const displayText = (value: unknown): string =>
   typeof value === 'string' ? value : (JSON.stringify(value, null, 2) ?? '');
+
+function useStudioDate() {
+  const { i18n } = useTranslation();
+  const formatter = createCalendarDateFormatter(i18n.resolvedLanguage, 'dateTime');
+  return (value?: string) =>
+    value && Number.isFinite(Date.parse(value)) ? formatter.format(new Date(value)) : '—';
+}
 export function Preview({
   item,
   lang,
   data,
   run,
   dirty,
+  busy,
   library,
 }: {
   library?: Library;
@@ -20,16 +30,20 @@ export function Preview({
   lang: Lang;
   data: Fields;
   dirty: boolean;
+  busy: boolean;
   run: Run;
 }) {
   const l = useLabels();
+  const date = useStudioDate();
   const [stage, setStage] = useState('before');
   const [answer, setAnswer] = useState('');
   const questionType = Number(data.type ?? 1);
   const [ids, setIds] = useState<number[]>([]);
-  const [result, setResult] = useState<boolean | null>(null);
+  const [result, setResult] = useState<{ answer: string; correct: boolean } | null>(null);
+  const selection = questionType === 3 ? answer : ids;
+  const answerKey = JSON.stringify(selection);
   const text = (values?: Partial<Record<Lang, string>>) =>
-    values?.[lang] || values?.uz || values?.en || values?.ru;
+    values?.[lang] || values?.uz || values?.ru || values?.en;
   return (
     <Section title={l('preview')}>
       <Typography variant="h4">{item.title}</Typography>
@@ -43,11 +57,51 @@ export function Preview({
             </Box>
           ))}
           {data.samples?.map((s, n) => (
-            <Paper variant="outlined" sx={{ p: 1.5 }} key={n}>
-              <Typography component="pre" sx={{ whiteSpace: 'pre-wrap' }}>
-                {s.input + ' → ' + s.output}
+            <Box component="figure" key={n} sx={{ m: 0, border: '1px solid var(--kep-line)' }}>
+              <Typography
+                component="figcaption"
+                variant="subtitle2"
+                sx={{ px: 1.5, py: 1, borderBottom: '1px solid var(--kep-line)' }}
+              >
+                {l('sampleNumber', { n: n + 1 })}
               </Typography>
-            </Paper>
+              <Box
+                component="dl"
+                sx={{ m: 0, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}
+              >
+                {(['input', 'output'] as const).map((key) => (
+                  <Box
+                    component="div"
+                    key={key}
+                    sx={{
+                      minWidth: 0,
+                      p: 1.5,
+                      '& + &': {
+                        borderInlineStart: { sm: '1px solid var(--kep-line)' },
+                        borderTop: { xs: '1px solid var(--kep-line)', sm: 0 },
+                      },
+                    }}
+                  >
+                    <Typography component="dt" variant="caption" color="text.secondary">
+                      {l(key)}
+                    </Typography>
+                    <Box component="dd" sx={{ m: 0, mt: 0.5 }}>
+                      <Box
+                        component="pre"
+                        sx={{
+                          m: 0,
+                          whiteSpace: 'pre-wrap',
+                          overflowWrap: 'anywhere',
+                          fontSize: '0.875rem',
+                        }}
+                      >
+                        {s[key]}
+                      </Box>
+                    </Box>
+                  </Box>
+                ))}
+              </Box>
+            </Box>
           ))}
         </>
       )}
@@ -60,6 +114,7 @@ export function Preview({
               <label key={i}>
                 <input
                   type={questionType === 1 ? 'radio' : 'checkbox'}
+                  name="studio-preview-answer"
                   checked={ids.includes(i + 1)}
                   onChange={(e) =>
                     setIds(
@@ -76,18 +131,18 @@ export function Preview({
             ))
           )}
           <Button
-            disabled={dirty}
+            disabled={dirty || busy || (questionType === 3 ? !answer.trim() : !ids.length)}
             onClick={() =>
               run(async () =>
-                setResult((await preview(item, questionType === 3 ? answer : ids)).correct),
+                setResult({ answer: answerKey, correct: (await preview(item, selection)).correct }),
               )
             }
           >
             {l('checkAnswer')}
           </Button>
-          {result !== null && (
-            <Alert severity={result ? 'success' : 'info'}>
-              {l(result ? 'correct' : 'incorrect')}
+          {!dirty && result?.answer === answerKey && (
+            <Alert severity={result.correct ? 'success' : 'info'}>
+              {l(result.correct ? 'correct' : 'incorrect')}
             </Alert>
           )}
         </>
@@ -96,8 +151,7 @@ export function Preview({
         <>
           {data.start && (
             <Typography>
-              {new Date(data.start).toLocaleString()} –{' '}
-              {data.end && new Date(data.end).toLocaleString()}
+              {date(data.start)} – {date(data.end)}
             </Typography>
           )}
           <Typography>{data.format}</Typography>
@@ -123,8 +177,7 @@ export function Preview({
         <>
           {data.start && (
             <Typography>
-              {new Date(data.start).toLocaleString()} –{' '}
-              {data.end && new Date(data.end).toLocaleString()}
+              {date(data.start)} – {date(data.end)}
             </Typography>
           )}
           <Typography>
@@ -238,6 +291,7 @@ export function Assistant({
 }
 export function HistoryPanel({ item, run }: { item: Item; run: Run }) {
   const l = useLabels();
+  const date = useStudioDate();
   const [compare, setCompare] = useState<Snapshot | null>(null);
   const current: Record<string, unknown> = { title: item.title, ...item.data };
   const previous: Record<string, unknown> = compare
@@ -297,7 +351,7 @@ export function HistoryPanel({ item, run }: { item: Item; run: Run }) {
             <Typography variant="subtitle2">{l(e.action)}</Typography>
           </Stack>
           <Typography variant="caption" color="text.secondary">
-            {e.actor} · {new Date(e.date).toLocaleString()}
+            {e.actor} · {date(e.date)}
           </Typography>
           {e.note && <Typography>{e.note}</Typography>}
         </Box>

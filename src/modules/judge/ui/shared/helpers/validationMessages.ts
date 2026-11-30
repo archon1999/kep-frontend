@@ -1,6 +1,15 @@
+import type { CaseResult } from '../../../domain';
+
 type Label = (key: string, values?: Record<string, number>) => string;
 
-export function validationMessages(value: unknown, label: Label): string[] {
+export function caseLabel(row: CaseResult, label: Label) {
+  const group = { sample: 'sampleNumber', hidden: 'hiddenNumber', generated: 'seedNumber' }[
+    row.group
+  ];
+  return label(group, { n: row.index });
+}
+
+export function validationMessages(value: unknown, label: Label, cases?: CaseResult[]): string[] {
   const translated = (key: string) => {
     const text = label(key);
     return text === 'judge.' + key ? key : text;
@@ -31,7 +40,20 @@ export function validationMessages(value: unknown, label: Label): string[] {
         if (explanation !== 'judge.' + reason[1]) return [explanation];
       }
     }
-    const numbered = /^(output_mismatch|rejected_case) (\d+)$/.exec(node);
+    const numbered =
+      /^(output_mismatch|rejected_case|unexpected_verdict|execution_failed|non_deterministic) (\d+)$/.exec(
+        node,
+      );
+    const row = numbered && cases?.[Number(numbered[2]) - 1];
+    if (numbered && row) {
+      const reason =
+        {
+          output_mismatch: 'wrongOutput',
+          rejected_case: 'invalidCase',
+          unexpected_verdict: 'stoppedEarly',
+        }[numbered[1]] ?? numbered[1];
+      return [[...path.map(translated), caseLabel(row, label), translated(reason)].join(' · ')];
+    }
     const message = numbered ? translated(numbered[1]) + ' ' + numbered[2] : translated(node);
     return [[...path.map(translated), message].join(' · ')];
   }

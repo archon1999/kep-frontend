@@ -1,5 +1,10 @@
 export type AppErrorKind = 'stale-client' | 'unexpected';
 
+export const isDeferredResizeNotification = (event: Pick<ErrorEvent, 'error' | 'message'>) =>
+  event.error == null &&
+  (event.message === 'ResizeObserver loop completed with undelivered notifications.' ||
+    event.message === 'ResizeObserver loop limit exceeded');
+
 const STALE_CLIENT_PATTERNS = [
   /ChunkLoadError/i,
   /Loading (?:CSS )?chunk [\w-]+ failed/i,

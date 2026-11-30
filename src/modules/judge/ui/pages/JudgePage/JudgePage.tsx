@@ -36,7 +36,8 @@ export default function JudgePage() {
   const { currentUser } = useAuth();
   const username = currentUser?.username;
   const teams = useTeams(username);
-  const item = useItem(username, Number(id) || 0);
+  const validId = !!id && /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id));
+  const item = useItem(username, validId ? Number(id) : 0);
   const selected = teams.data?.teams.find((t) => t.id === Number(params.get('workspace')));
   const active = id ? (item.data?.workspace ?? 0) : ((selected ?? teams.data?.teams[0])?.id ?? 0);
   const board = useBoard(username, active);
@@ -96,8 +97,18 @@ export default function JudgePage() {
       {error}
     </Alert>
   ) : null;
-  const readError = teams.error || (id ? item.error : board.error);
-  const forbidden = [403, 404].includes(readError?.status);
+  const currentQuery = id ? item : board;
+  const readError = teams.error || currentQuery.error;
+  const forbidden =
+    (!!id && !validId) ||
+    [teams.error, currentQuery.error].some((e) => [401, 403, 404].includes(e?.status)) ||
+    (!!id && !!teams.data && !!item.data && !team);
+  const cannotRead =
+    forbidden || (!!teams.error && !teams.data) || (!!currentQuery.error && !currentQuery.data);
+  const retry = () => {
+    if (teams.error) void teams.mutate();
+    if (currentQuery.error) void currentQuery.mutate();
+  };
   const waiting = !teams.data || (id ? !item.data : !!active && !board.data);
   const allowCreate = !id && !!board.data?.create.length;
   const savedSearch = location.state?.boardSearch;
@@ -129,7 +140,7 @@ export default function JudgePage() {
   );
   return (
     <FramedPage>
-      {(!id || !item.data || !!readError) && (
+      {(!id || !item.data || cannotRead) && (
         <PageHeader
           variant="detail"
           title={l('studio')}
@@ -163,7 +174,19 @@ export default function JudgePage() {
         />
       )}
       {!dialog && alert}
-      {readError ? (
+      {readError && !cannotRead && (
+        <Alert
+          severity="warning"
+          action={
+            <Button size="small" onClick={retry}>
+              {l('retry')}
+            </Button>
+          }
+        >
+          {l('refreshFailed')}
+        </Alert>
+      )}
+      {cannotRead ? (
         <EmptyState
           compact
           kind="empty"
@@ -172,15 +195,7 @@ export default function JudgePage() {
             forbidden && id ? (
               <Button href={backTo}>{l('workspace')}</Button>
             ) : (
-              <Button
-                onClick={() => {
-                  if (teams.error) void teams.mutate();
-                  else if (id) void item.mutate();
-                  else void board.mutate();
-                }}
-              >
-                {l('retry')}
-              </Button>
+              <Button onClick={retry}>{l('retry')}</Button>
             )
           }
         />
@@ -193,6 +208,7 @@ export default function JudgePage() {
           user={username}
           allowAi={!!team?.allowAi}
           backTo={backTo}
+          showValidation={location.state?.showValidation === true}
           update={update}
           run={run}
           busy={busy}

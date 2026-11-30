@@ -63,11 +63,18 @@ export interface Event {
   version: number;
   date: string;
 }
+export type CaseResult = {
+  group: 'sample' | 'hidden' | 'generated';
+  index: number;
+  referenceTimeMs?: number;
+  referenceMemoryMb?: number;
+} & Partial<Record<'reference' | 'wrong' | 'oracle' | 'validator' | 'generator', number>>;
 export interface Report {
   status?: string;
   errors?: unknown;
   total?: number;
   caught?: number[];
+  caseResults?: CaseResult[];
 }
 export interface Item extends Row {
   actions: string[];

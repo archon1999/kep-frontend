@@ -8,6 +8,8 @@ const labels: Record<string, string> = {
   pool: 'Question pool',
   duplicate: 'Duplicate choice',
   validator: 'Validator',
+  hiddenNumber: 'Hidden test {{n}}',
+  invalidCase: 'Input rejected',
   rejected_case: 'Validator rejected test',
 };
 const translate = (key: string, values: Record<string, number> = {}) =>
@@ -23,6 +25,13 @@ test('new reports and previously saved availability errors display localized cou
 });
 
 test('other errors keep their field names, test numbers, and literal server details', () => {
+  assert.deepEqual(
+    validationMessages({ validator: 'rejected_case 2' }, translate, [
+      { group: 'sample', index: 1 },
+      { group: 'hidden', index: 1 },
+    ]),
+    ['Validator · Hidden test 1 · Input rejected'],
+  );
   assert.deepEqual(
     validationMessages({ pool: ['duplicate'], validator: 'rejected_case 3' }, translate),
     ['Question pool · Duplicate choice', 'Validator · Validator rejected test 3'],
