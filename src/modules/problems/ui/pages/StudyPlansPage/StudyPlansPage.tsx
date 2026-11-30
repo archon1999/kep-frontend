@@ -15,7 +15,7 @@ const StudyPlansPage = () => {
     <FramedPage>
       <PageHeader title={t('problems.studyPlans.pageTitle')} backTo={resources.Problems} />
 
-      <Box sx={{ p: 'var(--kep-content-inset)' }}>
+      <Box sx={{ px: 'var(--kep-content-inset)', py: { xs: 0.5, md: 1.25 } }}>
         <Stack spacing={3}>
           {error && (
             <Alert
@@ -28,11 +28,15 @@ const StudyPlansPage = () => {
           {!error && !isLoading && !studyPlans?.length && (
             <Alert severity="info">{t('problems.studyPlans.empty')}</Alert>
           )}
-          <Grid container spacing={3}>
+          <Grid container columnSpacing={{ xs: 0, md: 4, xl: 5 }} rowSpacing={0}>
             {isLoading
               ? Array.from({ length: 3 }).map((_, index) => (
                   <Grid key={`study-plan-skeleton-${index}`} size={{ xs: 12, md: 6, xl: 4 }}>
-                    <Skeleton variant="rounded" height={280} />
+                    <Stack gap={1} sx={{ py: 3, borderBottom: 1, borderColor: 'divider' }}>
+                      <Skeleton variant="text" width="55%" height={28} />
+                      <Skeleton variant="text" width="80%" />
+                      <Skeleton variant="text" width="35%" />
+                    </Stack>
                   </Grid>
                 ))
               : (studyPlans ?? []).map((studyPlan) => (

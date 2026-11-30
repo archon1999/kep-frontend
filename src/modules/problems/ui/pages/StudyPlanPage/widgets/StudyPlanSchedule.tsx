@@ -1,7 +1,7 @@
-import { type MouseEvent, useEffect, useRef } from 'react';
+import { type MouseEvent, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
-import { Box, Button, Chip, Stack, Typography } from '@mui/material';
+import { Box, Button, ButtonBase, Chip, Stack, Typography } from '@mui/material';
 import { contentInsetSx } from 'app/theme/styles/content';
 import type {
   StudyPlanDay,
@@ -25,6 +25,12 @@ const StudyPlanSchedule = ({
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const heading = useRef<HTMLHeadingElement>(null);
+  const topicsPrefix = useId();
+  const [showTopics, setShowTopics] = useState(false);
+  const topicsId = (problemId: number) => `${topicsPrefix}-${problemId}`;
+  const topicRegions = selectedDay.problems
+    .filter((problem) => problem.tags.length > 0)
+    .map((problem) => topicsId(problem.id));
   const revealDay = useRef<number | null>(null);
   const searchFor = (day: number) => {
     const next = new URLSearchParams(params);
@@ -76,28 +82,12 @@ const StudyPlanSchedule = ({
         aria-labelledby="study-day-heading"
         sx={{ ...contentInsetSx, minWidth: 0 }}
       >
-        <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          gap={1}
-          flexWrap="wrap"
-        >
-          <Chip
-            component="span"
-            variant="category"
-            icon={<span className="kep-pixel-cross" aria-hidden="true" />}
-            label={dayLabel}
-          />
-          {selectedDay.problems.length > 0 && (
-            <Typography variant="caption" color="text.secondary">
-              {t('problems.studyPlans.progressSubtitle', {
-                solved,
-                total: selectedDay.problems.length,
-              })}
-            </Typography>
-          )}
-        </Stack>
+        <Chip
+          component="span"
+          variant="category"
+          icon={<span className="kep-pixel-cross" aria-hidden="true" />}
+          label={dayLabel}
+        />
         <Typography
           ref={heading}
           tabIndex={-1}
@@ -138,9 +128,46 @@ const StudyPlanSchedule = ({
 
         {selectedDay.problems.length ? (
           <Box sx={{ mt: { xs: 1.75, md: 2.5 } }}>
-            <Typography component="h3" variant="label" mb={0.8}>
-              {t('problems.title')}
-            </Typography>
+            <Stack direction="row" alignItems="baseline" gap={1} flexWrap="wrap" sx={{ mb: 0.75 }}>
+              <Typography component="h3" variant="subtitle1" sx={{ fontWeight: 600 }}>
+                {t('problems.title')}
+              </Typography>
+              <Typography
+                component="span"
+                variant="caption"
+                color="text.secondary"
+                sx={{ fontVariantNumeric: 'tabular-nums' }}
+              >
+                {t('problems.studyPlans.solvedFraction', {
+                  solved,
+                  total: selectedDay.problems.length,
+                })}
+              </Typography>
+              {topicRegions.length > 0 && (
+                <ButtonBase
+                  aria-expanded={showTopics}
+                  aria-controls={topicRegions.join(' ')}
+                  onClick={() => setShowTopics(!showTopics)}
+                  sx={{
+                    ml: 'auto',
+                    minHeight: 32,
+                    px: 0.5,
+                    typography: 'caption',
+                    color: 'text.secondary',
+                    textDecoration: 'underline',
+                    textUnderlineOffset: '0.2em',
+                    '&:hover, &:focus-visible': { color: 'primary.main' },
+                    '&:focus-visible': { outline: '2px solid', outlineOffset: 1 },
+                  }}
+                >
+                  {t(
+                    showTopics
+                      ? 'problems.studyPlans.hideTopics'
+                      : 'problems.studyPlans.showTopics',
+                  )}
+                </ButtonBase>
+              )}
+            </Stack>
             <Box
               component="ul"
               sx={{ listStyle: 'none', p: 0, m: 0, borderBottom: 1, borderColor: 'divider' }}
@@ -150,6 +177,8 @@ const StudyPlanSchedule = ({
                   key={problem.id}
                   problem={problem}
                   planId={plan.id}
+                  showTopics={showTopics}
+                  topicsId={topicsId(problem.id)}
                   upNext={problem.id === nextProblemId}
                 />
               ))}

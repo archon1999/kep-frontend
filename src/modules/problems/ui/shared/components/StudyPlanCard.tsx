@@ -1,28 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
-import {
-  Box,
-  ButtonBase,
-  Card,
-  CardActionArea,
-  Chip,
-  IconButton,
-  LinearProgress,
-  Stack,
-  Typography,
-} from '@mui/material';
-import { useColorScheme } from '@mui/material/styles';
+import { Box, ButtonBase, Stack, Typography } from '@mui/material';
 import { getResourceById, resources } from 'app/routes/resources';
-import { detailTitleColor } from 'app/theme/styles/pageHeader';
-import { contentEntranceStyles } from 'app/theme/styles/transitions';
 import type { StudyPlanListItem } from 'modules/problems/domain/entities/problem.entity.ts';
 import StudyPlanCounts from 'modules/problems/ui/shared/components/StudyPlanCounts';
-import StudyPlanEmblem from 'modules/problems/ui/shared/components/StudyPlanEmblem';
 import StudyPlanLogo from 'modules/problems/ui/shared/components/StudyPlanLogo';
 import StudyPlanPreviewDialog from 'modules/problems/ui/shared/components/StudyPlanPreviewDialog.tsx';
 import { getStudyPlanBranding } from 'modules/problems/ui/shared/utils/studyPlanBranding.ts';
-import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepcoinValue from 'shared/components/common/KepcoinValue.tsx';
 import MixedText from 'shared/components/common/MixedText';
 
@@ -35,19 +20,16 @@ type StudyPlanCardProps = {
 const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { mode, systemMode } = useColorScheme();
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const isCompact = variant === 'compact';
-  const branding = getStudyPlanBranding(
-    studyPlan,
-    (mode === 'system' ? systemMode : mode) ?? 'light',
-  );
-  const progressPercent = Math.max(0, Math.min(100, studyPlan.progressPercent ?? 0));
-  const solvedCount = studyPlan.solvedCount ?? 0;
+  const { iconSrc } = getStudyPlanBranding(studyPlan);
+  const href = getResourceById(resources.StudyPlan, studyPlan.id);
+  const hasSolvedCount = studyPlan.solvedCount != null && (studyPlan.problemsCount ?? 0) > 0;
+  const progressPercent = Math.max(0, Math.min(100, Math.round(studyPlan.progressPercent ?? 0)));
 
   const handleOpen = () => {
     if (studyPlan.isPurchased) {
-      navigate(getResourceById(resources.StudyPlan, studyPlan.id));
+      navigate(href);
       return;
     }
 
@@ -95,9 +77,9 @@ const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) =
             >
               <MixedText>{studyPlan.title}</MixedText>
             </Typography>
-            {branding.iconSrc && (
+            {iconSrc && (
               <StudyPlanLogo
-                src={branding.iconSrc}
+                src={iconSrc}
                 sx={{
                   width: 40,
                   height: 40,
@@ -161,134 +143,131 @@ const StudyPlanCard = ({ studyPlan, variant = 'default' }: StudyPlanCardProps) =
 
   return (
     <>
-      <Card
+      <Box
         component="article"
-        variant={isCompact ? 'section' : 'panel'}
         sx={{
-          ...contentEntranceStyles,
+          position: 'relative',
           display: 'flex',
-          flexDirection: 'column',
+          alignItems: 'flex-start',
+          gap: { xs: 1.5, sm: 2 },
           height: '100%',
-          borderRadius: 0,
-          '--study-emblem-size': { xs: '54px', sm: isCompact ? '60px' : '76px' },
+          boxSizing: 'border-box',
+          minWidth: 0,
+          py: { xs: 2.25, md: isCompact ? 2 : 3 },
+          borderBottom: 1,
+          borderColor: 'divider',
         }}
       >
-        <CardActionArea
-          component={RouterLink}
-          to={getResourceById(resources.StudyPlan, studyPlan.id)}
-          aria-label={studyPlan.title}
-          sx={{
-            flex: 1,
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'flex-start',
-            gap: { xs: 1.5, sm: 2.25 },
-            p: { xs: 2, sm: 2.75 },
-            color: 'text.primary',
-            textDecoration: 'none',
-            '&:focus-visible': {
-              outline: '2px solid',
-              outlineColor: 'primary.main',
-              outlineOffset: -2,
-            },
-          }}
-        >
-          {branding.iconSrc && <StudyPlanEmblem src={branding.iconSrc} />}
-          <Box sx={{ minWidth: 0, flex: 1, alignSelf: 'center' }}>
-            <Typography
-              component={isCompact ? 'h3' : 'h2'}
+        {iconSrc && (
+          <StudyPlanLogo
+            src={iconSrc}
+            sx={{
+              width: { xs: 30, sm: isCompact ? 32 : 38 },
+              height: { xs: 30, sm: isCompact ? 32 : 38 },
+              objectFit: 'contain',
+              flexShrink: 0,
+            }}
+          />
+        )}
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography
+            component={isCompact ? 'h3' : 'h2'}
+            sx={{
+              fontFamily: 'var(--kep-reading-font)',
+              fontSize: isCompact ? '1.2rem' : 'clamp(1.24rem, 1.75vw, 1.55rem)',
+              fontWeight: 550,
+              letterSpacing: '-.025em',
+              lineHeight: 1.22,
+              overflowWrap: 'anywhere',
+            }}
+          >
+            <Box
+              component={RouterLink}
+              to={href}
               sx={{
-                ...detailTitleColor,
-                width: 'fit-content',
-                maxWidth: '100%',
-                fontFamily: 'var(--kep-reading-font)',
-                fontSize: isCompact ? '1.35rem' : 'clamp(1.4rem, 2.1vw, 1.95rem)',
-                fontWeight: 500,
-                lineHeight: 1.16,
-                letterSpacing: '-.025em',
-                overflowWrap: 'anywhere',
+                color: 'text.primary',
+                textDecoration: 'none',
+                '&::after': { content: '""', position: 'absolute', inset: 0 },
+                '&:hover, &:focus-visible': {
+                  textDecoration: 'underline',
+                  textUnderlineOffset: '0.18em',
+                },
+                '&:focus-visible': {
+                  outline: '2px solid',
+                  outlineColor: 'primary.main',
+                  outlineOffset: 4,
+                },
               }}
             >
               <MixedText>{studyPlan.title}</MixedText>
+            </Box>
+          </Typography>
+          {!isCompact && studyPlan.descriptionShort && (
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              mt={0.6}
+              sx={{ maxWidth: '60ch', overflowWrap: 'anywhere' }}
+            >
+              {studyPlan.descriptionShort}
             </Typography>
-            {!isCompact && studyPlan.descriptionShort && (
-              <Typography
-                mt={1}
-                variant="body2"
-                color="text.secondary"
-                sx={{ overflowWrap: 'anywhere' }}
-              >
-                {studyPlan.descriptionShort}
-              </Typography>
-            )}
-          </Box>
-          <IconifyIcon
-            icon="mdi:arrow-top-right"
-            aria-hidden
-            sx={{ color: 'text.secondary', fontSize: 18, flexShrink: 0 }}
-          />
-        </CardActionArea>
-
-        <Box sx={{ borderTop: 1, borderColor: 'divider', px: { xs: 2, sm: 2.75 }, py: 1.25 }}>
-          <Stack direction="row" alignItems="center" gap={0.75} flexWrap="wrap">
+          )}
+          <Stack
+            direction="row"
+            gap={1.25}
+            alignItems="center"
+            flexWrap="wrap"
+            mt={isCompact ? 0.75 : 1.25}
+          >
             <StudyPlanCounts
               daysCount={studyPlan.daysCount}
               problemsCount={studyPlan.problemsCount}
+              solvedCount={studyPlan.isPurchased ? studyPlan.solvedCount : undefined}
             />
-            <Stack direction="row" alignItems="center" gap={1} sx={{ ml: 'auto' }}>
-              {studyPlan.isPurchased ? (
-                <Chip
-                  component="span"
-                  size="small"
-                  variant="status"
-                  color="success"
-                  label={t('problems.studyPlans.purchased')}
-                />
-              ) : (
-                <>
-                  {studyPlan.kepcoinValue != null && (
-                    <KepcoinValue value={studyPlan.kepcoinValue} iconSize={18} />
-                  )}
-                  <IconButton
-                    aria-label={t('problems.studyPlans.previewPlan', {
-                      title: studyPlan.title,
-                      interpolation: { escapeValue: false },
-                    })}
-                    title={t('problems.studyPlans.preview')}
-                    size="small"
-                    onClick={() => setIsPreviewOpen(true)}
-                    sx={{ width: 36, height: 36, border: 1, borderColor: 'divider' }}
-                  >
-                    <IconifyIcon icon="mdi:eye-outline" aria-hidden />
-                  </IconButton>
-                </>
-              )}
-            </Stack>
-          </Stack>
-          {studyPlan.isPurchased && Boolean(studyPlan.problemsCount) && (
-            <Stack gap={0.75} mt={1}>
+            {studyPlan.isPurchased && !hasSolvedCount && (
               <Typography variant="caption" color="text.secondary">
-                {t('problems.studyPlans.progressSubtitle', {
-                  solved: solvedCount,
-                  total: studyPlan.problemsCount,
-                })}
+                {t('problems.studyPlans.purchased')}
+                {progressPercent > 0 && ` · ${progressPercent}%`}
               </Typography>
-              <LinearProgress
-                aria-label={t('problems.studyPlans.progressTitle')}
-                variant="determinate"
-                value={progressPercent}
-                sx={{
-                  height: 4,
-                  bgcolor: 'divider',
-                  '& .MuiLinearProgress-bar': {
-                    background: 'linear-gradient(90deg, var(--kep-logo-sand), var(--kep-logo-ice))',
-                  },
-                }}
-              />
-            </Stack>
-          )}
+            )}
+            {!studyPlan.isPurchased && (
+              <>
+                {studyPlan.kepcoinValue != null && (
+                  <KepcoinValue
+                    value={studyPlan.kepcoinValue}
+                    iconSize={15}
+                    textVariant="caption"
+                    fontWeight={500}
+                  />
+                )}
+                <ButtonBase
+                  onClick={() => setIsPreviewOpen(true)}
+                  aria-label={t('problems.studyPlans.previewPlan', {
+                    title: studyPlan.title,
+                    interpolation: { escapeValue: false },
+                  })}
+                  sx={{
+                    position: 'relative',
+                    zIndex: 1,
+                    minHeight: 34,
+                    px: 0.5,
+                    ml: 'auto',
+                    borderRadius: 0,
+                    color: 'text.secondary',
+                    typography: 'caption',
+                    textDecoration: 'underline',
+                    textUnderlineOffset: '0.2em',
+                    '&:hover, &:focus-visible': { color: 'primary.main' },
+                    '&:focus-visible': { outline: '2px solid', outlineOffset: 1 },
+                  }}
+                >
+                  {t('problems.studyPlans.preview')}
+                </ButtonBase>
+              </>
+            )}
+          </Stack>
         </Box>
-      </Card>
+      </Box>
       <StudyPlanPreviewDialog
         open={isPreviewOpen}
         studyPlanId={studyPlan.id}

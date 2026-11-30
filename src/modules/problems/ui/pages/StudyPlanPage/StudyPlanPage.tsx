@@ -1,11 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Alert, Box, Button, Skeleton, Stack } from '@mui/material';
-import { resources } from 'app/routes/resources';
 import { contentInsetSx } from 'app/theme/styles/content';
 import { useStudyPlanPage } from 'modules/problems/application/hooks/useStudyPlanPage';
 import FramedPage from 'shared/components/sections/common/FramedPage';
-import PageHeader from 'shared/components/sections/common/PageHeader';
 import StudyPlanCatalogLinks from './widgets/StudyPlanCatalogLinks';
+import StudyPlanHeading from './widgets/StudyPlanHeading';
 import StudyPlanOverview from './widgets/StudyPlanOverview';
 import StudyPlanSchedule from './widgets/StudyPlanSchedule';
 
@@ -34,12 +33,16 @@ const StudyPlanPage = () => {
         </>
       ) : (
         <>
-          <PageHeader
-            variant="detail"
-            title={t('problems.studyPlans.title')}
-            backTo={resources.StudyPlans}
-            backLabel={t('problems.studyPlans.backToPlans')}
-          />
+          <Box
+            component="header"
+            aria-labelledby="study-plan-placeholder-heading"
+            sx={{ ...contentInsetSx, borderBottom: 1, borderColor: 'divider' }}
+          >
+            <StudyPlanHeading
+              id="study-plan-placeholder-heading"
+              title={t('problems.studyPlans.title')}
+            />
+          </Box>
           <Box sx={contentInsetSx} aria-busy={isLoading}>
             {isLoading ? (
               <Stack gap={2}>

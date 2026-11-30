@@ -1,36 +1,39 @@
 import { useTranslation } from 'react-i18next';
-import { Chip } from '@mui/material';
+import { Stack } from '@mui/material';
 import type { StudyPlanListItem } from 'modules/problems/domain/entities/problem.entity';
-import IconifyIcon from 'shared/components/base/IconifyIcon';
 
 const StudyPlanCounts = ({
   daysCount,
   problemsCount,
-}: Pick<StudyPlanListItem, 'daysCount' | 'problemsCount'>) => {
+  solvedCount,
+}: Pick<StudyPlanListItem, 'daysCount' | 'problemsCount' | 'solvedCount'>) => {
   const { t } = useTranslation();
+  if (daysCount == null && problemsCount == null) return null;
 
   return (
-    <>
-      {daysCount != null && (
-        <Chip
-          component="span"
-          variant="status"
-          size="small"
-          icon={<IconifyIcon icon="mdi:calendar-blank-outline" aria-hidden />}
-          label={t('problems.studyPlans.daysCount', { count: daysCount })}
-        />
-      )}
+    <Stack
+      component="span"
+      direction="row"
+      alignItems="baseline"
+      gap={0.75}
+      flexWrap="wrap"
+      sx={{
+        color: 'text.secondary',
+        typography: 'body2',
+        fontSize: '0.8125rem',
+        fontVariantNumeric: 'tabular-nums',
+      }}
+    >
+      {daysCount != null && <span>{t('problems.studyPlans.daysCount', { count: daysCount })}</span>}
+      {daysCount != null && problemsCount != null && <span aria-hidden="true">·</span>}
       {problemsCount != null && (
-        <Chip
-          component="span"
-          variant="status"
-          size="small"
-          color="primary"
-          icon={<IconifyIcon icon="mdi:format-list-checks" aria-hidden />}
-          label={t('problems.studyPlans.problemsCount', { count: problemsCount })}
-        />
+        <span>
+          {solvedCount != null && problemsCount > 0
+            ? t('problems.studyPlans.solvedFraction', { solved: solvedCount, total: problemsCount })
+            : t('problems.studyPlans.problemsCount', { count: problemsCount })}
+        </span>
       )}
-    </>
+    </Stack>
   );
 };
 

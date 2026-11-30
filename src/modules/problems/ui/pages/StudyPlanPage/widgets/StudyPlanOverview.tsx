@@ -1,22 +1,18 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink } from 'react-router-dom';
 import { Box, Button, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
-import { resources } from 'app/routes/resources';
-import { detailTitleColor } from 'app/theme/styles/pageHeader';
 import type {
   StudyPlanDayProblem,
   StudyPlanDetail,
 } from 'modules/problems/domain/entities/problem.entity';
 import StudyPlanCounts from 'modules/problems/ui/shared/components/StudyPlanCounts';
-import StudyPlanEmblem from 'modules/problems/ui/shared/components/StudyPlanEmblem';
 import StudyPlanPurchaseButton from 'modules/problems/ui/shared/components/StudyPlanPurchaseButton';
 import { getStudyPlanBranding } from 'modules/problems/ui/shared/utils/studyPlanBranding';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import MathJaxView from 'shared/components/base/MathJaxView';
 import KepcoinValue from 'shared/components/common/KepcoinValue';
-import MixedText from 'shared/components/common/MixedText';
 import { PageHeroPattern } from 'shared/components/sections/common/PageHeader';
+import StudyPlanHeading from './StudyPlanHeading';
 import StudyPlanProgress from './StudyPlanProgress';
 
 const StudyPlanOverview = ({
@@ -63,64 +59,23 @@ const StudyPlanOverview = ({
         borderColor: 'divider',
         px: 'var(--kep-content-inset)',
         py: { xs: 1.75, md: 3 },
-        '--study-emblem-size': { xs: '50px', sm: '66px', lg: '82px' },
         '& .kep-page-hero-pattern': { opacity: 0.32, zIndex: -1, pointerEvents: 'none' },
       }}
     >
       <PageHeroPattern />
-      <Button
-        component={RouterLink}
-        to={resources.StudyPlans}
-        variant="text"
-        size="small"
-        startIcon={<IconifyIcon icon="mdi:arrow-left" aria-hidden />}
-        sx={{
-          color: 'text.secondary',
-          minHeight: 32,
-          px: 0.5,
-          ml: -0.5,
-          '&:hover': { color: 'primary.main' },
-        }}
-      >
-        {t('problems.studyPlans.backToPlans')}
-      </Button>
+      <StudyPlanHeading id="study-plan-heading" title={plan.title} iconSrc={iconSrc} />
       <Box
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(255px, 30%)' },
-          alignItems: 'center',
+          alignItems: 'start',
           columnGap: { md: 4, lg: 6 },
           rowGap: 1.5,
           mt: { xs: 1, md: 1.75 },
         }}
       >
         <Box sx={{ minWidth: 0 }}>
-          <Stack direction="row" gap={{ xs: 1.5, md: 2.25 }} alignItems="center">
-            {iconSrc && <StudyPlanEmblem src={iconSrc} />}
-            <Typography
-              component="h1"
-              id="study-plan-heading"
-              sx={{
-                ...detailTitleColor,
-                minWidth: 0,
-                fontSize: 'clamp(1.6rem, 3.1vw, 2.85rem)',
-                fontFamily: 'var(--kep-reading-font)',
-                fontWeight: 500,
-                lineHeight: 1.08,
-                letterSpacing: '-.035em',
-                overflowWrap: 'anywhere',
-              }}
-            >
-              <MixedText>{plan.title}</MixedText>
-            </Typography>
-          </Stack>
-          <Stack
-            direction="row"
-            gap={0.75}
-            alignItems="center"
-            flexWrap="wrap"
-            mt={{ xs: 1, md: 1.75 }}
-          >
+          <Stack direction="row" gap={0.75} alignItems="center" flexWrap="wrap">
             <StudyPlanCounts
               daysCount={plan.daysCount ?? plan.days.length}
               problemsCount={plan.problemsCount}
