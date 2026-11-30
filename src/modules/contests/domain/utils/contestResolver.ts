@@ -4,6 +4,8 @@ import type { ResolverData } from '../entities/contest-resolver.types.ts';
 export interface ResolverRow {
   id: number;
   name: string;
+  fullName?: string;
+  avatar?: string | null;
   tieOrder: number;
   rank: number;
   points: number;
@@ -48,6 +50,8 @@ export function buildResolver(data: ResolverData) {
     data.rows.map((row) => ({
       id: row.id,
       name: row.name,
+      fullName: row.fullName,
+      avatar: row.avatar,
       tieOrder: row.tieOrder,
       rank: 0,
       points: row.problems.reduce((total, cell) => total + cell.points, 0),

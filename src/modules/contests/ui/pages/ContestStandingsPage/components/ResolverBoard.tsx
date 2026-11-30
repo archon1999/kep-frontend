@@ -54,16 +54,10 @@ const BoardRow = memo(function BoardRow({
       >
         {row.rank}
       </Typography>
-      <Typography
-        component="span"
-        role="cell"
-        variant="subtitle2"
-        noWrap
-        className={styles.name}
-        title={row.name}
-      >
-        {row.name}
-      </Typography>
+      <div role="cell" className={styles.name} title={row.fullName || row.name}>
+        <span data-resolver-name>{row.name}</span>
+        {row.fullName && row.fullName !== row.name && <small>{row.fullName}</small>}
+      </div>
       <Typography
         component="span"
         role="cell"
@@ -78,22 +72,39 @@ const BoardRow = memo(function BoardRow({
           {row.penalties}
         </Typography>
       )}
-      {symbols.map((symbol) => (
-        <div
-          key={symbol}
-          role="cell"
-          className={styles.cell}
-          data-selected={active && symbol === currentSymbol}
-        >
-          <ContestantProblemResultCell
-            contestType={contestType}
-            typeInfo={typeInfo}
-            rowType="official"
-            info={row.cells[symbol]}
-            problem={problemDetails.find((p) => p.symbol === symbol)}
-          />
-        </div>
-      ))}
+      {symbols.map((symbol) => {
+        const info = row.cells[symbol];
+        const status = info?.pendingCount
+          ? 'pending'
+          : info?.points || info?.firstAcceptedTime
+            ? 'scored'
+            : info?.attemptsCount
+              ? 'tried'
+              : 'empty';
+        return (
+          <div
+            key={symbol}
+            role="cell"
+            className={styles.cell}
+            data-state={status}
+            data-selected={active && symbol === currentSymbol}
+          >
+            {info && status !== 'empty' ? (
+              <ContestantProblemResultCell
+                contestType={contestType}
+                typeInfo={typeInfo}
+                rowType="official"
+                info={info}
+                problem={problemDetails.find((p) => p.symbol === symbol)}
+              />
+            ) : (
+              <span aria-hidden="true" className={styles.empty}>
+                ·
+              </span>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 });
@@ -136,12 +147,23 @@ export default function ResolverBoard({
   useLayoutEffect(() => {
     const pane = viewport.current;
     if (!pane || rowIndex < 0) return;
+    let left = symbol ? pane.scrollLeft : 0;
+    const column = pane.querySelector<HTMLElement>('[data-column-active="true"]');
+    if (column && pane.scrollWidth > pane.clientWidth) {
+      const columnBounds = column.getBoundingClientRect();
+      const bounds = pane.getBoundingClientRect();
+      const name = pane.querySelector<HTMLElement>('[role="columnheader"]:nth-child(2)');
+      const pinned = compact && name ? name.getBoundingClientRect().right : bounds.left;
+      if (columnBounds.right > bounds.right) left += columnBounds.right - bounds.right + 10;
+      else if (columnBounds.left < pinned) left -= pinned - columnBounds.left + 10;
+    }
     pane.scrollTo({
       top: Math.max(0, (rowIndex + 0.5) * rowHeight - (pane.clientHeight - 38) / 2),
+      left,
       behavior: instant || reducedMotion ? 'instant' : 'smooth',
     });
-  }, [instant, reducedMotion, rowIndex, rowHeight]);
-  const grid = `44px minmax(140px, 2.2fr) 48px ${penalty ? '64px' : ''} repeat(${Math.max(1, symbols.length)}, minmax(43px, 1fr))`;
+  }, [compact, instant, reducedMotion, rowIndex, rowHeight, symbol]);
+  const grid = `var(--rank-width) minmax(var(--name-width), 2.8fr) 52px ${penalty ? '66px' : ''} repeat(${Math.max(1, symbols.length)}, minmax(42px, 1fr))`;
   return (
     <div
       className={styles.boardScroll}
@@ -158,7 +180,7 @@ export default function ResolverBoard({
           {
             '--grid': grid,
             '--row-height': rowHeight + 'px',
-            minWidth: 244 + (penalty ? 64 : 0) + 43 * symbols.length,
+            minWidth: (compact ? 212 : 306) + (penalty ? 66 : 0) + 42 * symbols.length,
           } as CSSProperties
         }
       >
@@ -170,7 +192,12 @@ export default function ResolverBoard({
           <span role="columnheader">{t('contests.standings.points')}</span>
           {penalty && <span role="columnheader">{t('contests.standings.penalties')}</span>}
           {symbols.map((s) => (
-            <span role="columnheader" key={s}>
+            <span
+              role="columnheader"
+              key={s}
+              data-column-active={s === symbol}
+              title={problemDetails.find((p) => p.symbol === s)?.problem.title}
+            >
               {s}
             </span>
           ))}

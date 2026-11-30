@@ -3,6 +3,8 @@ import type { ContestProblemInfo } from './contest-problem.entity';
 export interface ResolverEntry {
   id: number;
   name: string;
+  fullName?: string;
+  avatar?: string | null;
   tieOrder: number;
   problems: ContestProblemInfo[];
   finalPoints: number;
