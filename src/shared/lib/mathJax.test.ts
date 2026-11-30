@@ -29,8 +29,10 @@ async function inBrowser(
   }
 }
 
-test('formula views wait for the async script and its startup without adding duplicate scripts', () =>
+test('formula views insert one script on demand and wait for engine startup', () =>
   inBrowser(async (window, { loadMathJax }) => {
+    window.document.getElementById('mathjax-script')!.remove();
+    assert.equal(window.document.querySelector('script'), null);
     const first = loadMathJax();
     assert.equal(loadMathJax(), first);
     let start!: () => void;

@@ -7,7 +7,6 @@ import { resources } from 'app/routes/resources';
 import { useHomePromos, useLandingPageStatistics } from 'modules/home/application/queries';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import MixedText from 'shared/components/common/MixedText';
-import { ScrollReveal } from 'shared/components/motion/InteractionEffects';
 import { PageHeroSurface } from 'shared/components/sections/common/PageHeader';
 import { SectionAction } from './HomePrimitives';
 
@@ -58,13 +57,11 @@ export const LandingHero = () => {
             {t('homePage.landing.workspace.hint')}
           </Typography>
         </div>
-        <ScrollReveal delay={120}>
-          <Paper variant="panel" className="kep-explorer-window">
-            <Suspense fallback={<Skeleton variant="rectangular" height="100%" />}>
-              <ProblemExplorer />
-            </Suspense>
-          </Paper>
-        </ScrollReveal>
+        <Paper variant="panel" className="kep-explorer-window">
+          <Suspense fallback={<Skeleton variant="rectangular" height="100%" />}>
+            <ProblemExplorer />
+          </Suspense>
+        </Paper>
         <div className="kep-hero-next">
           {event ? (
             <Link to={event.href}>

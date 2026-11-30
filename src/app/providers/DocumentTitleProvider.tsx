@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useMatches } from 'react-router';
 import { applyDocumentMetadata } from 'app/seo/documentMetadata';
 import { resolveSeoRoute, websiteStructuredData } from 'app/seo/routes';
+import { formatSeoTitle } from 'app/seo/title';
 
 type DocumentTitleHandle = {
   titleKey?: string;
@@ -107,7 +108,9 @@ const DocumentTitleProvider = ({ children }: PropsWithChildren) => {
 
   useEffect(() => {
     const route = resolveSeoRoute(pathname, search);
-    const baseTitle = resolvedTitle || APP_NAME;
+    const baseTitle = route.isEntry
+      ? t(`seo.${route.section}.title`, { defaultValue: resolvedTitle || APP_NAME })
+      : resolvedTitle;
     const sectionDescription = t(`seo.${route.section}.description`);
     const description =
       override?.pathname === pathname && override.description
@@ -116,7 +119,7 @@ const DocumentTitleProvider = ({ children }: PropsWithChildren) => {
           ? `${resolvedTitle}. ${sectionDescription}`
           : sectionDescription;
     applyDocumentMetadata(document, {
-      title: baseTitle === APP_NAME ? APP_NAME : `${baseTitle} - ${APP_NAME}`,
+      title: formatSeoTitle(baseTitle),
       description: description.replace(/\s+/g, ' ').trim().slice(0, 240),
       language: i18n.resolvedLanguage || i18n.language,
       robots: excludedPath === pathname ? 'noindex, follow' : route.robots,

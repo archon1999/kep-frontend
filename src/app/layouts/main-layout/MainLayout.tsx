@@ -90,7 +90,7 @@ const MainLayout = ({
               '--kep-page-content-height': 'calc(100dvh - var(--kep-page-top-offset))',
             }}
           >
-            {children}
+            <Box sx={{ minHeight: 'var(--kep-page-content-height)', minWidth: 0 }}>{children}</Box>
             <Footer />
           </SimpleBar>
         </main>

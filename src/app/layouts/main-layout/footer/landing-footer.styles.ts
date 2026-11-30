@@ -234,7 +234,7 @@ export const landingFooterStyles: CSSObject[] = [
         content: "''",
         flex: '1',
         background: 'var(--kep-logo-ice)',
-        maskImage: "url('/assets/theme/footer-dot-pattern.png')",
+        maskImage: "url('/assets/theme/footer-dot-pattern.webp')",
         maskMode: 'luminance',
         maskSize: '100% auto',
         maskPosition: 'center 46%',

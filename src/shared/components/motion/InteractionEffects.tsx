@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useMediaQuery } from '@mui/material';
+import { Typography, useMediaQuery } from '@mui/material';
 import MixedText from 'shared/components/common/MixedText';
 
 export const ScrambleText = ({
@@ -66,13 +66,30 @@ export const ScrambleText = ({
       control.removeEventListener('click', stop);
     };
   }, [children, reduced]);
+  const visualCharacters = Array.from(scrambled ?? '');
   return (
-    <span className={`kep-scramble ${className}`}>
+    <span className={`kep-scramble ${className}`} data-animating={scrambled !== null}>
       <span className="kep-scramble-size">
         {mixed ? <MixedText>{children}</MixedText> : children}
       </span>
-      <span ref={ref} aria-hidden="true" className="kep-scramble-visual">
-        {mixed ? <MixedText>{scrambled ?? children}</MixedText> : (scrambled ?? children)}
+      <span
+        ref={ref}
+        aria-hidden="true"
+        className="kep-scramble-visual"
+        data-text={mixed ? undefined : (scrambled ?? '')}
+      >
+        {mixed && scrambled !== null && (
+          <>
+            <span data-text={visualCharacters.slice(0, 2).join('')} />
+            <Typography
+              component="span"
+              variant="pixel"
+              sx={{ fontSize: 'inherit', lineHeight: 'inherit', letterSpacing: 'inherit' }}
+              data-text={visualCharacters[2] ?? ''}
+            />
+            <span data-text={visualCharacters.slice(3).join('')} />
+          </>
+        )}
       </span>
     </span>
   );

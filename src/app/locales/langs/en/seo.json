@@ -1,7 +1,8 @@
 {
   "seo": {
     "home": {
-      "description": "Practice algorithms, solve programming problems, build projects, and take part in contests, duels, and hackathons on KEP.uz."
+      "title": "Programming Practice & Contests",
+      "description": "Solve programming problems, learn algorithms, build projects, and compete in contests on KEP.uz. Practice with automated checks and track your progress."
     },
     "problems": {
       "description": "Solve programming problems on KEP.uz. Filter by topic and difficulty, submit your code, and review the judge results."
@@ -65,6 +66,10 @@
     },
     "projectsRating": {
       "description": "Explore the KEP.uz projects leaderboard. Compare participants by checked project results, completed projects, and successfully passed tasks."
+    },
+    "updates": {
+      "title": "Platform updates",
+      "description": "See what has changed on KEP.uz: new features, improvements, and fixes across programming practice, competitions, and community tools."
     },
     "kepJuniorAlgorithmics2024": {
       "title": "KEP Junior Algorithmics 2024",

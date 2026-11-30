@@ -1,4 +1,5 @@
 import { resources } from '../routes/resources.ts';
+import { brandAssets } from './brand.ts';
 
 export const SITE_URL = 'https://kep.uz';
 export const SITE_NAME = 'KEP.uz';
@@ -26,6 +27,7 @@ export const publicSeoRoutes = [
   { path: resources.Tournaments, key: 'tournaments', paginated: true },
   { path: resources.Hackathons, key: 'hackathons', paginated: true },
   { path: resources.Blog, key: 'blog', paginated: true },
+  { path: resources.Updates, key: 'updates' },
   { path: resources.Users, key: 'users', paginated: true },
   { path: resources.Calendar, key: 'calendar' },
   { path: resources.Games, key: 'games' },
@@ -82,8 +84,22 @@ export const resolveSeoRoute = (pathname: string, search = '') => {
 export const websiteStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
+  '@id': `${SITE_URL}/#website`,
   name: SITE_NAME,
   alternateName: ['KEP', 'KEP uz'],
   url: `${SITE_URL}/`,
   inLanguage: ['en', 'uz', 'ru'],
+  publisher: {
+    '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${SITE_URL}${brandAssets.logo}`,
+      contentUrl: `${SITE_URL}${brandAssets.logo}`,
+      width: 512,
+      height: 512,
+    },
+  },
 };

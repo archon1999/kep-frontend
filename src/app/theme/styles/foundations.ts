@@ -70,9 +70,8 @@ export const foundationStyles: CSSObject[] = [
     },
   },
   {
-    '.kep-scramble-size': {
-      color: 'transparent',
-      userSelect: 'none',
+    '.kep-scramble[data-animating="true"] .kep-scramble-size': {
+      opacity: 0,
     },
   },
   {
@@ -80,6 +79,11 @@ export const foundationStyles: CSSObject[] = [
       position: 'absolute',
       inset: '0',
       color: 'inherit',
+      pointerEvents: 'none',
+      userSelect: 'none',
+      '&[data-text]::before, & [data-text]::before': {
+        content: 'attr(data-text)',
+      },
     },
   },
   {

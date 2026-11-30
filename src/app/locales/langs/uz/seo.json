@@ -1,7 +1,8 @@
 {
   "seo": {
     "home": {
-      "description": "KEP.uz orqali algoritmlarni o‘rganing, dasturlash masalalarini yeching, loyihalar yarating hamda kontest, duel va hakatonlarda qatnashing."
+      "title": "Dasturlash mashqlari va musobaqalar",
+      "description": "KEP.uz da dasturlash masalalarini yeching, algoritmlarni o‘rganing, loyihalar yarating va musobaqalarda qatnashing. Natijalaringizni kuzatib boring."
     },
     "problems": {
       "description": "KEP.uz’da dasturlash masalalarini mavzu va qiyinlik bo‘yicha tanlang, kodingizni yuboring va tekshiruv natijalarini ko‘ring."
@@ -65,6 +66,10 @@
     },
     "projectsRating": {
       "description": "KEP.uz loyihalari reytingi: ishtirokchilarning tekshirilgan natijalari, tugallangan loyihalari va bajarilgan vazifalarini solishtiring."
+    },
+    "updates": {
+      "title": "Platforma yangiliklari",
+      "description": "KEP.uz dagi yangi imkoniyatlar, yaxshilanishlar va tuzatishlar: dasturlash mashqlari, musobaqalar va hamjamiyat vositalaridagi o‘zgarishlar."
     },
     "kepJuniorAlgorithmics2024": {
       "title": "KEP Junior Algorithmics 2024",

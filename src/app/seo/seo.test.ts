@@ -3,8 +3,10 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 import { getPageHref } from '../../shared/lib/paginationLinks.ts';
+import { brandAssets } from './brand.ts';
 import { applyDocumentMetadata } from './documentMetadata.ts';
 import { publicSeoRoutes, resolveSeoRoute, websiteStructuredData } from './routes.ts';
+import { formatSeoTitle } from './title.ts';
 
 const { JSDOM } = createRequire(import.meta.url)('jsdom') as {
   JSDOM: new (html: string) => { window: { document: Document; close: () => void } };
@@ -24,13 +26,28 @@ test('public routes have unique, translated titles and meaningful descriptions i
     const titles = new Set();
     for (const route of publicSeoRoutes) {
       assert.ok(seo[route.key].description.length >= 60, `${language}: ${route.path}`);
-      const title = pageTitles[route.key];
+      const title = formatSeoTitle(seo[route.key].title || pageTitles[route.key]);
       assert.ok(title?.trim(), `${language}: missing page title for ${route.path}`);
       assert.ok(!titles.has(title), `${language}: duplicate title`);
       titles.add(title);
       assert.equal(resolveSeoRoute(route.path).indexable, true);
     }
   }
+});
+
+test('home search title describes the platform without changing the short page label', () => {
+  for (const language of ['en', 'uz', 'ru']) {
+    const { seo } = JSON.parse(
+      readFileSync(new URL(`../locales/langs/${language}/seo.json`, import.meta.url), 'utf8'),
+    );
+    assert.ok(seo.home.title.length > 20);
+    assert.ok(formatSeoTitle(seo.home.title).endsWith(' - KEP.uz'));
+    assert.notEqual(seo.home.description, seo.updates.description);
+  }
+  assert.equal(formatSeoTitle('KEP.uz'), 'KEP.uz');
+  assert.equal(formatSeoTitle(''), 'KEP.uz');
+  assert.equal(resolveSeoRoute('/updates').canonical, 'https://kep.uz/updates');
+  assert.equal(resolveSeoRoute('/updates').indexable, true);
 });
 
 test('canonical pagination preserves page two instead of collapsing it into page one', () => {
@@ -112,6 +129,15 @@ test('SPA metadata updates replace initial tags, clean up schema and track langu
     'ru_RU',
   );
   assert.equal(document.getElementById('kep-website-schema'), null);
+  assert.equal(
+    document.querySelector('meta[property="og:image"]')?.getAttribute('content'),
+    'https://kep.uz' + brandAssets.socialImage,
+  );
+  assert.equal(
+    document.querySelector('meta[name="twitter:card"]')?.getAttribute('content'),
+    'summary_large_image',
+  );
+  assert.equal(websiteStructuredData.publisher.logo.url, 'https://kep.uz' + brandAssets.logo);
   applyDocumentMetadata(document, {
     ...metadata,
     robots: 'noindex, follow',

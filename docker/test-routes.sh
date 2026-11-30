@@ -12,13 +12,13 @@ for attempt in 1 2 3 4 5; do
     sleep 1
 done
 
-for route in / /problems /problems/rating /problems/study-plans /projects /tests /contests /contests/rating /challenges /challenges/rating /duels /duels/rating /arena /tournaments /hackathons /blog /users /calendar /games /kepcoin /shop; do
+for route in / /problems /problems/rating /problems/study-plans /projects /projects/rating /tests /contests /contests/rating /challenges /challenges/rating /duels /duels/rating /arena /tournaments /hackathons /blog /updates /users /calendar /games /kepcoin /shop; do
     wget -q -O "$response" "http://127.0.0.1$route"
     cmp "$response" "/usr/share/nginx/html${route%/}/index.html"
     printf 'SEO document OK: %s\n' "$route"
 done
 
-for route in /games/world /games/keppy-world /games/code-islands /games/bug-hunt /games/logic-circuit /games/memory-grid /problems/2349 /contests/502/standings /hackathons/3/projects/A /duels/320 /users/admin /settings/teams /admin/problems /judge /judge/1 '/contests?page=2' '/problems?difficulty=3'; do
+for route in /games/world /games/keppy-world /games/code-islands /games/bug-hunt /games/logic-circuit /games/memory-grid /problems/2349 /problems/attempts/445112 /contests/502/standings /hackathons/3/projects/A /duels/320 /users/admin /settings/teams /admin/problems /admin/manage/problems/problem/2 /admin/advanced/contests/505 /judge /judge/1 '/contests?page=2' '/problems?difficulty=3'; do
     wget -q -O "$response" "http://127.0.0.1$route"
     cmp "$response" /usr/share/nginx/html/app.html
     printf 'SPA fallback OK: %s\n' "$route"
@@ -37,3 +37,34 @@ printf 'Private route indexing policy OK\n'
 wget -q -O "$response" http://127.0.0.1/games/bug-hunt-preview.svg
 cmp "$response" /usr/share/nginx/html/games/bug-hunt-preview.svg
 printf 'Static game asset OK\n'
+
+for route in /favicon.ico /favicon-96x96.png /favicon.svg /apple-touch-icon.png /icon-192x192.png /icon-512x512.png /site.webmanifest /assets/theme/brand-social.png; do
+    wget -q -O "$response" "http://127.0.0.1$route"
+    cmp "$response" "/usr/share/nginx/html$route"
+    printf 'Brand asset OK: %s\n' "$route"
+done
+
+check_redirect() {
+    headers=$(wget -S -O /dev/null "http://127.0.0.1$1" 2>&1)
+    printf '%s\n' "$headers" | grep -q 'HTTP/1.1 301'
+    printf '%s\n' "$headers" | grep -Fq "Location: $2"
+    printf 'Permanent redirect OK: %s -> %s\n' "$1" "$2"
+}
+check_redirect '/home?source=old' '/?source=old'
+check_redirect '/competitions/contests/contest/502?source=old' '/contests/502?source=old'
+check_redirect '/users/user/a%2Eb' '/users/a%2Eb'
+check_redirect '/users/alice/ratings?source=old' '/users/alice?source=old#ratings'
+check_redirect '/practice/problems/attempts/alice?old=1' '/problems/attempts?username=alice'
+check_redirect '/practice/projects/project/12' '/projects/12'
+
+wget -S -O /dev/null http://127.0.0.1/site.webmanifest 2>&1 | grep -iq 'Content-Type: application/manifest+json'
+printf 'Manifest content type OK\n'
+
+for route in /no-such-kep-page /contests/502/not-a-tab /settings/not-a-setting; do
+    if wget -q -O "$response" "http://127.0.0.1$route"; then
+        printf 'Unexpected success for unknown route: %s\n' "$route"
+        exit 1
+    fi
+    wget -S -O /dev/null "http://127.0.0.1$route" 2>&1 | grep -q 'HTTP/1.1 404'
+    printf 'Unknown route returns HTTP 404: %s\n' "$route"
+done

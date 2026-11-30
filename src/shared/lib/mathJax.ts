@@ -7,57 +7,92 @@ declare global {
   interface Window {
     MathJax?: Partial<MathJaxRuntime> & {
       startup?: { promise?: Promise<void>; typeset?: boolean };
+      tex?: Record<string, unknown>;
+      svg?: Record<string, unknown>;
     };
   }
 }
 
+export const MATHJAX_URL = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js';
+const loaders = new WeakMap<Window, Promise<MathJaxRuntime>>();
+
+/** Match the delimiters supported by the platform, including saved rich-text formulas. */
 export const hasMathMarkup = (html?: string | null) =>
   Boolean(
     html && /\\\(|\\\[|\$\$|\\(?:begin|eqref|ref)\{|<math\b|math\/tex|ql-mathjax/i.test(html),
   );
 
-let loading: Promise<MathJaxRuntime> | undefined;
-
-/** Wait for the existing async script, including MathJax's own startup. */
-export const loadMathJax = (): Promise<MathJaxRuntime> => {
-  if (window.MathJax?.typesetPromise)
-    return Promise.resolve(window.MathJax.startup?.promise).then(
-      () => window.MathJax as MathJaxRuntime,
+/** Formula pages share one engine; plain pages never download or scan with MathJax. */
+export const loadMathJax = (document = window.document): Promise<MathJaxRuntime> => {
+  const owner = document.defaultView;
+  if (!owner) return Promise.reject(new Error('MathJax requires a browser document.'));
+  const existing = loaders.get(owner);
+  if (existing) return existing;
+  if (owner.MathJax?.typesetPromise) {
+    return Promise.resolve(owner.MathJax.startup?.promise).then(
+      () => owner.MathJax as MathJaxRuntime,
     );
-  if (loading) return loading;
-  const script = document.getElementById('mathjax-script');
-  if (!script) return Promise.reject(new Error('The formula renderer is unavailable.'));
-  loading = new Promise<MathJaxRuntime>((resolve, reject) => {
+  }
+
+  const promise = new Promise<MathJaxRuntime>((resolve, reject) => {
+    const existingScript = document.querySelector<HTMLScriptElement>('script#mathjax-script');
+    const script = existingScript ?? document.createElement('script');
+    if (!existingScript) {
+      script.id = 'mathjax-script';
+      script.async = true;
+      script.src = MATHJAX_URL;
+      owner.MathJax = {
+        startup: { typeset: false },
+        tex: {
+          inlineMath: [['\\(', '\\)']],
+          displayMath: [
+            ['\\[', '\\]'],
+            ['$$', '$$'],
+          ],
+          processEscapes: true,
+          tags: 'ams',
+        },
+        svg: {
+          scale: 1,
+          minScale: 0.5,
+          mtextInheritFont: true,
+          merrorInheritFont: true,
+          fontCache: 'local',
+        },
+      };
+    }
     const cleanup = () => {
-      window.clearTimeout(timeout);
-      script.removeEventListener('load', ready);
-      script.removeEventListener('error', fail);
+      owner.clearTimeout(timeout);
+      script.onload = null;
+      script.onerror = null;
     };
     const fail = () => {
       cleanup();
-      loading = undefined;
+      script.remove();
+      loaders.delete(owner);
       reject(new Error('Unable to load the formula renderer.'));
     };
-    const ready = () => {
-      void Promise.resolve(window.MathJax?.startup?.promise).then(() => {
-        if (!window.MathJax?.typesetPromise) return fail();
+    const timeout = owner.setTimeout(fail, 30_000);
+    script.onerror = fail;
+    script.onload = () => {
+      void Promise.resolve(owner.MathJax?.startup?.promise).then(() => {
+        if (!owner.MathJax?.typesetPromise) return fail();
         cleanup();
-        resolve(window.MathJax as MathJaxRuntime);
+        resolve(owner.MathJax as MathJaxRuntime);
       }, fail);
     };
-    const timeout = window.setTimeout(fail, 15000);
-    script.addEventListener('load', ready);
-    script.addEventListener('error', fail);
+    if (!existingScript) document.head.append(script);
   });
-  return loading;
+  loaders.set(owner, promise);
+  return promise;
 };
 
-// MathJax 3 requires asynchronous typesetting to run in sequence.
+// MathJax 3 requires asynchronous typesetting calls to run in sequence.
 let typesetting = Promise.resolve();
 export const typesetMath = (element: Element, isCurrent: () => boolean) => {
   const next = typesetting.then(async () => {
     if (!isCurrent()) return;
-    const renderer = await loadMathJax();
+    const renderer = await loadMathJax(element.ownerDocument);
     if (!isCurrent()) return;
     try {
       await renderer.typesetPromise([element]);
@@ -71,7 +106,7 @@ export const typesetMath = (element: Element, isCurrent: () => boolean) => {
 
 export const clearMath = (element: Element) => {
   const next = typesetting.then(() => {
-    window.MathJax?.typesetClear?.([element]);
+    element.ownerDocument.defaultView?.MathJax?.typesetClear?.([element]);
   });
   typesetting = next.catch(() => {});
   return next;
