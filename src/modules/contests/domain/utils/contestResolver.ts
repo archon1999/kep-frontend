@@ -74,8 +74,7 @@ export function buildResolver(data: ResolverData) {
     outstanding.set(id, cells);
   }
   const steps: Reveal[] = [];
-  const lastReveal = new Map<number, number>();
-  const stableAfter = new Map<number, number>();
+  const settledAfter = new Map<number, number>();
   let board = initial;
   while (outstanding.size) {
     let sourceIndex = board.length - 1;
@@ -89,13 +88,15 @@ export function buildResolver(data: ResolverData) {
     cells.delete(symbol);
     if (!cells.size) outstanding.delete(row.id);
     const updated = revealCell(row, result);
-    const previousRanks = new Map(board.map((entry) => [entry.id, entry.rank]));
-    board = rankRows(board.map((entry) => (entry.id === row.id ? updated : entry)));
+    const previous = board;
+    board = rankRows(previous.map((entry) => (entry.id === row.id ? updated : entry)));
     const revealed = steps.length + 1;
-    lastReveal.set(row.id, revealed);
-    for (const entry of board) {
-      if (entry.rank !== previousRanks.get(entry.id)) stableAfter.set(entry.id, revealed);
-    }
+    settledAfter.set(row.id, revealed);
+    board.forEach((entry, index) => {
+      if (entry.id !== previous[index].id || entry.rank !== previous[index].rank) {
+        settledAfter.set(entry.id, revealed);
+      }
+    });
     steps.push({
       id: row.id,
       symbol,
@@ -113,34 +114,24 @@ export function buildResolver(data: ResolverData) {
       const official = scores.get(row.id)!;
       return official.finalPoints === row.points && official.finalPenalties === row.penalties;
     });
-  // Walk the table from the bottom. A competitor who rises is announced when
-  // the sweep reaches their settled place, never at their temporary destination.
-  const placements = board.flatMap((entry, index) =>
-    lastReveal.has(entry.id) || entry.rank === 1 ? [{ id: entry.id, index }] : [],
-  );
   const frames: ResolverFrame[] = [];
-  steps.forEach((step, index) => {
-    const revealed = index + 1;
-    frames.push({ kind: 'reveal', revealed, id: step.id, anchorIndex: step.sourceIndex });
-    const nextSource = steps[revealed]?.sourceIndex ?? -1;
-    while (placements.length) {
-      const entry = placements[placements.length - 1];
-      const last = lastReveal.get(entry.id) ?? 0;
-      if (
-        entry.index <= nextSource ||
-        Math.max(last, stableAfter.get(entry.id) ?? 0) > revealed ||
-        (nextSource >= 0 && entry.id === step.id && step.toRank < step.fromRank)
-      )
-        break;
-      placements.pop();
-      frames.push({
-        kind: 'place',
-        revealed,
-        id: entry.id,
-        anchorIndex: entry.index,
-      });
+  let placeIndex = board.length - 1;
+  // Include the frozen board itself: settled places can precede the first
+  // pending problem, and a contest can finish without any pending problems.
+  for (let revealed = 0; revealed <= steps.length; revealed++) {
+    const step = steps[revealed - 1];
+    if (step) {
+      frames.push({ kind: 'reveal', revealed, id: step.id, anchorIndex: step.sourceIndex });
     }
-  });
+    const nextSource = steps[revealed]?.sourceIndex ?? -1;
+    while (placeIndex > nextSource) {
+      const entry = board[placeIndex];
+      const justClimbed = step?.id === entry.id && step.toRank < step.fromRank;
+      if ((settledAfter.get(entry.id) ?? 0) > revealed || (nextSource >= 0 && justClimbed)) break;
+      frames.push({ kind: 'place', revealed, id: entry.id, anchorIndex: placeIndex });
+      placeIndex--;
+    }
+  }
   return { initial, steps, frames, complete };
 }
 

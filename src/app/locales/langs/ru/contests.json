@@ -1,6 +1,7 @@
 {
   "contests": {
     "freeze": {
+      "placesAnnounced": "Объявленные места",
       "finalPlace": "Итоговое место",
       "announcePlace": "Объявить место",
       "presentation": "Только таблица",

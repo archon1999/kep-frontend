@@ -584,14 +584,12 @@
   font-size: 0.73rem;
   color: var(--muted);
   line-height: 1.35;
+  flex-wrap: wrap;
 }
 .timelineLabel strong {
   color: var(--ink);
   font-weight: 600;
-}
-.timelineLabel strong span {
-  color: var(--muted);
-  font-weight: 450;
+  white-space: nowrap;
 }
 .scrubber {
   position: relative;

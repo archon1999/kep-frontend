@@ -164,6 +164,69 @@ test('two pending cells and a later score correction delay the final-place card'
   );
 });
 
+test('places with no frozen attempts appear before, between and after problem reveals', () => {
+  const rows = [
+    { id: 1, score: 9, final: 9 },
+    { id: 2, score: 5, final: 10, pending: true },
+    { id: 3, score: 3, final: 3 },
+    { id: 4, score: 2, final: 2, pending: true },
+    { id: 5, score: 0, final: 0 },
+  ];
+  const plan = buildResolver({
+    problems: ['A'],
+    rows: rows.map(({ id, score, final, pending }) => ({
+      id,
+      name: String(id),
+      tieOrder: id,
+      problems: score ? [cell('A', score, 0, pending ? 1 : 0)] : [],
+      finalPoints: final,
+      finalPenalties: 0,
+    })),
+    resolutions: [
+      { id: 2, problem: cell('A', 10) },
+      { id: 4, problem: cell('A', 2) },
+    ],
+  });
+  assert.ok(plan.complete);
+  assert.deepEqual(
+    plan.frames.map((frame) => [frame.kind, frame.id, frame.revealed]),
+    [
+      ['place', 5, 0],
+      ['reveal', 4, 1],
+      ['place', 4, 1],
+      ['place', 3, 1],
+      ['reveal', 2, 2],
+      ['place', 1, 2],
+      ['place', 2, 2],
+    ],
+  );
+});
+
+test('without any frozen attempts every contestant is announced once, including tied zeroes', () => {
+  const initial = [7, 0, 0];
+  const plan = buildResolver({
+    problems: ['A'],
+    rows: initial.map((points, id) => ({
+      id,
+      name: String(id),
+      tieOrder: id,
+      problems: points ? [cell('A', points)] : [],
+      finalPoints: points,
+      finalPenalties: 0,
+    })),
+    resolutions: [],
+  });
+  assert.equal(plan.steps.length, 0);
+  assert.deepEqual(
+    plan.frames.map((f) => [f.kind, f.id, f.revealed, plan.initial[f.anchorIndex].rank]),
+    [
+      ['place', 2, 0, 2],
+      ['place', 1, 0, 2],
+      ['place', 0, 0, 1],
+    ],
+  );
+});
+
 test('an empty ceremony completes and inconsistent final totals are flagged', () => {
   assert.equal(buildResolver({ problems: [], rows: [], resolutions: [] }).complete, true);
   assert.equal(

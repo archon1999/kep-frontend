@@ -70,17 +70,16 @@ function Ceremony({
     const changed = after.find((r) => r.id === step.id)!;
     return before.map((r) => (r.id === changed.id ? { ...changed, rank: r.rank } : r));
   }, [before, after, motion, step]);
-  const focusId = frame?.id ?? (done ? board[0]?.id : plan.steps[0]?.id);
-  const anchor = frame?.anchorIndex ?? (done ? 0 : (plan.steps[0]?.sourceIndex ?? 0));
-  const symbol = step?.symbol ?? (!position.index && !done ? plan.steps[0]?.symbol : undefined);
+  const focus = frame ?? (!done ? plan.frames[0] : undefined);
+  const focusId = focus?.id ?? board[0]?.id;
+  const anchor = focus?.anchorIndex ?? 0;
+  const symbol = focus?.kind === 'reveal' ? plan.steps[focus.revealed - 1].symbol : undefined;
   const placing = frame?.kind === 'place';
   const placement = placing ? after.find((r) => r.id === frame.id) : undefined;
   const hasPenalties = contestHasPenalties(contest.type, contest.typeInfo);
   const cardDuration = playing ? Math.max(1850, speed * 1.25) : 3500;
-  const revealFrames = useMemo(
-    () => plan.frames.flatMap((f, i) => (f.kind === 'reveal' ? [i + 1] : [])),
-    [plan],
-  );
+  const eventCount = plan.frames.length;
+  const announced = Math.min(position.index, eventCount) - progress;
   const pointer = useRef<{ x: number; y: number } | undefined>(undefined);
   const { active, controls, enter, leave, showControls, hideControls } = presentation;
   const go = useCallback(
@@ -106,7 +105,7 @@ function Ceremony({
     };
   }, [animated, position]);
   useEffect(() => {
-    if (!placing || position.intent === 'seek') return;
+    if (!placing) return;
     const timer = window.setTimeout(() => setHiddenCard(position), cardDuration);
     return () => window.clearTimeout(timer);
   }, [placing, position, cardDuration]);
@@ -156,7 +155,7 @@ function Ceremony({
   }, [position.index, go, toggle, active, enter, leave]);
   if (!plan.complete) return <Alert severity="warning">{t('contests.freeze.incomplete')}</Alert>;
   if (!board.length) return <Alert severity="info">{t('contests.replay.empty')}</Alert>;
-  const segments = Math.min(total, 64);
+  const segments = Math.min(eventCount, 64);
   const coming = plan.frames[position.index];
   const nextLabel =
     coming?.kind === 'place'
@@ -171,6 +170,9 @@ function Ceremony({
       data-resolver-done={done}
       data-resolver-total={total}
       data-event-index={position.index}
+      data-event-total={eventCount}
+      data-places-announced={announced}
+      data-places-total={plan.initial.length}
       data-event-kind={frame?.kind ?? (done ? 'final' : 'start')}
       data-motion={motion}
     >
@@ -206,7 +208,7 @@ function Ceremony({
           instant={position.intent !== 'forward'}
           motion={motion}
         />
-        {placement && position.intent !== 'seek' && hiddenCard !== position && (
+        {placement && hiddenCard !== position && (
           <ResolverPlacement
             key={position.index}
             row={placement}
@@ -246,7 +248,7 @@ function Ceremony({
             className={styles.playButton}
             data-action="play"
             onClick={toggle}
-            disabled={!total}
+            disabled={!eventCount}
             startIcon={<IconifyIcon icon={playing ? 'mdi:pause' : 'mdi:play'} />}
           >
             {t(playing ? 'contests.replay.pause' : 'contests.freeze.auto')}
@@ -254,22 +256,38 @@ function Ceremony({
         </div>
         <div className={styles.timeline}>
           <div className={styles.timelineLabel}>
-            <span>{t('contests.freeze.resolved')}</span>
-            <strong>
-              {progress} <span>/ {total}</span>
-            </strong>
+            <span>
+              {t('contests.freeze.placesAnnounced')}{' '}
+              <strong>
+                {announced} / {plan.initial.length}
+              </strong>
+            </span>
+            {total > 0 && (
+              <span>
+                {t('contests.freeze.resolved')}{' '}
+                <strong>
+                  {progress} / {total}
+                </strong>
+              </span>
+            )}
           </div>
           <div className={styles.scrubber}>
             <div className={styles.segments} aria-hidden="true">
               {Array.from({ length: segments }, (_, i) => {
-                const start = Math.ceil((i * total) / segments),
-                  end = Math.min(Math.ceil(((i + 1) * total) / segments), progress);
-                const seen = plan.steps.slice(start, end);
+                const start = Math.ceil((i * eventCount) / segments);
+                const end = Math.min(Math.ceil(((i + 1) * eventCount) / segments), position.index);
+                const seen = plan.frames.slice(start, end);
                 return (
                   <i
                     key={i}
                     data-status={
-                      seen.length ? (seen.some((s) => s.gained > 0) ? 'gain' : 'seen') : undefined
+                      seen.length
+                        ? seen.some(
+                            (f) => f.kind === 'reveal' && plan.steps[f.revealed - 1].gained > 0,
+                          )
+                          ? 'gain'
+                          : 'seen'
+                        : undefined
                     }
                   />
                 );
@@ -277,15 +295,13 @@ function Ceremony({
             </div>
             <Slider
               className={styles.slider}
-              aria-label={t('contests.freeze.resolved')}
+              aria-label={t('contests.freeze.resolver')}
+              aria-valuetext={`${t('contests.freeze.placesAnnounced')} ${announced} / ${plan.initial.length}, ${t('contests.freeze.resolved')} ${progress} / ${total}`}
               min={0}
-              max={total || 1}
-              value={progress}
-              disabled={!total}
-              onChange={(_, value) => {
-                const n = Number(value);
-                go(n === total ? last : n ? revealFrames[n - 1] : 0, 'seek');
-              }}
+              max={last || 1}
+              value={position.index}
+              disabled={!eventCount}
+              onChange={(_, value) => go(Number(value), 'seek')}
             />
           </div>
         </div>

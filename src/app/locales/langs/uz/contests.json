@@ -1,6 +1,7 @@
 {
   "contests": {
     "freeze": {
+      "placesAnnounced": "E’lon qilingan o‘rinlar",
       "finalPlace": "Yakuniy o‘rin",
       "announcePlace": "O‘rinni e’lon qilish",
       "presentation": "Faqat jadval",

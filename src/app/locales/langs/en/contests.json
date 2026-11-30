@@ -1,6 +1,7 @@
 {
   "contests": {
     "freeze": {
+      "placesAnnounced": "Places announced",
       "finalPlace": "Final place",
       "announcePlace": "Announce place",
       "presentation": "Table only",
