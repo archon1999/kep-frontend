@@ -319,7 +319,7 @@ const ProblemsAttemptsTable = ({
       {
         field: 'verdictTitle',
         headerName: t('problems.attempts.columns.verdict'),
-        minWidth: 145,
+        minWidth: 100,
         flex: 0.6,
         sortable: false,
         renderCell: ({ row }) => (
@@ -614,7 +614,6 @@ const ProblemsAttemptsTable = ({
           className={surface === 'section' ? 'kep-data-grid-section' : undefined}
           slots={paginationStyle === 'list' ? { pagination: DataGridListPagination } : undefined}
           autoHeight
-          getRowHeight={({ model }) => (model.judgeSummary?.feedback ? 'auto' : null)}
           disableColumnMenu
           disableColumnSelector
           disableRowSelectionOnClick
