@@ -8,18 +8,18 @@ import {
   setNewYearPreferences,
 } from './newYearPreferences.ts';
 
-test('missing or malformed holiday preferences start quietly and accept valid saved fields independently', () => {
+test('missing or malformed holiday preferences default to random and accept valid saved fields independently', () => {
   const musicDefaults = { music: false, musicVolume: 30 };
-  for (const raw of [null, '{', 'null', '"tree"']) {
+  for (const raw of [null, '{', 'null', '"tree"', '{}']) {
     assert.deepEqual(readNewYearPreferences(raw), {
-      mode: 'tree',
+      mode: 'random',
       sound: false,
       volume: 45,
       ...musicDefaults,
     });
   }
   assert.deepEqual(readNewYearPreferences('{"mode":"old","sound":"on","volume":130}'), {
-    mode: 'tree',
+    mode: 'random',
     sound: false,
     volume: 100,
     ...musicDefaults,
@@ -30,6 +30,9 @@ test('missing or malformed holiday preferences start quietly and accept valid sa
     volume: 0,
     ...musicDefaults,
   });
+  for (const mode of [...newYearEffects, 'random']) {
+    assert.equal(readNewYearPreferences(JSON.stringify({ mode })).mode, mode);
+  }
   assert.deepEqual(
     readNewYearPreferences('{"mode":"snow","music":true,"musicVolume":26.5,"volume":0}'),
     {

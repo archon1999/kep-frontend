@@ -14,7 +14,7 @@ interface Preferences {
 
 const storageKey = 'kep:new-year';
 const defaults: Preferences = {
-  mode: 'tree',
+  mode: 'random',
   sound: false,
   volume: 45,
   music: false,
@@ -66,7 +66,7 @@ function initialSnapshot(preferences: Preferences) {
   return { ...preferences, effect: resolveNewYearEffect(preferences.mode), revision: 0 };
 }
 
-const serverSnapshot = initialSnapshot(defaults);
+const serverSnapshot = { ...defaults, effect: null, revision: 0 };
 let snapshot = typeof window === 'undefined' ? serverSnapshot : initialSnapshot(loadPreferences());
 const listeners = new Set<() => void>();
 let memoryOnly = false;
