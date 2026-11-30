@@ -894,6 +894,8 @@
         "temp": "Vaqtinchalik ma’lumot",
         "problem_index": "Masala tartib raqami",
         "participation_type": "Ishtirok turi",
+        "freeze_minutes": "Muzlatish davomiyligi (daqiqa)",
+        "unfreeze_at": "Natijalar hammaga ochiladigan vaqt",
         "registration_type": "Ro‘yxatdan o‘tish turi",
         "problems_visibility": "Masalalar ko‘rinishi",
         "is_rated": "Reytingli",

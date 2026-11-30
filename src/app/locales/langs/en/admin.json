@@ -894,6 +894,8 @@
         "temp": "Temporary data",
         "problem_index": "Problem index",
         "participation_type": "Participation",
+        "freeze_minutes": "Freeze duration (minutes)",
+        "unfreeze_at": "Public standings release",
         "registration_type": "Registration type",
         "problems_visibility": "Problem visibility",
         "is_rated": "Rated",

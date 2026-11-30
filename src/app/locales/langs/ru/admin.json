@@ -894,6 +894,8 @@
         "temp": "Временные данные",
         "problem_index": "Индекс задачи",
         "participation_type": "Участие",
+        "freeze_minutes": "Длительность заморозки (минуты)",
+        "unfreeze_at": "Публикация итоговых результатов",
         "registration_type": "Тип регистрации",
         "problems_visibility": "Доступ к задачам",
         "is_rated": "Рейтинговый",
