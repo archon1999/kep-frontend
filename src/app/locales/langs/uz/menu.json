@@ -10,7 +10,17 @@
       "random": "Tasodifiy",
       "off": "O‘chirish",
       "sound": "Ovoz effektlari",
-      "volume": "Ovoz balandligi"
+      "volume": "Effekt balandligi",
+      "music": "Bayram musiqasi",
+      "musicVolume": "Musiqa balandligi",
+      "previousTrack": "Avvalgi qo‘shiq",
+      "nextTrack": "Keyingi qo‘shiq",
+      "retryMusic": "Qayta ijro etish",
+      "tracks": {
+        "jingleBells": "Jingle Bells",
+        "deckTheHalls": "Deck the Halls",
+        "auldLangSyne": "Auld Lang Syne"
+      }
     },
     "playground": "Editor",
     "more": "Yana",

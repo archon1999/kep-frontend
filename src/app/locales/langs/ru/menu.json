@@ -10,7 +10,17 @@
       "random": "Случайный эффект",
       "off": "Отключить",
       "sound": "Звуковые эффекты",
-      "volume": "Громкость"
+      "volume": "Громкость эффектов",
+      "music": "Новогодняя музыка",
+      "musicVolume": "Громкость музыки",
+      "previousTrack": "Предыдущая песня",
+      "nextTrack": "Следующая песня",
+      "retryMusic": "Включить музыку снова",
+      "tracks": {
+        "jingleBells": "Jingle Bells",
+        "deckTheHalls": "Deck the Halls",
+        "auldLangSyne": "Auld Lang Syne"
+      }
     },
     "playground": "Редактор",
     "more": "Ещё",

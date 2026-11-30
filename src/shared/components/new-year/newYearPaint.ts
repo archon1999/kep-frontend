@@ -8,14 +8,9 @@ export interface SceneBox {
   bay: { x: number; y: number; w: number; h: number };
 }
 
-export const durations: Record<NewYearEffect, number> = {
-  tree: 1650,
-  snow: Infinity,
-  lights: Infinity,
-  frost: 1760,
-  fireworks: 2000,
-};
+export const revealTime = { tree: 1450, frost: 1900 } as const;
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
+const wave = (angle: number) => (1 + Math.sin(angle)) / 2;
 const sample = (number: number) => {
   const v = Math.sin((number + 1) * 127.13 + 0.73) * 43758.5453;
   return v - Math.floor(v);
@@ -65,7 +60,7 @@ function star(ctx: Context, x: number, y: number, unit: number, color: string, a
 function tree(ctx: Context, box: SceneBox, colors: Colors, elapsed: number, moving: boolean) {
   const b = box.bay;
   const cx = b.x + b.w * 0.5;
-  const progress = moving ? clamp(elapsed / durations.tree) : 1;
+  const progress = moving ? clamp(elapsed / revealTime.tree) : 1;
   if (Math.min(b.w, b.h) < 80) {
     const rows = ['∧', '/\\', '/{}\\', '/: \\', '/{*}\\', '/{::}\\', '||'];
     const step = Math.min(7.4, (b.h - 8) / 8);
@@ -137,6 +132,37 @@ function tree(ctx: Context, box: SceneBox, colors: Colors, elapsed: number, movi
   }
   ctx.restore();
 }
+function treeLights(
+  ctx: Context,
+  { bay: b }: SceneBox,
+  c: Colors,
+  elapsed: number,
+  moving: boolean,
+) {
+  const compact = Math.min(b.w, b.h) < 80;
+  const width = compact ? Math.min(b.w * 0.52, 30) : Math.min(b.w * 0.76, b.h * 0.7, 117);
+  const height = compact ? Math.min(b.h * 0.72, 47) : Math.min(b.w, b.h * 0.82, 139);
+  const top = b.y + (b.h - height) / 2;
+  const center = b.x + b.w / 2;
+  const time = elapsed / 1000;
+  const reveal = moving ? clamp(elapsed / revealTime.tree) : 1;
+  const count = compact ? 10 : 20;
+  for (let i = 1; i <= count; i++) {
+    const depth = i / (count + 1);
+    if (depth > reveal) break;
+    const x = center + Math.cos(depth * Math.PI * 6) * width * depth * 0.47;
+    const y = top + height * (0.13 + depth * 0.78);
+    const glow = moving ? wave(time * 2.35 - i * 0.72) ** 2 : 0.65;
+    const color = i % 3 === 0 ? c.ice : c.gold;
+    dot(ctx, x, y, (compact ? 2.2 : 3.3) + glow, color, 0.12 + 0.18 * glow);
+    dot(ctx, x, y, compact ? 1.5 : 2.2, color, 0.45 + 0.55 * glow);
+    if (glow > 0.72) star(ctx, x, y, compact ? 0.62 : 0.95, color, (glow - 0.72) * 3);
+  }
+  if (reveal > 0.3) {
+    const glow = moving ? wave(time * 1.9) : 0.7;
+    star(ctx, center, top, (compact ? 0.85 : 1.5) + glow * 0.55, c.gold, 0.48 + glow * 0.48);
+  }
+}
 function crystal(
   ctx: Context,
   x: number,
@@ -176,16 +202,28 @@ function snow(ctx: Context, box: SceneBox, c: Colors, elapsed: number) {
     const right = i % 6 !== 0;
     const start = right ? bay.x - Math.min(12, bay.x * 0.03) : 1;
     const range = right ? w - start - 5 : leftEdge;
-    const y = ((sample(i * 4 + 2) * h + time * (6.5 + 11 * depth)) % (h + 16)) - 8;
+    const y = ((sample(i * 4 + 2) * h + time * (9 + 21 * depth)) % (h + 16)) - 8;
     const x = Math.max(
       2,
       Math.min(
         w - 2,
-        start + range * sample(i * 4 + 3) + Math.sin(time * 0.4 + i * 2.1) * (right ? 5 : 2),
+        start +
+          range * sample(i * 4 + 3) +
+          Math.sin(time * 0.65 + i * 2.1) * (right ? 5 + depth * 5 : 3) +
+          Math.sin(y / 27 + time * 0.4) * depth * 3,
       ),
     );
     const color = i % 11 === 0 ? c.gold : depth > 0.56 ? c.ice : c.frost;
-    if (i % 7 === 1) crystal(ctx, x, y, (w < 115 ? 2.5 : 4) + depth * 3, color, 0.72, -0.5);
+    if (i % 7 === 1)
+      crystal(
+        ctx,
+        x,
+        y,
+        (w < 115 ? 2.5 : 4) + depth * 3,
+        color,
+        0.78,
+        i + time * (i % 2 ? 0.48 : -0.32),
+      );
     else if (i % 4 === 0) star(ctx, x, y, 1.05 + depth * 0.5, color, 0.76);
     else dot(ctx, x, y, depth > 0.55 ? 2.4 : 1.6, color, 0.44 + depth * 0.28);
   }
@@ -200,11 +238,13 @@ function snow(ctx: Context, box: SceneBox, c: Colors, elapsed: number) {
 }
 function lights(ctx: Context, box: SceneBox, c: Colors, elapsed: number) {
   const { w } = box;
-  const spans = Math.max(2, Math.round(w / 260));
+  const spans = Math.max(1, Math.round(w / 260));
   const segment = (w + 36) / spans;
-  const yAt = (t: number) => 2 + Math.sin(Math.PI * t) * 12;
+  const time = elapsed / 1000;
   for (let s = 0; s < spans; s++) {
     const left = -18 + segment * s;
+    const yAt = (t: number) =>
+      2 + Math.sin(Math.PI * t) * (11 + Math.sin(time * 1.4 + s * 0.7) * 2);
     ctx.beginPath();
     for (let n = 0; n <= 24; n++) {
       const t = n / 24;
@@ -215,23 +255,24 @@ function lights(ctx: Context, box: SceneBox, c: Colors, elapsed: number) {
     ctx.strokeStyle = c.pine;
     ctx.lineWidth = 1.2;
     ctx.stroke();
-    const bulbs = Math.max(3, Math.round(segment / 46));
+    const bulbs = Math.max(4, Math.round(segment / 42));
     for (let i = 0; i < bulbs; i++) {
       const t = (i + 0.48) / bulbs;
       const x = left + segment * t,
         y = yAt(t);
       const sequence = s * bulbs + i;
       const color = [c.gold, c.ice, c.pine, c.gold][sequence % 4];
-      const light = 0.7 + Math.sin(elapsed / 1300 + sequence * 1.17) * 0.19;
+      const pulse = wave(time * 2.1 - sequence * 1.05) ** 2;
+      const light = 0.44 + 0.56 * pulse;
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(Math.cos(t * Math.PI) * 0.13);
+      ctx.rotate(Math.cos(t * Math.PI) * 0.13 + Math.sin(time * 1.65 + sequence * 0.68) * 0.23);
       line(ctx, 0, 0, 0, 4, c.ink, 0.55);
       line(ctx, -2.1, 4, 2.1, 4, c.ink, 0.7, 2);
-      ctx.globalAlpha = light * 0.12;
+      ctx.globalAlpha = 0.04 + pulse * 0.14;
       ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.ellipse(0, 9, 7, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 9, 5.5 + 3 * pulse, 5.5 + 3 * pulse, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = light;
       ctx.fillStyle = color;
@@ -250,7 +291,7 @@ function lights(ctx: Context, box: SceneBox, c: Colors, elapsed: number) {
   }
 }
 function frost(ctx: Context, box: SceneBox, c: Colors, elapsed: number, moving: boolean) {
-  const progress = moving ? clamp(elapsed / durations.frost) : 1;
+  const progress = moving ? clamp(elapsed / revealTime.frost) : 1;
   const { w, h, bay } = box;
   function twig(
     x: number,
@@ -307,55 +348,99 @@ function frost(ctx: Context, box: SceneBox, c: Colors, elapsed: number, moving: 
     star(ctx, left * 0.9, h - left * 0.34, 1.02, c.ice, alpha);
   }
 }
+function frostGlints(
+  ctx: Context,
+  { w, h, bay }: SceneBox,
+  c: Colors,
+  elapsed: number,
+  moving: boolean,
+) {
+  const reveal = moving ? clamp(elapsed / revealTime.frost) : 1;
+  for (const right of [true, false]) {
+    const length = right ? Math.min(116, bay.w * 0.74, h * 0.53) : Math.min(67, w * 0.15, h * 0.3);
+    const angle = right ? Math.PI * 0.77 : -0.49;
+    const startX = right ? w - 2 : 0;
+    const startY = right ? 1 : h - 1;
+    const dx = Math.cos(angle) * length,
+      dy = Math.sin(angle) * length;
+    const sweep = moving ? (elapsed / (right ? 3700 : 4600) + (right ? 0 : 0.34)) % 1 : 0.66;
+    for (let j = 0; j < 5; j++) {
+      const at = 0.25 + j * 0.15;
+      if (at > reveal) continue;
+      const x = startX + at * dx,
+        y = startY + at * dy;
+      const gain = Math.max(0, 1 - Math.abs(sweep - at) / 0.26);
+      const side = j % 2 ? 1 : -1;
+      const arm = length * (0.13 + 0.12 * gain);
+      const tipX = x + Math.cos(angle + side * 0.78) * arm;
+      const tipY = y + Math.sin(angle + side * 0.78) * arm;
+      line(ctx, x, y, tipX, tipY, c.ice, 0.3 + 0.65 * gain, 1.2);
+      star(ctx, tipX, tipY, 0.6 + gain * (length < 35 ? 0.68 : 1.24), c.ice, 0.28 + 0.72 * gain);
+    }
+    if (sweep < reveal) {
+      const light = Math.sin(sweep * Math.PI);
+      star(ctx, startX + dx * sweep, startY + dy * sweep, 0.9 + light * 0.6, c.frost, light * 0.92);
+    }
+  }
+}
+export const accents = { tree: treeLights, frost: frostGlints };
+
+const shells = [
+  { x: 0.53, y: 0.43, r: 0.86, arms: 16, color: 'gold', period: 4550, delay: 320 },
+  { x: 0.25, y: 0.65, r: 0.47, arms: 10, color: 'ice', period: 3520, delay: 1680 },
+  { x: 0.76, y: 0.27, r: 0.36, arms: 9, color: 'pine', period: 3980, delay: 2830 },
+] as const;
+
 function fireworks(ctx: Context, box: SceneBox, c: Colors, elapsed: number, moving: boolean) {
   const b = box.bay;
   const base = Math.min(b.w * 0.42, b.h * 0.48);
-  const bursts = [
-    { x: 0.55, y: 0.46, r: base * 0.82, arms: 16, color: c.gold, offset: 0 },
-    { x: 0.25, y: 0.68, r: base * 0.41, arms: 10, color: c.ice, offset: 110 },
-    { x: 0.77, y: 0.29, r: base * 0.3, arms: 8, color: c.pine, offset: 230 },
-  ];
-  for (const [k, burst] of bursts.entries()) {
-    const t = moving ? clamp((elapsed - burst.offset) / (durations.fireworks - burst.offset)) : 1;
-    if (t <= 0) continue;
-    const x = b.x + b.w * burst.x,
-      y = b.y + b.h * burst.y;
-    if (t < 0.21) {
-      const up = t / 0.21;
-      const lift = (1 - up) * b.h * 0.38;
-      line(ctx, x, y + lift, x, y + lift + 5, burst.color, 0.54);
-      dot(ctx, x, y + lift, 2.8, burst.color);
+  for (const [k, shell] of shells.entries()) {
+    const sequence = (elapsed + shell.delay) / shell.period;
+    const cycle = Math.floor(sequence);
+    const t = moving ? sequence - cycle : 0.54 + k * 0.07;
+    const x = b.x + b.w * (shell.x + (sample(k + cycle * 8) - 0.5) * 0.09);
+    const y = b.y + b.h * (shell.y + (sample(4 + k + cycle * 8) - 0.5) * 0.07);
+    const color = c[shell.color];
+    if (t < 0.26) {
+      const lift = (1 - t / 0.26) ** 1.45;
+      const tipX = x - lift * base * 0.23;
+      const tipY = y + lift * b.h * 0.46;
+      line(ctx, tipX - 2.2, tipY + 5, tipX, tipY, color, 0.68, 1.3);
+      dot(ctx, tipX, tipY, 2.5, color);
       continue;
     }
-    const phase = clamp((t - 0.21) / 0.79);
-    const spread = 1 - Math.pow(1 - phase, 2.9);
-    star(ctx, x, y, k === 0 ? 1.35 : 0.97, burst.color, 0.66);
-    for (let a = 0; a < burst.arms; a++) {
-      const angle = (a / burst.arms) * Math.PI * 2 - Math.PI / 2 + k * 0.31;
-      const radius = burst.r * (0.76 + sample(k * 40 + a) * 0.26) * spread;
+    const phase = (t - 0.26) / 0.74;
+    const spread = 1 - (1 - phase) ** 2.6;
+    const brightness = 1 - phase ** 1.8;
+    const fall = base * phase * phase * 0.38;
+    star(ctx, x, y, (k === 0 ? 1.6 : 1.1) * (1 - phase * 0.55), color, brightness * 0.8);
+    for (let a = 0; a < shell.arms; a++) {
+      const angle = (a / shell.arms) * Math.PI * 2 - Math.PI / 2 + k * 0.31 + cycle * 0.19;
+      const radius = base * shell.r * (0.76 + sample(k * 40 + a) * 0.26) * spread;
       const dx = Math.cos(angle),
         dy = Math.sin(angle);
-      const inner = radius * (0.36 + 0.15 * sample(a + 5));
+      const inner = radius * (0.34 + 0.48 * phase);
       line(
         ctx,
         x + dx * inner,
-        y + dy * inner,
-        x + dx * radius * 0.88,
-        y + dy * radius * 0.88,
-        burst.color,
-        0.68 - 0.32 * phase,
+        y + dy * inner + fall * 0.74,
+        x + dx * radius,
+        y + dy * radius + fall,
+        color,
+        0.75 * brightness,
         1,
       );
-      dot(ctx, x + dx * radius, y + dy * radius, k === 0 ? 2.35 : 1.85, burst.color, 0.94);
+      dot(ctx, x + dx * radius, y + dy * radius + fall, k === 0 ? 2.35 : 1.85, color, brightness);
       if (a % 3 === 0)
-        dot(ctx, x + dx * radius * 1.14, y + dy * radius * 1.14, 1.25, c.frost, 0.78);
+        dot(
+          ctx,
+          x + dx * radius * 1.14,
+          y + dy * radius * 1.14 + fall,
+          1.25,
+          c.frost,
+          brightness * 0.82,
+        );
     }
-  }
-  if (!moving || elapsed > 1000) {
-    const alpha = moving ? clamp((elapsed - 1000) / 700) : 1;
-    star(ctx, b.x + b.w * 0.3, b.y + b.h * 0.25, 1.05, c.ice, 0.66 * alpha);
-    star(ctx, b.x + b.w * 0.74, b.y + b.h * 0.75, 1.28, c.gold, 0.78 * alpha);
-    dot(ctx, b.x + b.w * 0.43, b.y + b.h * 0.81, 1.7, c.pine, 0.8 * alpha);
   }
 }
 export const paints = { tree, snow, lights, frost, fireworks };
@@ -375,6 +460,17 @@ export function paintHeaderTrim(
   } else if (effect === 'snow') {
     // The thin header edge can carry flakes across its whole width.
     snow(ctx, { ...box, bay: { x: 0, y: 0, w, h } }, c, elapsed);
+  } else if (effect === 'fireworks') {
+    const width = Math.min(w / 3, 92);
+    for (const x of [0, w - width]) {
+      fireworks(
+        ctx,
+        { ...box, bay: { x, y: -1, w: width, h: h + 2 } },
+        c,
+        moving && x ? elapsed + 1150 : elapsed,
+        moving,
+      );
+    }
   } else if (effect === 'frost') {
     for (const side of [0, 1]) {
       ctx.save();
@@ -391,6 +487,15 @@ export function paintHeaderTrim(
           line(ctx, x, y, x + 5, y + 3.5, c.frost, 0.65);
           line(ctx, x, y, x + 6, y - 2, c.frost, 0.65);
         }
+        const glint = moving ? (elapsed / 3100 + i * 0.24 + side * 0.38) % 1 : 0.69;
+        star(
+          ctx,
+          start + length * glint,
+          (10 - i * 1.5) * glint,
+          1,
+          c.ice,
+          Math.sin(glint * Math.PI),
+        );
       }
       ctx.restore();
     }
@@ -400,17 +505,16 @@ export function paintHeaderTrim(
       for (let i = 0; i < 3; i++) {
         const dx = 8 + i * 20,
           x = side ? w - dx : dx;
-        if (effect === 'tree') {
-          const y = h - 1,
-            unit = i === 1 ? 2 : 1.5;
-          for (let row = 0; row < 4 * progress; row++) {
-            for (let j = -row; j <= row; j++)
-              dot(ctx, x + j * unit, y - (4 - row) * unit, unit, c.ice, 0.78);
-          }
-          if (progress > 0.8) dot(ctx, x, y, unit, c.gold, 0.85);
-        } else {
-          star(ctx, x, 4 + (i % 2) * 5, (0.65 + i * 0.18) * progress, i % 2 ? c.ice : c.gold, 0.9);
+        const y = h - 1,
+          unit = i === 1 ? 2 : 1.5;
+        for (let row = 0; row < 4 * progress; row++) {
+          for (let j = -row; j <= row; j++)
+            dot(ctx, x + j * unit, y - (4 - row) * unit, unit, c.ice, 0.78);
         }
+        if (progress > 0.8) dot(ctx, x, y, unit, c.gold, 0.85);
+        const glow = moving ? wave(elapsed / 570 - i * 1.8 + side) : 0.72;
+        star(ctx, x, y - 4 * unit, 0.45 + glow * 0.65, c.gold, progress * (0.48 + glow * 0.52));
+        dot(ctx, x + unit, y - 2 * unit, unit, c.gold, (1 - glow * 0.7) * progress);
       }
     }
   }

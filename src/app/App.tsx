@@ -5,6 +5,7 @@ import DocumentTitleProvider from 'app/providers/DocumentTitleProvider.tsx';
 import { useSettingsContext } from 'app/providers/SettingsProvider.tsx';
 import { REFRESH } from 'app/reducers/SettingsReducer.ts';
 import { resources } from 'app/routes/resources.ts';
+import NewYearMusicProvider from 'shared/components/new-year/NewYearMusicProvider';
 import SettingPanelToggler from 'shared/components/settings-panel/SettingPanelToggler.tsx';
 import SettingsPanel from 'shared/components/settings-panel/SettingsPanel.tsx';
 import { useThemeMode } from 'shared/hooks/useThemeMode.tsx';
@@ -87,7 +88,9 @@ const App = () => {
     <AuthProvider>
       <InitialSplashController />
       <DocumentTitleProvider>
-        <Outlet />
+        <NewYearMusicProvider>
+          <Outlet />
+        </NewYearMusicProvider>
         <AccountSetupDialog />
         {!isGameDetail && <SettingsPanel />}
         {!isGameDetail && <SettingPanelToggler />}

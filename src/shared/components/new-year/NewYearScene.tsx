@@ -1,7 +1,14 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 import { useTheme } from '@mui/material';
 import './new-year.css';
-import { type Colors, type SceneBox, durations, paintHeaderTrim, paints } from './newYearPaint';
+import {
+  type Colors,
+  type SceneBox,
+  accents,
+  paintHeaderTrim,
+  paints,
+  revealTime,
+} from './newYearPaint';
 import { useNewYear } from './newYearPreferences';
 
 type Placement = 'trim' | 'landing' | 'dashboard' | 'detail' | 'preview';
@@ -38,57 +45,70 @@ export default function NewYearScene({
     let elapsed = 0;
     let started = 0;
     let frame = 0;
-    let lastDraw = -Infinity;
+    let timer = 0;
     let box: SceneBox;
     let palette: Colors;
+    let backdrop: HTMLCanvasElement | undefined;
     let disposed = false;
-    const duration = durations[kind];
-    const staticView = () => motion.matches || placement === 'preview';
+    const layered = kind === 'tree' || kind === 'frost';
+    const frameMs = 1000 / (layered ? 15 : 24);
 
     function render(time: number) {
-      if (!box || !ctx) return;
+      if (!box || !ctx || !canvas) return;
       ctx.clearRect(0, 0, box.w, box.h);
       ctx.save();
-      const still = staticView();
+      const still = motion.matches;
       const position = still ? 0 : time;
-      const moving = !still && time < duration;
-      if (placement === 'trim') paintHeaderTrim(ctx, box, palette, kind, position, moving);
-      else {
+      if (placement === 'trim') paintHeaderTrim(ctx, box, palette, kind, position, !still);
+      else if (layered) {
+        // Once the tree or ice has grown, only its lights need repainting.
+        if (!still && time >= revealTime[kind] && !backdrop) {
+          const layer = document.createElement('canvas');
+          layer.width = canvas.width;
+          layer.height = canvas.height;
+          const base = layer.getContext('2d');
+          if (base) {
+            base.setTransform(layer.width / box.w, 0, 0, layer.height / box.h, 0, 0);
+            paints[kind](base, box, palette, 0, false);
+            backdrop = layer;
+          }
+        }
+        if (backdrop) ctx.drawImage(backdrop, 0, 0, box.w, box.h);
+        else paints[kind](ctx, box, palette, position, !still);
+        accents[kind](ctx, box, palette, position, !still);
+      } else {
         if (kind === 'lights' && placement !== 'landing') ctx.translate(0, box.h * 0.32);
-        paints[kind](ctx, box, palette, position, moving);
+        paints[kind](ctx, box, palette, position, !still);
       }
       ctx.restore();
     }
     function tick(now: number) {
       frame = 0;
       if (disposed || !isVisible || document.hidden || !started) return;
-      if (staticView()) {
+      if (motion.matches) {
         stop();
         render(0);
         return;
       }
-      const time = elapsed + Math.max(0, now - started);
-      if (now - lastDraw >= 1000 / 24 || time >= duration) {
-        render(time);
-        lastDraw = now;
-      }
-      if (time < duration) frame = requestAnimationFrame(tick);
-      else {
-        elapsed = duration;
-        started = 0;
-      }
+      render(elapsed + Math.max(0, now - started));
+      timer = window.setTimeout(() => {
+        frame = requestAnimationFrame(tick);
+      }, frameMs - 8);
     }
     function stop() {
       if (started) elapsed += performance.now() - started;
       started = 0;
+      window.clearTimeout(timer);
       cancelAnimationFrame(frame);
       frame = 0;
     }
     function refresh() {
       if (disposed || !canvas || !ctx) return;
       stop();
-      const { width: w, height: h } = canvas.getBoundingClientRect();
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight;
       if (!w || !h) return;
+      backdrop = undefined;
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       const width = Math.round(w * ratio),
         height = Math.round(h * ratio);
@@ -107,7 +127,7 @@ export default function NewYearScene({
       box = sceneBox(w, h, placement);
       if (document.hidden || !isVisible) return;
       render(elapsed);
-      if (!staticView() && elapsed < duration) {
+      if (!motion.matches) {
         started = performance.now();
         frame = requestAnimationFrame(tick);
       }

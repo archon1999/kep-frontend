@@ -10,7 +10,17 @@
       "random": "Random",
       "off": "Disable",
       "sound": "Sound effects",
-      "volume": "Volume"
+      "volume": "Effects volume",
+      "music": "Holiday music",
+      "musicVolume": "Music volume",
+      "previousTrack": "Previous track",
+      "nextTrack": "Next track",
+      "retryMusic": "Play again",
+      "tracks": {
+        "jingleBells": "Jingle Bells",
+        "deckTheHalls": "Deck the Halls",
+        "auldLangSyne": "Auld Lang Syne"
+      }
     },
     "playground": "Editor",
     "more": "More",

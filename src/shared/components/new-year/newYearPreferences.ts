@@ -8,10 +8,24 @@ interface Preferences {
   mode: NewYearMode;
   sound: boolean;
   volume: number;
+  music: boolean;
+  musicVolume: number;
 }
 
 const storageKey = 'kep:new-year';
-const defaults: Preferences = { mode: 'tree', sound: false, volume: 45 };
+const defaults: Preferences = {
+  mode: 'tree',
+  sound: false,
+  volume: 45,
+  music: false,
+  musicVolume: 30,
+};
+
+function readVolume(value: unknown, fallback: number) {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(0, Math.min(100, Math.round(value)))
+    : fallback;
+}
 
 export function readNewYearPreferences(value: string | null): Preferences {
   try {
@@ -21,9 +35,9 @@ export function readNewYearPreferences(value: string | null): Preferences {
     return {
       mode: modes.includes(input.mode) ? input.mode : defaults.mode,
       sound: input.sound === true,
-      volume: Number.isFinite(input.volume)
-        ? Math.max(0, Math.min(100, Math.round(input.volume)))
-        : defaults.volume,
+      volume: readVolume(input.volume, defaults.volume),
+      music: input.music === true,
+      musicVolume: readVolume(input.musicVolume, defaults.musicVolume),
     };
   } catch {
     return defaults;
@@ -59,7 +73,14 @@ let memoryOnly = false;
 
 function update(next: Preferences, replay = false) {
   const changed = next.mode !== snapshot.mode;
-  if (!replay && !changed && next.sound === snapshot.sound && next.volume === snapshot.volume)
+  if (
+    !replay &&
+    !changed &&
+    next.sound === snapshot.sound &&
+    next.volume === snapshot.volume &&
+    next.music === snapshot.music &&
+    next.musicVolume === snapshot.musicVolume
+  )
     return;
   snapshot = {
     ...next,
@@ -89,8 +110,8 @@ export const getNewYear = () => snapshot;
 export const useNewYear = () => useSyncExternalStore(subscribe, getNewYear, () => serverSnapshot);
 
 export function setNewYearPreferences(changes: Partial<Preferences>) {
-  const { mode, sound, volume } = { ...snapshot, ...changes };
-  const next = { mode, sound, volume };
+  const { mode, sound, volume, music, musicVolume } = { ...snapshot, ...changes };
+  const next = { mode, sound, volume, music, musicVolume };
   update(next, changes.mode !== undefined);
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(next));

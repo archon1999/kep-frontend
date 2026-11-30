@@ -6,6 +6,7 @@ import {
   Button,
   Divider,
   FormControlLabel,
+  IconButton,
   ListItemIcon,
   MenuItem,
   MenuList,
@@ -16,6 +17,7 @@ import {
   Switch,
   Typography,
 } from '@mui/material';
+import { useNewYearMusic } from './NewYearMusicProvider';
 import NewYearScene from './NewYearScene';
 import {
   type NewYearMode,
@@ -90,10 +92,76 @@ const Glyph = ({ kind }: { kind: NewYearMode }) => (
 
 const options = [...newYearEffects, 'random', 'off'] as const;
 
+function AudioControl({
+  label,
+  enabled,
+  disabled,
+  onToggle,
+  volume,
+  volumeLabel,
+  onVolume,
+  children,
+}: {
+  label: string;
+  enabled: boolean;
+  disabled: boolean;
+  onToggle: (enabled: boolean) => void;
+  volume: number;
+  volumeLabel: string;
+  onVolume: (volume: number) => void;
+  children?: React.ReactNode;
+}) {
+  return (
+    <Box sx={{ px: 2.25, py: 0.5 }}>
+      <FormControlLabel
+        labelPlacement="start"
+        label={label}
+        disabled={disabled}
+        sx={{ width: 1, m: 0, justifyContent: 'space-between', minHeight: 40 }}
+        control={
+          <Switch
+            size="small"
+            checked={enabled && !disabled}
+            onChange={(_, value) => onToggle(value)}
+          />
+        }
+      />
+      {enabled && !disabled && (
+        <>
+          {children}
+          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minHeight: 34 }}>
+            <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
+              {volumeLabel}
+            </Typography>
+            <Slider
+              aria-label={volumeLabel}
+              getAriaValueText={(value) => value + '%'}
+              size="small"
+              step={5}
+              value={volume}
+              onChange={(_, value) => {
+                if (typeof value === 'number') onVolume(value);
+              }}
+            />
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ minWidth: '4ch', textAlign: 'end', fontVariantNumeric: 'tabular-nums' }}
+            >
+              {volume}%
+            </Typography>
+          </Stack>
+        </>
+      )}
+    </Box>
+  );
+}
+
 export default function NewYearMenu() {
   const { t } = useTranslation();
-  const { mode, effect, sound, volume, revision } = useNewYear();
+  const { mode, effect, sound, volume, music, musicVolume, revision } = useNewYear();
   const syncAudio = useNewYearAudio(sound, volume, revision);
+  const player = useNewYearMusic();
   const id = useId();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [header, setHeader] = useState<HTMLElement | null>(null);
@@ -104,6 +172,7 @@ export default function NewYearMenu() {
   const update = (change: Parameters<typeof setNewYearPreferences>[0]) => {
     setNewYearPreferences(change);
     syncAudio();
+    player.sync(true);
   };
   const title = t('menu.newYear.title');
   return (
@@ -155,7 +224,7 @@ export default function NewYearMenu() {
             'aria-labelledby': id + '-title',
             sx: {
               mt: 0.75,
-              width: 278,
+              width: 300,
               maxWidth: 'calc(100vw - 24px)',
               maxHeight: 'calc(100dvh - 32px)',
             },
@@ -227,53 +296,64 @@ export default function NewYearMenu() {
           ))}
         </MenuList>
         <Divider />
-        <Box sx={{ px: 2.25, pt: 0.5, pb: 1.5 }}>
-          <FormControlLabel
-            labelPlacement="start"
-            label={t('menu.newYear.sound')}
-            disabled={!effect}
-            sx={{ width: 1, m: 0, justifyContent: 'space-between', minHeight: 40 }}
-            control={
-              <Switch
-                size="small"
-                checked={Boolean(effect) && sound}
-                onChange={(_, enabled) =>
-                  update(enabled && !volume ? { sound: true, volume: 45 } : { sound: enabled })
-                }
-              />
-            }
-          />
-          <Stack direction="row" spacing={1.25} alignItems="center">
-            <Typography
-              component="span"
-              id={id + '-volume'}
-              variant="caption"
-              color="text.secondary"
-            >
-              {t('menu.newYear.volume')}
+        <AudioControl
+          label={t('menu.newYear.sound')}
+          enabled={sound}
+          disabled={!effect}
+          onToggle={(enabled) =>
+            update(enabled && !volume ? { sound: true, volume: 45 } : { sound: enabled })
+          }
+          volume={volume}
+          volumeLabel={t('menu.newYear.volume')}
+          onVolume={(value) => update({ volume: value })}
+        />
+        <Divider />
+        <AudioControl
+          label={t('menu.newYear.music')}
+          enabled={music}
+          disabled={!effect}
+          onToggle={(enabled) =>
+            update(enabled && !musicVolume ? { music: true, musicVolume: 30 } : { music: enabled })
+          }
+          volume={musicVolume}
+          volumeLabel={t('menu.newYear.musicVolume')}
+          onVolume={(value) => update({ musicVolume: value })}
+        >
+          <Stack direction="row" alignItems="center" spacing={0.5}>
+            <SvgIcon aria-hidden="true" sx={{ fontSize: 16, color: 'primary.main' }}>
+              <path d="M12 4v11.3a3.7 3.7 0 1 0 2 3.2V8l6-1.5V2z" />
+            </SvgIcon>
+            <Typography variant="body2" sx={{ flex: 1, pl: 0.5 }}>
+              {t('menu.newYear.tracks.' + player.trackKey)}
             </Typography>
-            <Slider
-              aria-labelledby={id + '-volume'}
-              getAriaValueText={(value) => value + '%'}
-              size="small"
-              min={0}
-              max={100}
-              step={5}
-              value={volume}
-              disabled={!effect || !sound}
-              onChange={(_, value) => {
-                if (typeof value === 'number') update({ volume: value });
-              }}
-            />
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ minWidth: '4ch', textAlign: 'end', fontVariantNumeric: 'tabular-nums' }}
-            >
-              {volume}%
-            </Typography>
+            {([-1, 1] as const).map((direction) => {
+              const label = t('menu.newYear.' + (direction < 0 ? 'previousTrack' : 'nextTrack'));
+              return (
+                <IconButton
+                  key={direction}
+                  size="small"
+                  aria-label={label}
+                  title={label}
+                  onClick={() => player.skip(direction)}
+                  sx={{ width: 36, height: 36 }}
+                >
+                  <SvgIcon
+                    fontSize="small"
+                    aria-hidden="true"
+                    sx={direction < 0 ? { transform: 'rotate(180deg)' } : undefined}
+                  >
+                    <path d="m5 5 10 7-10 7zM17 5h2v14h-2z" />
+                  </SvgIcon>
+                </IconButton>
+              );
+            })}
           </Stack>
-        </Box>
+          {player.needsRetry && (
+            <Button size="small" onClick={player.retry}>
+              {t('menu.newYear.retryMusic')}
+            </Button>
+          )}
+        </AudioControl>
       </Popover>
     </>
   );
