@@ -1,5 +1,12 @@
 {
   "problems": {
+    "exampleLab": {
+      "answer": "Javobingiz",
+      "check": "Tekshirish",
+      "reset": "Boshidan",
+      "correct": "To‘g‘ri!",
+      "retry": "Yana urinib ko‘ring."
+    },
     "title": "Masalalar",
     "title2": "Masalalar toʻplami",
     "filterTitle": "Filtr",
