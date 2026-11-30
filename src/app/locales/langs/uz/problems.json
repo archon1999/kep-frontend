@@ -103,6 +103,10 @@
         "invalidAttemptId": "To'g'ri urinish ID kiriting."
       },
       "feedback": {
+        "noteFormat": "Kodlangan yozuvning uzunligi yoki qiymatlari ruxsat etilgan formatga mos kelmadi.",
+        "noteLimit": "Kodlangan yozuv uzunligi k chegarasidan oshdi.",
+        "decodedFormat": "Har biri n ta butun sondan iborat uchta massiv qaytarilishi kerak.",
+        "decodedValues": "Tiklangan massivlarning siqilgan ketma-ketligi yoki ustunlar yig‘indisi noto‘g‘ri.",
         "filesystemResult": "Fayl yoki kataloglar bilan bajarilgan amal natijasi noto‘g‘ri.",
         "fileCopy": "Nusxa fayl topilmadi yoki uning mazmuni asl fayldan farq qiladi.",
         "fileName": "Chiqarilgan fayl nomi yechim fayliga mos kelmadi.",

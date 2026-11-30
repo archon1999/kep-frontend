@@ -51,6 +51,10 @@
       "testCaseNumberOperator": "Condition",
       "unknownVerdict": "Unknown verdict",
       "feedback": {
+        "noteFormat": "The encoded note has an invalid length or value.",
+        "noteLimit": "The encoded note contains more than k values.",
+        "decodedFormat": "Return three arrays of n integers each.",
+        "decodedValues": "The decoded arrays have incorrect compressed sequences or column sums.",
         "filesystemResult": "The file or directory operation produced an incorrect result.",
         "fileCopy": "The copied file is missing or its contents differ from the original.",
         "fileName": "The reported filename does not match the solution file.",
