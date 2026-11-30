@@ -19,7 +19,12 @@
       "tracks": {
         "jingleBells": "Jingle Bells",
         "deckTheHalls": "Deck the Halls",
-        "auldLangSyne": "Auld Lang Syne"
+        "auldLangSyne": "Auld Lang Syne",
+        "carolOfTheBells": "Щедрик",
+        "weWishYou": "We Wish You a Merry Christmas",
+        "woodenSoldiers": "Парад деревянных солдатиков",
+        "joyToTheWorld": "Joy to the World",
+        "silentNight": "Тихая ночь"
       }
     },
     "playground": "Редактор",

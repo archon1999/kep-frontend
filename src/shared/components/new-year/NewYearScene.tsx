@@ -1,17 +1,11 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 import { useTheme } from '@mui/material';
 import './new-year.css';
-import {
-  type Colors,
-  type SceneBox,
-  accents,
-  paintHeaderTrim,
-  paints,
-  revealTime,
-} from './newYearPaint';
+import { type Colors, type SceneBox, accents, paints, revealTime } from './newYearPaint';
 import { useNewYear } from './newYearPreferences';
+import { viewportAccents, viewportPaints } from './newYearViewport';
 
-type Placement = 'trim' | 'landing' | 'dashboard' | 'detail' | 'preview';
+type Placement = 'viewport' | 'landing' | 'dashboard' | 'detail' | 'preview';
 
 function sceneBox(w: number, h: number, placement: Placement): SceneBox {
   if (placement === 'landing') {
@@ -51,6 +45,8 @@ export default function NewYearScene({
     let backdrop: HTMLCanvasElement | undefined;
     let disposed = false;
     const layered = kind === 'tree' || kind === 'frost';
+    const fullPage = placement === 'viewport';
+    const paint = (fullPage ? viewportPaints : paints)[kind];
     const frameMs = 1000 / (layered ? 15 : 24);
 
     function render(time: number) {
@@ -59,8 +55,7 @@ export default function NewYearScene({
       ctx.save();
       const still = motion.matches;
       const position = still ? 0 : time;
-      if (placement === 'trim') paintHeaderTrim(ctx, box, palette, kind, position, !still);
-      else if (layered) {
+      if (layered) {
         // Once the tree or ice has grown, only its lights need repainting.
         if (!still && time >= revealTime[kind] && !backdrop) {
           const layer = document.createElement('canvas');
@@ -69,16 +64,17 @@ export default function NewYearScene({
           const base = layer.getContext('2d');
           if (base) {
             base.setTransform(layer.width / box.w, 0, 0, layer.height / box.h, 0, 0);
-            paints[kind](base, box, palette, 0, false);
+            paint(base, box, palette, 0, false);
             backdrop = layer;
           }
         }
         if (backdrop) ctx.drawImage(backdrop, 0, 0, box.w, box.h);
-        else paints[kind](ctx, box, palette, position, !still);
-        accents[kind](ctx, box, palette, position, !still);
+        else paint(ctx, box, palette, position, !still);
+        (fullPage ? viewportAccents : accents)[kind](ctx, box, palette, position, !still);
       } else {
-        if (kind === 'lights' && placement !== 'landing') ctx.translate(0, box.h * 0.32);
-        paints[kind](ctx, box, palette, position, !still);
+        if (kind === 'lights' && !fullPage && placement !== 'landing')
+          ctx.translate(0, box.h * 0.32);
+        paint(ctx, box, palette, position, !still);
       }
       ctx.restore();
     }
@@ -109,7 +105,10 @@ export default function NewYearScene({
         h = canvas.clientHeight;
       if (!w || !h) return;
       backdrop = undefined;
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(
+        window.devicePixelRatio || 1,
+        fullPage ? Math.min(1.5, Math.sqrt(1600000 / (w * h))) : 2,
+      );
       const width = Math.round(w * ratio),
         height = Math.round(h * ratio);
       if (canvas.width !== width) canvas.width = width;

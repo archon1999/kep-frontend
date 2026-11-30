@@ -6,6 +6,7 @@ import { useSettingsContext } from 'app/providers/SettingsProvider.tsx';
 import { REFRESH } from 'app/reducers/SettingsReducer.ts';
 import { resources } from 'app/routes/resources.ts';
 import NewYearMusicProvider from 'shared/components/new-year/NewYearMusicProvider';
+import NewYearScene from 'shared/components/new-year/NewYearScene';
 import SettingPanelToggler from 'shared/components/settings-panel/SettingPanelToggler.tsx';
 import SettingsPanel from 'shared/components/settings-panel/SettingsPanel.tsx';
 import { useThemeMode } from 'shared/hooks/useThemeMode.tsx';
@@ -90,6 +91,7 @@ const App = () => {
       <DocumentTitleProvider>
         <NewYearMusicProvider>
           <Outlet />
+          <NewYearScene placement="viewport" />
         </NewYearMusicProvider>
         <AccountSetupDialog />
         {!isGameDetail && <SettingsPanel />}

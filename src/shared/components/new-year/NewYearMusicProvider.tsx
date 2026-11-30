@@ -8,14 +8,25 @@ import {
   useState,
 } from 'react';
 import auldLangSyne from 'assets/audio/new-year/auld-lang-syne.mp3';
+import carolOfTheBells from 'assets/audio/new-year/carol-of-the-bells.mp3';
 import deckTheHalls from 'assets/audio/new-year/deck-the-halls.mp3';
 import jingleBells from 'assets/audio/new-year/jingle-bells.mp3';
+import joyToTheWorld from 'assets/audio/new-year/joy-to-the-world.mp3';
+import silentNight from 'assets/audio/new-year/silent-night.mp3';
+import weWishYou from 'assets/audio/new-year/we-wish-you.mp3';
+import woodenSoldiers from 'assets/audio/new-year/wooden-soldiers.mp3';
+import { NewYearMusicTabs } from './newYearMusicTabs';
 import { getNewYear, useNewYear } from './newYearPreferences';
 
 const tracks = [
   { key: 'jingleBells', src: jingleBells },
   { key: 'deckTheHalls', src: deckTheHalls },
   { key: 'auldLangSyne', src: auldLangSyne },
+  { key: 'carolOfTheBells', src: carolOfTheBells },
+  { key: 'weWishYou', src: weWishYou },
+  { key: 'woodenSoldiers', src: woodenSoldiers },
+  { key: 'joyToTheWorld', src: joyToTheWorld },
+  { key: 'silentNight', src: silentNight },
 ] as const;
 
 type MusicControls = {
@@ -35,6 +46,7 @@ export default function NewYearMusicProvider({ children }: { children: ReactNode
   const player = useRef<HTMLAudioElement>(null);
   const unlocked = useRef(false);
   const selected = useRef(0);
+  const tabs = useRef<NewYearMusicTabs | null>(null);
   const failed = useRef(new Set<number>());
   const mixer = useRef<{ context: AudioContext; gain: GainNode } | null>(null);
   const [trackIndex, setTrackIndex] = useState(0);
@@ -51,12 +63,18 @@ export default function NewYearMusicProvider({ children }: { children: ReactNode
       const audio = player.current;
       const settings = getNewYear();
       if (!audio) return;
-      if (!settings.effect || !settings.music || !settings.musicVolume || document.hidden) {
+      if (!settings.effect || !settings.music || !settings.musicVolume) {
         pause();
+        if (!settings.effect || !settings.music) tabs.current?.leave();
         return;
       }
       if (gesture) unlocked.current = true;
-      if (!unlocked.current || failed.current.size === tracks.length) return;
+      if (
+        !unlocked.current ||
+        tabs.current?.playingElsewhere ||
+        failed.current.size === tracks.length
+      )
+        return;
 
       const level = settings.musicVolume / 100;
       try {
@@ -94,7 +112,10 @@ export default function NewYearMusicProvider({ children }: { children: ReactNode
 
   const advance = useCallback(
     (direction: number, manual: boolean) => {
-      if (manual) failed.current.clear();
+      if (manual) {
+        failed.current.clear();
+        tabs.current?.takeOver();
+      }
       for (let step = 1; step <= tracks.length; step++) {
         const index = (selected.current + direction * step + tracks.length) % tracks.length;
         if (failed.current.has(index)) continue;
@@ -104,6 +125,7 @@ export default function NewYearMusicProvider({ children }: { children: ReactNode
         sync(manual);
         return;
       }
+      tabs.current?.leave();
       setNeedsRetry(true);
     },
     [sync],
@@ -111,22 +133,48 @@ export default function NewYearMusicProvider({ children }: { children: ReactNode
 
   useEffect(() => {
     if (!enabled) return;
+    const peers = new NewYearMusicTabs((track) => {
+      if (!tracks[track]) return;
+      pause();
+      selected.current = track;
+      setTrackIndex(track);
+      setNeedsRetry(false);
+    });
+    tabs.current = peers;
+    return () => {
+      peers.close();
+      tabs.current = null;
+    };
+  }, [enabled, pause]);
+
+  useEffect(() => {
+    if (!enabled) return;
     const gesture = () => {
       if (player.current?.paused || mixer.current?.context.state === 'suspended') sync(true);
     };
-    const visibility = () => sync();
+    const restore = () => {
+      if (!document.hidden) sync();
+    };
+    const leave = () => {
+      pause();
+      tabs.current?.leave();
+    };
+    const returnToPage = () => {
+      tabs.current?.discover();
+      restore();
+    };
     window.addEventListener('click', gesture);
     window.addEventListener('keydown', gesture);
-    window.addEventListener('pagehide', pause);
-    window.addEventListener('pageshow', visibility);
-    document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('pagehide', leave);
+    window.addEventListener('pageshow', returnToPage);
+    document.addEventListener('visibilitychange', restore);
     return () => {
       window.removeEventListener('click', gesture);
       window.removeEventListener('keydown', gesture);
-      window.removeEventListener('pagehide', pause);
-      window.removeEventListener('pageshow', visibility);
-      document.removeEventListener('visibilitychange', visibility);
-      pause();
+      window.removeEventListener('pagehide', leave);
+      window.removeEventListener('pageshow', returnToPage);
+      document.removeEventListener('visibilitychange', restore);
+      leave();
     };
   }, [enabled, sync, pause]);
 
@@ -141,6 +189,7 @@ export default function NewYearMusicProvider({ children }: { children: ReactNode
   useEffect(() => {
     if (!enabled) {
       failed.current.clear();
+      unlocked.current = false;
       setNeedsRetry(false);
     }
     sync();
@@ -165,10 +214,17 @@ export default function NewYearMusicProvider({ children }: { children: ReactNode
         ref={player}
         preload="none"
         aria-hidden="true"
-        onPlaying={() => setNeedsRetry(false)}
-        onEnded={() => advance(1, false)}
+        onPlaying={() => {
+          if (tabs.current?.playingElsewhere) pause();
+          else tabs.current?.playing(selected.current);
+          setNeedsRetry(false);
+        }}
+        onEnded={() => {
+          if (!tabs.current?.playingElsewhere) advance(1, false);
+        }}
         onError={() => {
           if (
+            tabs.current?.playingElsewhere ||
             !player.current?.error ||
             player.current.getAttribute('src') !== tracks[selected.current].src
           )

@@ -1,5 +1,4 @@
-import { useCallback, useId, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Box,
@@ -164,11 +163,6 @@ export default function NewYearMenu() {
   const player = useNewYearMusic();
   const id = useId();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [header, setHeader] = useState<HTMLElement | null>(null);
-  const headerRef = useCallback(
-    (node: HTMLButtonElement | null) => setHeader(node?.closest('header') ?? null),
-    [],
-  );
   const update = (change: Parameters<typeof setNewYearPreferences>[0]) => {
     setNewYearPreferences(change);
     syncAudio();
@@ -179,7 +173,6 @@ export default function NewYearMenu() {
     <>
       <Button
         className="kep-new-year-trigger"
-        ref={headerRef}
         variant="text"
         color="neutral"
         size="small"
@@ -210,7 +203,6 @@ export default function NewYearMenu() {
           {title}
         </Box>
       </Button>
-      {header && effect && createPortal(<NewYearScene placement="trim" />, header)}
       <Popover
         open={Boolean(anchor)}
         anchorEl={anchor}
