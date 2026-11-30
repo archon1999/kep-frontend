@@ -1,7 +1,6 @@
-import { ChangeEvent, useEffect, useRef } from 'react';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
-import { useMonaco } from '@monaco-editor/react';
 import {
   Box,
   Button,
@@ -20,9 +19,10 @@ import {
   ProblemSampleTest,
 } from 'modules/problems/domain/entities/problem.entity';
 import type { SampleTestResult } from 'modules/problems/domain/entities/workspace.types';
-import { detectPastedLanguage } from 'modules/problems/lib/detectPastedLanguage';
+import { detectPastedLanguage } from 'modules/problems/domain/utils/detectPastedLanguage';
+import type { editor as MonacoEditor } from 'monaco-editor';
 import KepIcon from 'shared/components/base/KepIcon';
-import { CodeEditor, getEditorLanguage } from 'shared/components/code-workspace/CodeEditor';
+import { CodeEditor } from 'shared/components/code-workspace/CodeEditor';
 import { WorkspaceSplit } from 'shared/components/code-workspace/WorkspaceSplit';
 import { WorkspacePane, WorkspaceToolbar } from 'shared/components/sections/common/Workspace';
 import { useLoginHref } from 'shared/lib/authRedirect';
@@ -95,85 +95,40 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
     (lang) => lang.lang === selectedLang,
   );
 
-  const monaco = useMonaco();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const editorRef = useRef<any>(null);
-  const monacoRef = useRef<any>(null);
-  const pendingPastedTextRef = useRef<string | null>(null);
-
-  const detectAndApplyPastedLanguage = (nextValue?: string, pastedText?: string | null) => {
-    const editor = editorRef.current;
-    if (!editor) return;
-
-    const editorValue = nextValue ?? editor.getValue();
-    const sourceForDetection = pastedText?.trim() ? pastedText : editorValue;
-    const detectedLang = detectPastedLanguage(
-      sourceForDetection,
-      problem?.availableLanguages,
-      selectedLang,
-    );
-
-    if (!detectedLang || detectedLang === selectedLang) return;
-
-    onCodeChange(editorValue);
-    onLangChange(detectedLang);
-  };
+  const [editor, setEditor] = useState<MonacoEditor.IStandaloneCodeEditor | null>(null);
+  const availableLanguages = problem?.availableLanguages;
 
   useEffect(() => {
-    const editor = editorRef.current;
-    const monacoInstance = monacoRef.current ?? monaco;
-
-    if (!editor || !monacoInstance) return;
-
-    const model = editor.getModel();
-    if (!model) return;
-
-    const nextLanguage = getEditorLanguage(selectedLang);
-    if (model && typeof monacoInstance.editor?.setModelLanguage === 'function') {
-      monacoInstance.editor.setModelLanguage(model, nextLanguage);
-    }
-  }, [selectedLang, monaco]);
-
-  useEffect(() => {
-    const editor = editorRef.current;
-    if (!editor) return;
-
-    if (editor.getValue() !== initialCode) {
+    if (editor?.getModel() && editor.getValue() !== initialCode) {
       editor.setValue(initialCode);
     }
-  }, [editorKey, initialCode]);
+  }, [editor, editorKey, initialCode]);
 
   useEffect(() => {
-    const editor = editorRef.current;
     if (!editor || isDisabled) return;
 
-    const domNode = editor.getDomNode?.();
-    const handleDomPaste = (event: ClipboardEvent) => {
-      pendingPastedTextRef.current = event.clipboardData?.getData('text/plain') ?? null;
-      window.setTimeout(() => {
-        detectAndApplyPastedLanguage(undefined, pendingPastedTextRef.current);
-        pendingPastedTextRef.current = null;
-      }, 0);
-    };
+    const subscription = editor.onDidPaste(({ range }) => {
+      const model = editor.getModel();
+      if (!model) return;
 
-    const subscription = editor.onDidPaste((pasteEvent: any) => {
-      window.setTimeout(() => {
-        detectAndApplyPastedLanguage(
-          editor.getValue(),
-          pasteEvent?.clipboardEvent?.clipboardData?.getData('text/plain') ??
-            pendingPastedTextRef.current,
-        );
-        pendingPastedTextRef.current = null;
-      }, 0);
+      const pastedCode = model.getValueInRange(range);
+      const detectedLang = detectPastedLanguage(pastedCode, availableLanguages, selectedLang);
+      if (!detectedLang || detectedLang === selectedLang) return;
+
+      // A fragment inside another program must also fit the surrounding code.
+      if (
+        !range.equalsRange(model.getFullModelRange()) &&
+        detectPastedLanguage(model.getValue(), availableLanguages, selectedLang) !== detectedLang
+      ) {
+        return;
+      }
+
+      onLangChange(detectedLang);
     });
 
-    domNode?.addEventListener('paste', handleDomPaste);
-
-    return () => {
-      subscription.dispose();
-      domNode?.removeEventListener('paste', handleDomPaste);
-    };
-  }, [isDisabled, onCodeChange, onLangChange, problem?.availableLanguages, selectedLang]);
+    return () => subscription.dispose();
+  }, [editor, isDisabled, availableLanguages, selectedLang, onLangChange]);
 
   const handleFileUpload = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -197,7 +152,7 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
     }
 
     const content = await file.text();
-    editorRef.current?.setValue(content);
+    editor?.setValue(content);
     onCodeChange(content);
     if (matchedLang !== selectedLang) {
       onLangChange(matchedLang);
@@ -314,19 +269,10 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
                 fallbackTheme={editorTheme}
                 onRun={props.onRun}
                 defaultValue={initialCode}
-                onMount={(editor, mountedMonaco) => {
-                  editorRef.current = editor;
-                  monacoRef.current = mountedMonaco;
-                }}
+                onMount={setEditor}
                 onChange={(value) => {
                   if (isDisabled || typeof value !== 'string') return;
                   onCodeChange(value);
-                  if (pendingPastedTextRef.current !== null) {
-                    window.setTimeout(() => {
-                      detectAndApplyPastedLanguage(value, pendingPastedTextRef.current);
-                      pendingPastedTextRef.current = null;
-                    }, 0);
-                  }
                 }}
                 options={{
                   minimap: { enabled: false },

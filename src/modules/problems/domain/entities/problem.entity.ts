@@ -15,6 +15,7 @@ export enum AttemptLangs {
   CSHARP = 'cs',
   JAVA = 'java',
   RUST = 'rs',
+  GO = 'go',
   TS = 'ts',
 }
 

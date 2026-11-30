@@ -13,6 +13,8 @@ export const getEditorLanguage = (lang: string) =>
     js: 'javascript',
     ts: 'typescript',
     rs: 'rust',
+    bash: 'shell',
+    text: 'plaintext',
     kep: 'keplang',
     hs: 'haskell',
   })[lang] || lang;

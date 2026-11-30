@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Button, Stack, Tab, Tabs, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { GridPaginationModel } from '@mui/x-data-grid';
@@ -59,7 +59,7 @@ export type DuelDetailPageWorkspaceProps = {
   onRefreshAttempts: () => void;
   onChangeTab: (tab: DuelDetailPageWorkspaceTab) => void;
   onSelectProblem: (symbol: string) => void;
-  initialCode: string;
+  codeRef: RefObject<string>;
   editorKey: string;
   onCodeChange: (value: string) => void;
   selectedLang: string;
@@ -460,7 +460,7 @@ export const useDuelDetailPageWorkspaceState = ({
       ? `duel-${duel.id}-problem-${activeProblem.problem.id}-code`
       : null;
 
-  const { initialCode, editorKey, codeRef, hasCode, persistCode } = usePersistedCode({
+  const { editorKey, codeRef, hasCode, persistCode } = usePersistedCode({
     storageKey,
     template: selectedLanguage?.codeTemplate || '',
   });
@@ -715,7 +715,7 @@ export const useDuelDetailPageWorkspaceState = ({
       },
       onChangeTab: (tab) => updateSearch({ tab }),
       onSelectProblem: (symbol) => updateSearch({ symbol }),
-      initialCode,
+      codeRef,
       editorKey,
       onCodeChange: persistCode,
       selectedLang,
@@ -767,7 +767,7 @@ const DuelDetailPageWorkspace = ({
   workspaceAttemptLink,
   onRefreshAttempts,
   onSelectProblem,
-  initialCode,
+  codeRef,
   editorKey,
   onCodeChange,
   selectedLang,
@@ -910,7 +910,7 @@ const DuelDetailPageWorkspace = ({
   const editor = activeProblem?.problem ? (
     <ProblemEditorPanel
       problem={activeProblem.problem}
-      initialCode={initialCode}
+      initialCode={codeRef.current}
       editorKey={editorKey}
       onCodeChange={onCodeChange}
       selectedLang={selectedLang}
