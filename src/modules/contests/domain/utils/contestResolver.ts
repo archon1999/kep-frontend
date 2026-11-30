@@ -23,9 +23,12 @@ export interface Reveal {
   gained: number;
 }
 
-export type ResolverFrame =
-  | { kind: 'reveal'; revealed: number; id: number; anchorIndex: number }
-  | { kind: 'place'; revealed: number; id: number; anchorIndex: number; lastReveal: number };
+export interface ResolverFrame {
+  kind: 'reveal' | 'place';
+  revealed: number;
+  id: number;
+  anchorIndex: number;
+}
 
 function rankRows(rows: ResolverRow[]) {
   const ordered = [...rows].sort(
@@ -135,7 +138,6 @@ export function buildResolver(data: ResolverData) {
         revealed,
         id: entry.id,
         anchorIndex: entry.index,
-        lastReveal: last,
       });
     }
   });

@@ -365,70 +365,28 @@
 }
 .placeCard {
   position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(93px, auto) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(18px, 2.8vw, 42px);
-  width: min(680px, 94%);
-  min-height: 164px;
-  padding: clamp(20px, 3.3vw, 40px);
-  color: var(--ink);
+  width: min(560px, 100%);
+  box-sizing: border-box;
+  padding: clamp(22px, 2.7vw, 36px);
+  border: 1px solid var(--line);
   background: var(--paper);
-  border-block: 1px solid var(--line);
-  box-shadow:
-    0 12px 44px color-mix(in srgb, var(--surface) 60%, transparent),
-    0 0 0 1px var(--line);
+  color: var(--ink);
+  box-shadow: 0 16px 52px color-mix(in srgb, var(--surface) 62%, transparent);
   animation: placeIn 0.48s cubic-bezier(0.16, 0.84, 0.26, 1) both;
 }
-.placeCard::before,
-.placeCard::after {
+.placeCard::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  transform-origin: left;
+  inset: -1px -1px auto;
+  height: 3px;
   background: var(--place-color);
+  transform-origin: left;
   animation: ruleIn 0.53s cubic-bezier(0.16, 0.8, 0.3, 1) both;
-}
-.placeCard::after {
-  inset: auto 0 0 auto;
-  width: 18%;
-  height: 2px;
-  transform-origin: right;
-  animation-delay: 0.12s;
-}
-.placeRank {
-  color: var(--place-color);
-  border-inline-end: 1px solid var(--line);
-  padding-inline-end: clamp(16px, 2vw, 35px);
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.placeRank > span {
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-.placeRank > div {
-  overflow: hidden;
-}
-.placeRank strong {
-  display: block;
-  font: 600 clamp(3.3rem, 5.5vw, 6rem)/1 var(--kep-reading-font);
-  letter-spacing: -0.075em;
-  animation: rankIn 0.53s 0.07s cubic-bezier(0.16, 0.82, 0.22, 1) both;
-}
-.placeBody,
-.placePerson {
-  min-width: 0;
 }
 .placeIdentity {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: clamp(12px, 1.2vw, 18px);
 }
 .photoFrame {
   position: relative;
@@ -444,59 +402,86 @@
   animation: portraitRing 0.7s 0.09s ease-out both;
 }
 .photoFrame :global(.MuiAvatar-root) {
-  width: clamp(44px, 4.5vw, 68px);
-  height: clamp(44px, 4.5vw, 68px);
+  width: clamp(44px, 4.4vw, 64px);
+  height: clamp(44px, 4.4vw, 64px);
   color: var(--brand);
   background: var(--aurora-palette-primary-lighter);
 }
+.placePerson {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.placePerson h2,
+.placeStats dd {
+  font-family: var(--kep-display-font);
+  font-feature-settings: 'ss01' 1;
+  font-weight: 500;
+}
 .placePerson h2 {
   margin: 0;
-  overflow-wrap: anywhere;
-  letter-spacing: -0.05em;
-  font: 650 clamp(1.4rem, 2.8vw, 2.75rem)/1.1 var(--kep-reading-font);
+  font-size: clamp(1.6rem, 2.7vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
   animation: nameIn 0.5s 0.1s ease-out both;
 }
 .placePerson p {
-  margin: 4px 0 0;
+  margin: 5px 0 0;
   color: var(--muted);
-  font-size: 0.84rem;
+  font-size: clamp(0.78rem, 1.2vw, 0.95rem);
+  line-height: 1.35;
   animation: nameIn 0.5s 0.14s both;
 }
-.placeTotals {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  margin-block-start: 17px;
+.placeStats {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding-block-start: clamp(15px, 1.55vw, 22px);
+  margin: clamp(17px, 1.8vw, 26px) 0 0;
+  border-block-start: 1px solid var(--line);
+}
+.placeStats dt {
   color: var(--muted);
-  font-size: 0.79rem;
+  font-size: clamp(0.72rem, 1vw, 0.84rem);
+  font-weight: 500;
+  line-height: 1.35;
 }
-.placeTotals b {
-  color: var(--ink);
-  font-size: 1.08rem;
-  font-weight: 650;
-  margin-inline-end: 2px;
+.placeStats dd {
+  margin: 4px 0 0;
+  font-size: clamp(2.7rem, 5.2vw, 4.6rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
 }
-.lastProblem {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-block-start: 9px;
+.placeRank dd {
+  color: var(--place-color);
+  overflow: hidden;
+}
+.placeRank strong {
+  display: block;
+  font-weight: inherit;
+  animation: rankIn 0.53s 0.07s cubic-bezier(0.16, 0.82, 0.22, 1) both;
+}
+.placeScore {
+  text-align: end;
+}
+.placeScore dd {
+  animation: scoreIn 0.48s 0.16s cubic-bezier(0.16, 0.82, 0.22, 1) both;
+}
+.placePenalty {
   color: var(--muted);
-  font-size: 0.82rem;
-  line-height: 1.4;
+  font-size: 0.73em;
+  white-space: nowrap;
 }
-.lastProblem b {
-  color: var(--ink);
-  font:
-    600 0.79rem 'JetBrains Mono',
-    Consolas,
-    monospace;
-}
-.lastProblem em {
-  font-style: normal;
-  color: var(--green);
-  font-weight: 650;
+@keyframes scoreIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes veil {
   0% {
@@ -812,43 +797,14 @@
     border-inline-end: 1px solid var(--line);
   }
   .placeCard {
-    width: min(460px, 100%);
-    padding: 17px;
-    min-height: 124px;
-    gap: 13px;
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  .placeRank {
-    padding-inline-end: 13px;
-  }
-  .placeRank > span {
-    font-size: 0.62rem;
-  }
-  .placeRank strong {
-    font-size: 2.85rem;
-  }
-  .placeIdentity {
-    gap: 8px;
+    max-width: 440px;
+    padding: clamp(15px, 4.8vw, 24px);
   }
   .placePerson h2 {
-    font-size: 1.22rem;
+    font-size: clamp(1.35rem, 6.2vw, 1.9rem);
   }
-  .photoFrame :global(.MuiAvatar-root) {
-    width: 33px;
-    height: 33px;
-    font-size: 0.9rem;
-  }
-  .placePerson p,
-  .lastProblem {
-    font-size: 0.69rem;
-  }
-  .placeTotals {
-    font-size: 0.66rem;
-    gap: 8px;
-    margin-block-start: 11px;
-  }
-  .placeTotals b {
-    font-size: 0.86rem;
+  .placeStats dd {
+    font-size: clamp(2.4rem, 11vw, 3.4rem);
   }
   .controls {
     grid-template-columns: auto minmax(0, 1fr);
@@ -898,7 +854,7 @@
   .spotlight,
   .placeCard,
   .placeCard::before,
-  .placeCard::after,
+  .placeScore dd,
   .placeRank strong,
   .placePerson h2,
   .placePerson p,

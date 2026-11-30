@@ -75,8 +75,6 @@ function Ceremony({
   const symbol = step?.symbol ?? (!position.index && !done ? plan.steps[0]?.symbol : undefined);
   const placing = frame?.kind === 'place';
   const placement = placing ? after.find((r) => r.id === frame.id) : undefined;
-  const placedProblem =
-    frame?.kind === 'place' && frame.lastReveal ? plan.steps[frame.lastReveal - 1] : undefined;
   const hasPenalties = contestHasPenalties(contest.type, contest.typeInfo);
   const cardDuration = playing ? Math.max(1850, speed * 1.25) : 3500;
   const revealFrames = useMemo(
@@ -212,10 +210,6 @@ function Ceremony({
           <ResolverPlacement
             key={position.index}
             row={placement}
-            lastReveal={placedProblem}
-            problemTitle={
-              problemDetails.find((p) => p.symbol === placedProblem?.symbol)?.problem.title
-            }
             penalties={hasPenalties}
             duration={cardDuration}
           />
