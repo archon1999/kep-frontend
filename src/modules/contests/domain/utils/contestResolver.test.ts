@@ -227,6 +227,24 @@ test('without any frozen attempts every contestant is announced once, including 
   );
 });
 
+test('a reveal can move a row while its shared rank stays first', () => {
+  const plan = buildResolver({
+    problems: ['A'],
+    rows: [0, 1].map((id) => ({
+      id,
+      name: String(id),
+      tieOrder: id,
+      problems: [cell('A', 0, 0, id)],
+      finalPoints: id,
+      finalPenalties: 0,
+    })),
+    resolutions: [{ id: 1, problem: cell('A', 1) }],
+  });
+  const [step] = plan.steps;
+  assert.deepEqual([step.fromRank, step.toRank], [1, 1]);
+  assert.deepEqual([step.sourceIndex, step.destinationIndex], [1, 0]);
+});
+
 test('an empty ceremony completes and inconsistent final totals are flagged', () => {
   assert.equal(buildResolver({ problems: [], rows: [], resolutions: [] }).complete, true);
   assert.equal(

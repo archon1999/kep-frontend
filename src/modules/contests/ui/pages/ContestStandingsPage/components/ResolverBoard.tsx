@@ -30,6 +30,7 @@ interface BoardProps {
   problemDetails: ContestProblemEntity[];
   penalty: boolean;
   instant: boolean;
+  onFocusReady: () => void;
   motion: Motion;
 }
 export type ResolverMotion = Motion;
@@ -151,6 +152,7 @@ export default function ResolverBoard({
   problemDetails,
   penalty,
   instant,
+  onFocusReady,
   motion,
 }: BoardProps) {
   const { t } = useTranslation();
@@ -220,9 +222,45 @@ export default function ResolverBoard({
       if (cell.right > bounds.right) left += cell.right - bounds.right + 8;
       else if (cell.left < pinned) left -= pinned - cell.left + 8;
     }
-    pane.scrollTo({ top, left, behavior: instant || reduced ? 'instant' : 'smooth' });
-    if (instant || reduced) updateRange();
-  }, [anchorIndex, compact, headerHeight, instant, reduced, rowHeight, symbol, updateRange]);
+    const destination = {
+      top: Math.max(0, Math.min(top, pane.scrollHeight - pane.clientHeight)),
+      left: Math.max(0, Math.min(left, pane.scrollWidth - pane.clientWidth)),
+    };
+    const arrived = () =>
+      Math.abs(pane.scrollTop - destination.top) <= 1 &&
+      Math.abs(pane.scrollLeft - destination.left) <= 1;
+    if (instant || reduced || arrived()) {
+      pane.scrollTo({ ...destination, behavior: 'instant' });
+      updateRange();
+      onFocusReady();
+      return;
+    }
+    pane.scrollTo({ ...destination, behavior: 'smooth' });
+    const start = performance.now();
+    let request: number;
+    const check = (now: number) => {
+      if (!arrived() && now - start < 900) {
+        request = requestAnimationFrame(check);
+        return;
+      }
+      // Recover the target if native smooth scrolling is interrupted.
+      if (!arrived()) pane.scrollTo({ ...destination, behavior: 'instant' });
+      updateRange();
+      onFocusReady();
+    };
+    request = requestAnimationFrame(check);
+    return () => cancelAnimationFrame(request);
+  }, [
+    anchorIndex,
+    compact,
+    headerHeight,
+    instant,
+    onFocusReady,
+    reduced,
+    rowHeight,
+    symbol,
+    updateRange,
+  ]);
   const grid = `var(--rank-width) minmax(var(--name-width), 3.7fr) var(--score-width) repeat(${Math.max(1, symbols.length)}, minmax(43px,1fr))`;
   return (
     <div

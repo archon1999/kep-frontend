@@ -9,10 +9,10 @@ import styles from '../dialogs/ContestResolver.module.css';
 type Props = {
   row: ResolverRow;
   penalties: boolean;
-  duration: number;
+  closing: boolean;
 };
 
-export default function ResolverPlacement({ row, penalties, duration }: Props) {
+export default function ResolverPlacement({ row, penalties, closing }: Props) {
   const { t } = useTranslation();
   const initial = row.name
     .replace(/^[^\p{L}\p{N}]+/u, '')
@@ -23,11 +23,11 @@ export default function ResolverPlacement({ row, penalties, duration }: Props) {
     <div
       className={styles.spotlight}
       data-resolver-placement={row.id}
+      data-closing={closing}
       role="status"
       style={
         {
           '--place-color': getRankColor(row.rank, 'var(--brand)'),
-          '--place-duration': duration + 'ms',
         } as CSSProperties
       }
     >

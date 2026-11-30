@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Alert,
@@ -19,10 +19,11 @@ import IconifyIcon from 'shared/components/base/IconifyIcon';
 import Logo from 'shared/components/common/Logo';
 import ResolverBoard, { type ResolverMotion } from '../components/ResolverBoard';
 import ResolverPlacement from '../components/ResolverPlacement';
+import { resolverMotionMs } from '../components/resolverPlaybackTiming';
+import { useResolverPlayback } from '../components/useResolverPlayback';
 import { useStandingsPresentation } from '../components/useStandingsPresentation';
 import styles from './ContestResolver.module.css';
 
-type Position = { index: number; intent: 'forward' | 'back' | 'seek' };
 type Presentation = ReturnType<typeof useStandingsPresentation>;
 
 function Ceremony({
@@ -38,87 +39,56 @@ function Ceremony({
 }) {
   const { t } = useTranslation();
   const plan = useMemo(() => buildResolver(data), [data]);
-  const [position, setPosition] = useState<Position>({ index: 0, intent: 'seek' });
-  const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(1900);
-  const [animation, setAnimation] = useState<{ position: Position; phase: 'result' | 'move' }>();
-  const [hiddenCard, setHiddenCard] = useState<Position>();
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const {
+    visit: position,
+    phase,
+    mode,
+    rate,
+    setRate,
+    last,
+    frame,
+    step,
+    focusReady,
+    go,
+    toggle,
+  } = useResolverPlayback(plan.frames, plan.steps, reduced);
   const total = plan.steps.length;
-  const last = plan.frames.length ? plan.frames.length + 1 : 0;
   const done = position.index === last;
-  const frame = plan.frames[position.index - 1];
-  const progress = frame?.revealed ?? (done ? total : 0);
-  const step = frame?.kind === 'reveal' ? plan.steps[progress - 1] : undefined;
-  const animated = Boolean(step && position.intent === 'forward' && !reduced);
-  const motion: ResolverMotion = animated
-    ? animation?.position === position
-      ? animation.phase
-      : 'opening'
-    : 'quiet';
-  const after = useMemo(
-    () => resolverBoardAt(plan.initial, plan.steps, progress),
-    [plan, progress],
-  );
+  const planned = frame?.revealed ?? (done ? total : 0);
+  const focusing = phase === 'arriving' || phase === 'focus';
+  const concealed = !!step && (focusing || phase === 'opening');
+  const progress = planned - Number(concealed);
+  const motion: ResolverMotion =
+    !reduced && (phase === 'opening' || phase === 'result' || phase === 'move') ? phase : 'quiet';
+  const after = useMemo(() => resolverBoardAt(plan.initial, plan.steps, planned), [plan, planned]);
   const before = useMemo(
-    () => (animated ? resolverBoardAt(plan.initial, plan.steps, progress - 1) : after),
-    [plan, progress, animated, after],
+    () =>
+      step && position.intent === 'forward'
+        ? resolverBoardAt(plan.initial, plan.steps, planned - 1)
+        : after,
+    [plan, planned, step, position.intent, after],
   );
   const board = useMemo(() => {
-    if (motion === 'opening') return before;
-    if (motion !== 'result' || !step) return after;
+    if (concealed) return before;
+    if (phase !== 'result' || !step) return after;
     const changed = after.find((r) => r.id === step.id)!;
     return before.map((r) => (r.id === changed.id ? { ...changed, rank: r.rank } : r));
-  }, [before, after, motion, step]);
+  }, [before, after, concealed, phase, step]);
   const focus = frame ?? (!done ? plan.frames[0] : undefined);
   const focusId = focus?.id ?? board[0]?.id;
   const anchor = focus?.anchorIndex ?? 0;
   const symbol = focus?.kind === 'reveal' ? plan.steps[focus.revealed - 1].symbol : undefined;
-  const placing = frame?.kind === 'place';
-  const placement = placing ? after.find((r) => r.id === frame.id) : undefined;
+  const placement =
+    frame?.kind === 'place' && (phase === 'card' || phase === 'closing')
+      ? after.find((r) => r.id === frame.id)
+      : undefined;
   const hasPenalties = contestHasPenalties(contest.type, contest.typeInfo);
-  const cardDuration = playing ? Math.max(1850, speed * 1.25) : 3500;
   const eventCount = plan.frames.length;
-  const announced = Math.min(position.index, eventCount) - progress;
+  const announced =
+    Math.min(position.index, eventCount) - planned - Number(frame?.kind === 'place' && focusing);
   const pointer = useRef<{ x: number; y: number } | undefined>(undefined);
   const { active, controls, enter, leave, showControls, hideControls } = presentation;
-  const go = useCallback(
-    (index: number, intent: Position['intent']) => {
-      setPlaying(false);
-      setPosition({ index: Math.max(0, Math.min(last, index)), intent });
-    },
-    [last],
-  );
-  const toggle = useCallback(() => {
-    if (!last) return;
-    if (done) setPosition({ index: 0, intent: 'seek' });
-    setPlaying((value) => !value);
-  }, [done, last]);
-
-  useEffect(() => {
-    if (!animated) return;
-    const result = window.setTimeout(() => setAnimation({ position, phase: 'result' }), 310);
-    const move = window.setTimeout(() => setAnimation({ position, phase: 'move' }), 600);
-    return () => {
-      window.clearTimeout(result);
-      window.clearTimeout(move);
-    };
-  }, [animated, position]);
-  useEffect(() => {
-    if (!placing) return;
-    const timer = window.setTimeout(() => setHiddenCard(position), cardDuration);
-    return () => window.clearTimeout(timer);
-  }, [placing, position, cardDuration]);
-  useEffect(() => {
-    if (!playing) return;
-    const delay = frame?.kind === 'place' ? cardDuration + 140 : Math.max(1280, speed);
-    const timer = window.setTimeout(() => {
-      const next = Math.min(last, position.index + 1);
-      setPosition({ index: next, intent: 'forward' });
-      if (next === last) setPlaying(false);
-    }, delay);
-    return () => window.clearTimeout(timer);
-  }, [playing, position, frame, last, speed, cardDuration]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (
@@ -143,15 +113,8 @@ function Ceremony({
       else return;
       event.preventDefault();
     };
-    const hidden = () => {
-      if (document.hidden) setPlaying(false);
-    };
     window.addEventListener('keydown', key);
-    document.addEventListener('visibilitychange', hidden);
-    return () => {
-      window.removeEventListener('keydown', key);
-      document.removeEventListener('visibilitychange', hidden);
-    };
+    return () => window.removeEventListener('keydown', key);
   }, [position.index, go, toggle, active, enter, leave]);
   if (!plan.complete) return <Alert severity="warning">{t('contests.freeze.incomplete')}</Alert>;
   if (!board.length) return <Alert severity="info">{t('contests.replay.empty')}</Alert>;
@@ -175,6 +138,15 @@ function Ceremony({
       data-places-total={plan.initial.length}
       data-event-kind={frame?.kind ?? (done ? 'final' : 'start')}
       data-motion={motion}
+      data-phase={phase}
+      data-playback={mode}
+      style={
+        {
+          '--resolver-fold-duration': resolverMotionMs.opening + 'ms',
+          '--resolver-move-duration': resolverMotionMs.move + 'ms',
+          '--resolver-close-duration': resolverMotionMs.closing + 'ms',
+        } as CSSProperties
+      }
     >
       <section
         className={styles.standings}
@@ -206,14 +178,15 @@ function Ceremony({
           problemDetails={problemDetails}
           penalty={hasPenalties}
           instant={position.intent !== 'forward'}
+          onFocusReady={focusReady}
           motion={motion}
         />
-        {placement && hiddenCard !== position && (
+        {placement && (
           <ResolverPlacement
             key={position.index}
             row={placement}
             penalties={hasPenalties}
-            duration={cardDuration}
+            closing={phase === 'closing'}
           />
         )}
       </section>
@@ -249,9 +222,9 @@ function Ceremony({
             data-action="play"
             onClick={toggle}
             disabled={!eventCount}
-            startIcon={<IconifyIcon icon={playing ? 'mdi:pause' : 'mdi:play'} />}
+            startIcon={<IconifyIcon icon={mode === 'auto' ? 'mdi:pause' : 'mdi:play'} />}
           >
-            {t(playing ? 'contests.replay.pause' : 'contests.freeze.auto')}
+            {t(mode === 'auto' ? 'contests.replay.pause' : 'contests.freeze.auto')}
           </Button>
         </div>
         <div className={styles.timeline}>
@@ -308,13 +281,13 @@ function Ceremony({
         <div className={styles.advance}>
           <span className={styles.speed}>
             <select
-              value={speed}
+              value={rate}
               aria-label={t('contests.freeze.speed')}
-              onChange={(e) => setSpeed(Number(e.target.value))}
+              onChange={(e) => setRate(Number(e.target.value))}
             >
-              <option value={3800}>0.5×</option>
-              <option value={1900}>1×</option>
-              <option value={950}>2×</option>
+              <option value={0.5}>0.5×</option>
+              <option value={1}>1×</option>
+              <option value={2}>2×</option>
             </select>
             <IconifyIcon icon="mdi:chevron-down" />
           </span>

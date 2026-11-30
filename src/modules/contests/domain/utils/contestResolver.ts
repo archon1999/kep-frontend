@@ -20,6 +20,7 @@ export interface Reveal {
   fromRank: number;
   toRank: number;
   sourceIndex: number;
+  destinationIndex: number;
   gained: number;
 }
 
@@ -97,13 +98,15 @@ export function buildResolver(data: ResolverData) {
         settledAfter.set(entry.id, revealed);
       }
     });
+    const destinationIndex = board.findIndex((entry) => entry.id === row.id);
     steps.push({
       id: row.id,
       symbol,
       result,
       fromRank: row.rank,
       sourceIndex,
-      toRank: board.find((entry) => entry.id === row.id)!.rank,
+      destinationIndex,
+      toRank: board[destinationIndex].rank,
       gained: updated.points - row.points,
     });
   }
