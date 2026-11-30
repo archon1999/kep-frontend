@@ -12,12 +12,13 @@ for (const rate of [0.5, 1, 2]) {
     );
     assert.deepEqual(
       place.map((c) => c.phase),
-      ['focus', 'card', 'closing'],
+      ['focus', 'presenting', 'card', 'closing'],
     );
     assert.equal(reveal[0].ms, 1800 / rate);
     assert.equal(place[0].ms, reveal[0].ms);
-    assert.ok(reveal[0].ms > reveal[2].ms + reveal[3].ms);
-    assert.ok(place[0].ms >= place[1].ms + place[2].ms);
+    assert.equal(place[1].ms, undefined);
+    assert.ok((reveal[0].ms ?? 0) > (reveal[2].ms ?? 0) + (reveal[3].ms ?? 0));
+    assert.ok((place[0].ms ?? 0) >= (place[2].ms ?? 0) + (place[3].ms ?? 0));
     assert.equal(
       resolverCues('reveal', rate, false, false).find((cue) => cue.phase === 'move')?.ms,
       0,
@@ -32,6 +33,6 @@ test('reduced motion keeps the reading pause and omits the fold, movement and fa
   );
   assert.deepEqual(
     resolverCues('place', 1, false, true).map((c) => c.ms),
-    [1800, 1400, 0],
+    [1800, undefined, 1040, 0],
   );
 });

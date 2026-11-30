@@ -50,6 +50,7 @@ function Ceremony({
     frame,
     step,
     focusReady,
+    cardReady,
     go,
     toggle,
   } = useResolverPlayback(plan.frames, plan.steps, reduced);
@@ -80,7 +81,7 @@ function Ceremony({
   const anchor = focus?.anchorIndex ?? 0;
   const symbol = focus?.kind === 'reveal' ? plan.steps[focus.revealed - 1].symbol : undefined;
   const placement =
-    frame?.kind === 'place' && (phase === 'card' || phase === 'closing')
+    frame?.kind === 'place' && (phase === 'presenting' || phase === 'card' || phase === 'closing')
       ? after.find((r) => r.id === frame.id)
       : undefined;
   const hasPenalties = contestHasPenalties(contest.type, contest.typeInfo);
@@ -187,6 +188,7 @@ function Ceremony({
             row={placement}
             penalties={hasPenalties}
             closing={phase === 'closing'}
+            onPresented={cardReady}
           />
         )}
       </section>

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '@mui/material';
 import { getRankColor } from 'app/theme/colors/medals';
@@ -10,9 +10,34 @@ type Props = {
   row: ResolverRow;
   penalties: boolean;
   closing: boolean;
+  onPresented: () => void;
 };
 
-export default function ResolverPlacement({ row, penalties, closing }: Props) {
+export default function ResolverPlacement({ row, penalties, closing, onPresented }: Props) {
+  const panel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = panel.current;
+    if (!element) return;
+    let active = true;
+    let paint = 0;
+    // Start the reading time after the entrance and a painted frame, even if
+    // rendering was busy while the board scrolled to this contestant.
+    const allowPaint = () => {
+      if (!active) return;
+      paint = requestAnimationFrame(() => {
+        paint = requestAnimationFrame(() => {
+          if (active) onPresented();
+        });
+      });
+    };
+    const entrance = element.getAnimations?.() ?? [];
+    if (entrance.length) void Promise.allSettled(entrance.map((a) => a.finished)).then(allowPaint);
+    else allowPaint();
+    return () => {
+      active = false;
+      cancelAnimationFrame(paint);
+    };
+  }, [onPresented]);
   const { t } = useTranslation();
   const initial = row.name
     .replace(/^[^\p{L}\p{N}]+/u, '')
@@ -31,7 +56,7 @@ export default function ResolverPlacement({ row, penalties, closing }: Props) {
         } as CSSProperties
       }
     >
-      <div className={styles.placeCard}>
+      <div className={styles.placeCard} ref={panel}>
         <div className={styles.placeIdentity}>
           <div className={styles.photoFrame}>
             <Avatar src={row.avatar || undefined} alt="">

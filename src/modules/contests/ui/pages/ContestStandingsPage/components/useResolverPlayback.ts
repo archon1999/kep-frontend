@@ -10,7 +10,7 @@ type Playback = { visit: Visit; phase: ResolverPhase; mode: Mode };
 function visitFrame(frames: ResolverFrame[], index: number, intent: Intent, mode: Mode): Playback {
   const frame = frames[index - 1];
   const phase =
-    frame && intent === 'forward' ? 'arriving' : frame?.kind === 'place' ? 'card' : 'settled';
+    frame && intent === 'forward' ? 'arriving' : frame?.kind === 'place' ? 'presenting' : 'settled';
   return { visit: { index, intent }, phase, mode };
 }
 
@@ -46,6 +46,14 @@ export function useResolverPlayback(frames: ResolverFrame[], steps: Reveal[], re
     setState((current) =>
       current.visit === visit && current.phase === 'arriving'
         ? { ...current, phase: 'focus' }
+        : current,
+    );
+  }, [visit]);
+
+  const cardReady = useCallback(() => {
+    setState((current) =>
+      current.visit === visit && current.phase === 'presenting'
+        ? { ...current, phase: 'card' }
         : current,
     );
   }, [visit]);
@@ -94,5 +102,18 @@ export function useResolverPlayback(frames: ResolverFrame[], steps: Reveal[], re
     return () => document.removeEventListener('visibilitychange', pauseWhenHidden);
   }, []);
 
-  return { visit, phase, mode, rate, setRate, last, frame, step, focusReady, go, toggle };
+  return {
+    visit,
+    phase,
+    mode,
+    rate,
+    setRate,
+    last,
+    frame,
+    step,
+    focusReady,
+    cardReady,
+    go,
+    toggle,
+  };
 }

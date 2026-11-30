@@ -4,6 +4,7 @@ export type ResolverPhase =
   | 'opening'
   | 'result'
   | 'move'
+  | 'presenting'
   | 'card'
   | 'closing'
   | 'settled';
@@ -15,12 +16,13 @@ export function resolverCues(
   rate: number,
   movesRow: boolean,
   reducedMotion: boolean,
-): { phase: ResolverPhase; ms: number }[] {
+): { phase: ResolverPhase; ms?: number }[] {
   const focus = { phase: 'focus' as const, ms: 1800 / rate };
   if (kind === 'place') {
     return [
       focus,
-      { phase: 'card', ms: Math.max(800, 1400 / rate) },
+      { phase: 'presenting' },
+      { phase: 'card', ms: 1040 / rate },
       { phase: 'closing', ms: reducedMotion ? 0 : resolverMotionMs.closing },
     ];
   }

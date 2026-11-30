@@ -361,7 +361,6 @@
     color-mix(in srgb, var(--surface) 65%, transparent) 8%,
     color-mix(in srgb, var(--surface) 32%, transparent) 76%
   );
-  animation: veilIn 0.14s ease-out both;
 }
 .spotlight[data-closing='true'] {
   animation: veilOut var(--resolver-close-duration) ease-in both;
@@ -380,7 +379,7 @@
   background: var(--paper);
   color: var(--ink);
   box-shadow: 0 16px 52px color-mix(in srgb, var(--surface) 62%, transparent);
-  animation: placeIn 0.32s cubic-bezier(0.16, 0.84, 0.26, 1) both;
+  animation: placeIn 0.22s cubic-bezier(0.16, 0.84, 0.26, 1) both;
 }
 .placeCard::before {
   content: '';
@@ -399,7 +398,7 @@
 .photoFrame {
   position: relative;
   flex: none;
-  animation: portraitIn 0.28s 0.04s both;
+  animation: portraitIn 0.2s 0.02s both;
 }
 .photoFrame::before {
   content: '';
@@ -430,14 +429,14 @@
   font-size: clamp(1.6rem, 2.7vw, 2.6rem);
   line-height: 1.1;
   letter-spacing: -0.035em;
-  animation: nameIn 0.28s 0.04s ease-out both;
+  animation: nameIn 0.2s 0.02s ease-out both;
 }
 .placePerson p {
   margin: 5px 0 0;
   color: var(--muted);
   font-size: clamp(0.78rem, 1.2vw, 0.95rem);
   line-height: 1.35;
-  animation: nameIn 0.28s 0.07s both;
+  animation: nameIn 0.2s 0.03s both;
 }
 .placeStats {
   display: grid;
@@ -468,13 +467,13 @@
 .placeRank strong {
   display: block;
   font-weight: inherit;
-  animation: rankIn 0.32s 0.04s cubic-bezier(0.16, 0.82, 0.22, 1) both;
+  animation: rankIn 0.2s 0.02s cubic-bezier(0.16, 0.82, 0.22, 1) both;
 }
 .placeScore {
   text-align: end;
 }
 .placeScore dd {
-  animation: scoreIn 0.3s 0.06s cubic-bezier(0.16, 0.82, 0.22, 1) both;
+  animation: scoreIn 0.2s 0.03s cubic-bezier(0.16, 0.82, 0.22, 1) both;
 }
 .placePenalty {
   color: var(--muted);
@@ -491,14 +490,6 @@
     transform: none;
   }
 }
-@keyframes veilIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 @keyframes veilOut {
   from {
     opacity: 1;
@@ -509,11 +500,9 @@
 }
 @keyframes placeIn {
   from {
-    clip-path: inset(43% 5% 43% 5%);
-    transform: translateY(9px);
+    transform: translateY(6px);
   }
   to {
-    clip-path: inset(-40% -15%);
     transform: none;
   }
 }
