@@ -113,7 +113,7 @@ const mapJudgeSummarySubtasks = (subtasks: any): AttemptJudgeSummarySubtask[] =>
       }))
     : [];
 
-const mapJudgeSummary = (value: any): AttemptJudgeSummary | undefined => {
+export const mapJudgeSummary = (value: any): AttemptJudgeSummary | undefined => {
   const data = tryParseJson(value);
   if (!data || typeof data !== 'object') return undefined;
 
@@ -129,6 +129,7 @@ const mapJudgeSummary = (value: any): AttemptJudgeSummary | undefined => {
   const score = toNullableNumber(data?.score);
   const maxScore = toNullableNumber(data?.maxScore ?? data?.max_score);
   const verdict = toNullableNumber(data?.verdict);
+  const feedback = data.feedback;
 
   if (
     !tests &&
@@ -143,6 +144,10 @@ const mapJudgeSummary = (value: any): AttemptJudgeSummary | undefined => {
 
   return {
     mode: data?.mode,
+    feedback:
+      typeof feedback?.code === 'string' && /^[a-z][a-zA-Z]*$/.test(feedback.code)
+        ? { code: feedback.code, subject: typeof feedback.subject === 'string' ? feedback.subject : undefined }
+        : undefined,
     score,
     maxScore,
     tests,
@@ -553,7 +558,8 @@ export const mapAttempt = (payload: any): AttemptListItem => ({
   problemHasCheckInput: Boolean(
     payload?.problemHasCheckInput ?? payload?.problem_has_check_input ?? false,
   ),
-  judgeSummary: mapJudgeSummary(payload?.judgeSummary ?? payload?.judge_summary),
+  judgeSummary:
+    Number(payload?.verdict) < 0 ? undefined : mapJudgeSummary(payload?.judgeSummary ?? payload?.judge_summary),
 });
 
 export const mapAttemptDetail = (payload: any): AttemptDetail => {

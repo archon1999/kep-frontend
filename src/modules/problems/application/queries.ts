@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { useAuth } from 'app/providers/AuthProvider';
 import useSWR from 'swr';
+import { wsService } from 'shared/services/websocket';
 import { problemsRepository } from '../data-access';
+import { mapJudgeSummary } from '../data-access/mappers/problems.mapper';
+import type { AttemptListItem } from '../domain/entities/problem.entity';
 import type { ProblemsRepository } from '../domain/contracts/problems.repository';
 import {
   AttemptsListParams,
@@ -157,6 +160,14 @@ export const getNextProblemId = (...args: Parameters<ProblemsRepository['getProb
 
 export const getAttemptDetails = (...args: Parameters<ProblemsRepository['getAttempt']>) =>
   problemsRepository.getAttempt(...args);
+
+type AttemptUpdate = Pick<AttemptListItem, 'id' | 'verdict' | 'verdictTitle' | 'testCaseNumber' | 'time' | 'memory' | 'balls' | 'judgeSummary'>;
+
+export const subscribeToAttemptUpdates = (receive: (update: AttemptUpdate) => void) =>
+  wsService.on<Omit<AttemptUpdate, 'judgeSummary'> & { judgeSummary?: unknown }>(
+    'attempt-update',
+    (event) => receive({ ...event, judgeSummary: mapJudgeSummary(event.judgeSummary) }),
+  );
 
 export const useProblemSuggestions = (search: string) =>
   useSWR(['attempts-problem-options', search], async () => {

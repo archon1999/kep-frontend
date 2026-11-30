@@ -268,6 +268,7 @@ export interface AttemptJudgeSummaryCase {
 }
 
 export interface AttemptJudgeSummary {
+  feedback?: { code: string; subject?: string };
   mode?: string;
   score?: number;
   maxScore?: number;

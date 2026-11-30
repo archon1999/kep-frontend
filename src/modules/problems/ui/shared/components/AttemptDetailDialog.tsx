@@ -32,6 +32,7 @@ import KepcoinSpendConfirm from 'shared/components/common/KepcoinSpendConfirm';
 import KepcoinValue from 'shared/components/common/KepcoinValue';
 import AttemptLanguage from 'shared/components/problems/AttemptLanguage';
 import AttemptVerdict from 'shared/components/problems/AttemptVerdict';
+import { formatAttemptFeedback } from 'shared/components/problems/attemptFeedback';
 import { VerdictKey } from 'shared/components/problems/attemptVerdict.utils';
 import { useMonacoTheme } from 'shared/hooks/useMonacoTheme';
 import { useScopedAsyncTask } from 'shared/hooks/useScopedAsyncTask';
@@ -261,6 +262,7 @@ const AttemptDetailDialog = ({
   );
   const detail = loadedDetail?.id === detailId ? loadedDetail : null;
   const baseAttempt = detail ?? attempt;
+  const feedback = formatAttemptFeedback(t, (attempt?.judgeSummary ?? detail?.judgeSummary)?.feedback);
   const buildDiagnostic =
     detail &&
     (detail.testCaseNumber ?? 0) === 0 &&
@@ -428,6 +430,7 @@ const AttemptDetailDialog = ({
 
         <DialogContent dividers>
           <Stack direction="column" spacing={2.5}>
+            {feedback && <Alert severity="warning">{feedback}</Alert>}
             {!canViewAttempt ? (
               <Alert
                 severity={canPurchaseAttempt ? 'info' : 'warning'}

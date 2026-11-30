@@ -19,6 +19,7 @@ import { DataGrid, GridColDef, GridPaginationModel } from '@mui/x-data-grid';
 import { useAuth } from 'app/providers/AuthProvider';
 import { getResourceById, resources } from 'app/routes/resources';
 import { rerunProblemAttempt } from 'modules/problems/application/mutations';
+import { subscribeToAttemptUpdates } from 'modules/problems/application/queries';
 import { AttemptListItem, Verdicts } from 'modules/problems/domain/entities/problem.entity';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover.tsx';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
@@ -50,16 +51,6 @@ interface ProblemsAttemptsTableProps {
   mobileCards?: boolean;
   surface?: 'standalone' | 'section';
   paginationStyle?: 'table' | 'list';
-}
-
-interface AttemptUpdatePayload {
-  id: number;
-  verdict: number;
-  verdictTitle: string;
-  testCaseNumber?: number | null;
-  time?: number | null;
-  memory?: number | null;
-  balls?: number | null;
 }
 
 const ProblemsAttemptsTable = ({
@@ -141,7 +132,7 @@ const ProblemsAttemptsTable = ({
   useEffect(() => {
     if (!currentUser?.username) return undefined;
 
-    const unsubscribe = wsService.on<AttemptUpdatePayload>('attempt-update', (payload) => {
+    const unsubscribe = subscribeToAttemptUpdates((payload) => {
       const currentAttempt = rowsRef.current.find((attempt) => attempt.id === payload.id);
       if (!currentAttempt) return;
 
@@ -153,6 +144,7 @@ const ProblemsAttemptsTable = ({
         time: payload.time ?? undefined,
         memory: payload.memory ?? undefined,
         balls: payload.balls ?? undefined,
+        judgeSummary: payload.judgeSummary,
       };
 
       rowsRef.current = rowsRef.current.map((attempt) =>
@@ -175,6 +167,7 @@ const ProblemsAttemptsTable = ({
       setSelectedAttempt((prev) =>
         prev && prev.id === updatedAttempt.id ? { ...prev, ...updatedAttempt } : prev,
       );
+      setProtocolAttempt((prev) => (prev?.id === updatedAttempt.id ? updatedAttempt : prev));
     });
 
     return unsubscribe;
@@ -326,7 +319,7 @@ const ProblemsAttemptsTable = ({
       {
         field: 'verdictTitle',
         headerName: t('problems.attempts.columns.verdict'),
-        minWidth: 100,
+        minWidth: 145,
         flex: 0.6,
         sortable: false,
         renderCell: ({ row }) => (
@@ -343,6 +336,7 @@ const ProblemsAttemptsTable = ({
               verdict={row.verdict as VerdictKey | undefined}
               title={row.verdictTitle || t('problems.attempts.unknownVerdict')}
               testCaseNumber={row.testCaseNumber}
+              summary={row.judgeSummary}
               balls={row.balls}
               showBalls={['grader', 'ioi'].includes(row.judgeSummary?.mode ?? '')}
             />
@@ -527,6 +521,7 @@ const ProblemsAttemptsTable = ({
                         verdict={row.verdict as VerdictKey | undefined}
                         title={row.verdictTitle || t('problems.attempts.unknownVerdict')}
                         testCaseNumber={row.testCaseNumber}
+                        summary={row.judgeSummary}
                         balls={row.balls}
                         showBalls={['grader', 'ioi'].includes(row.judgeSummary?.mode ?? '')}
                         variant="filled"
@@ -619,6 +614,7 @@ const ProblemsAttemptsTable = ({
           className={surface === 'section' ? 'kep-data-grid-section' : undefined}
           slots={paginationStyle === 'list' ? { pagination: DataGridListPagination } : undefined}
           autoHeight
+          getRowHeight={({ model }) => (model.judgeSummary?.feedback ? 'auto' : null)}
           disableColumnMenu
           disableColumnSelector
           disableRowSelectionOnClick
@@ -659,6 +655,7 @@ const ProblemsAttemptsTable = ({
             verdict={lastUpdatedAttempt.verdict as VerdictKey | undefined}
             title={lastUpdatedAttempt.verdictTitle || t('problems.attempts.unknownVerdict')}
             testCaseNumber={lastUpdatedAttempt.testCaseNumber}
+            summary={lastUpdatedAttempt.judgeSummary}
             balls={lastUpdatedAttempt.balls}
             showBalls={['grader', 'ioi'].includes(lastUpdatedAttempt.judgeSummary?.mode ?? '')}
             sx={{ fontWeight: 800 }}

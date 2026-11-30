@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Divider, Stack, Typography } from '@mui/material';
+import { Alert, Box, Divider, Stack, Typography } from '@mui/material';
+import { formatAttemptFeedback } from 'shared/components/problems/attemptFeedback';
 import type { AttemptJudgeSummary } from 'modules/problems/domain/entities/problem.entity';
 import AttemptVerdict from 'shared/components/problems/AttemptVerdict.tsx';
 import {
@@ -23,6 +24,7 @@ const formatScore = (value?: number | null) => {
 
 const AttemptJudgeSummaryCard = ({ summary, balls }: AttemptJudgeSummaryCardProps) => {
   const { t } = useTranslation();
+  const feedback = formatAttemptFeedback(t, summary?.feedback);
 
   const score = summary?.score ?? balls;
   const maxScore = summary?.maxScore;
@@ -41,10 +43,13 @@ const AttemptJudgeSummaryCard = ({ summary, balls }: AttemptJudgeSummaryCardProp
   return (
     <Box>
       <Stack spacing={2}>
+        {feedback && <Alert severity="warning">{feedback}</Alert>}
         <Stack spacing={0.5}>
-          <Typography variant="h4" fontWeight={800}>
-            {scoreLabel}
-          </Typography>
+          {scoreLabel && (!feedback || summary.score != null || Boolean(balls)) && (
+            <Typography variant="h4" fontWeight={800}>
+              {scoreLabel}
+            </Typography>
+          )}
           {summary.tests ? (
             <Typography variant="body2" color="text.secondary">
               {t('problems.attempts.modal.testsPassed', {
