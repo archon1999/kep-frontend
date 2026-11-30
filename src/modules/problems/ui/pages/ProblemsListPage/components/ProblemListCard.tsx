@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { Box, Chip, Divider, Stack, Tooltip, Typography, alpha, useTheme } from '@mui/material';
+import { Box, Divider, Stack, Tooltip, Typography, alpha, useTheme } from '@mui/material';
 import { getResourceById, resources } from 'app/routes/resources.ts';
-import { getDifficultyColor, getDifficultyLabelKey } from 'modules/problems/config/difficulty';
 import { ProblemListItem } from 'modules/problems/domain/entities/problem.entity.ts';
+import {
+  ProblemDifficultyChip,
+  ProblemRatingChip,
+} from 'modules/problems/ui/shared/components/ProblemBadges';
 import IconifyIcon from 'shared/components/base/IconifyIcon.tsx';
 import ProblemListRow from './ProblemListRow';
 
@@ -42,20 +45,6 @@ const ProblemListCard = ({ problem }: ProblemListCardProps) => {
     }
 
     return <Box width={20}></Box>;
-  };
-
-  const renderDifficultyBadge = () => {
-    const color = getDifficultyColor(problem.difficulty);
-    const labelKey = getDifficultyLabelKey(problem.difficulty);
-
-    return (
-      <Chip
-        size="small"
-        label={problem.difficultyTitle || (labelKey ? t(labelKey) : '')}
-        color={color}
-        variant="outlined"
-      />
-    );
   };
 
   const renderSolvedBadges = () => {
@@ -104,27 +93,16 @@ const ProblemListCard = ({ problem }: ProblemListCardProps) => {
     );
   };
 
-  const renderProblemRatingBadge = () => (
-    <>
-      {problem.problemRating != null ? (
-        <Chip
-          size="small"
-          icon={<IconifyIcon icon="mdi:chart-line" width={16} height={16} />}
-          label={problem.problemRating}
-          variant="soft"
-        />
-      ) : null}
-    </>
-  );
-
   return (
     <ProblemListRow
       href={getResourceById(resources.Problem, problem.id)}
       title={problem.id + '. ' + problem.title}
       status={renderStatusIcon()}
       counts={renderSolvedBadges()}
-      difficulty={renderDifficultyBadge()}
-      rating={renderProblemRatingBadge()}
+      difficulty={
+        <ProblemDifficultyChip difficulty={problem.difficulty} label={problem.difficultyTitle} />
+      }
+      rating={<ProblemRatingChip rating={problem.problemRating} />}
     />
   );
 };

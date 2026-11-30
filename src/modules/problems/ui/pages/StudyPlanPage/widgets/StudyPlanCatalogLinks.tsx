@@ -20,7 +20,7 @@ const StudyPlanCatalogLinks = ({ planId }: { planId: number }) => {
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
-          columnGap: 3,
+          gap: { xs: 1.5, md: 2 },
         }}
       >
         {neighbors.map((plan) => (

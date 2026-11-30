@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Alert, Box, Button, Grid, Skeleton, Stack } from '@mui/material';
+import { Alert, Box, Button, Card, Grid, Skeleton, Stack } from '@mui/material';
 import { resources } from 'app/routes/resources';
 import { useStudyPlansPage } from 'modules/problems/application/hooks/useStudyPlansPage';
 import StudyPlanCard from 'modules/problems/ui/shared/components/StudyPlanCard.tsx';
@@ -15,7 +15,7 @@ const StudyPlansPage = () => {
     <FramedPage>
       <PageHeader title={t('problems.studyPlans.pageTitle')} backTo={resources.Problems} />
 
-      <Box sx={{ px: 'var(--kep-content-inset)', py: { xs: 0.5, md: 1.25 } }}>
+      <Box sx={{ px: 'var(--kep-content-inset)', py: { xs: 2, md: 3 } }}>
         <Stack spacing={3}>
           {error && (
             <Alert
@@ -28,15 +28,27 @@ const StudyPlansPage = () => {
           {!error && !isLoading && !studyPlans?.length && (
             <Alert severity="info">{t('problems.studyPlans.empty')}</Alert>
           )}
-          <Grid container columnSpacing={{ xs: 0, md: 4, xl: 5 }} rowSpacing={0}>
+          <Grid container spacing={{ xs: 1.5, md: 2.5 }}>
             {isLoading
               ? Array.from({ length: 3 }).map((_, index) => (
                   <Grid key={`study-plan-skeleton-${index}`} size={{ xs: 12, md: 6, xl: 4 }}>
-                    <Stack gap={1} sx={{ py: 3, borderBottom: 1, borderColor: 'divider' }}>
-                      <Skeleton variant="text" width="55%" height={28} />
-                      <Skeleton variant="text" width="80%" />
-                      <Skeleton variant="text" width="35%" />
-                    </Stack>
+                    <Card variant="section" aria-busy sx={{ border: 1, borderColor: 'divider' }}>
+                      <Stack direction="row" alignItems="center" gap={2} sx={{ p: 2.5 }}>
+                        <Box flex={1}>
+                          <Skeleton width="72%" height={28} />
+                          <Skeleton width="92%" />
+                        </Box>
+                        <Skeleton variant="rectangular" width={48} height={48} />
+                      </Stack>
+                      <Stack
+                        direction="row"
+                        justifyContent="space-between"
+                        sx={{ px: 2.5, py: 1.25, borderTop: 1, borderColor: 'divider' }}
+                      >
+                        <Skeleton width={96} height={41} />
+                        <Skeleton width={78} height={36} />
+                      </Stack>
+                    </Card>
                   </Grid>
                 ))
               : (studyPlans ?? []).map((studyPlan) => (

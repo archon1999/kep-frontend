@@ -1,11 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, Card, Stack, Typography } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
 import { getStudyPlanProblemPath } from 'app/routes/resources';
 import { interactiveContentSx } from 'app/theme/styles/content';
 import { getDifficultyLabelKey } from 'modules/problems/config/difficulty';
 import type { StudyPlanDayProblem } from 'modules/problems/domain/entities/problem.entity';
+import {
+  ProblemDifficultyChip,
+  ProblemRatingChip,
+} from 'modules/problems/ui/shared/components/ProblemBadges';
 
 type Props = {
   problem: StudyPlanDayProblem;
@@ -13,9 +17,17 @@ type Props = {
   upNext: boolean;
   showTopics: boolean;
   topicsId: string;
+  topicLimit: number;
 };
 
-const StudyPlanProblemRow = ({ problem, planId, upNext, showTopics, topicsId }: Props) => {
+const StudyPlanProblemRow = ({
+  problem,
+  planId,
+  upNext,
+  showTopics,
+  topicsId,
+  topicLimit,
+}: Props) => {
   const { t } = useTranslation();
   const solved = problem.userInfo?.hasSolved;
   const attempted = problem.userInfo?.hasAttempted;
@@ -24,40 +36,38 @@ const StudyPlanProblemRow = ({ problem, planId, upNext, showTopics, topicsId }: 
     : attempted
       ? t('problems.studyPlans.attempted')
       : t('problems.studyPlans.notStarted');
-  const difficultyKey = getDifficultyLabelKey(problem.difficulty);
-  const difficulty = difficultyKey ? t(difficultyKey) : problem.difficultyTitle;
-  const rating =
-    problem.problemRating == null
-      ? undefined
-      : t('problems.summaryRating', { value: problem.problemRating });
-  const metadata = [difficulty, rating].filter(Boolean).join(' · ');
+  const key = getDifficultyLabelKey(problem.difficulty);
+  const label = key ? t(key) : problem.difficultyTitle;
+  const rest = problem.tags.slice(topicLimit);
 
   return (
-    <Box component="li" sx={{ borderTop: 1, borderColor: 'divider' }}>
-      <Box
+    <li>
+      <Card
+        variant="section"
         component={RouterLink}
         to={getStudyPlanProblemPath(planId, problem.id)}
         sx={{
           ...interactiveContentSx,
           display: 'grid',
-          alignItems: 'baseline',
-          gridTemplateColumns: '16px minmax(0, 1fr) auto',
+          gridTemplateColumns: {
+            xs: '18px minmax(0, 1fr) auto',
+            sm: '20px minmax(0, 1fr) auto 5rem',
+          },
           gridTemplateAreas: {
-            xs: '"status title title" ". meta action"',
-            sm: '"status title action" ". meta action"',
+            xs: '"status name name" ". badges action"',
+            sm: '"status name badges action"',
           },
-          columnGap: { xs: 1, sm: 1.5 },
-          rowGap: 0.4,
-          py: { xs: 1.35, sm: 1.65 },
-          px: 0.75,
-          minHeight: 48,
-          boxSizing: 'border-box',
-          color: 'text.primary',
+          alignItems: 'center',
+          columnGap: { xs: 1, sm: 1.25 },
+          rowGap: 0.85,
+          px: { xs: 1.25, sm: 2 },
+          py: { xs: 1.5, sm: 1.75 },
+          minHeight: { xs: 64, sm: 72 },
           textDecoration: 'none',
-          '&:hover .problem-name, &:focus-visible .problem-name': {
-            textDecoration: 'underline',
-            textUnderlineOffset: '0.18em',
-          },
+          borderInlineStart: (theme) =>
+            `2px solid ${upNext ? theme.vars.palette.primary.main : 'transparent'}`,
+          bgcolor: upNext ? 'action.hover' : undefined,
+          '&:hover .problem-name, &:focus-visible .problem-name': { color: 'primary.main' },
           '&:focus-visible': {
             outline: '2px solid',
             outlineColor: 'primary.main',
@@ -72,95 +82,113 @@ const StudyPlanProblemRow = ({ problem, planId, upNext, showTopics, topicsId }: 
           title={status}
           sx={{
             gridArea: 'status',
-            alignSelf: 'start',
-            mt: '0.32em',
             display: 'inline-grid',
             placeItems: 'center',
-            width: 14,
-            height: 14,
             boxSizing: 'border-box',
-            border: '1px solid',
+            width: 18,
+            height: 18,
+            border: '1.5px solid',
             borderRadius: '50%',
             color: solved ? 'success.main' : attempted ? 'warning.main' : 'text.disabled',
             fontFamily: 'system-ui, sans-serif',
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: 700,
             lineHeight: 1,
           }}
         >
-          <span aria-hidden="true">{solved ? '✓' : attempted ? '•' : null}</span>
+          {solved ? (
+            <span aria-hidden="true">✓</span>
+          ) : attempted ? (
+            <Box
+              component="span"
+              aria-hidden
+              sx={{
+                width: 5,
+                height: 6,
+                borderLeft: '1.5px solid',
+                borderBottom: '1.5px solid',
+                transform: 'translate(1px, -1px)',
+              }}
+            />
+          ) : null}
         </Box>
-        <Stack
-          component="span"
-          direction="row"
-          gap={0.8}
-          flexWrap="wrap"
-          alignItems="baseline"
-          sx={{ gridArea: 'title', minWidth: 0 }}
-        >
+
+        <Box sx={{ gridArea: 'name', minWidth: 0 }}>
           <Typography
-            component="span"
+            component="h4"
+            variant="subtitle1"
+            fontWeight={600}
             className="problem-name"
-            variant="body1"
-            sx={{ fontWeight: 550, overflowWrap: 'anywhere' }}
+            sx={{ lineHeight: 1.3, overflowWrap: 'anywhere' }}
           >
+            <Box component="span" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+              {problem.id}.
+            </Box>{' '}
             {problem.title}
           </Typography>
-          <Typography
-            component="span"
-            variant="caption"
-            color="text.secondary"
-            sx={{ fontFamily: 'var(--kep-code-font)', whiteSpace: 'nowrap' }}
-          >
-            #{problem.id}
-          </Typography>
+          {problem.tags.length > 0 && (
+            <Typography
+              component="div"
+              variant="body2"
+              color="text.secondary"
+              sx={{ mt: 0.4, fontSize: 13, overflowWrap: 'anywhere' }}
+            >
+              {problem.tags
+                .slice(0, topicLimit)
+                .map((tag) => tag.name)
+                .join(' · ')}
+              {rest.length > 0 && (
+                <>
+                  <Box
+                    component="span"
+                    hidden={showTopics}
+                    sx={{ ml: 0.75, fontVariantNumeric: 'tabular-nums' }}
+                  >
+                    +{rest.length}
+                  </Box>
+                  <span id={topicsId} hidden={!showTopics}>
+                    {' '}
+                    · {rest.map((tag) => tag.name).join(' · ')}
+                  </span>
+                </>
+              )}
+            </Typography>
+          )}
+        </Box>
+
+        <Stack
+          direction="row"
+          flexWrap="wrap"
+          gap={0.75}
+          alignItems="center"
+          sx={{ gridArea: 'badges' }}
+        >
+          <ProblemDifficultyChip difficulty={problem.difficulty} label={label} />
+          <ProblemRatingChip rating={problem.problemRating} />
         </Stack>
-        {metadata && (
-          <Typography
-            component="span"
-            variant="caption"
-            color="text.secondary"
-            sx={{ gridArea: 'meta', overflowWrap: 'anywhere' }}
-          >
-            {metadata}
-          </Typography>
-        )}
-        {upNext && (
-          <Typography
-            component="span"
-            variant="body2"
-            sx={{
-              gridArea: 'action',
-              alignSelf: 'center',
-              color: 'primary.main',
-              whiteSpace: 'nowrap',
-              fontWeight: 550,
-            }}
-          >
-            <Box component="span" sx={visuallyHidden}>
-              {t('problems.studyPlans.upNext')}.{' '}
-            </Box>
-            {t('problems.studyPlans.solve')} <span aria-hidden="true">→</span>
-          </Typography>
-        )}
-        {problem.tags.length > 0 && (
-          <Box
-            component="span"
-            id={topicsId}
-            hidden={!showTopics}
-            sx={{
-              gridColumn: '2 / -1',
-              color: 'text.secondary',
-              typography: 'caption',
-              mt: 0.3,
-              overflowWrap: 'anywhere',
-            }}
-          >
-            {problem.tags.map((tag) => tag.name).join(', ')}
-          </Box>
-        )}
-      </Box>
-    </Box>
+        <Typography
+          component="span"
+          variant="body2"
+          sx={{
+            gridArea: 'action',
+            justifySelf: 'end',
+            color: upNext ? 'primary.main' : 'text.secondary',
+            whiteSpace: 'nowrap',
+            fontWeight: 550,
+          }}
+        >
+          {upNext && (
+            <>
+              <Box component="span" sx={visuallyHidden}>
+                {t('problems.studyPlans.upNext')}.{' '}
+              </Box>
+              {t('problems.studyPlans.solve')}{' '}
+            </>
+          )}
+          <span aria-hidden="true">→</span>
+        </Typography>
+      </Card>
+    </li>
   );
 };
 

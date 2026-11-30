@@ -13,6 +13,8 @@ import MixedText from 'shared/components/common/MixedText';
 import StudyPlanDayNavigation from './StudyPlanDayNavigation';
 import StudyPlanProblemRow from './StudyPlanProblemRow';
 
+const topicLimit = 2;
+
 const StudyPlanSchedule = ({
   plan,
   selectedDay,
@@ -29,7 +31,7 @@ const StudyPlanSchedule = ({
   const [showTopics, setShowTopics] = useState(false);
   const topicsId = (problemId: number) => `${topicsPrefix}-${problemId}`;
   const topicRegions = selectedDay.problems
-    .filter((problem) => problem.tags.length > 0)
+    .filter((problem) => problem.tags.length > topicLimit)
     .map((problem) => topicsId(problem.id));
   const revealDay = useRef<number | null>(null);
   const searchFor = (day: number) => {
@@ -170,13 +172,14 @@ const StudyPlanSchedule = ({
             </Stack>
             <Box
               component="ul"
-              sx={{ listStyle: 'none', p: 0, m: 0, borderBottom: 1, borderColor: 'divider' }}
+              sx={{ listStyle: 'none', p: 0, m: 0, borderTop: 1, borderColor: 'divider' }}
             >
               {selectedDay.problems.map((problem) => (
                 <StudyPlanProblemRow
                   key={problem.id}
                   problem={problem}
                   planId={plan.id}
+                  topicLimit={topicLimit}
                   showTopics={showTopics}
                   topicsId={topicsId(problem.id)}
                   upNext={problem.id === nextProblemId}
