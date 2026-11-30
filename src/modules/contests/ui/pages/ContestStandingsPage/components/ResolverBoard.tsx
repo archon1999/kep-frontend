@@ -1,4 +1,4 @@
-import { type CSSProperties, memo, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, memo, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Typography, useMediaQuery } from '@mui/material';
 import { getRankColor } from 'app/theme/colors/medals';
@@ -126,24 +126,30 @@ export default function ResolverBoard({
   const compact = useMediaQuery('(max-width:650px)');
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const rowHeight = compact ? 44 : 52;
-  const [range, setRange] = useState({ first: 0, last: 22 });
+  const [range, setRange] = useState(() => ({
+    first: Math.max(0, rowIndex - 20),
+    last: Math.max(22, rowIndex + 20),
+  }));
+  const updateRange = useCallback(() => {
+    const pane = viewport.current;
+    if (!pane) return;
+    const first = Math.max(0, Math.floor(pane.scrollTop / rowHeight) - 5);
+    const last = Math.ceil((pane.scrollTop + pane.clientHeight) / rowHeight) + 5;
+    setRange((previous) =>
+      previous.first === first && previous.last === last ? previous : { first, last },
+    );
+  }, [rowHeight]);
   useLayoutEffect(() => {
     const pane = viewport.current;
     if (!pane) return;
-    const update = () => {
-      const first = Math.max(0, Math.floor(pane.scrollTop / rowHeight) - 5);
-      const last = Math.ceil((pane.scrollTop + pane.clientHeight) / rowHeight) + 5;
-      setRange((prev) => (prev.first === first && prev.last === last ? prev : { first, last }));
-    };
-    update();
-    const resize = new ResizeObserver(update);
+    const resize = new ResizeObserver(updateRange);
     resize.observe(pane);
-    pane.addEventListener('scroll', update, { passive: true });
+    pane.addEventListener('scroll', updateRange, { passive: true });
     return () => {
       resize.disconnect();
-      pane.removeEventListener('scroll', update);
+      pane.removeEventListener('scroll', updateRange);
     };
-  }, [rowHeight]);
+  }, [updateRange]);
   useLayoutEffect(() => {
     const pane = viewport.current;
     if (!pane || rowIndex < 0) return;
@@ -162,7 +168,9 @@ export default function ResolverBoard({
       left,
       behavior: instant || reducedMotion ? 'instant' : 'smooth',
     });
-  }, [compact, instant, reducedMotion, rowIndex, rowHeight, symbol]);
+    // An instant jump must populate the destination before the browser's first scroll event.
+    if (instant || reducedMotion) updateRange();
+  }, [compact, instant, reducedMotion, rowIndex, rowHeight, symbol, updateRange]);
   const grid = `var(--rank-width) minmax(var(--name-width), 2.8fr) 52px ${penalty ? '66px' : ''} repeat(${Math.max(1, symbols.length)}, minmax(42px, 1fr))`;
   return (
     <div
