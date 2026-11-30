@@ -1,6 +1,7 @@
 {
   "contests": {
     "freeze": {
+      "rank": "O‘rin",
       "minutes": "Muzlatish davomiyligi (daqiqa)",
       "minutesHint": "Contest tugashiga necha daqiqa qolganda jadval muzlatiladi. 0 — o‘chirilgan.",
       "releaseTime": "Natijalar hammaga ochiladigan vaqt",

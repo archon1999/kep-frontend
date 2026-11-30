@@ -1,6 +1,7 @@
 {
   "contests": {
     "freeze": {
+      "rank": "Rank",
       "minutes": "Freeze duration (minutes)",
       "minutesHint": "Minutes before the finish. Set 0 to disable the freeze.",
       "releaseTime": "Public standings release",

@@ -119,6 +119,7 @@ const ContestStandingsPage = () => {
           <ContestResolverDialog
             key={contestId}
             contest={contest}
+            problemDetails={contestProblems}
             onClose={() => setResolverOpen(false)}
           />
         </Suspense>

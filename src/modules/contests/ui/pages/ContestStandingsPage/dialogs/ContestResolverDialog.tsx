@@ -1,20 +1,42 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, CircularProgress, Dialog } from '@mui/material';
+import {
+  Alert,
+  Box,
+  Button,
+  Card,
+  Chip,
+  CircularProgress,
+  Dialog,
+  IconButton,
+  Slider,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material';
 import { useContestResolver } from 'modules/contests/application/queries';
 import type { ContestDetail } from 'modules/contests/domain/entities/contest-detail.entity';
+import type { ContestProblemEntity } from 'modules/contests/domain/entities/contest-problem.entity';
 import type { ResolverData } from 'modules/contests/domain/entities/contest-resolver.types';
 import { buildResolver, resolverBoardAt } from 'modules/contests/domain/utils/contestResolver';
 import {
   contestHasPenalties,
   formatContestPoints,
-  isAcmStyle,
 } from 'modules/contests/ui/shared/utils/contestType';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
+import DialogHeader from 'shared/components/common/DialogHeader';
 import ResolverBoard from '../components/ResolverBoard';
 import styles from './ContestResolver.module.css';
 
-function Ceremony({ contest, data }: { contest: ContestDetail; data: ResolverData }) {
+function Ceremony({
+  contest,
+  data,
+  problemDetails,
+}: {
+  contest: ContestDetail;
+  data: ResolverData;
+  problemDetails: ContestProblemEntity[];
+}) {
   const { t } = useTranslation();
   const plan = useMemo(() => buildResolver(data), [data]);
   const [cursor, setCursor] = useState(0);
@@ -32,8 +54,9 @@ function Ceremony({ contest, data }: { contest: ContestDetail; data: ResolverDat
   const focusId = done ? board[0]?.id : (step ?? plan.steps[0])?.id;
   const focus = board.find((row) => row.id === focusId);
   const symbol = (step ?? plan.steps[0])?.symbol;
-  const acm = isAcmStyle(contest.type);
-  const scored = Boolean(step && (step.gained > 0 || (acm && step.result.firstAcceptedTime)));
+  const scored = Boolean(
+    step && (step.gained > 0 || (step.result.firstAcceptedTime && !step.result.points)),
+  );
   const go = useCallback(
     (position: number, jump = false) => {
       setPlaying(false);
@@ -93,7 +116,8 @@ function Ceremony({ contest, data }: { contest: ContestDetail; data: ResolverDat
 
   const progress = Math.min(cursor, total);
   const pointLabel = t('contests.standings.points');
-  const rankLabel = t('contests.standings.place');
+  const phase = done ? 'final' : !step ? 'pending' : scored ? 'scored' : 'noGain';
+  const outcomeColor = done || !step ? 'warning' : scored ? 'success' : 'default';
   return (
     <div
       className={styles.ceremony}
@@ -101,157 +125,192 @@ function Ceremony({ contest, data }: { contest: ContestDetail; data: ResolverDat
       data-resolver-total={total}
       data-resolver-done={done}
     >
-      <div className={styles.summary}>
-        <div className={styles.summaryLeft}>
-          <span className={styles.status} data-done={done}>
-            <i />
-            {t(done ? 'contests.freeze.final' : 'contests.freeze.frozen')}
-          </span>
-          <span>{t('contests.freeze.window', { minutes: contest.freezeMinutes })}</span>
-        </div>
-        <div>{t('contests.freeze.participants', { count: board.length })}</div>
-      </div>
+      <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1.5}>
+        <Chip
+          size="small"
+          color={done ? 'success' : 'info'}
+          variant="outlined"
+          icon={<IconifyIcon icon={done ? 'mdi:flag-checkered' : 'mdi:snowflake'} />}
+          label={t(done ? 'contests.freeze.final' : 'contests.freeze.frozen')}
+        />
+        <Typography variant="body2" color="text.secondary">
+          {t('contests.freeze.window', { minutes: contest.freezeMinutes })}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ ml: 'auto' }}>
+          {t('contests.freeze.participants', { count: board.length })}
+        </Typography>
+      </Stack>
       <div className={styles.main}>
-        <aside
+        <Card
+          component="aside"
+          variant="section"
           className={styles.spotlight}
-          data-phase={done ? 'final' : !step ? 'pending' : scored ? 'solved' : 'miss'}
+          data-phase={phase}
           aria-live={playing ? 'off' : 'polite'}
         >
-          <div className={styles.eyebrow}>
+          <Typography className={styles.problemLabel} variant="overline" color="text.secondary">
             {t(done ? 'contests.freeze.final' : 'contests.freeze.problem')}
-          </div>
-          <div key={done ? 'final' : `${cursor}-${symbol}`} className={styles.emblem}>
+          </Typography>
+          <Box key={done ? 'final' : `${cursor}-${symbol}`} className={styles.emblem}>
             {done ? <IconifyIcon icon="mdi:trophy-outline" /> : symbol}
-          </div>
-          <div className={styles.result} key={`status-${cursor}`}>
-            <IconifyIcon
-              icon={
-                done
-                  ? 'mdi:flag-checkered'
-                  : !step
-                    ? 'mdi:snowflake'
-                    : scored
-                      ? 'mdi:check-circle-outline'
-                      : 'mdi:minus-circle-outline'
-              }
-            />
-            {t(
-              done
-                ? 'contests.freeze.complete'
-                : !step
-                  ? 'contests.freeze.pending'
-                  : scored
-                    ? 'contests.freeze.scored'
-                    : 'contests.freeze.noGain',
-            )}
-          </div>
-          <div className={styles.focusName}>{focus?.name}</div>
+          </Box>
+          <Chip
+            className={styles.outcome}
+            size="small"
+            color={outcomeColor}
+            icon={
+              <IconifyIcon
+                icon={
+                  done
+                    ? 'mdi:flag-checkered'
+                    : !step
+                      ? 'mdi:snowflake'
+                      : scored
+                        ? 'mdi:check-circle-outline'
+                        : 'mdi:minus-circle-outline'
+                }
+              />
+            }
+            label={t(done ? 'contests.freeze.complete' : 'contests.freeze.' + phase)}
+          />
+          <Typography variant="h5" component="p" className={styles.focusName}>
+            {focus?.name}
+          </Typography>
           <div className={styles.metrics}>
             <div>
-              <span>{rankLabel}</span>
-              <strong>
-                {step && step.fromRank !== step.toRank && <small>#{step.fromRank} → </small>}#
-                {focus?.rank}
-              </strong>
+              <Typography variant="caption" color="text.secondary">
+                {t('contests.freeze.rank')}
+              </Typography>
+              <Typography component="div" variant="h4">
+                {step && step.fromRank !== step.toRank && (
+                  <Typography component="span" variant="body2" color="text.secondary">
+                    #{step.fromRank} →{' '}
+                  </Typography>
+                )}
+                #{focus?.rank}
+              </Typography>
             </div>
             <div>
-              <span>{pointLabel}</span>
-              <strong>
+              <Typography variant="caption" color="text.secondary">
+                {pointLabel}
+              </Typography>
+              <Typography component="div" variant="h4">
                 {formatContestPoints(focus?.points ?? 0)}
-                {step && step.gained > 0 && <sup>+{formatContestPoints(step.gained)}</sup>}
-              </strong>
+                {step && step.gained > 0 && (
+                  <Typography
+                    component="sup"
+                    variant="caption"
+                    color="success.main"
+                    sx={{ ml: 0.5 }}
+                  >
+                    +{formatContestPoints(step.gained)}
+                  </Typography>
+                )}
+              </Typography>
             </div>
           </div>
-          <div className={styles.legend}>
-            <span>
-              <i data-tone="pending" />
-              {t('contests.freeze.pending')}
-            </span>
-            <span>
-              <i data-tone="solved" />
-              {t('contests.freeze.scored')}
-            </span>
-          </div>
-        </aside>
-        <section className={styles.standings}>
-          <div className={styles.boardTitle}>
-            <h2>{t('contests.tabs.standings')}</h2>
-            <span>{t('contests.freeze.problems', { count: data.problems.length })}</span>
-          </div>
+        </Card>
+        <Card component="section" variant="section" className={styles.standings}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            sx={{ px: 2, py: 1.25, borderBottom: 1, borderColor: 'divider' }}
+          >
+            <Typography component="h2" variant="h6">
+              {t('contests.tabs.standings')}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {t('contests.freeze.problems', { count: data.problems.length })}
+            </Typography>
+          </Stack>
           <ResolverBoard
             rows={board}
             symbols={data.problems}
             focusId={focusId}
             symbol={done ? undefined : symbol}
-            acm={acm}
+            contestType={contest.type}
+            typeInfo={contest.typeInfo}
+            problemDetails={problemDetails}
             penalty={contestHasPenalties(contest.type, contest.typeInfo)}
             instant={instant || !cursor}
           />
-        </section>
+        </Card>
       </div>
-      <footer className={styles.controls}>
-        <div className={styles.progressLine}>
-          <span>{t('contests.freeze.resolved')}</span>
-          <strong>
+      <Card component="footer" variant="section" className={styles.controls}>
+        <Stack direction="row" alignItems="center" gap={2}>
+          <Typography variant="body2" fontWeight={600} sx={{ flexShrink: 0 }}>
+            {t('contests.freeze.resolved')}
+          </Typography>
+          <Slider
+            aria-label={t('contests.freeze.resolved')}
+            size="small"
+            min={0}
+            max={last || 1}
+            step={1}
+            value={cursor}
+            disabled={!last}
+            onChange={(_, value) => go(Number(value), true)}
+          />
+          <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
             {progress} / {total}
-          </strong>
-        </div>
-        <input
-          className={styles.seek}
-          type="range"
-          min={0}
-          max={last}
-          value={cursor}
-          disabled={!last}
-          aria-label={t('contests.freeze.resolved')}
-          onChange={(e) => go(Number(e.target.value), true)}
-          style={{ backgroundSize: `${last ? (cursor / last) * 100 : 100}% 100%` }}
-        />
-        <div className={styles.toolbar}>
-          <div className={styles.playback}>
-            <button
-              onClick={() => go(0, true)}
-              disabled={!cursor}
-              title={t('contests.freeze.restart')}
-              aria-label={t('contests.freeze.restart')}
-            >
-              <IconifyIcon icon="mdi:restart" />
-            </button>
-            <button
-              onClick={() => go(cursor - 1)}
-              disabled={!cursor}
-              title={t('contests.freeze.back')}
-              aria-label={t('contests.freeze.back')}
-            >
-              <IconifyIcon icon="mdi:skip-previous" />
-            </button>
-            <button data-action="play" onClick={toggle} disabled={!total}>
-              <IconifyIcon icon={playing ? 'mdi:pause' : 'mdi:play'} />
-              {t(playing ? 'contests.replay.pause' : 'contests.freeze.auto')}
-            </button>
-            <label>
-              <select
-                aria-label={t('contests.freeze.speed')}
-                value={speed}
-                onChange={(e) => setSpeed(Number(e.target.value))}
-              >
-                <option value={3800}>0.5×</option>
-                <option value={1900}>1×</option>
-                <option value={950}>2×</option>
-              </select>
-            </label>
-          </div>
-          <button
-            className={styles.next}
+          </Typography>
+        </Stack>
+        <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center" sx={{ mt: 0.5 }}>
+          <IconButton
+            size="small"
+            disabled={!cursor}
+            title={t('contests.freeze.restart')}
+            aria-label={t('contests.freeze.restart')}
+            onClick={() => go(0, true)}
+          >
+            <IconifyIcon icon="mdi:restart" />
+          </IconButton>
+          <IconButton
+            size="small"
+            disabled={!cursor}
+            title={t('contests.freeze.back')}
+            aria-label={t('contests.freeze.back')}
+            onClick={() => go(cursor - 1)}
+          >
+            <IconifyIcon icon="mdi:skip-previous" />
+          </IconButton>
+          <Button
+            size="small"
+            variant="outlined"
+            data-action="play"
+            onClick={toggle}
+            disabled={!total}
+            startIcon={<IconifyIcon icon={playing ? 'mdi:pause' : 'mdi:play'} />}
+          >
+            {t(playing ? 'contests.replay.pause' : 'contests.freeze.auto')}
+          </Button>
+          <TextField
+            select
+            size="small"
+            value={speed}
+            onChange={(e) => setSpeed(Number(e.target.value))}
+            slotProps={{
+              select: { native: true, inputProps: { 'aria-label': t('contests.freeze.speed') } },
+            }}
+          >
+            <option value={3800}>0.5×</option>
+            <option value={1900}>1×</option>
+            <option value={950}>2×</option>
+          </TextField>
+          <Button
+            variant="contained"
+            size="small"
             data-action="next"
-            onClick={() => go(cursor + 1)}
+            sx={{ ml: 'auto' }}
             disabled={done}
+            onClick={() => go(cursor + 1)}
+            endIcon={<IconifyIcon icon="mdi:arrow-right" />}
           >
             {t(cursor === total ? 'contests.freeze.final' : 'contests.freeze.next')}
-            <IconifyIcon icon="mdi:arrow-right" />
-          </button>
-        </div>
-      </footer>
+          </Button>
+        </Stack>
+      </Card>
     </div>
   );
 }
@@ -259,29 +318,28 @@ function Ceremony({ contest, data }: { contest: ContestDetail; data: ResolverDat
 export default function ContestResolverDialog({
   contest,
   onClose,
+  problemDetails,
 }: {
   contest: ContestDetail;
   onClose: () => void;
+  problemDetails: ContestProblemEntity[];
 }) {
   const { t } = useTranslation();
   const { data, error, mutate } = useContestResolver(contest.id);
   return (
     <Dialog open fullScreen onClose={onClose} aria-labelledby="resolver-heading">
       <div className={styles.stage}>
-        <header className={styles.header}>
-          <img src="/logo.svg" alt="KEP.uz" width="46" height="46" />
-          <div>
-            <div className={styles.eyebrow}>{t('contests.freeze.resolver')}</div>
-            <h1 id="resolver-heading">{contest.title}</h1>
-          </div>
-          <button className={styles.close} onClick={onClose} aria-label={t('common.close')}>
-            <IconifyIcon icon="mdi:close" />
-          </button>
-        </header>
+        <DialogHeader
+          id="resolver-heading"
+          title={contest.title}
+          subtitle={t('contests.freeze.resolver')}
+          icon={<Box component="img" src="/logo.svg" alt="KEP.uz" sx={{ width: 32, height: 32 }} />}
+          onClose={onClose}
+        />
         {error ? (
           <Alert
             severity="error"
-            action={<button onClick={() => void mutate()}>{t('common.retry')}</button>}
+            action={<Button onClick={() => void mutate()}>{t('common.retry')}</Button>}
           >
             {t('contests.freeze.error')}
           </Alert>
@@ -290,7 +348,7 @@ export default function ContestResolverDialog({
             <CircularProgress aria-label={t('common.loading')} />
           </div>
         ) : (
-          <Ceremony contest={contest} data={data} />
+          <Ceremony contest={contest} data={data} problemDetails={problemDetails} />
         )}
       </div>
     </Dialog>
