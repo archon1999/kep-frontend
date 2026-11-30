@@ -1,0 +1,101 @@
+.problem-body .problem-statement-text {
+  min-width: 0;
+  --syntax-keyword: #73339b;
+  --syntax-string: #166538;
+  --syntax-function: #1758a2;
+  --syntax-number: #91480a;
+  --syntax-comment: #566675;
+}
+
+[data-kep-color-scheme='dark'] .problem-body .problem-statement-text {
+  --syntax-keyword: #d8a7ff;
+  --syntax-string: #8ad9ad;
+  --syntax-function: #88caff;
+  --syntax-number: #ffc486;
+  --syntax-comment: #a3b0be;
+}
+
+.problem-body .problem-statement-text :is(h2, h3, h4) {
+  margin: 1.35em 0 0.4em;
+  font-size: 1.05em;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.problem-body .problem-statement-text > div > :first-child {
+  margin-top: 0;
+}
+
+.problem-body .problem-statement-text pre {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0.45em 0 1em;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--aurora-palette-divider);
+  border-radius: 8px;
+  background: var(--aurora-palette-background-paper);
+  white-space: pre;
+  overflow-wrap: normal;
+  line-height: 1.55;
+  tab-size: 4;
+}
+
+.problem-body .problem-statement-text pre code {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+}
+
+.problem-statement-text :not(pre) > code {
+  font:
+    0.91em var(--kep-code-font),
+    monospace;
+  border-radius: 4px;
+  padding: 0.06em 0.28em;
+  background: var(--aurora-palette-action-hover);
+}
+
+.problem-body .problem-statement-text .statement-schema {
+  width: auto;
+  max-width: 100%;
+  margin: 0.45em 0 1em;
+  font-size: 0.95em;
+}
+
+.problem-statement-text .statement-schema :is(caption, th) {
+  text-align: start;
+}
+
+.problem-statement-text .statement-schema caption {
+  padding: 0 0 0.4em;
+}
+
+.problem-statement-text :is(ul, ol) {
+  padding-inline-start: 1.65em;
+}
+
+.problem-statement-text li + li {
+  margin-top: 0.2em;
+}
+
+.problem-statement-text :is(.hljs-keyword, .hljs-selector-tag, .hljs-meta) {
+  color: var(--syntax-keyword);
+}
+
+.problem-statement-text :is(.hljs-string, .hljs-regexp, .hljs-attr) {
+  color: var(--syntax-string);
+}
+
+.problem-statement-text :is(.hljs-title, .hljs-type, .hljs-built_in, .hljs-name) {
+  color: var(--syntax-function);
+}
+
+.problem-statement-text :is(.hljs-number, .hljs-literal) {
+  color: var(--syntax-number);
+}
+
+.problem-statement-text .hljs-comment {
+  color: var(--syntax-comment);
+  font-style: italic;
+}

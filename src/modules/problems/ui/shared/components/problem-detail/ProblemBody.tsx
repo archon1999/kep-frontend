@@ -7,10 +7,30 @@ import MathJaxView from 'shared/components/base/MathJaxView.tsx';
 import ClipboardButton from 'shared/components/common/ClipboardButton';
 import DialogHeader from 'shared/components/common/DialogHeader';
 import { CustomProblemBody } from './ProblemCustomBodies';
+import './ProblemStatement.css';
 
 interface ProblemBodyProps {
   problem: ProblemDetail;
 }
+
+const highlightStatement = (content: HTMLDivElement) => {
+  const blocks = content.querySelectorAll<HTMLElement>('pre > code[class*="language-"]');
+  if (!blocks.length) return;
+
+  void import('./highlightStatementCode')
+    .then(({ highlightStatementCode }) => {
+      if (content.isConnected) blocks.forEach(highlightStatementCode);
+    })
+    .catch(() => {});
+};
+
+const StatementText = ({ html }: { html: string | null | undefined }) => (
+  <MathJaxView
+    className="problem-statement-text"
+    rawHtml={html}
+    onContentReady={highlightStatement}
+  />
+);
 
 const formatAttachmentSize = (size?: number) => {
   if (!size) return '';
@@ -104,7 +124,7 @@ export const ProblemBody = ({ problem }: ProblemBodyProps) => {
           },
         }}
       >
-        {shouldRenderBody ? <MathJaxView rawHtml={problem.body} /> : null}
+        {shouldRenderBody ? <StatementText html={problem.body} /> : null}
 
         <CustomProblemBody problem={problem} />
 
@@ -113,7 +133,7 @@ export const ProblemBody = ({ problem }: ProblemBodyProps) => {
             <Typography variant="body1" component="h2">
               {t('problems.detail.inputData')}
             </Typography>
-            <MathJaxView rawHtml={problem.inputData} />
+            <StatementText html={problem.inputData} />
           </Stack>
         ) : null}
 
@@ -122,7 +142,7 @@ export const ProblemBody = ({ problem }: ProblemBodyProps) => {
             <Typography variant="body1" component="h2">
               {t('problems.detail.outputData')}
             </Typography>
-            <MathJaxView rawHtml={problem.outputData} />
+            <StatementText html={problem.outputData} />
           </Stack>
         ) : null}
 
@@ -183,7 +203,7 @@ export const ProblemBody = ({ problem }: ProblemBodyProps) => {
             <Typography variant="body1" component="h2" mb={1}>
               {t('problems.detail.comment')}
             </Typography>
-            <MathJaxView rawHtml={problem.comment} />
+            <StatementText html={problem.comment} />
           </Box>
         ) : null}
 
