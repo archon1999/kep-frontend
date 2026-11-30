@@ -15,14 +15,18 @@ import xml from 'highlight.js/lib/languages/xml';
 const languages = { bash, cpp, css, go, java, javascript, json, php, python, sql, typescript, xml };
 for (const [name, language] of Object.entries(languages)) hljs.registerLanguage(name, language);
 
-export function highlightStatementCode(block: HTMLElement) {
-  const language = Array.from(block.classList)
-    .find((name) => name.startsWith('language-'))
-    ?.slice('language-'.length);
-  if (!language || !hljs.getLanguage(language) || block.childElementCount) return;
-
-  block.innerHTML = hljs.highlight(block.textContent ?? '', {
-    language,
-    ignoreIllegals: true,
-  }).value;
+export function highlightCode(node: HTMLElement, source: string, language?: string) {
+  if (source.length > 64000 || !source.trim()) return;
+  if (language) {
+    if (hljs.getLanguage(language)) {
+      node.innerHTML = hljs.highlight(source, { language, ignoreIllegals: true }).value;
+    }
+    return;
+  }
+  const hasSyntax = /[{}()[\];=<>:"']|\b(?:select|import|from|return|package|const|let)\s+\S/i.test(
+    source,
+  );
+  if (source.length > 8000 || !/[a-z]/i.test(source) || !hasSyntax) return;
+  const result = hljs.highlightAuto(source);
+  if (result.relevance >= 2) node.innerHTML = result.value;
 }

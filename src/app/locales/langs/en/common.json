@@ -26,6 +26,8 @@
     "draws": "Draws",
     "losses": "Losses",
     "close": "Close",
+    "copyCode": "Copy code",
+    "copied": "Copied",
     "copyFailed": "Copy failed",
     "minutesShort": "min",
     "searchPlaceholder": "Search",

@@ -1,6 +1,6 @@
-import { Box, Typography } from '@mui/material';
+import { Typography } from '@mui/material';
 import { SxProps, Theme } from '@mui/material/styles';
-import { createSafeHtml } from 'shared/lib/safeHtml';
+import RichCodeContent from 'shared/components/common/rich-code/RichCodeContent';
 
 interface BlogArticleContentProps {
   html?: string;
@@ -18,7 +18,9 @@ const BlogArticleContent = ({ html, emptyMessage, sx }: BlogArticleContentProps)
   }
 
   return (
-    <Box
+    <RichCodeContent
+      rawHtml={html}
+      renderMath={false}
       sx={[
         {
           color: 'text.primary',
@@ -63,23 +65,6 @@ const BlogArticleContent = ({ html, emptyMessage, sx }: BlogArticleContentProps)
           '& blockquote p': {
             color: 'text.primary',
           },
-          '& pre': {
-            my: 3,
-            p: 2.5,
-            overflowX: 'auto',
-            borderRadius: 0,
-            backgroundColor: 'background.level1',
-            border: 1,
-            borderColor: 'divider',
-          },
-          '& pre code': {
-            color: 'text.primary',
-            fontFamily: 'var(--kep-code-font)',
-          },
-          '& code': {
-            fontFamily: 'var(--kep-code-font)',
-            fontSize: '0.925em',
-          },
           '& a': {
             color: 'primary.main',
             fontWeight: 600,
@@ -117,7 +102,6 @@ const BlogArticleContent = ({ html, emptyMessage, sx }: BlogArticleContentProps)
         },
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
-      dangerouslySetInnerHTML={createSafeHtml(html)}
     />
   );
 };

@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Box, Button, Dialog, DialogActions, Stack, Typography } from '@mui/material';
 import type { ProblemDetail } from 'modules/problems/domain/entities/problem.entity';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
-import MathJaxView from 'shared/components/base/MathJaxView.tsx';
 import ClipboardButton from 'shared/components/common/ClipboardButton';
 import DialogHeader from 'shared/components/common/DialogHeader';
+import RichCodeContent from 'shared/components/common/rich-code/RichCodeContent';
 import { CustomProblemBody } from './ProblemCustomBodies';
 import './ProblemStatement.css';
 
@@ -13,23 +13,8 @@ interface ProblemBodyProps {
   problem: ProblemDetail;
 }
 
-const highlightStatement = (content: HTMLDivElement) => {
-  const blocks = content.querySelectorAll<HTMLElement>('pre > code[class*="language-"]');
-  if (!blocks.length) return;
-
-  void import('./highlightStatementCode')
-    .then(({ highlightStatementCode }) => {
-      if (content.isConnected) blocks.forEach(highlightStatementCode);
-    })
-    .catch(() => {});
-};
-
 const StatementText = ({ html }: { html: string | null | undefined }) => (
-  <MathJaxView
-    className="problem-statement-text"
-    rawHtml={html}
-    onContentReady={highlightStatement}
-  />
+  <RichCodeContent className="problem-statement-text" rawHtml={html} />
 );
 
 const formatAttachmentSize = (size?: number) => {

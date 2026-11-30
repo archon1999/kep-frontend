@@ -26,6 +26,8 @@
     "draws": "Duranglar",
     "losses": "Mag'lubiyatlar",
     "close": "Yopish",
+    "copyCode": "Kodni nusxalash",
+    "copied": "Nusxalandi",
     "copyFailed": "Nusxalanmadi",
     "minutesShort": "daq",
     "searchPlaceholder": "Qidirish",

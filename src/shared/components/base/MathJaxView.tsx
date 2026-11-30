@@ -5,10 +5,16 @@ import { sanitizeRichHtml } from 'shared/lib/safeHtml';
 
 interface MathJaxViewProps extends BoxProps {
   rawHtml: string | null | undefined;
+  renderMath?: boolean;
   onContentReady?: (content: HTMLDivElement) => void;
 }
 
-const MathJaxView: FC<MathJaxViewProps> = ({ rawHtml, onContentReady, ...props }) => {
+const MathJaxView: FC<MathJaxViewProps> = ({
+  rawHtml,
+  renderMath = true,
+  onContentReady,
+  ...props
+}) => {
   const ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -21,13 +27,13 @@ const MathJaxView: FC<MathJaxViewProps> = ({ rawHtml, onContentReady, ...props }
     ref.current.replaceChildren(content);
     onContentReady?.(content);
     let active = true;
-    if (hasMathMarkup(rawHtml))
+    if (renderMath && hasMathMarkup(rawHtml))
       void typesetMath(content, () => active && content.isConnected).catch(() => {});
     return () => {
       active = false;
-      void clearMath(content);
+      if (renderMath) void clearMath(content);
     };
-  }, [rawHtml, onContentReady]);
+  }, [rawHtml, renderMath, onContentReady]);
 
   return <Box ref={ref} {...props} />;
 };

@@ -1,0 +1,87 @@
+.rich-code-content {
+  min-width: 0;
+  --syntax-keyword: #73339b;
+  --syntax-string: #166538;
+  --syntax-function: #1758a2;
+  --syntax-number: #91480a;
+  --syntax-comment: #566675;
+}
+
+[data-kep-color-scheme='dark'] .rich-code-content {
+  --syntax-keyword: #d8a7ff;
+  --syntax-string: #8ad9ad;
+  --syntax-function: #88caff;
+  --syntax-number: #ffc486;
+  --syntax-comment: #a3b0be;
+}
+
+.rich-code-content .rich-code-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0.45em 0 1em;
+  border: 1px solid var(--aurora-palette-divider);
+  border-radius: 8px;
+  background: var(--aurora-palette-background-paper);
+}
+
+.rich-code-content .rich-code-block > .rich-code-source {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0.8rem 0.65rem 0.8rem 1rem;
+  border: 0;
+  background: transparent;
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+  font-family: var(--kep-code-font), monospace;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  tab-size: 4;
+}
+
+.rich-code-content .rich-code-source > code {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+}
+
+.rich-code-content .rich-code-controls {
+  display: inline-flex;
+  margin: 0.3rem 0.3rem 0 0;
+}
+
+.rich-code-content :not(.rich-code-source) > code {
+  font:
+    0.91em var(--kep-code-font),
+    monospace;
+  border-radius: 4px;
+  padding: 0.06em 0.28em;
+  background: var(--aurora-palette-action-hover);
+}
+
+.rich-code-content :is(.hljs-keyword, .hljs-selector-tag, .hljs-meta) {
+  color: var(--syntax-keyword);
+}
+
+.rich-code-content :is(.hljs-string, .hljs-regexp, .hljs-attr) {
+  color: var(--syntax-string);
+}
+
+.rich-code-content :is(.hljs-title, .hljs-type, .hljs-built_in, .hljs-name) {
+  color: var(--syntax-function);
+}
+
+.rich-code-content :is(.hljs-number, .hljs-literal) {
+  color: var(--syntax-number);
+}
+
+.rich-code-content .hljs-comment {
+  color: var(--syntax-comment);
+  font-style: italic;
+}

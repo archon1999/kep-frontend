@@ -28,6 +28,8 @@
     "draws": "Ничьи",
     "losses": "Поражения",
     "close": "Закрыть",
+    "copyCode": "Копировать код",
+    "copied": "Скопировано",
     "copyFailed": "Не удалось скопировать",
     "minutesShort": "мин",
     "searchPlaceholder": "Поиск",
