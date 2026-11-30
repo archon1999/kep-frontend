@@ -1,7 +1,8 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 import { useTheme } from '@mui/material';
 import './new-year.css';
-import { type Colors, type SceneBox, accents, paints, revealTime } from './newYearPaint';
+import type { Colors, SceneBox } from './newYearDrawing';
+import { accents, paints, revealTime } from './newYearPaint';
 import { useNewYear } from './newYearPreferences';
 import { viewportAccents, viewportPaints } from './newYearViewport';
 
@@ -115,9 +116,9 @@ export default function NewYearScene({
       const css = getComputedStyle(canvas);
       const token = (key: string) => css.getPropertyValue(key).trim();
       palette = {
-        gold: token(kind === 'lights' ? '--kep-lamp-amber' : '--kep-logo-sand'),
-        ice: token(kind === 'lights' ? '--kep-lamp-aqua' : '--kep-logo-ice'),
-        pine: token(kind === 'lights' ? '--kep-lamp-sage' : '--kep-logo-mid'),
+        gold: token(kind === 'lights' ? '--kep-lamp-amber' : '--kep-winter-gold'),
+        ice: token(kind === 'lights' ? '--kep-lamp-aqua' : '--kep-winter-ice'),
+        pine: token(kind === 'lights' ? '--kep-lamp-sage' : '--kep-winter-pine'),
         frost: token('--kep-muted'),
         ink: token('--kep-text'),
       };

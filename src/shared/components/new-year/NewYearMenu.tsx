@@ -164,21 +164,22 @@ export default function NewYearMenu() {
   const id = useId();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const hasDecoration = Boolean(effect);
   useEffect(() => {
     const header = trigger.current?.closest('header');
-    if (effect !== 'lights' || !header) return;
+    if (!hasDecoration || !header) return;
     const style = document.documentElement.style;
     const align = () => {
-      style.setProperty('--kep-garland-top', header.getBoundingClientRect().bottom + 'px');
+      style.setProperty('--kep-new-year-top', header.getBoundingClientRect().bottom + 'px');
     };
     align();
     const observer = new ResizeObserver(align);
     observer.observe(header);
     return () => {
       observer.disconnect();
-      style.removeProperty('--kep-garland-top');
+      style.removeProperty('--kep-new-year-top');
     };
-  }, [effect]);
+  }, [hasDecoration]);
   const update = (change: Parameters<typeof setNewYearPreferences>[0]) => {
     setNewYearPreferences(change);
     syncAudio();
