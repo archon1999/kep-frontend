@@ -4,6 +4,7 @@ import { useBreakpoints } from 'app/providers/BreakpointsProvider';
 import { pageHeaderStyles } from 'app/theme/styles/pageHeader';
 import { coreSurfacePaperClassName } from 'app/theme/styles/surfaceTreatments';
 import MixedText from 'shared/components/common/MixedText';
+import NewYearScene from 'shared/components/new-year/NewYearScene';
 import { PointerSpotlight } from 'shared/components/motion/InteractionEffects';
 import BackToListButton from './BackToListButton';
 
@@ -106,6 +107,7 @@ const PageHeader = ({
             </Typography>
             {subtitle && <Typography component="p">{subtitle}</Typography>}
           </Box>
+          {isDetail && !actions && !navigationComponent && <NewYearScene placement="detail" />}
           {actions && <Box className="kep-page-header-actions">{actions}</Box>}
           {navigationComponent && (
             <Box component="nav" className="kep-page-header-navigation" aria-labelledby={titleId}>

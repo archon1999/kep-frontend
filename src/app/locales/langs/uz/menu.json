@@ -1,5 +1,17 @@
 {
   "menu": {
+    "newYear": {
+      "title": "Yangi yil",
+      "tree": "Kod archasi",
+      "snow": "Piksel qor",
+      "lights": "Bayram chiroqlari",
+      "frost": "Qirovli hoshiya",
+      "fireworks": "Yangi yil salyuti",
+      "random": "Tasodifiy",
+      "off": "O‘chirish",
+      "sound": "Ovoz effektlari",
+      "volume": "Ovoz balandligi"
+    },
     "playground": "Editor",
     "more": "Yana",
     "home": "Bosh sahifa",

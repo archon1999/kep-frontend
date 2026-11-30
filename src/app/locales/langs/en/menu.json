@@ -1,5 +1,17 @@
 {
   "menu": {
+    "newYear": {
+      "title": "New Year",
+      "tree": "Code tree",
+      "snow": "Pixel snow",
+      "lights": "Festive lights",
+      "frost": "Frosted corners",
+      "fireworks": "New Year fireworks",
+      "random": "Random",
+      "off": "Disable",
+      "sound": "Sound effects",
+      "volume": "Volume"
+    },
     "playground": "Editor",
     "more": "More",
     "home": "Home",

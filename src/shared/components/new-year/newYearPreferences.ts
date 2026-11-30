@@ -1,0 +1,102 @@
+import { useSyncExternalStore } from 'react';
+
+export const newYearEffects = ['tree', 'snow', 'lights', 'frost', 'fireworks'] as const;
+export type NewYearEffect = (typeof newYearEffects)[number];
+export type NewYearMode = NewYearEffect | 'random' | 'off';
+
+interface Preferences {
+  mode: NewYearMode;
+  sound: boolean;
+  volume: number;
+}
+
+const storageKey = 'kep:new-year';
+const defaults: Preferences = { mode: 'tree', sound: false, volume: 45 };
+
+export function readNewYearPreferences(value: string | null): Preferences {
+  try {
+    const input = JSON.parse(value ?? 'null');
+    if (!input || typeof input !== 'object') return defaults;
+    const modes: readonly NewYearMode[] = [...newYearEffects, 'random', 'off'];
+    return {
+      mode: modes.includes(input.mode) ? input.mode : defaults.mode,
+      sound: input.sound === true,
+      volume: Number.isFinite(input.volume)
+        ? Math.max(0, Math.min(100, Math.round(input.volume)))
+        : defaults.volume,
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+export function resolveNewYearEffect(
+  mode: NewYearMode,
+  previous?: NewYearEffect | null,
+): NewYearEffect | null {
+  if (mode === 'off') return null;
+  if (mode !== 'random') return mode;
+  const choices = newYearEffects.filter((effect) => effect !== previous);
+  return choices[Math.floor(Math.random() * choices.length)];
+}
+
+function loadPreferences() {
+  try {
+    return readNewYearPreferences(window.localStorage.getItem(storageKey));
+  } catch {
+    return defaults;
+  }
+}
+
+function initialSnapshot(preferences: Preferences) {
+  return { ...preferences, effect: resolveNewYearEffect(preferences.mode), revision: 0 };
+}
+
+const serverSnapshot = initialSnapshot(defaults);
+let snapshot = typeof window === 'undefined' ? serverSnapshot : initialSnapshot(loadPreferences());
+const listeners = new Set<() => void>();
+let memoryOnly = false;
+
+function update(next: Preferences, replay = false) {
+  const changed = next.mode !== snapshot.mode;
+  if (!replay && !changed && next.sound === snapshot.sound && next.volume === snapshot.volume)
+    return;
+  snapshot = {
+    ...next,
+    effect: changed || replay ? resolveNewYearEffect(next.mode, snapshot.effect) : snapshot.effect,
+    revision: snapshot.revision + Number(changed || replay),
+  };
+  listeners.forEach((notify) => notify());
+}
+
+function onStorage(event: StorageEvent) {
+  if (event.key === storageKey || event.key === null) update(loadPreferences());
+}
+
+function subscribe(notify: () => void) {
+  if (!listeners.size) {
+    window.addEventListener('storage', onStorage);
+    if (!memoryOnly) update(loadPreferences());
+  }
+  listeners.add(notify);
+  return () => {
+    listeners.delete(notify);
+    if (!listeners.size) window.removeEventListener('storage', onStorage);
+  };
+}
+
+export const getNewYear = () => snapshot;
+export const useNewYear = () => useSyncExternalStore(subscribe, getNewYear, () => serverSnapshot);
+
+export function setNewYearPreferences(changes: Partial<Preferences>) {
+  const { mode, sound, volume } = { ...snapshot, ...changes };
+  const next = { mode, sound, volume };
+  update(next, changes.mode !== undefined);
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify(next));
+    memoryOnly = false;
+  } catch {
+    memoryOnly = true;
+  }
+  return snapshot;
+}

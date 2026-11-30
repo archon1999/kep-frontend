@@ -6,6 +6,7 @@ import { revoCup2026MenuItem } from 'app/routes/sitemap';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import Logo from 'shared/components/common/Logo';
 import { ScrambleText } from 'shared/components/motion/InteractionEffects';
+import NewYearMenu from 'shared/components/new-year/NewYearMenu';
 import { useLoginHref } from 'shared/lib/authRedirect';
 import LanguageMenu from '../common/LanguageMenu';
 import ThemeToggler from '../common/ThemeToggler';
@@ -79,6 +80,7 @@ const LandingHeader = () => {
             {links()}
           </nav>
           <div className="kep-landing-header-actions">
+            <NewYearMenu />
             <LanguageMenu type="slim" />
             <ThemeToggler type="slim" />
             <Button

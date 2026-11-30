@@ -17,6 +17,7 @@ import {
 } from 'modules/admin/ui/shared/helpers/resourcePresentation';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import MixedText from 'shared/components/common/MixedText';
+import NewYearMenu from 'shared/components/new-year/NewYearMenu';
 
 const groups = ['practice', 'competitions', 'community', 'economy', 'platform', 'system'];
 const icons = [
@@ -248,6 +249,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
         >
           {t('admin.console.findSection')}
         </Button>
+        <NewYearMenu />
         <LanguageMenu />
         <ThemeToggler />
         <ProfileMenu type="slim" />

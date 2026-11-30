@@ -1,0 +1,64 @@
+.kep-new-year-art {
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+.kep-new-year-trim {
+  position: absolute;
+  inset: auto 0 -1px;
+  width: 100%;
+  height: 13px;
+  z-index: 1;
+}
+.kep-new-year-landing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.kep-new-year-dashboard {
+  flex: 0 0 auto;
+  width: clamp(80px, 12vw, 164px);
+  height: 100px;
+}
+.kep-new-year-detail {
+  flex: none;
+  width: clamp(58px, 9vw, 108px);
+  height: 66px;
+}
+.kep-page-detail:has(> .kep-new-year-detail) .kep-page-hero-copy {
+  flex: 1 1 0;
+}
+.kep-new-year-preview {
+  flex: none;
+  width: 74px;
+  height: 52px;
+}
+@media (max-width: 600px) {
+  .kep-landing .kep-hero-copy:has(> .kep-new-year-landing) {
+    padding-block-start: max(52px, var(--kep-content-inset));
+  }
+  .kep-dashboard .kep-dashboard-header:has(> .kep-new-year-dashboard) {
+    position: relative;
+  }
+  .kep-dashboard .kep-dashboard-header:has(> .kep-new-year-dashboard) .kep-dashboard-welcome {
+    padding-inline-end: 60px;
+  }
+  .kep-new-year-dashboard {
+    position: absolute;
+    inset: 14px var(--kep-content-inset) auto auto;
+    width: 56px;
+    height: 62px;
+  }
+  .kep-new-year-detail {
+    width: 52px;
+    height: 46px;
+  }
+}
+@media print {
+  .kep-new-year-art,
+  .kep-new-year-trigger {
+    display: none !important;
+  }
+}

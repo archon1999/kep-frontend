@@ -8,6 +8,7 @@ import { useHomeFeaturedContest } from 'modules/home/application/hooks/useHomeFe
 import { useUserActivityHistory } from 'modules/home/application/queries';
 import KepIcon from 'shared/components/base/KepIcon';
 import MixedText from 'shared/components/common/MixedText';
+import NewYearScene from 'shared/components/new-year/NewYearScene';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
 import DeferredContent from 'shared/components/loading/DeferredContent';
 import { PointerSpotlight } from 'shared/components/motion/InteractionEffects';
@@ -58,10 +59,12 @@ const HomeDashboard = ({ user }: { user: AuthUser }) => {
             </h1>
             <p>{t('homePage.dashboard.description')}</p>
           </div>
-          <PatternArtwork
-            kind="daily-tasks"
-            sx={{ width: 164, display: { xs: 'none', lg: 'block' } }}
-          />
+          <NewYearScene placement="dashboard">
+            <PatternArtwork
+              kind="daily-tasks"
+              sx={{ width: 164, display: { xs: 'none', lg: 'block' } }}
+            />
+          </NewYearScene>
           <div className="kep-dashboard-actions">
             <SectionAction to={resources.Problems}>
               {t('homePage.landing.startSolving')}

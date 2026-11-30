@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { Button, Stack, SxProps } from '@mui/material';
 import { useAuth } from 'app/providers/AuthProvider';
 import { ScrambleText } from 'shared/components/motion/InteractionEffects';
+import NewYearMenu from 'shared/components/new-year/NewYearMenu';
 import { useLoginHref } from 'shared/lib/authRedirect';
 import DailyTasksMenu from './DailyTasksMenu';
 import KepcoinMenu from './KepcoinMenu';
@@ -46,10 +47,16 @@ const AppbarActionItems = ({
             '& .MuiTypography-root': { display: 'none' },
           },
         },
+        '@media (max-width: 359px)': {
+          gap: 0,
+          '& > :not(style) ~ :not(style)': { marginLeft: 0 },
+          '& .kepcoin-menu-trigger, & .daily-tasks-menu-trigger': { width: 32, minWidth: 32 },
+        },
         ...sx,
       }}
     >
       {searchComponent}
+      <NewYearMenu />
       <LanguageMenu type={type} />
       {showThemeToggler && <ThemeToggler type={type} />}
       {currentUser ? (

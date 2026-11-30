@@ -7,6 +7,7 @@ import { resources } from 'app/routes/resources';
 import { useHomePromos, useLandingPageStatistics } from 'modules/home/application/queries';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import MixedText from 'shared/components/common/MixedText';
+import NewYearScene from 'shared/components/new-year/NewYearScene';
 import { PageHeroSurface } from 'shared/components/sections/common/PageHeader';
 import { SectionAction } from './HomePrimitives';
 
@@ -19,6 +20,7 @@ export const LandingHero = () => {
   return (
     <section className="kep-hero" aria-labelledby="kep-home-title">
       <PageHeroSurface element="div" className="kep-hero-copy">
+        <NewYearScene placement="landing" />
         <div className="kep-hero-heading">
           <Chip variant="category" label={t('homePage.landing.hero.eyebrow')} />
           <Typography component="h1" variant="h1" id="kep-home-title">
