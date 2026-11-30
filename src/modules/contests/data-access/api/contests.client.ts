@@ -11,9 +11,12 @@ import {
   ContestsRatingDetail,
 } from 'shared/api/orval/generated/endpoints/index.schemas';
 import type { ContestReplayDto } from '../mappers/contest-replay.mapper';
+import type { ResolverDto } from '../mappers/contest-resolver.mapper';
 import { cancelContestRegistrationRequest } from './contests.requests.ts';
 
 export const contestsApiClient = {
+  getResolver: (id: number | string) =>
+    axiosMutator<ResolverDto>({ url: `/api/contests/${id}/resolver/`, method: 'GET' }),
   getReplay: (id: number | string) =>
     axiosMutator<ContestReplayDto>({ url: `/api/contests/${id}/replay/`, method: 'GET' }),
   list: (params?: ApiContestsListParams) =>

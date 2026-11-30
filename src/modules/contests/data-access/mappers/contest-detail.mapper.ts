@@ -30,6 +30,10 @@ export const mapContestDetail = (payload: Contest | any): ContestDetail => {
   return {
     ...base,
     statusCode: parseContestStatus(payload?.status),
+    freezeMinutes: Number(payload?.freezeMinutes ?? payload?.freeze_minutes ?? 0),
+    freezeAt: payload?.freezeAt ?? payload?.freeze_at ?? null,
+    unfreezeAt: payload?.unfreezeAt ?? payload?.unfreeze_at ?? null,
+    standingsFrozen: Boolean(payload?.standingsFrozen ?? payload?.standings_frozen),
     finalistsEnabled: Boolean(payload?.finalistsEnabled ?? payload?.finalists_enabled),
     startTime: payload?.startTime ?? (payload as any)?.start_time ?? base.startTime,
     finishTime: payload?.finishTime ?? (payload as any)?.finish_time ?? base.finishTime,

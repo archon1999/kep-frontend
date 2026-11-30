@@ -11,6 +11,7 @@ interface ContestTabsProps {
   contestId: number | string;
   status?: ContestStatus;
   isRated?: boolean;
+  standingsFrozen?: boolean;
   finalistsEnabled?: boolean;
   canViewProblems?: boolean;
 }
@@ -19,6 +20,7 @@ const ContestTabs = ({
   contestId,
   status,
   isRated,
+  standingsFrozen,
   finalistsEnabled,
   canViewProblems = true,
 }: ContestTabsProps) => {
@@ -68,21 +70,21 @@ const ContestTabs = ({
         label: t('contests.tabs.finalists'),
         icon: 'ranking',
         to: getResourceById(resources.ContestFinalists, contestId),
-        visible: Boolean(finalistsEnabled),
+        visible: Boolean(finalistsEnabled && !standingsFrozen),
       },
       {
         key: 'rating-changes',
         label: t('contests.tabs.ratingChanges'),
         icon: 'rating-changes',
         to: getResourceById(resources.ContestRatingChanges, contestId),
-        visible: status === ContestStatus.Finished && isRated,
+        visible: status === ContestStatus.Finished && isRated && !standingsFrozen,
       },
       {
         key: 'statistics',
         label: t('contests.tabs.statistics'),
         icon: 'statistics',
         to: getResourceById(resources.ContestStatistics, contestId),
-        visible: canViewProblems && status !== ContestStatus.NotStarted,
+        visible: !standingsFrozen && canViewProblems && status !== ContestStatus.NotStarted,
       },
       {
         key: 'questions',
@@ -92,7 +94,7 @@ const ContestTabs = ({
         visible: canViewProblems && status !== ContestStatus.NotStarted,
       },
     ],
-    [canViewProblems, contestId, finalistsEnabled, isRated, status, t],
+    [canViewProblems, contestId, finalistsEnabled, isRated, standingsFrozen, status, t],
   );
 
   const visibleTabs = tabs.filter((tab) => tab.visible !== false);

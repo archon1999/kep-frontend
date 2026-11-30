@@ -22,6 +22,10 @@ export interface ContestDetail extends ContestListItem {
   finishTime?: string;
   type: ContestType;
   finalistsEnabled?: boolean;
+  freezeMinutes?: number;
+  freezeAt?: string | null;
+  unfreezeAt?: string | null;
+  standingsFrozen?: boolean;
   participationType: ContestParticipationType;
   registrationType: ContestAccess;
   problemsVisibility: ContestAccess;

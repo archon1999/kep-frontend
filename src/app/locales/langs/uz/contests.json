@@ -1,5 +1,32 @@
 {
   "contests": {
+    "freeze": {
+      "minutes": "Muzlatish davomiyligi (daqiqa)",
+      "minutesHint": "Contest tugashiga necha daqiqa qolganda jadval muzlatiladi. 0 — o‘chirilgan.",
+      "releaseTime": "Natijalar hammaga ochiladigan vaqt",
+      "invalidSchedule": "Muzlatish muddati contest davomiyligidan oshmasin. Ochilish vaqtini contest tugaydigan vaqtga yoki undan keyinga belgilang.",
+      "resolver": "Natijalarni ochish",
+      "frozenNotice": "Contestning oxirgi {{minutes}} daqiqasidagi natijalar muzlatilgan. Jadval {{time}} da ochiladi.",
+      "pendingAttempts": "Kutilayotgan urinishlar soni: {{count}}",
+      "frozen": "Muzlatilgan jadval",
+      "final": "Yakuniy natijalar",
+      "problem": "Masala",
+      "complete": "Natijalar ochildi",
+      "pending": "Kutilmoqda",
+      "scored": "Ball olindi",
+      "noGain": "Ball o‘zgarmadi",
+      "participants": "{{count}} ishtirokchi",
+      "problems": "{{count}} masala",
+      "window": "Oxirgi {{minutes}} daqiqa",
+      "resolved": "Ochilgan natijalar",
+      "restart": "Boshidan boshlash",
+      "back": "Oldingi qadam",
+      "auto": "Avtomatik",
+      "speed": "Ochilish tezligi",
+      "next": "Keyingisini ochish",
+      "error": "Natijalarni ochish oynasini yuklab bo‘lmadi.",
+      "incomplete": "Saqlangan masala ballari rasmiy jadvalga mos kelmadi."
+    },
     "card": {
       "readMore": "E’lonni o‘qish",
       "showLess": "Yopish",

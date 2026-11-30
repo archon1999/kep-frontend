@@ -168,6 +168,26 @@ const AdminContestFormPage = () => {
                 }}
               />
               <TextField
+                type="number"
+                label={t('contests.freeze.minutes')}
+                helperText={t('contests.freeze.minutesHint')}
+                value={form.freezeMinutes}
+                onChange={handleNumberField('freezeMinutes')}
+                slotProps={{ htmlInput: { min: 0, step: 1 } }}
+                fullWidth
+              />
+              {form.freezeMinutes > 0 && (
+                <DateTimePicker
+                  label={t('contests.freeze.releaseTime')}
+                  value={parseDateTimeValue(form.unfreezeAt ?? undefined)}
+                  minDateTime={parseDateTimeValue(form.finishTime) ?? undefined}
+                  onChange={handleDateTimeField('unfreezeAt')}
+                  slotProps={{
+                    textField: { fullWidth: true, required: true, variant: 'outlined' },
+                  }}
+                />
+              )}
+              <TextField
                 select
                 label={t('admin.form.fields.type')}
                 value={form.type}

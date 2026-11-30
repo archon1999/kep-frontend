@@ -6,6 +6,7 @@ export interface ContestProblemInfo {
   penalties: number;
   attemptsCount: number;
   firstAcceptedTime: string | null;
+  pendingCount?: number;
   theBest?: boolean;
   contestTime?: string | null;
 }

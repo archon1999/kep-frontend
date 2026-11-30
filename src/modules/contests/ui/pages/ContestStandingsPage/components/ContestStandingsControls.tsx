@@ -20,6 +20,7 @@ import useDebouncedInput from 'shared/hooks/useDebouncedInput';
 type Props = Pick<
   ContestStandingsPageModel,
   | 'contest'
+  | 'canSelectFinalists'
   | 'contestFilters'
   | 'selectedFilter'
   | 'contestantSearch'
@@ -28,9 +29,11 @@ type Props = Pick<
   | 'activeFiltersCount'
   | 'onFiltersChange'
   | 'onClearFilters'
-> & { onReplay: () => void };
+> & { onReplay: () => void; onResolver: () => void };
 const ContestStandingsControls = ({
   contest,
+  canSelectFinalists: isAdmin,
+  onResolver,
   contestFilters,
   selectedFilter,
   contestantSearch,
@@ -58,17 +61,30 @@ const ContestStandingsControls = ({
 
   return (
     <Stack direction="row" spacing={1} alignItems="center">
-      {contest?.canViewProblems && contest.statusCode === ContestStatus.Finished && (
-        <Button
-          variant="outlined"
-          color="primary"
-          startIcon={<IconifyIcon icon="mdi:play-circle-outline" />}
-          onClick={onReplay}
-          sx={{ whiteSpace: 'nowrap' }}
-        >
-          {t('contests.replay.title')}
-        </Button>
-      )}
+      {isAdmin &&
+        Boolean(contest?.freezeMinutes) &&
+        contest?.statusCode === ContestStatus.Finished && (
+          <Button
+            variant="contained"
+            startIcon={<IconifyIcon icon="mdi:snowflake" />}
+            onClick={onResolver}
+          >
+            {t('contests.freeze.resolver')}
+          </Button>
+        )}
+      {contest?.canViewProblems &&
+        !contest.standingsFrozen &&
+        contest.statusCode === ContestStatus.Finished && (
+          <Button
+            variant="outlined"
+            color="primary"
+            startIcon={<IconifyIcon icon="mdi:play-circle-outline" />}
+            onClick={onReplay}
+            sx={{ whiteSpace: 'nowrap' }}
+          >
+            {t('contests.replay.title')}
+          </Button>
+        )}
       <FilterButton
         id="contest-standings-filters-button"
         onClick={handleFiltersToggle}

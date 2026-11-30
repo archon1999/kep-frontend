@@ -26,6 +26,8 @@ const emptyContest: AdminContestPayload = {
   descriptionRu: '',
   startTime: '',
   finishTime: '',
+  freezeMinutes: 0,
+  unfreezeAt: null,
   type: '',
   category: 1,
   participationType: 1,
@@ -80,6 +82,8 @@ export const useAdminContestFormPage = (confirm: (message: string) => Promise<bo
       const contestAny = contest as AdminContestPayload & {
         start_time?: string;
         finish_time?: string;
+        freeze_minutes?: number;
+        unfreeze_at?: string | null;
         participation_type?: number;
         registration_type?: AdminContestPayload['registrationType'];
         problems_visibility?: AdminContestPayload['problemsVisibility'];
@@ -120,6 +124,8 @@ export const useAdminContestFormPage = (confirm: (message: string) => Promise<bo
         problems: normalizedProblems,
         startTime: formatDateTimeLocalInputValue(contestAny.startTime ?? contestAny.start_time),
         finishTime: formatDateTimeLocalInputValue(contestAny.finishTime ?? contestAny.finish_time),
+        freezeMinutes: contestAny.freezeMinutes ?? contestAny.freeze_minutes ?? 0,
+        unfreezeAt: formatDateTimeLocalInputValue(contestAny.unfreezeAt ?? contestAny.unfreeze_at),
         participationType: contestAny.participationType ?? contestAny.participation_type,
         registrationType: contestAny.registrationType ?? contestAny.registration_type ?? 'open',
         problemsVisibility:
@@ -199,6 +205,8 @@ export const useAdminContestFormPage = (confirm: (message: string) => Promise<bo
       creator: form.creator || undefined,
       startTime: toBackendUtcDateTime(form.startTime),
       finishTime: toBackendUtcDateTime(form.finishTime),
+      unfreezeAt:
+        form.freezeMinutes && form.unfreezeAt ? toBackendUtcDateTime(form.unfreezeAt) : null,
       privateLink: form.privateLink || null,
       problems: form.problems.map((contestProblem) => ({
         problemId: Number(contestProblem.problemId),
@@ -219,6 +227,17 @@ export const useAdminContestFormPage = (confirm: (message: string) => Promise<bo
       payload.problems.some((contestProblem) => !contestProblem.problemId || !contestProblem.symbol)
     ) {
       setError(t('admin.form.validation.contestProblemRequiredFields'));
+      return;
+    }
+
+    if (
+      payload.freezeMinutes &&
+      (!payload.unfreezeAt ||
+        Date.parse(payload.unfreezeAt) < Date.parse(payload.finishTime) ||
+        payload.freezeMinutes * 60_000 >
+          Date.parse(payload.finishTime) - Date.parse(payload.startTime))
+    ) {
+      setError(t('contests.freeze.invalidSchedule'));
       return;
     }
 

@@ -63,7 +63,7 @@ export const useContestStandingsPage = () => {
   const canLoadContestProblems = Boolean(
     contest?.canViewProblems && contest.statusCode !== ContestStatus.NotStarted,
   );
-  const { data: contestProblems = [] } = useContestProblems(
+  const { data: contestProblems = [], mutate: refreshProblems } = useContestProblems(
     contestId,
     {
       refreshInterval: 120_000,
@@ -147,6 +147,29 @@ export const useContestStandingsPage = () => {
     contest?.statusCode === ContestStatus.Already ? 30_000 : 120_000,
     canModerate,
   );
+
+  useEffect(() => {
+    const now = Date.now();
+    const boundary = [contest?.freezeAt, contest?.unfreezeAt]
+      .map((value) => (value ? Date.parse(value) : 0))
+      .filter((value) => value > now)
+      .sort((a, b) => a - b)[0];
+    if (!boundary || boundary - now > 2_147_000_000) return;
+    const timer = window.setTimeout(
+      () => {
+        void Promise.allSettled([refreshContest(), refreshStandings(), refreshProblems()]);
+      },
+      boundary - now + 100,
+    );
+    return () => window.clearTimeout(timer);
+  }, [
+    contest?.freezeAt,
+    contest?.unfreezeAt,
+    contest?.standingsFrozen,
+    refreshContest,
+    refreshProblems,
+    refreshStandings,
+  ]);
 
   const contestants = useMemo(
     () =>

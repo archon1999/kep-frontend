@@ -46,7 +46,7 @@ export const useContestStandingsColumns = ({
     [contestProblems],
   );
 
-  const finalistsEnabled = Boolean(contest?.finalistsEnabled);
+  const finalistsEnabled = Boolean(contest?.finalistsEnabled && !contest.standingsFrozen);
   const showActions = canModerate || (canSelectFinalists && finalistsEnabled);
 
   const columns: GridColDef<ContestantEntity>[] = useMemo(() => {
@@ -129,7 +129,7 @@ export const useContestStandingsColumns = ({
       },
     ];
 
-    if (contestUsesRating(contest?.type, contest?.isRated)) {
+    if (!contest?.standingsFrozen && contestUsesRating(contest?.type, contest?.isRated)) {
       base.push({
         field: 'delta',
         headerName: t('contests.standings.delta'),

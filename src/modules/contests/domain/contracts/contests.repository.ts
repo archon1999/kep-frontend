@@ -9,6 +9,7 @@ import { ContestQuestion } from '../entities/contest-question.entity';
 import { ContestRatingRow } from '../entities/contest-rating.entity';
 import { ContestRegistrant } from '../entities/contest-registrant.entity';
 import { ContestReplay } from '../entities/contest-replay.types';
+import type { ResolverData } from '../entities/contest-resolver.types';
 import { ContestStatistics, ContestStatisticsGeneral } from '../entities/contest-statistics.entity';
 import {
   ContestRatingChange,
@@ -33,6 +34,7 @@ export type ContestsRatingParams = ApiContestsRatingListParams & {
 };
 
 export interface ContestsRepository {
+  resolver: (contestId: number | string) => Promise<ResolverData>;
   replay: (contestId: number | string) => Promise<ContestReplay>;
   finalists: (contestId: number | string) => Promise<ContestantEntity[]>;
   selectFinalist: (

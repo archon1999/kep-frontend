@@ -21,6 +21,8 @@ export interface AdminContest {
   descriptionRu?: string;
   startTime: string;
   finishTime: string;
+  freezeMinutes: number;
+  unfreezeAt: string | null;
   type: string;
   category: number;
   participationType: number;

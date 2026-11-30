@@ -12,11 +12,13 @@ import {
   contestUsesRating,
 } from 'modules/contests/ui/shared/utils/contestType';
 import DialogLoading from 'shared/components/loading/DialogLoading';
+import { formatDateTime } from 'shared/lib/dateTime';
 import ContestStandingsControls from './components/ContestStandingsControls';
 import ContestStandingsTable from './components/ContestStandingsTable';
 import ContestExclusionDialog from './dialogs/ContestExclusionDialog';
 
 const ContestantResultsDialog = lazy(() => import('./ContestantResultsDialog'));
+const ContestResolverDialog = lazy(() => import('./dialogs/ContestResolverDialog'));
 const ContestReplayDialog = lazy(() => import('./dialogs/ContestReplayDialog'));
 
 const ContestStandingsPage = () => {
@@ -61,6 +63,7 @@ const ContestStandingsPage = () => {
     },
     [contestId],
   );
+  const [resolverOpen, setResolverOpen] = useState(false);
   const [replayOpen, setReplayOpen] = useState(false);
   const [resultsRequested, setResultsRequested] = useState(false);
   const selectedContestantId =
@@ -87,6 +90,8 @@ const ContestStandingsPage = () => {
               activeFiltersCount={activeFiltersCount}
               onFiltersChange={onFiltersChange}
               onClearFilters={onClearFilters}
+              canSelectFinalists={canSelectFinalists}
+              onResolver={() => setResolverOpen(true)}
               onReplay={() => setReplayOpen(true)}
             />
           }
@@ -101,10 +106,28 @@ const ContestStandingsPage = () => {
           {t('contests.detail.standingsRefreshFailed')}
         </Alert>
       )}
+      {contest?.standingsFrozen && (
+        <Alert severity="info">
+          {t('contests.freeze.frozenNotice', {
+            minutes: contest.freezeMinutes,
+            time: formatDateTime(contest.unfreezeAt),
+          })}
+        </Alert>
+      )}
+      {resolverOpen && canSelectFinalists && contestId && contest && (
+        <Suspense fallback={<DialogLoading onClose={() => setResolverOpen(false)} />}>
+          <ContestResolverDialog
+            key={contestId}
+            contest={contest}
+            onClose={() => setResolverOpen(false)}
+          />
+        </Suspense>
+      )}
       {contest ? <ContestStandingsCountdown contest={contest} /> : null}
 
       {replayOpen &&
         contest?.canViewProblems &&
+        !contest.standingsFrozen &&
         contest.statusCode === ContestStatus.Finished &&
         contestId && (
           <Suspense fallback={<DialogLoading onClose={() => setReplayOpen(false)} />}>
@@ -139,7 +162,7 @@ const ContestStandingsPage = () => {
         canSelectFinalists={canSelectFinalists}
         onModerate={openModeration}
         onContestantClick={(contestant) => {
-          if (!contest?.canViewProblems) return;
+          if (!contest?.canViewProblems || contest.standingsFrozen) return;
           setResultsRequested(true);
           setSelectedContestant(contestant);
         }}
@@ -155,7 +178,7 @@ const ContestStandingsPage = () => {
         />
       )}
 
-      {resultsRequested && contest?.canViewProblems && (
+      {resultsRequested && contest?.canViewProblems && !contest.standingsFrozen && (
         <Suspense
           fallback={
             selectedContestantId ? (

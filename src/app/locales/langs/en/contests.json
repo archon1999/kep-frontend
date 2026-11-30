@@ -1,5 +1,32 @@
 {
   "contests": {
+    "freeze": {
+      "minutes": "Freeze duration (minutes)",
+      "minutesHint": "Minutes before the finish. Set 0 to disable the freeze.",
+      "releaseTime": "Public standings release",
+      "invalidSchedule": "The freeze must fit within the contest. Choose a release time at or after the finish.",
+      "resolver": "Standings resolver",
+      "frozenNotice": "Standings are frozen for the last {{minutes}} minutes. Results open on {{time}}.",
+      "pendingAttempts": "Pending submissions: {{count}}",
+      "frozen": "Frozen standings",
+      "final": "Final standings",
+      "problem": "Problem",
+      "complete": "Reveal complete",
+      "pending": "Pending",
+      "scored": "Scored",
+      "noGain": "No points gained",
+      "participants": "Participants: {{count}}",
+      "problems": "Problems: {{count}}",
+      "window": "Final {{minutes}} minutes",
+      "resolved": "Problem results revealed",
+      "restart": "Restart",
+      "back": "Previous step",
+      "auto": "Autoplay",
+      "speed": "Playback speed",
+      "next": "Reveal next",
+      "error": "Could not load the standings resolver.",
+      "incomplete": "The recorded problem scores do not match the official standings."
+    },
     "card": {
       "readMore": "Read announcement",
       "showLess": "Show less",

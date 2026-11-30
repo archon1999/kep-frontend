@@ -21,6 +21,7 @@ import { mapContestDetail } from '../mappers/contest-detail.mapper';
 import { mapContestProblem } from '../mappers/contest-problem.mapper';
 import { mapContestQuestions } from '../mappers/contest-questions.mapper';
 import { mapContestReplay } from '../mappers/contest-replay.mapper';
+import { mapResolver } from '../mappers/contest-resolver.mapper';
 import {
   mapContestRatingChange,
   mapContestStatistics,
@@ -44,6 +45,10 @@ import {
 } from '../mappers/contestant.mapper';
 
 export class HttpContestsRepository implements ContestsRepository {
+  async resolver(contestId: number | string) {
+    return mapResolver(await contestsApiClient.getResolver(contestId));
+  }
+
   async replay(contestId: number | string) {
     return mapContestReplay(await contestsApiClient.getReplay(contestId));
   }

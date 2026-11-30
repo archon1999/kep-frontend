@@ -1,5 +1,8 @@
 import { mapProblemDetail } from 'modules/problems/data-access/mappers/problems.mapper.ts';
-import { ContestProblemEntity, ContestProblemInfo } from '../../domain/entities/contest-problem.entity';
+import {
+  ContestProblemEntity,
+  ContestProblemInfo,
+} from '../../domain/entities/contest-problem.entity';
 
 const toNumber = (value: any): number => {
   const parsed = Number(value);
@@ -11,6 +14,7 @@ export const mapContestProblemInfo = (payload: any): ContestProblemInfo => ({
   points: toNumber(payload?.points ?? payload?.ball ?? payload?.score),
   penalties: toNumber(payload?.penalties ?? payload?.penalty),
   attemptsCount: toNumber(payload?.attemptsCount ?? payload?.attempts_count ?? payload?.attempts),
+  pendingCount: toNumber(payload?.pendingCount ?? payload?.pending_count),
   firstAcceptedTime: payload?.firstAcceptedTime ?? payload?.first_accepted_time ?? null,
   theBest: Boolean(payload?.theBest ?? payload?.is_best),
   contestTime: payload?.contestTime ?? payload?.contest_time ?? payload?.time ?? null,

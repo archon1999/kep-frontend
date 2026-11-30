@@ -34,6 +34,15 @@ import {
   ContestantTimeline,
 } from '../domain/entities/contestant.entity';
 
+export const useContestResolver = (contestId: number) => {
+  const { currentUser } = useAuth();
+  return useSWR(
+    currentUser?.isSuperuser ? ['contest-resolver', contestId, currentUser.username] : null,
+    () => contestsRepository.resolver(contestId),
+    { revalidateOnFocus: false, revalidateOnReconnect: false },
+  );
+};
+
 export const useContestReplay = (contestId?: number | string) =>
   useSWR(
     contestId ? ['contest-replay', contestId] : null,
