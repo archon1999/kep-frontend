@@ -148,7 +148,6 @@ const CountdownBanner = ({
 interface HtmlEditorPreviewProps {
   problem: ProblemDetail;
   storageKey: string;
-  defaultHtml?: string;
   frameWidth?: number;
   frameHeight?: number;
   overlayColor?: string;
@@ -157,35 +156,45 @@ interface HtmlEditorPreviewProps {
 const HtmlEditorPreview = ({
   problem,
   storageKey,
-  defaultHtml = '',
   frameWidth = 300,
   frameHeight = 300,
   overlayColor,
 }: HtmlEditorPreviewProps) => {
   const { t } = useTranslation();
   const codeTheme = useMonacoTheme();
-  const [html, setHtml] = useState('');
-  const [outputHtml, setOutputHtml] = useState('');
+  const [draft, setDraft] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(storageKey);
+    } catch {
+      return null;
+    }
+  });
+  const template = problem.availableLanguages?.find((language) => language.lang === 'html')?.codeTemplate;
+  const html = draft ?? template ?? '';
   const [isHovering, setIsHovering] = useState(false);
   const [outputWidth, setOutputWidth] = useState(100);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    const stored = localStorage.getItem(storageKey);
-    setHtml(stored ?? defaultHtml ?? '');
-  }, [defaultHtml, storageKey, problem.id]);
-
-  useEffect(() => {
-    const wrappedHtml = `
+  const outputHtml = useMemo(
+    () => `
       <html style="height: 100%; width: 100%;">
         <body style="overflow: hidden; height: 100%; width: 100%;">
-          ${(html ?? '').replace(/<\\s*img/gi, '<imga')}
+          ${html.replace(/<\\s*img/gi, '<imga')}
         </body>
       </html>
-    `;
-    setOutputHtml(wrappedHtml);
-    localStorage.setItem(storageKey, html ?? '');
-  }, [html, storageKey]);
+    `,
+    [html],
+  );
+
+  const handleChange = (value: string | undefined) => {
+    const nextDraft = value ?? '';
+    setDraft(nextDraft);
+    try {
+      localStorage.setItem(storageKey, nextDraft);
+    } catch {
+      // The editor still keeps the draft in memory if storage is unavailable.
+    }
+  };
 
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
     if (!isHovering) {
@@ -210,7 +219,7 @@ const HtmlEditorPreview = ({
         theme={codeTheme.theme}
         beforeMount={codeTheme.beforeMount}
         value={html}
-        onChange={(value) => setHtml(value ?? '')}
+        onChange={handleChange}
         options={{
           minimap: { enabled: false },
           fontSize: 14,
@@ -331,26 +340,19 @@ const HtmlEditorBody =
     storageKey,
     frameWidth,
     frameHeight,
-    defaultHtml,
     overlayColor,
   }: {
     storageKey: string;
     frameWidth?: number;
     frameHeight?: number;
-    defaultHtml?: string;
     overlayColor?: string;
   }) =>
   ({ problem }: CustomProblemBodyProps) => {
-    const initialHtml = useMemo(
-      () => defaultHtml ?? problem.availableLanguages?.[0]?.codeTemplate ?? '',
-      [defaultHtml, problem.availableLanguages],
-    );
-
     return (
       <HtmlEditorPreview
+        key={storageKey}
         problem={problem}
         storageKey={storageKey}
-        defaultHtml={initialHtml}
         frameWidth={frameWidth}
         frameHeight={frameHeight}
         overlayColor={overlayColor}
@@ -1331,24 +1333,6 @@ const CUSTOM_COMPONENTS: Record<number, FC<CustomProblemBodyProps>> = {
     storageKey: 'problem-1703code-editor-codehtml',
     frameWidth: 285,
     frameHeight: 320,
-    defaultHtml: `
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
-<div>
-  <h3>Hello, World</h3>
-</div>
-<style>
-  div {
-    width: 120%;
-    height: 120%;
-    margin-top: -2rem;
-    margin-left: -2rem;
-    background: #7367f0;
-  }
-
-  h3 {
-    padding: 2rem;
-  }
-</style>`,
     overlayColor: '#7367f0',
   }),
   1733: HtmlEditorBody({
@@ -1370,7 +1354,6 @@ const CUSTOM_COMPONENTS: Record<number, FC<CustomProblemBodyProps>> = {
     storageKey: 'problem-1736code-editor-codehtml',
     frameWidth: 250,
     frameHeight: 200,
-    defaultHtml: '',
   }),
   1737: Problem1737Body,
   1739: HtmlEditorBody({
