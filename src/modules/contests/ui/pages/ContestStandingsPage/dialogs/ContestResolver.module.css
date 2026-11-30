@@ -5,16 +5,24 @@
   --muted: var(--aurora-palette-text-secondary);
   --line: var(--aurora-palette-divider);
   --brand: var(--aurora-palette-primary-main);
-  --gutter: clamp(16px, 3.8vw, 76px);
+  --green: var(--aurora-palette-success-main);
+  --amber: var(--aurora-palette-warning-main);
+  --gutter: clamp(12px, 2.5vw, 54px);
+  position: relative;
   display: flex;
   flex-direction: column;
+  width: 100%;
   height: 100dvh;
-  min-height: 380px;
-  overflow: auto;
-  color: var(--ink);
+  min-height: 300px;
+  overflow: hidden;
+  outline: none;
   background: var(--surface);
+  color: var(--ink);
   font-family: var(--kep-reading-font);
   font-variant-numeric: tabular-nums;
+}
+.stage [hidden] {
+  display: none !important;
 }
 .masthead {
   flex: none;
@@ -23,45 +31,43 @@
 .mastInner,
 .ceremony {
   box-sizing: border-box;
-  width: min(100%, 1840px);
+  width: min(100%, 1920px);
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
 .mastInner {
-  min-height: 79px;
   display: flex;
   align-items: center;
-  gap: clamp(12px, 1.6vw, 28px);
+  min-height: 68px;
+  gap: clamp(11px, 1.5vw, 24px);
 }
 .brand {
   flex: none;
-  padding-inline-end: clamp(12px, 1.6vw, 26px);
+  padding-inline-end: clamp(12px, 1.6vw, 25px);
   border-inline-end: 1px solid var(--line);
 }
 .brand a {
-  gap: 6px;
+  gap: 5px;
 }
 .brand a > svg {
-  width: 29px;
-  height: 29px;
+  width: 26px;
+  height: 26px;
 }
 .brand a > :global(.MuiTypography-root) {
-  font-size: 26px;
+  font-size: 24px;
 }
 .event {
   min-width: 0;
 }
 .event > span,
-.meetInfo > div,
-.fullName {
+.meetInfo > div {
+  font-size: 0.75rem;
   color: var(--muted);
-  font-size: 0.78rem;
-  line-height: 1.5;
+  line-height: 1.4;
 }
 .event h1 {
-  margin: 1px 0 0;
-  color: var(--ink);
-  font: 650 clamp(1.05rem, 1.45vw, 1.5rem)/1.22 var(--kep-reading-font);
+  margin: 2px 0 0;
+  font: 650 clamp(1rem, 1.45vw, 1.45rem)/1.22 var(--kep-reading-font);
   letter-spacing: -0.035em;
 }
 .meetInfo {
@@ -73,142 +79,31 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
 }
 .window svg {
   color: var(--brand);
 }
+.presentationButton {
+  white-space: nowrap;
+}
 .ceremony {
-  --outcome: var(--brand);
-  --rank-width: 58px;
-  --name-width: 192px;
+  --rank-width: 62px;
+  --name-width: 198px;
+  --score-width: 88px;
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
 }
-.ceremony[data-phase='scored'] {
-  --outcome: var(--aurora-palette-success-main);
-}
-.ceremony[data-phase='noGain'] {
-  --outcome: var(--muted);
-}
-.ceremony[data-phase='final'] {
-  --outcome: var(--kep-gold);
-}
-.focusBand {
-  flex: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(104px, 0.45fr) minmax(82px, 0.35fr);
-  align-items: center;
-  column-gap: clamp(18px, 3.2vw, 62px);
-  padding-block: clamp(20px, 3.4vh, 44px);
-}
-.identity {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: clamp(12px, 1.3vw, 24px);
-  animation: enter 0.24s ease-out;
-}
-.identity .portrait {
-  width: clamp(52px, 5.1vw, 84px);
-  height: clamp(52px, 5.1vw, 84px);
-  flex: none;
-  background: var(--aurora-palette-primary-lighter);
-  color: var(--brand);
-  border: 1px solid color-mix(in srgb, var(--brand) 24%, transparent);
-  font: 600 1.85rem/1 var(--kep-reading-font);
-}
-.person {
-  min-width: 0;
-}
-.outcome {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  color: var(--outcome);
-  font-size: 0.81rem;
-  font-weight: 650;
-}
-.outcome svg {
-  font-size: 1.05rem;
-}
-.person h2 {
-  margin: 4px 0 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: 640 clamp(1.8rem, 2.9vw, 3.4rem)/1.07 var(--kep-reading-font);
-  letter-spacing: -0.055em;
-}
-.fullName {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.88rem;
-}
-.label {
-  display: block;
-  color: var(--muted);
-  font-size: 0.78rem;
-  line-height: 1.4;
-  font-weight: 550;
-}
-.problem {
-  min-width: 0;
-  animation: enter 0.24s ease-out;
-}
-.problemSymbol {
-  margin-inline-start: 4px;
-  color: var(--ink);
-  font-family: 'JetBrains Mono', Consolas, monospace;
-}
-.problem > strong {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin-block-start: 7px;
-  font: 550 clamp(1rem, 1.5vw, 1.65rem)/1.22 var(--kep-reading-font);
-  letter-spacing: -0.028em;
-}
-.metric {
-  padding-inline-start: clamp(15px, 2vw, 34px);
-  border-inline-start: 1px solid var(--line);
-}
-.figures {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-block-start: 5px;
-  white-space: nowrap;
-}
-.figures > strong {
-  font: 560 clamp(1.6rem, 2.6vw, 3rem)/1.05 var(--kep-reading-font);
-  letter-spacing: -0.05em;
-}
-.previousRank {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-.delta {
-  font: 600 0.9rem/1 var(--kep-reading-font);
-  color: var(--aurora-palette-error-main);
-}
-.delta[data-positive='true'] {
-  color: var(--aurora-palette-success-main);
-}
-
 .standings {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex: 1;
   min-height: 0;
-  border-block: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 .boardScroll {
   flex: 1;
@@ -230,24 +125,50 @@
   position: sticky;
   top: 0;
   z-index: 4;
-  min-height: 40px;
-  background: var(--aurora-palette-background-elevation1);
+  min-height: var(--head-height);
   color: var(--muted);
+  background: var(--aurora-palette-background-elevation1);
   border-bottom: 1px solid var(--line);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 650;
 }
 .tableHead > span {
-  min-height: 40px;
   display: grid;
-  place-items: center;
+  place-content: center;
+  min-height: var(--head-height);
 }
 .tableHead .name {
   justify-content: start;
+  padding-inline-start: 10px;
+}
+.problemHead {
+  gap: 3px;
+  text-align: center;
+}
+.problemHead > b {
+  color: var(--ink);
+  font-size: 0.87rem;
+  line-height: 1;
+}
+.problemHead small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 0.62rem;
+  font-weight: 550;
+  line-height: 1;
+}
+.problemHead small span {
+  color: var(--green);
+}
+.problemHead small i {
+  color: var(--amber);
+  font-style: normal;
 }
 .tableHead [data-column-active='true'] {
-  color: var(--ink);
-  box-shadow: inset 0 -2px var(--outcome);
+  box-shadow: inset 0 -2px var(--brand);
+  background: color-mix(in srgb, var(--brand) 5%, transparent);
 }
 .rowArea {
   position: relative;
@@ -260,16 +181,13 @@
   background: var(--row-bg);
   border-bottom: 1px solid var(--line);
   transition:
-    transform 0.72s cubic-bezier(0.22, 0.85, 0.3, 1),
-    background-color 0.25s;
-}
-.row > [role='cell'] {
-  text-align: center;
+    transform 670ms cubic-bezier(0.22, 0.83, 0.25, 1),
+    background-color 0.2s;
 }
 .row[data-active='true'] {
   --row-bg: color-mix(in srgb, var(--brand) 10%, var(--paper));
-  border-block-color: color-mix(in srgb, var(--brand) 24%, var(--line));
   z-index: 2;
+  border-block-color: color-mix(in srgb, var(--brand) 25%, var(--line));
 }
 .row[data-active='true']::before {
   content: '';
@@ -283,55 +201,91 @@
 .boardScroll[data-instant='true'] .row {
   transition: none;
 }
+.rank,
+.score {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.rank {
+  font-weight: 700;
+  font-size: 0.94rem;
+}
 .name {
   min-width: 0;
-  padding-inline: 7px 12px;
 }
 .row .name {
-  text-align: start;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-inline: 7px 10px;
 }
-.name > span,
-.name small {
-  display: block;
+.row .name > :global(.MuiStack-root) {
+  min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
-.name > span {
-  font-size: 0.94rem;
-  font-weight: 600;
-  letter-spacing: -0.016em;
+.name .rowAvatar {
+  width: 29px;
+  height: 29px;
+  flex: none;
+  background: var(--aurora-palette-primary-lighter);
+  color: var(--brand);
+  font: 600 0.78rem var(--kep-reading-font);
 }
-.name small {
-  margin-top: 2px;
-  font-size: 0.7rem;
-  line-height: 1.1;
-  color: var(--muted);
+.score :global(.MuiTypography-caption) {
+  font-size: 0.71rem;
 }
 .cell {
-  --cell-tone: var(--outcome);
-  justify-self: center;
+  --tone: var(--brand);
+  position: relative;
   display: grid;
   place-items: center;
-  width: calc(100% - 6px);
-  max-width: 72px;
-  height: calc(var(--row-height) - 9px);
+  justify-self: center;
+  width: calc(100% - 7px);
+  max-width: 85px;
+  min-width: 0;
+  height: calc(var(--row-height) - 11px);
   border-radius: 4px;
+  perspective: 240px;
 }
 .cell[data-state='scored'] {
-  --cell-tone: var(--aurora-palette-success-main);
-  background: color-mix(in srgb, var(--cell-tone) 8%, transparent);
+  --tone: var(--green);
+  background: color-mix(in srgb, var(--green) 9%, transparent);
 }
 .cell[data-state='pending'] {
-  --cell-tone: var(--aurora-palette-warning-main);
-  background: color-mix(in srgb, var(--cell-tone) 10%, transparent);
+  --tone: var(--amber);
+  background: color-mix(in srgb, var(--amber) 11%, transparent);
 }
 .cell[data-state='tried'] {
-  --cell-tone: var(--aurora-palette-error-main);
+  --tone: var(--aurora-palette-error-main);
 }
 .cell[data-selected='true'] {
-  box-shadow: inset 0 0 0 1.5px var(--cell-tone);
-  animation: result 0.52s ease-out;
+  box-shadow: inset 0 0 0 1.5px var(--tone);
+}
+.cellFace {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  backface-visibility: hidden;
+}
+.cell[data-motion='opening'] {
+  animation: charge 0.31s ease-in both;
+}
+.cell[data-motion='opening'] .cellFace {
+  animation: foldOut 0.31s cubic-bezier(0.47, 0, 0.8, 0.3) both;
+}
+.cell[data-motion='result'] .cellFace {
+  animation: foldIn 0.29s cubic-bezier(0.16, 0.85, 0.32, 1) both;
+}
+.cell[data-motion='result']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--tone);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: cellRing 0.39s ease-out both;
 }
 .cell :global(.MuiChip-outlined) {
   border: 0;
@@ -339,24 +293,278 @@
   background: transparent;
 }
 .cell :global(.MuiChip-label) {
-  font-size: 0.78rem;
   font-weight: 650;
+  font-size: 0.79rem;
 }
 .cell :global(.MuiTypography-overline) {
-  font-size: 0.64rem;
+  font-size: 0.65rem;
   line-height: 1;
 }
 .cell :global(.MuiTypography-subtitle2) {
-  line-height: 1.1;
+  line-height: 1.08;
 }
 .cell :global(.contest-problem-result-best) {
   gap: 0;
   padding: 1px 4px;
 }
 .empty {
-  font-size: 0.77rem;
-  color: color-mix(in srgb, var(--muted) 37%, transparent);
-  user-select: none;
+  color: color-mix(in srgb, var(--muted) 36%, transparent);
+  font-size: 0.78rem;
+}
+@keyframes charge {
+  to {
+    background: color-mix(in srgb, var(--amber) 32%, var(--paper));
+  }
+}
+@keyframes foldOut {
+  0%,
+  25% {
+    transform: rotateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: rotateX(78deg);
+    opacity: 0.12;
+  }
+}
+@keyframes foldIn {
+  from {
+    transform: rotateX(-76deg) scale(0.9);
+    opacity: 0.25;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes cellRing {
+  from {
+    transform: scale(0.94);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+.spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--surface) 65%, transparent) 8%,
+    color-mix(in srgb, var(--surface) 32%, transparent) 76%
+  );
+  animation: veil var(--place-duration) linear both;
+}
+.placeCard {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(93px, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(18px, 2.8vw, 42px);
+  width: min(680px, 94%);
+  min-height: 164px;
+  padding: clamp(20px, 3.3vw, 40px);
+  color: var(--ink);
+  background: var(--paper);
+  border-block: 1px solid var(--line);
+  box-shadow:
+    0 12px 44px color-mix(in srgb, var(--surface) 60%, transparent),
+    0 0 0 1px var(--line);
+  animation: placeIn 0.48s cubic-bezier(0.16, 0.84, 0.26, 1) both;
+}
+.placeCard::before,
+.placeCard::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  transform-origin: left;
+  background: var(--place-color);
+  animation: ruleIn 0.53s cubic-bezier(0.16, 0.8, 0.3, 1) both;
+}
+.placeCard::after {
+  inset: auto 0 0 auto;
+  width: 18%;
+  height: 2px;
+  transform-origin: right;
+  animation-delay: 0.12s;
+}
+.placeRank {
+  color: var(--place-color);
+  border-inline-end: 1px solid var(--line);
+  padding-inline-end: clamp(16px, 2vw, 35px);
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.placeRank > span {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.placeRank > div {
+  overflow: hidden;
+}
+.placeRank strong {
+  display: block;
+  font: 600 clamp(3.3rem, 5.5vw, 6rem)/1 var(--kep-reading-font);
+  letter-spacing: -0.075em;
+  animation: rankIn 0.53s 0.07s cubic-bezier(0.16, 0.82, 0.22, 1) both;
+}
+.placeBody,
+.placePerson {
+  min-width: 0;
+}
+.placeIdentity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.photoFrame {
+  position: relative;
+  flex: none;
+  animation: portraitIn 0.47s 0.09s both;
+}
+.photoFrame::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 1px solid var(--place-color);
+  border-radius: 50%;
+  animation: portraitRing 0.7s 0.09s ease-out both;
+}
+.photoFrame :global(.MuiAvatar-root) {
+  width: clamp(44px, 4.5vw, 68px);
+  height: clamp(44px, 4.5vw, 68px);
+  color: var(--brand);
+  background: var(--aurora-palette-primary-lighter);
+}
+.placePerson h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.05em;
+  font: 650 clamp(1.4rem, 2.8vw, 2.75rem)/1.1 var(--kep-reading-font);
+  animation: nameIn 0.5s 0.1s ease-out both;
+}
+.placePerson p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  animation: nameIn 0.5s 0.14s both;
+}
+.placeTotals {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-block-start: 17px;
+  color: var(--muted);
+  font-size: 0.79rem;
+}
+.placeTotals b {
+  color: var(--ink);
+  font-size: 1.08rem;
+  font-weight: 650;
+  margin-inline-end: 2px;
+}
+.lastProblem {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-block-start: 9px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.lastProblem b {
+  color: var(--ink);
+  font:
+    600 0.79rem 'JetBrains Mono',
+    Consolas,
+    monospace;
+}
+.lastProblem em {
+  font-style: normal;
+  color: var(--green);
+  font-weight: 650;
+}
+@keyframes veil {
+  0% {
+    opacity: 0;
+  }
+  11%,
+  84% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes placeIn {
+  from {
+    clip-path: inset(43% 5% 43% 5%);
+    transform: translateY(9px);
+  }
+  to {
+    clip-path: inset(-40% -15%);
+    transform: none;
+  }
+}
+@keyframes ruleIn {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes rankIn {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes nameIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes portraitIn {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes portraitRing {
+  0% {
+    transform: scale(0.89);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.14);
+    opacity: 0;
+  }
 }
 
 .controls {
@@ -364,21 +572,21 @@
   display: grid;
   grid-template-columns: auto minmax(90px, 1fr) auto;
   align-items: center;
-  gap: clamp(20px, 4vw, 80px);
-  padding-block: 13px max(13px, env(safe-area-inset-bottom));
+  gap: clamp(16px, 3.5vw, 70px);
+  padding-block: 12px max(12px, env(safe-area-inset-bottom));
 }
 .playback,
 .advance {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 .playback .playButton {
   color: var(--ink);
   white-space: nowrap;
 }
 .advance {
-  gap: 18px;
+  gap: 15px;
 }
 .timeline {
   min-width: 0;
@@ -389,8 +597,8 @@
   justify-content: space-between;
   gap: 8px;
   font-size: 0.73rem;
-  line-height: 1.35;
   color: var(--muted);
+  line-height: 1.35;
 }
 .timelineLabel strong {
   color: var(--ink);
@@ -419,7 +627,7 @@
   background: color-mix(in srgb, var(--muted) 27%, transparent);
 }
 .segments i[data-status='gain'] {
-  background: var(--aurora-palette-success-main);
+  background: var(--green);
 }
 .segments i[data-status='seen'] {
   background: var(--muted);
@@ -474,135 +682,116 @@
   white-space: nowrap;
 }
 .loading {
-  flex: 1;
   display: grid;
+  flex: 1;
   place-items: center;
 }
-@keyframes enter {
-  from {
-    opacity: 0.6;
-    transform: translateY(3px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.stage[data-presentation='true'] {
+  position: fixed;
+  inset: 0;
+  z-index: var(--aurora-zIndex-modal, 1300);
+  width: 100%;
+  height: 100dvh;
 }
-@keyframes result {
-  from {
-    background: color-mix(in srgb, var(--cell-tone) 34%, var(--paper));
-  }
+.stage[data-presentation='true'] .standings {
+  border: 0;
+  cursor: none;
 }
-@media (max-width: 900px) {
+.stage[data-presentation='true'] .ceremony {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+.stage[data-presentation='true'] .controls {
+  position: absolute;
+  inset: auto max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  z-index: 8;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 4px 24px color-mix(in srgb, var(--surface) 60%, transparent);
+}
+
+@media (max-width: 750px) {
   .stage {
-    --gutter: 18px;
-  }
-  .focusBand {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto auto;
-    gap: 14px;
-  }
-  .identity .portrait {
-    width: 52px;
-    height: 52px;
-  }
-  .controls {
-    gap: 18px;
-  }
-  .advance {
-    gap: 6px;
-  }
-}
-@media (max-width: 650px) {
-  .stage {
-    --gutter: 12px;
-  }
-  .ceremony {
-    --rank-width: 34px;
-    --name-width: 116px;
+    --gutter: 10px;
   }
   .mastInner {
-    min-height: 68px;
-    gap: 10px;
+    min-height: 59px;
+    gap: 8px;
   }
   .brand {
-    padding-inline-end: 9px;
+    padding-inline-end: 7px;
   }
   .brand a > :global(.MuiTypography-root) {
     display: none;
   }
-  .brand a > svg {
-    width: 23px;
-    height: 23px;
-  }
   .event {
-    flex: 1;
-  }
-  .event > span {
-    font-size: 0.67rem;
+    margin-inline-end: auto;
   }
   .event h1 {
-    font-size: 0.99rem;
+    font-size: 0.97rem;
+  }
+  .event > span {
+    font-size: 0.68rem;
   }
   .meetInfo {
     display: none;
   }
-  .focusBand {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    column-gap: 10px;
-    row-gap: 11px;
-    padding-block: 14px 12px;
+  .mastInner .presentationButton {
+    padding-inline: 8px;
+    font-size: 0.7rem;
   }
-  .identity {
-    grid-area: 1/1;
-    gap: 9px;
+  .presentationButton :global(.MuiButton-startIcon) {
+    margin-inline: 0 3px;
   }
-  .identity .portrait {
-    width: 39px;
-    height: 39px;
-    font-size: 1.15rem;
+}
+@media (max-width: 650px) {
+  .ceremony {
+    --rank-width: 33px;
+    --name-width: 112px;
+    --score-width: 65px;
   }
-  .person h2 {
-    font-size: clamp(1.12rem, 5.6vw, 1.7rem);
+  .rank {
+    font-size: 0.76rem;
   }
-  .fullName {
-    font-size: 0.66rem;
-  }
-  .outcome,
-  .label {
-    font-size: 0.67rem;
-  }
-  .metric {
-    padding-inline-start: 8px;
-  }
-  .figures {
+  .row .name {
     gap: 4px;
-    margin-block-start: 3px;
+    padding-inline: 3px 4px;
   }
-  .figures > strong {
-    font-size: 1.35rem;
+  .name .rowAvatar {
+    width: 19px;
+    height: 19px;
+    font-size: 0.6rem;
   }
-  .previousRank,
-  .delta {
-    font-size: 0.66rem;
+  .name :global(.MuiTypography-subtitle2),
+  .name :global(.MuiTypography-body2) {
+    font-size: 0.74rem;
+    line-height: 1.1;
   }
-  .problem {
-    grid-area: 2/1/3/-1;
-    display: flex;
-    align-items: baseline;
-    gap: 9px;
-    min-width: 0;
+  .name :global(.MuiTypography-caption) {
+    font-size: 0.6rem;
   }
-  .problem .label {
-    flex: none;
+  .score :global(.MuiStack-root) {
+    flex-direction: column;
+    gap: 0;
   }
-  .problem > strong {
+  .score :global(.MuiTypography-body2) {
+    font-size: 0.8rem;
+  }
+  .score :global(.MuiTypography-caption) {
+    font-size: 0.63rem;
+    line-height: 1.1;
     margin: 0;
-    font-size: 0.83rem;
-    -webkit-line-clamp: 1;
   }
   .tableHead,
-  .tableHead > span {
-    min-height: 33px;
+  .tableHead .problemHead > b {
+    font-size: 0.73rem;
+  }
+  .problemHead small {
+    font-size: 0.57rem;
+    gap: 3px;
   }
   .tableHead > :nth-child(-n + 2),
   .row > :nth-child(-n + 2) {
@@ -614,89 +803,113 @@
     background: var(--aurora-palette-background-elevation1);
   }
   .row > :nth-child(-n + 2) {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
     height: 100%;
     background: var(--row-bg);
-  }
-  .row > :first-child {
-    align-items: center;
   }
   .tableHead > :nth-child(2),
   .row > :nth-child(2) {
     inset-inline-start: var(--rank-width);
     border-inline-end: 1px solid var(--line);
   }
-  .name {
-    padding-inline: 3px 6px;
+  .placeCard {
+    width: min(460px, 100%);
+    padding: 17px;
+    min-height: 124px;
+    gap: 13px;
+    grid-template-columns: auto minmax(0, 1fr);
   }
-  .name > span {
-    font-size: 0.78rem;
+  .placeRank {
+    padding-inline-end: 13px;
   }
-  .name small {
-    font-size: 0.61rem;
+  .placeRank > span {
+    font-size: 0.62rem;
+  }
+  .placeRank strong {
+    font-size: 2.85rem;
+  }
+  .placeIdentity {
+    gap: 8px;
+  }
+  .placePerson h2 {
+    font-size: 1.22rem;
+  }
+  .photoFrame :global(.MuiAvatar-root) {
+    width: 33px;
+    height: 33px;
+    font-size: 0.9rem;
+  }
+  .placePerson p,
+  .lastProblem {
+    font-size: 0.69rem;
+  }
+  .placeTotals {
+    font-size: 0.66rem;
+    gap: 8px;
+    margin-block-start: 11px;
+  }
+  .placeTotals b {
+    font-size: 0.86rem;
   }
   .controls {
     grid-template-columns: auto minmax(0, 1fr);
     gap: 3px 0;
-    padding-block: 8px max(8px, env(safe-area-inset-bottom));
+    padding-block: 6px max(6px, env(safe-area-inset-bottom));
   }
   .timeline {
     grid-area: 1/1/2/-1;
   }
   .playback {
     grid-area: 2/1;
-    gap: 1px;
+    gap: 0;
   }
   .advance {
     grid-area: 2/2;
     justify-content: flex-end;
-    gap: 4px;
+    gap: 2px;
   }
   .playback .playButton {
     min-width: 0;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     padding-inline: 4px;
   }
   .advance .next {
     min-height: 31px;
-    padding-inline: 9px;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
+    padding-inline: 8px;
+  }
+  .stage[data-presentation='true'] .controls {
+    inset-inline: 4px;
+    padding: 6px;
   }
 }
-@media (max-width: 365px) {
-  .playback .playButton :global(.MuiButton-startIcon) {
-    display: none;
-  }
+@media (max-width: 410px) {
+  .stage[data-presentation='true'] .playback .playButton :global(.MuiButton-startIcon),
   .advance .next :global(.MuiButton-endIcon) {
     display: none;
   }
-}
-@media (max-height: 550px) and (min-width: 651px) {
-  .mastInner {
-    min-height: 48px;
-  }
-  .focusBand {
-    padding-block: 10px;
-  }
-  .identity .portrait {
-    width: 40px;
-    height: 40px;
-  }
-  .person h2 {
-    font-size: 1.4rem;
-  }
-  .controls {
-    padding-block: 5px;
+  .tableHead .name {
+    padding-inline-start: 3px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .row,
-  .identity,
-  .problem,
-  .cell[data-selected='true'] {
+  .row {
     transition: none;
+  }
+  .spotlight,
+  .placeCard,
+  .placeCard::before,
+  .placeCard::after,
+  .placeRank strong,
+  .placePerson h2,
+  .placePerson p,
+  .photoFrame,
+  .photoFrame::before,
+  .cell[data-motion] .cellFace,
+  .cell[data-motion],
+  .cell[data-motion]::after {
     animation: none;
+  }
+  .photoFrame::before {
+    display: none;
   }
 }

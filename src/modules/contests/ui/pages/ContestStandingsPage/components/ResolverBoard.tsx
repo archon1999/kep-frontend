@@ -1,25 +1,38 @@
-import { type CSSProperties, memo, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  memo,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
-import { Typography, useMediaQuery } from '@mui/material';
+import { Avatar, useMediaQuery } from '@mui/material';
 import { getRankColor } from 'app/theme/colors/medals';
 import type { ContestProblemEntity } from 'modules/contests/domain/entities/contest-problem.entity';
 import type { ContestTypeInfo } from 'modules/contests/domain/entities/contest.entity';
 import type { ResolverRow } from 'modules/contests/domain/utils/contestResolver';
 import ContestantProblemResultCell from 'modules/contests/ui/shared/components/ContestantProblemResultCell';
-import { formatContestPoints } from 'modules/contests/ui/shared/utils/contestType';
+import ContestantView from 'modules/contests/ui/shared/components/ContestantView';
+import StandingsScore from 'modules/contests/ui/shared/components/StandingsScore';
 import styles from '../dialogs/ContestResolver.module.css';
 
+type Motion = 'quiet' | 'opening' | 'result' | 'move';
 interface BoardProps {
   rows: ResolverRow[];
   symbols: string[];
   focusId?: number;
   symbol?: string;
+  anchorIndex: number;
   contestType: string;
   typeInfo?: ContestTypeInfo | null;
   problemDetails: ContestProblemEntity[];
   penalty: boolean;
   instant: boolean;
+  motion: Motion;
 }
+export type ResolverMotion = Motion;
 
 const BoardRow = memo(function BoardRow({
   row,
@@ -28,80 +41,98 @@ const BoardRow = memo(function BoardRow({
   active,
   contestType,
   typeInfo,
-  problemDetails,
+  problems,
   penalty,
   currentSymbol,
-}: Pick<BoardProps, 'symbols' | 'contestType' | 'typeInfo' | 'problemDetails' | 'penalty'> & {
+  motion,
+}: Pick<BoardProps, 'symbols' | 'contestType' | 'typeInfo' | 'penalty' | 'motion'> & {
   row: ResolverRow;
   index: number;
   active: boolean;
   currentSymbol?: string;
+  problems: Map<string, ContestProblemEntity>;
 }) {
   return (
     <div
       role="row"
+      aria-rowindex={index + 2}
       data-resolver-row={row.id}
-      className={styles.row}
       data-active={active}
+      className={styles.row}
       style={{ transform: `translateY(${index * 100}%)` }}
     >
-      <Typography
-        component="span"
+      <span
         role="cell"
-        variant="body2"
-        fontWeight={700}
-        color={getRankColor(row.rank)}
+        className={styles.rank}
+        style={{ color: getRankColor(row.rank, 'var(--muted)') }}
       >
         {row.rank}
-      </Typography>
-      <div role="cell" className={styles.name} title={row.fullName || row.name}>
-        <span data-resolver-name>{row.name}</span>
-        {row.fullName && row.fullName !== row.name && <small>{row.fullName}</small>}
-      </div>
-      <Typography
-        component="span"
+      </span>
+      <div
         role="cell"
-        variant="body2"
-        fontWeight={700}
-        color="primary.main"
+        className={styles.name}
+        data-resolver-name={row.name}
+        title={row.fullName || row.name}
       >
-        {formatContestPoints(row.points)}
-      </Typography>
-      {penalty && (
-        <Typography component="span" role="cell" variant="caption" color="text.secondary">
-          {row.penalties}
-        </Typography>
-      )}
+        <Avatar
+          className={styles.rowAvatar}
+          src={row.avatar || undefined}
+          alt=""
+          imgProps={{ loading: 'lazy' }}
+        >
+          {row.name
+            .replace(/^[^\p{L}\p{N}]+/u, '')
+            .slice(0, 1)
+            .toLocaleUpperCase()}
+        </Avatar>
+        <ContestantView
+          contestant={{ username: row.name, userFullName: row.fullName }}
+          disablePopover
+          showRating={false}
+        />
+      </div>
+      <div
+        role="cell"
+        className={styles.score}
+        data-points={row.points}
+        data-penalties={row.penalties}
+      >
+        <StandingsScore points={row.points} penalties={penalty ? row.penalties : undefined} />
+      </div>
       {symbols.map((symbol) => {
         const info = row.cells[symbol];
-        const status = info?.pendingCount
+        const state = info?.pendingCount
           ? 'pending'
           : info?.points || info?.firstAcceptedTime
             ? 'scored'
             : info?.attemptsCount
               ? 'tried'
               : 'empty';
+        const selected = active && symbol === currentSymbol;
         return (
           <div
             key={symbol}
             role="cell"
             className={styles.cell}
-            data-state={status}
-            data-selected={active && symbol === currentSymbol}
+            data-state={state}
+            data-selected={selected}
+            data-motion={selected ? motion : 'quiet'}
           >
-            {info && status !== 'empty' ? (
-              <ContestantProblemResultCell
-                contestType={contestType}
-                typeInfo={typeInfo}
-                rowType="official"
-                info={info}
-                problem={problemDetails.find((p) => p.symbol === symbol)}
-              />
-            ) : (
-              <span aria-hidden="true" className={styles.empty}>
-                ·
-              </span>
-            )}
+            <div className={styles.cellFace}>
+              {info && state !== 'empty' ? (
+                <ContestantProblemResultCell
+                  contestType={contestType}
+                  typeInfo={typeInfo}
+                  rowType="official"
+                  info={info}
+                  problem={problems.get(symbol)}
+                />
+              ) : (
+                <span className={styles.empty} aria-hidden="true">
+                  ·
+                </span>
+              )}
+            </div>
           </div>
         );
       })}
@@ -114,30 +145,48 @@ export default function ResolverBoard({
   symbols,
   focusId,
   symbol,
+  anchorIndex,
   contestType,
   typeInfo,
   problemDetails,
   penalty,
   instant,
+  motion,
 }: BoardProps) {
   const { t } = useTranslation();
   const viewport = useRef<HTMLDivElement>(null);
-  const rowIndex = rows.findIndex((row) => row.id === focusId);
   const compact = useMediaQuery('(max-width:650px)');
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const rowHeight = compact ? 44 : 52;
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const rowHeight = compact ? 46 : 56;
+  const headerHeight = compact ? 41 : 52;
   const [range, setRange] = useState(() => ({
-    first: Math.max(0, rowIndex - 20),
-    last: Math.max(22, rowIndex + 20),
+    first: Math.max(0, anchorIndex - 20),
+    last: Math.max(22, anchorIndex + 20),
   }));
+  const problems = useMemo(
+    () => new Map(problemDetails.map((p) => [p.symbol, p])),
+    [problemDetails],
+  );
+  const totals = useMemo(
+    () =>
+      symbols.map((key) => {
+        let scored = 0,
+          pending = 0;
+        for (const row of rows) {
+          const cell = row.cells[key];
+          if (cell?.points || cell?.firstAcceptedTime) scored++;
+          if (cell?.pendingCount) pending++;
+        }
+        return { scored, pending };
+      }),
+    [rows, symbols],
+  );
   const updateRange = useCallback(() => {
     const pane = viewport.current;
     if (!pane) return;
     const first = Math.max(0, Math.floor(pane.scrollTop / rowHeight) - 5);
     const last = Math.ceil((pane.scrollTop + pane.clientHeight) / rowHeight) + 5;
-    setRange((previous) =>
-      previous.first === first && previous.last === last ? previous : { first, last },
-    );
+    setRange((prev) => (prev.first === first && prev.last === last ? prev : { first, last }));
   }, [rowHeight]);
   useLayoutEffect(() => {
     const pane = viewport.current;
@@ -152,43 +201,50 @@ export default function ResolverBoard({
   }, [updateRange]);
   useLayoutEffect(() => {
     const pane = viewport.current;
-    if (!pane || rowIndex < 0) return;
+    if (!pane || anchorIndex < 0) return;
+    const height = pane.clientHeight - headerHeight;
+    const target = (anchorIndex + 0.5) * rowHeight;
+    const offset = target - pane.scrollTop;
+    // Follow the slot where the reveal started. The moving team is free to leave the viewport.
+    const top =
+      offset < height * 0.22 || offset > height * 0.84
+        ? Math.max(0, target - height * 0.63)
+        : pane.scrollTop;
     let left = symbol ? pane.scrollLeft : 0;
     const column = pane.querySelector<HTMLElement>('[data-column-active="true"]');
     if (column && pane.scrollWidth > pane.clientWidth) {
-      const columnBounds = column.getBoundingClientRect();
-      const bounds = pane.getBoundingClientRect();
-      const name = pane.querySelector<HTMLElement>('[role="columnheader"]:nth-child(2)');
+      const bounds = pane.getBoundingClientRect(),
+        cell = column.getBoundingClientRect();
+      const name = pane.querySelector<HTMLElement>('[role=columnheader]:nth-child(2)');
       const pinned = compact && name ? name.getBoundingClientRect().right : bounds.left;
-      if (columnBounds.right > bounds.right) left += columnBounds.right - bounds.right + 10;
-      else if (columnBounds.left < pinned) left -= pinned - columnBounds.left + 10;
+      if (cell.right > bounds.right) left += cell.right - bounds.right + 8;
+      else if (cell.left < pinned) left -= pinned - cell.left + 8;
     }
-    pane.scrollTo({
-      top: Math.max(0, (rowIndex + 0.5) * rowHeight - (pane.clientHeight - 38) / 2),
-      left,
-      behavior: instant || reducedMotion ? 'instant' : 'smooth',
-    });
-    // An instant jump must populate the destination before the browser's first scroll event.
-    if (instant || reducedMotion) updateRange();
-  }, [compact, instant, reducedMotion, rowIndex, rowHeight, symbol, updateRange]);
-  const grid = `var(--rank-width) minmax(var(--name-width), 2.8fr) 52px ${penalty ? '66px' : ''} repeat(${Math.max(1, symbols.length)}, minmax(42px, 1fr))`;
+    pane.scrollTo({ top, left, behavior: instant || reduced ? 'instant' : 'smooth' });
+    if (instant || reduced) updateRange();
+  }, [anchorIndex, compact, headerHeight, instant, reduced, rowHeight, symbol, updateRange]);
+  const grid = `var(--rank-width) minmax(var(--name-width), 3.7fr) var(--score-width) repeat(${Math.max(1, symbols.length)}, minmax(43px,1fr))`;
   return (
     <div
-      className={styles.boardScroll}
       ref={viewport}
-      data-instant={instant}
+      className={styles.boardScroll}
+      data-resolver-viewport
+      data-anchor-index={anchorIndex}
+      data-instant={instant || reduced}
       role="region"
       aria-label={t('contests.tabs.standings')}
     >
       <div
         role="table"
         aria-rowcount={rows.length + 1}
+        aria-colcount={3 + symbols.length}
         className={styles.board}
         style={
           {
             '--grid': grid,
             '--row-height': rowHeight + 'px',
-            minWidth: (compact ? 212 : 306) + (penalty ? 66 : 0) + 42 * symbols.length,
+            '--head-height': headerHeight + 'px',
+            minWidth: (compact ? 210 : 348) + symbols.length * 43,
           } as CSSProperties
         }
       >
@@ -198,15 +254,21 @@ export default function ResolverBoard({
             {t('contests.standings.contestant')}
           </span>
           <span role="columnheader">{t('contests.standings.points')}</span>
-          {penalty && <span role="columnheader">{t('contests.standings.penalties')}</span>}
-          {symbols.map((s) => (
+          {symbols.map((s, i) => (
             <span
               role="columnheader"
               key={s}
+              className={styles.problemHead}
               data-column-active={s === symbol}
-              title={problemDetails.find((p) => p.symbol === s)?.problem.title}
+              title={[problems.get(s)?.problem.title, t('contests.freeze.columnTotals', totals[i])]
+                .filter(Boolean)
+                .join(' · ')}
             >
-              {s}
+              <b>{s}</b>
+              <small aria-label={t('contests.freeze.columnTotals', totals[i])}>
+                <span>✓ {totals[i].scored}</span>
+                {totals[i].pending > 0 && <i>? {totals[i].pending}</i>}
+              </small>
             </span>
           ))}
         </div>
@@ -223,8 +285,9 @@ export default function ResolverBoard({
                   currentSymbol={row.id === focusId ? symbol : undefined}
                   contestType={contestType}
                   typeInfo={typeInfo}
-                  problemDetails={problemDetails}
+                  problems={problems}
                   penalty={penalty}
+                  motion={row.id === focusId ? motion : 'quiet'}
                 />
               ),
           )}

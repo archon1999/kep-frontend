@@ -11,10 +11,13 @@ import {
   contestHasPenalties,
   contestUsesRating,
 } from 'modules/contests/ui/shared/utils/contestType';
+import IconifyIcon from 'shared/components/base/IconifyIcon';
 import DialogLoading from 'shared/components/loading/DialogLoading';
 import { formatDateTime } from 'shared/lib/dateTime';
 import ContestStandingsControls from './components/ContestStandingsControls';
 import ContestStandingsTable from './components/ContestStandingsTable';
+import presentationStyles from './components/PublicStandingsPresentation.module.css';
+import { useStandingsPresentation } from './components/useStandingsPresentation';
 import ContestExclusionDialog from './dialogs/ContestExclusionDialog';
 
 const ContestantResultsDialog = lazy(() => import('./ContestantResultsDialog'));
@@ -63,6 +66,7 @@ const ContestStandingsPage = () => {
     },
     [contestId],
   );
+  const presentation = useStandingsPresentation();
   const [resolverOpen, setResolverOpen] = useState(false);
   const [replayOpen, setReplayOpen] = useState(false);
   const [resultsRequested, setResultsRequested] = useState(false);
@@ -93,6 +97,7 @@ const ContestStandingsPage = () => {
               canSelectFinalists={canSelectFinalists}
               onResolver={() => setResolverOpen(true)}
               onReplay={() => setReplayOpen(true)}
+              onPresentation={presentation.enter}
             />
           }
         />
@@ -145,29 +150,61 @@ const ContestStandingsPage = () => {
           </Suspense>
         )}
 
-      <ContestStandingsTable
-        contest={contest}
-        contestId={contestId}
-        contestProblems={contestProblems}
-        contestants={contestants}
-        total={total}
-        isLoading={isLoading}
-        paginationModel={paginationModel}
-        onPaginationModelChange={onPaginationModelChange}
-        currentUsername={currentUsername}
-        participantTarget={participantTarget}
-        participantUsername={participantUsername}
-        standingsPage={standingsPage}
-        activeFiltersCount={activeFiltersCount}
-        canModerate={canModerate}
-        canSelectFinalists={canSelectFinalists}
-        onModerate={openModeration}
-        onContestantClick={(contestant) => {
-          if (!contest?.canViewProblems || contest.standingsFrozen) return;
-          setResultsRequested(true);
-          setSelectedContestant(contestant);
+      <div
+        ref={presentation.surface}
+        tabIndex={-1}
+        role="region"
+        aria-label={t('contests.tabs.standings')}
+        className={presentationStyles.tableSurface}
+        data-public-presentation={presentation.active}
+        onClick={(event) => {
+          if (
+            !presentation.active ||
+            (event.target instanceof Element &&
+              event.target.closest('button,a,input,select,[role=combobox]'))
+          )
+            return;
+          if (presentation.controls) presentation.hideControls();
+          else presentation.showControls();
         }}
-      />
+      >
+        <ContestStandingsTable
+          contest={contest}
+          contestId={contestId}
+          contestProblems={contestProblems}
+          contestants={contestants}
+          total={total}
+          isLoading={isLoading}
+          paginationModel={paginationModel}
+          onPaginationModelChange={onPaginationModelChange}
+          currentUsername={currentUsername}
+          participantTarget={participantTarget}
+          participantUsername={participantUsername}
+          standingsPage={standingsPage}
+          activeFiltersCount={activeFiltersCount}
+          canModerate={!presentation.active && canModerate}
+          canSelectFinalists={!presentation.active && canSelectFinalists}
+          onModerate={openModeration}
+          onContestantClick={(contestant) => {
+            if (presentation.active || !contest?.canViewProblems || contest.standingsFrozen) return;
+            setResultsRequested(true);
+            setSelectedContestant(contestant);
+          }}
+        />
+
+        {presentation.active && presentation.controls && (
+          <div className={presentationStyles.exit} data-presentation-toolbar>
+            <Button
+              variant="contained"
+              size="small"
+              onClick={presentation.leave}
+              startIcon={<IconifyIcon icon="mdi:fullscreen-exit" />}
+            >
+              {t('contests.freeze.exitPresentation')}
+            </Button>
+          </div>
+        )}
+      </div>
 
       {canModerate && contestId && moderationTarget?.id && (
         <ContestExclusionDialog

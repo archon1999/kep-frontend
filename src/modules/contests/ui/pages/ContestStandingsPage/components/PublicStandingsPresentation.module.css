@@ -1,0 +1,19 @@
+.tableSurface {
+  min-width: 0;
+  outline: none;
+}
+.tableSurface[data-public-presentation='true'] {
+  position: fixed;
+  z-index: var(--aurora-zIndex-modal, 1300);
+  inset: 0;
+  overflow: auto;
+  width: 100%;
+  height: 100dvh;
+  background: var(--aurora-palette-background-default);
+  overscroll-behavior: contain;
+}
+.exit {
+  position: fixed;
+  inset: auto max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) auto;
+  z-index: 4;
+}

@@ -29,7 +29,7 @@ type Props = Pick<
   | 'activeFiltersCount'
   | 'onFiltersChange'
   | 'onClearFilters'
-> & { onReplay: () => void; onResolver: () => void };
+> & { onReplay: () => void; onResolver: () => void; onPresentation: () => void };
 const ContestStandingsControls = ({
   contest,
   canSelectFinalists: isAdmin,
@@ -43,6 +43,7 @@ const ContestStandingsControls = ({
   onFiltersChange,
   onClearFilters,
   onReplay,
+  onPresentation,
 }: Props) => {
   const { t } = useTranslation();
   const searchInput = useDebouncedInput(contestantSearch, (value) =>
@@ -85,6 +86,18 @@ const ContestStandingsControls = ({
             {t('contests.replay.title')}
           </Button>
         )}
+      {contest && (
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={onPresentation}
+          aria-label={t('contests.freeze.presentation')}
+          title={t('contests.freeze.presentation')}
+          sx={{ minWidth: 36, px: 1 }}
+        >
+          <IconifyIcon icon="mdi:fullscreen" fontSize={20} />
+        </Button>
+      )}
       <FilterButton
         id="contest-standings-filters-button"
         onClick={handleFiltersToggle}

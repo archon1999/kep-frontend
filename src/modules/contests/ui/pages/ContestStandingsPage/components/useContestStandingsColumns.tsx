@@ -10,10 +10,10 @@ import { ContestProblemEntity } from 'modules/contests/domain/entities/contest-p
 import { ContestantEntity } from 'modules/contests/domain/entities/contestant.entity';
 import ContestantProblemResultCell from 'modules/contests/ui/shared/components/ContestantProblemResultCell';
 import ContestantView from 'modules/contests/ui/shared/components/ContestantView';
+import StandingsScore from 'modules/contests/ui/shared/components/StandingsScore';
 import {
   contestHasPenalties,
   contestUsesRating,
-  formatContestPoints,
 } from 'modules/contests/ui/shared/utils/contestType';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip.tsx';
@@ -113,18 +113,14 @@ export const useContestStandingsColumns = ({
         flex: isCompactLayout ? undefined : 0.8,
         sortable: false,
         renderCell: ({ row }) => (
-          <Stack direction="row" spacing={0.5} alignItems="center">
-            <Typography variant="body2" fontWeight={800} color="primary.main">
-              {row.points === undefined || row.points === null
-                ? '-'
-                : formatContestPoints(row.points)}
-            </Typography>
-            {row.rowType !== 'upsolve' && contestHasPenalties(contest?.type, contest?.typeInfo) ? (
-              <Typography variant="caption" color="error.main">
-                ({row.penalties ?? 0})
-              </Typography>
-            ) : null}
-          </Stack>
+          <StandingsScore
+            points={row.points}
+            penalties={
+              row.rowType !== 'upsolve' && contestHasPenalties(contest?.type, contest?.typeInfo)
+                ? (row.penalties ?? 0)
+                : undefined
+            }
+          />
         ),
       },
     ];

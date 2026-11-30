@@ -19,8 +19,13 @@ export interface Reveal {
   result: ContestProblemInfo;
   fromRank: number;
   toRank: number;
+  sourceIndex: number;
   gained: number;
 }
+
+export type ResolverFrame =
+  | { kind: 'reveal'; revealed: number; id: number; anchorIndex: number }
+  | { kind: 'place'; revealed: number; id: number; anchorIndex: number; lastReveal: number };
 
 function rankRows(rows: ResolverRow[]) {
   const ordered = [...rows].sort(
@@ -66,10 +71,14 @@ export function buildResolver(data: ResolverData) {
     outstanding.set(id, cells);
   }
   const steps: Reveal[] = [];
+  const lastReveal = new Map<number, number>();
+  const stableAfter = new Map<number, number>();
   let board = initial;
   while (outstanding.size) {
-    const row = [...board].reverse().find((entry) => outstanding.has(entry.id));
-    if (!row) break;
+    let sourceIndex = board.length - 1;
+    while (sourceIndex >= 0 && !outstanding.has(board[sourceIndex].id)) sourceIndex -= 1;
+    if (sourceIndex < 0) break;
+    const row = board[sourceIndex];
     const cells = outstanding.get(row.id)!;
     const symbol = data.problems.find((key) => cells.has(key));
     if (!symbol) break;
@@ -77,12 +86,19 @@ export function buildResolver(data: ResolverData) {
     cells.delete(symbol);
     if (!cells.size) outstanding.delete(row.id);
     const updated = revealCell(row, result);
+    const previousRanks = new Map(board.map((entry) => [entry.id, entry.rank]));
     board = rankRows(board.map((entry) => (entry.id === row.id ? updated : entry)));
+    const revealed = steps.length + 1;
+    lastReveal.set(row.id, revealed);
+    for (const entry of board) {
+      if (entry.rank !== previousRanks.get(entry.id)) stableAfter.set(entry.id, revealed);
+    }
     steps.push({
       id: row.id,
       symbol,
       result,
       fromRank: row.rank,
+      sourceIndex,
       toRank: board.find((entry) => entry.id === row.id)!.rank,
       gained: updated.points - row.points,
     });
@@ -94,7 +110,36 @@ export function buildResolver(data: ResolverData) {
       const official = scores.get(row.id)!;
       return official.finalPoints === row.points && official.finalPenalties === row.penalties;
     });
-  return { initial, steps, complete };
+  // Walk the table from the bottom. A competitor who rises is announced when
+  // the sweep reaches their settled place, never at their temporary destination.
+  const placements = board.flatMap((entry, index) =>
+    lastReveal.has(entry.id) || entry.rank === 1 ? [{ id: entry.id, index }] : [],
+  );
+  const frames: ResolverFrame[] = [];
+  steps.forEach((step, index) => {
+    const revealed = index + 1;
+    frames.push({ kind: 'reveal', revealed, id: step.id, anchorIndex: step.sourceIndex });
+    const nextSource = steps[revealed]?.sourceIndex ?? -1;
+    while (placements.length) {
+      const entry = placements[placements.length - 1];
+      const last = lastReveal.get(entry.id) ?? 0;
+      if (
+        entry.index <= nextSource ||
+        Math.max(last, stableAfter.get(entry.id) ?? 0) > revealed ||
+        (nextSource >= 0 && entry.id === step.id && step.toRank < step.fromRank)
+      )
+        break;
+      placements.pop();
+      frames.push({
+        kind: 'place',
+        revealed,
+        id: entry.id,
+        anchorIndex: entry.index,
+        lastReveal: last,
+      });
+    }
+  });
+  return { initial, steps, frames, complete };
 }
 
 export function resolverBoardAt(initial: ResolverRow[], steps: Reveal[], cursor: number) {

@@ -1,6 +1,12 @@
 {
   "contests": {
     "freeze": {
+      "finalPlace": "Final place",
+      "announcePlace": "Announce place",
+      "presentation": "Table only",
+      "exitPresentation": "Exit full screen",
+      "presentationHelp": "Click the table for controls. ← → step, Space autoplay, Esc exit.",
+      "columnTotals": "{{scored}} scored, {{pending}} pending",
       "rank": "Rank",
       "minutes": "Freeze duration (minutes)",
       "minutesHint": "Minutes before the finish. Set 0 to disable the freeze.",

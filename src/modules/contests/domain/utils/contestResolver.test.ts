@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildResolver, resolverBoardAt } from './contestResolver.ts';
+import { type ResolverRow, buildResolver, resolverBoardAt } from './contestResolver.ts';
 
 const cell = (symbol: string, points = 0, penalties = 0, pendingCount = 0) => ({
   problemSymbol: symbol,
@@ -69,6 +69,101 @@ test('each reveal starts from the lowest current rank and ends at the official s
     [1, 0, 0],
   );
 });
+test('an ascending row leaves the current slot and is announced only after its place is settled', () => {
+  const data = {
+    problems: ['A', 'B'],
+    rows: [
+      {
+        id: 1,
+        name: 'Leader',
+        tieOrder: 0,
+        problems: [cell('A', 4)],
+        finalPoints: 4,
+        finalPenalties: 0,
+      },
+      {
+        id: 2,
+        name: 'Waiting',
+        tieOrder: 1,
+        problems: [cell('A', 1), cell('B', 0, 0, 1)],
+        finalPoints: 1,
+        finalPenalties: 0,
+      },
+      {
+        id: 3,
+        name: 'Climber',
+        tieOrder: 2,
+        problems: [cell('A', 0, 0, 2)],
+        finalPoints: 2,
+        finalPenalties: 0,
+      },
+    ],
+    resolutions: [
+      { id: 2, problem: cell('B') },
+      { id: 3, problem: cell('A', 2) },
+    ],
+  };
+  const plan = buildResolver(data);
+  assert.deepEqual(
+    plan.frames.map((f) => [f.kind, f.id, f.anchorIndex]),
+    [
+      ['reveal', 3, 2],
+      ['reveal', 2, 2],
+      ['place', 2, 2],
+      ['place', 3, 1],
+      ['place', 1, 0],
+    ],
+  );
+  const final = resolverBoardAt(plan.initial, plan.steps, plan.steps.length);
+  for (const frame of plan.frames) {
+    if (frame.kind !== 'place') continue;
+    for (let cursor = frame.revealed; cursor <= plan.steps.length; cursor++) {
+      const row: ResolverRow = resolverBoardAt(plan.initial, plan.steps, cursor).find(
+        (r) => r.id === frame.id,
+      )!;
+      assert.ok(Object.values(row.cells).every((c) => !c.pendingCount));
+      assert.equal(row.rank, final.find((r) => r.id === frame.id)?.rank);
+    }
+  }
+});
+
+test('two pending cells and a later score correction delay the final-place card', () => {
+  const plan = buildResolver({
+    problems: ['A', 'B'],
+    rows: [
+      {
+        id: 1,
+        name: 'First',
+        tieOrder: 0,
+        problems: [cell('A', 5, 0, 1)],
+        finalPoints: 0,
+        finalPenalties: 0,
+      },
+      {
+        id: 2,
+        name: 'Second',
+        tieOrder: 1,
+        problems: [cell('A', 0, 0, 1), cell('B', 0, 0, 1)],
+        finalPoints: 1,
+        finalPenalties: 0,
+      },
+    ],
+    resolutions: [
+      { id: 2, problem: cell('A', 1) },
+      { id: 2, problem: cell('B') },
+      { id: 1, problem: cell('A') },
+    ],
+  });
+  assert.ok(plan.complete);
+  assert.deepEqual(
+    plan.frames.filter((f) => f.kind === 'place').map((f) => [f.id, f.revealed, f.anchorIndex]),
+    [
+      [1, 3, 1],
+      [2, 3, 0],
+    ],
+  );
+});
+
 test('an empty ceremony completes and inconsistent final totals are flagged', () => {
   assert.equal(buildResolver({ problems: [], rows: [], resolutions: [] }).complete, true);
   assert.equal(

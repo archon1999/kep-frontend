@@ -1,224 +1,255 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Avatar, Button, CircularProgress, Dialog, IconButton, Slider } from '@mui/material';
+import {
+  Alert,
+  Button,
+  CircularProgress,
+  Dialog,
+  IconButton,
+  Slider,
+  useMediaQuery,
+} from '@mui/material';
 import { useContestResolver } from 'modules/contests/application/queries';
 import type { ContestDetail } from 'modules/contests/domain/entities/contest-detail.entity';
 import type { ContestProblemEntity } from 'modules/contests/domain/entities/contest-problem.entity';
 import type { ResolverData } from 'modules/contests/domain/entities/contest-resolver.types';
 import { buildResolver, resolverBoardAt } from 'modules/contests/domain/utils/contestResolver';
-import {
-  contestHasPenalties,
-  formatContestPoints,
-} from 'modules/contests/ui/shared/utils/contestType';
+import { contestHasPenalties } from 'modules/contests/ui/shared/utils/contestType';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import Logo from 'shared/components/common/Logo';
-import ResolverBoard from '../components/ResolverBoard';
+import ResolverBoard, { type ResolverMotion } from '../components/ResolverBoard';
+import ResolverPlacement from '../components/ResolverPlacement';
+import { useStandingsPresentation } from '../components/useStandingsPresentation';
 import styles from './ContestResolver.module.css';
+
+type Position = { index: number; intent: 'forward' | 'back' | 'seek' };
+type Presentation = ReturnType<typeof useStandingsPresentation>;
 
 function Ceremony({
   contest,
   data,
   problemDetails,
+  presentation,
 }: {
   contest: ContestDetail;
   data: ResolverData;
   problemDetails: ContestProblemEntity[];
+  presentation: Presentation;
 }) {
   const { t } = useTranslation();
   const plan = useMemo(() => buildResolver(data), [data]);
-  const [cursor, setCursor] = useState(0);
+  const [position, setPosition] = useState<Position>({ index: 0, intent: 'seek' });
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1900);
-  const [instant, setInstant] = useState(true);
+  const [animation, setAnimation] = useState<{ position: Position; phase: 'result' | 'move' }>();
+  const [hiddenCard, setHiddenCard] = useState<Position>();
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const total = plan.steps.length;
-  const last = total ? total + 1 : 0;
-  const done = cursor === last;
-  const board = useMemo(
-    () => resolverBoardAt(plan.initial, plan.steps, Math.min(cursor, total)),
-    [plan, cursor, total],
+  const last = plan.frames.length ? plan.frames.length + 1 : 0;
+  const done = position.index === last;
+  const frame = plan.frames[position.index - 1];
+  const progress = frame?.revealed ?? (done ? total : 0);
+  const step = frame?.kind === 'reveal' ? plan.steps[progress - 1] : undefined;
+  const animated = Boolean(step && position.intent === 'forward' && !reduced);
+  const motion: ResolverMotion = animated
+    ? animation?.position === position
+      ? animation.phase
+      : 'opening'
+    : 'quiet';
+  const after = useMemo(
+    () => resolverBoardAt(plan.initial, plan.steps, progress),
+    [plan, progress],
   );
-  const step = cursor > 0 && !done ? plan.steps[cursor - 1] : undefined;
-  const focusId = done ? board[0]?.id : (step ?? plan.steps[0])?.id;
-  const focus = board.find((row) => row.id === focusId);
-  const symbol = (step ?? plan.steps[0])?.symbol;
-  const scored = Boolean(
-    step && (step.gained > 0 || (step.result.firstAcceptedTime && !step.result.points)),
+  const before = useMemo(
+    () => (animated ? resolverBoardAt(plan.initial, plan.steps, progress - 1) : after),
+    [plan, progress, animated, after],
   );
+  const board = useMemo(() => {
+    if (motion === 'opening') return before;
+    if (motion !== 'result' || !step) return after;
+    const changed = after.find((r) => r.id === step.id)!;
+    return before.map((r) => (r.id === changed.id ? { ...changed, rank: r.rank } : r));
+  }, [before, after, motion, step]);
+  const focusId = frame?.id ?? (done ? board[0]?.id : plan.steps[0]?.id);
+  const anchor = frame?.anchorIndex ?? (done ? 0 : (plan.steps[0]?.sourceIndex ?? 0));
+  const symbol = step?.symbol ?? (!position.index && !done ? plan.steps[0]?.symbol : undefined);
+  const placing = frame?.kind === 'place';
+  const placement = placing ? after.find((r) => r.id === frame.id) : undefined;
+  const placedProblem =
+    frame?.kind === 'place' && frame.lastReveal ? plan.steps[frame.lastReveal - 1] : undefined;
+  const hasPenalties = contestHasPenalties(contest.type, contest.typeInfo);
+  const cardDuration = playing ? Math.max(1850, speed * 1.25) : 3500;
+  const revealFrames = useMemo(
+    () => plan.frames.flatMap((f, i) => (f.kind === 'reveal' ? [i + 1] : [])),
+    [plan],
+  );
+  const pointer = useRef<{ x: number; y: number } | undefined>(undefined);
+  const { active, controls, enter, leave, showControls, hideControls } = presentation;
   const go = useCallback(
-    (position: number, jump = false) => {
+    (index: number, intent: Position['intent']) => {
       setPlaying(false);
-      setInstant(jump);
-      setCursor(Math.max(0, Math.min(last, position)));
+      setPosition({ index: Math.max(0, Math.min(last, index)), intent });
     },
     [last],
   );
   const toggle = useCallback(() => {
     if (!last) return;
-    if (done) setCursor(0);
-    setInstant(false);
+    if (done) setPosition({ index: 0, intent: 'seek' });
     setPlaying((value) => !value);
-  }, [last, done]);
+  }, [done, last]);
+
+  useEffect(() => {
+    if (!animated) return;
+    const result = window.setTimeout(() => setAnimation({ position, phase: 'result' }), 310);
+    const move = window.setTimeout(() => setAnimation({ position, phase: 'move' }), 600);
+    return () => {
+      window.clearTimeout(result);
+      window.clearTimeout(move);
+    };
+  }, [animated, position]);
+  useEffect(() => {
+    if (!placing || position.intent === 'seek') return;
+    const timer = window.setTimeout(() => setHiddenCard(position), cardDuration);
+    return () => window.clearTimeout(timer);
+  }, [placing, position, cardDuration]);
   useEffect(() => {
     if (!playing) return;
+    const delay = frame?.kind === 'place' ? cardDuration + 140 : Math.max(1280, speed);
     const timer = window.setTimeout(() => {
-      const next = Math.min(cursor + 1, last);
-      setCursor(next);
+      const next = Math.min(last, position.index + 1);
+      setPosition({ index: next, intent: 'forward' });
       if (next === last) setPlaying(false);
-    }, speed);
+    }, delay);
     return () => window.clearTimeout(timer);
-  }, [playing, cursor, last, speed]);
+  }, [playing, position, frame, last, speed, cardDuration]);
   useEffect(() => {
-    function keyboard(event: KeyboardEvent) {
+    const key = (event: KeyboardEvent) => {
       if (
         event.altKey ||
         event.ctrlKey ||
         event.metaKey ||
-        (event.target instanceof HTMLElement && event.target.closest('input, select, textarea'))
+        (event.target instanceof HTMLElement &&
+          event.target.closest('input, select, textarea, [contenteditable=true]'))
       )
         return;
-      if (event.key === 'ArrowRight') go(cursor + 1);
-      else if (event.key === 'ArrowLeft') go(cursor - 1);
-      else if (event.key === 'Home') go(0, true);
-      else if (
+      if (event.key === 'ArrowRight') go(position.index + 1, 'forward');
+      else if (event.key === 'ArrowLeft') go(position.index - 1, 'back');
+      else if (event.key === 'Home') go(0, 'seek');
+      else if (event.key.toLowerCase() === 'f') {
+        if (active) leave();
+        else enter();
+      } else if (
         event.code === 'Space' &&
         !(event.target instanceof HTMLElement && event.target.closest('button'))
       )
         toggle();
       else return;
       event.preventDefault();
-    }
+    };
     const hidden = () => {
       if (document.hidden) setPlaying(false);
     };
-    window.addEventListener('keydown', keyboard);
+    window.addEventListener('keydown', key);
     document.addEventListener('visibilitychange', hidden);
     return () => {
-      window.removeEventListener('keydown', keyboard);
+      window.removeEventListener('keydown', key);
       document.removeEventListener('visibilitychange', hidden);
     };
-  }, [go, cursor, toggle]);
-
+  }, [position.index, go, toggle, active, enter, leave]);
   if (!plan.complete) return <Alert severity="warning">{t('contests.freeze.incomplete')}</Alert>;
   if (!board.length) return <Alert severity="info">{t('contests.replay.empty')}</Alert>;
-
-  const progress = Math.min(cursor, total);
-  const phase = done ? 'final' : !step ? 'pending' : scored ? 'scored' : 'noGain';
-  const icon = done
-    ? 'mdi:trophy-outline'
-    : !step
-      ? 'mdi:snowflake'
-      : scored
-        ? 'mdi:check'
-        : 'mdi:minus';
-  const problem = problemDetails.find((entry) => entry.symbol === symbol);
   const segments = Math.min(total, 64);
-  const hasPenalties = contestHasPenalties(contest.type, contest.typeInfo);
+  const coming = plan.frames[position.index];
+  const nextLabel =
+    coming?.kind === 'place'
+      ? 'contests.freeze.announcePlace'
+      : !coming
+        ? 'contests.freeze.final'
+        : 'contests.freeze.next';
   return (
     <div
       className={styles.ceremony}
-      data-phase={phase}
-      data-resolver-cursor={cursor}
-      data-resolver-total={total}
+      data-resolver-cursor={progress}
       data-resolver-done={done}
+      data-resolver-total={total}
+      data-event-index={position.index}
+      data-event-kind={frame?.kind ?? (done ? 'final' : 'start')}
+      data-motion={motion}
     >
-      <section className={styles.focusBand} aria-live={playing ? 'off' : 'polite'}>
-        <div className={styles.identity} key={focusId}>
-          <Avatar className={styles.portrait} src={focus?.avatar || undefined} alt="">
-            {focus?.name.replace(/^\W+/, '').slice(0, 1).toLocaleUpperCase() || (
-              <IconifyIcon icon="mdi:account-outline" />
-            )}
-          </Avatar>
-          <div className={styles.person}>
-            <div className={styles.outcome}>
-              <IconifyIcon icon={icon} />
-              {t('contests.freeze.' + phase)}
-            </div>
-            <h2 title={focus?.name}>{focus?.name}</h2>
-            {focus?.fullName && focus.fullName !== focus.name && (
-              <div className={styles.fullName}>{focus.fullName}</div>
-            )}
-          </div>
-        </div>
-        <div className={styles.problem} key={done ? 'final' : `${focusId}-${symbol}`}>
-          {done ? (
-            <>
-              <span className={styles.label}>{t('contests.freeze.resolved')}</span>
-              <strong>
-                {total} / {total}
-              </strong>
-            </>
-          ) : (
-            <>
-              <span className={styles.label}>
-                {t('contests.freeze.problem')} <b className={styles.problemSymbol}>{symbol}</b>
-              </span>
-              {problem?.problem.title && (
-                <strong title={problem.problem.title}>{problem.problem.title}</strong>
-              )}
-            </>
-          )}
-        </div>
-        <div className={styles.metric}>
-          <span className={styles.label}>{t('contests.freeze.rank')}</span>
-          <div className={styles.figures}>
-            {step && step.fromRank !== step.toRank && (
-              <span className={styles.previousRank}>
-                {step.fromRank} <IconifyIcon icon="mdi:arrow-right" />
-              </span>
-            )}
-            <strong>{focus?.rank}</strong>
-          </div>
-        </div>
-        <div className={styles.metric}>
-          <span className={styles.label}>{t('contests.standings.points')}</span>
-          <div className={styles.figures}>
-            <strong>{formatContestPoints(focus?.points ?? 0)}</strong>
-            {step && step.gained !== 0 && (
-              <span className={styles.delta} data-positive={step.gained > 0}>
-                {step.gained > 0 ? '+' : ''}
-                {formatContestPoints(step.gained)}
-              </span>
-            )}
-          </div>
-        </div>
-      </section>
-      <section className={styles.standings} aria-label={t('contests.tabs.standings')}>
+      <section
+        className={styles.standings}
+        aria-label={t('contests.tabs.standings')}
+        onPointerDown={(event) => {
+          pointer.current = { x: event.clientX, y: event.clientY };
+        }}
+        onPointerUp={(event) => {
+          const origin = pointer.current;
+          pointer.current = undefined;
+          if (
+            active &&
+            origin &&
+            Math.hypot(event.clientX - origin.x, event.clientY - origin.y) < 8
+          ) {
+            if (controls) hideControls();
+            else showControls();
+          }
+        }}
+      >
         <ResolverBoard
           rows={board}
           symbols={data.problems}
           focusId={focusId}
-          symbol={done ? undefined : symbol}
+          symbol={symbol}
+          anchorIndex={anchor}
           contestType={contest.type}
           typeInfo={contest.typeInfo}
           problemDetails={problemDetails}
           penalty={hasPenalties}
-          instant={instant || !cursor}
+          instant={position.intent !== 'forward'}
+          motion={motion}
         />
+        {placement && position.intent !== 'seek' && hiddenCard !== position && (
+          <ResolverPlacement
+            key={position.index}
+            row={placement}
+            lastReveal={placedProblem}
+            problemTitle={
+              problemDetails.find((p) => p.symbol === placedProblem?.symbol)?.problem.title
+            }
+            penalties={hasPenalties}
+            duration={cardDuration}
+          />
+        )}
       </section>
-      <footer className={styles.controls}>
+      <footer
+        className={styles.controls}
+        hidden={active && !controls}
+        data-presentation-toolbar
+        onPointerDown={active ? showControls : undefined}
+        onKeyDown={active ? showControls : undefined}
+      >
         <div className={styles.playback}>
           <IconButton
             size="small"
-            disabled={!cursor}
-            title={t('contests.freeze.restart')}
+            disabled={!position.index}
             aria-label={t('contests.freeze.restart')}
-            onClick={() => go(0, true)}
+            title={t('contests.freeze.restart')}
+            onClick={() => go(0, 'seek')}
           >
             <IconifyIcon icon="mdi:restart" />
           </IconButton>
           <IconButton
             size="small"
-            disabled={!cursor}
-            title={t('contests.freeze.back')}
+            disabled={!position.index}
             aria-label={t('contests.freeze.back')}
-            onClick={() => go(cursor - 1)}
+            title={t('contests.freeze.back')}
+            onClick={() => go(position.index - 1, 'back')}
           >
             <IconifyIcon icon="mdi:skip-previous" />
           </IconButton>
           <Button
-            className={styles.playButton}
-            variant="text"
             size="small"
+            className={styles.playButton}
             data-action="play"
             onClick={toggle}
             disabled={!total}
@@ -236,15 +267,16 @@ function Ceremony({
           </div>
           <div className={styles.scrubber}>
             <div className={styles.segments} aria-hidden="true">
-              {Array.from({ length: segments }, (_, index) => {
-                const end = Math.ceil(((index + 1) * total) / segments);
-                const start = Math.ceil((index * total) / segments);
-                const revealed = plan.steps.slice(start, Math.min(end, progress));
-                const gained = revealed.some((item) => item.gained > 0);
+              {Array.from({ length: segments }, (_, i) => {
+                const start = Math.ceil((i * total) / segments),
+                  end = Math.min(Math.ceil(((i + 1) * total) / segments), progress);
+                const seen = plan.steps.slice(start, end);
                 return (
                   <i
-                    key={index}
-                    data-status={revealed.length ? (gained ? 'gain' : 'seen') : undefined}
+                    key={i}
+                    data-status={
+                      seen.length ? (seen.some((s) => s.gained > 0) ? 'gain' : 'seen') : undefined
+                    }
                   />
                 );
               })}
@@ -253,10 +285,13 @@ function Ceremony({
               className={styles.slider}
               aria-label={t('contests.freeze.resolved')}
               min={0}
-              max={last || 1}
-              value={cursor}
-              disabled={!last}
-              onChange={(_, value) => go(Number(value), true)}
+              max={total || 1}
+              value={progress}
+              disabled={!total}
+              onChange={(_, value) => {
+                const n = Number(value);
+                go(n === total ? last : n ? revealFrames[n - 1] : 0, 'seek');
+              }}
             />
           </div>
         </div>
@@ -273,16 +308,26 @@ function Ceremony({
             </select>
             <IconifyIcon icon="mdi:chevron-down" />
           </span>
+          {active && (
+            <IconButton
+              size="small"
+              onClick={leave}
+              aria-label={t('contests.freeze.exitPresentation')}
+              title={t('contests.freeze.exitPresentation')}
+            >
+              <IconifyIcon icon="mdi:fullscreen-exit" />
+            </IconButton>
+          )}
           <Button
+            size="small"
             className={styles.next}
             variant="contained"
             data-action="next"
-            size="small"
             disabled={done}
-            onClick={() => go(cursor + 1)}
+            onClick={() => go(position.index + 1, 'forward')}
             endIcon={<IconifyIcon icon="mdi:arrow-right" />}
           >
-            {t(cursor === total || done ? 'contests.freeze.final' : 'contests.freeze.next')}
+            {t(nextLabel)}
           </Button>
         </div>
       </footer>
@@ -301,17 +346,31 @@ export default function ContestResolverDialog({
 }) {
   const { t } = useTranslation();
   const { data, error, mutate } = useContestResolver(contest.id);
+  const presentation = useStandingsPresentation();
   return (
-    <Dialog open fullScreen onClose={onClose} aria-labelledby="resolver-heading">
-      <div className={styles.stage}>
-        <header className={styles.masthead}>
+    <Dialog
+      open
+      fullScreen
+      onClose={(_, reason) => {
+        if (presentation.active && reason === 'escapeKeyDown') presentation.leave();
+        else onClose();
+      }}
+      aria-label={contest.title}
+    >
+      <div
+        ref={presentation.surface}
+        className={styles.stage}
+        data-presentation={presentation.active}
+        tabIndex={-1}
+      >
+        <header className={styles.masthead} hidden={presentation.active}>
           <div className={styles.mastInner}>
             <div className={styles.brand}>
               <Logo />
             </div>
             <div className={styles.event}>
               <span>{t('contests.freeze.resolver')}</span>
-              <h1 id="resolver-heading">{contest.title}</h1>
+              <h1>{contest.title}</h1>
             </div>
             <div className={styles.meetInfo}>
               <span className={styles.window}>
@@ -325,6 +384,19 @@ export default function ContestResolverDialog({
                 </div>
               )}
             </div>
+            {data && (
+              <Button
+                className={styles.presentationButton}
+                variant="outlined"
+                size="small"
+                onClick={presentation.enter}
+                aria-keyshortcuts="F"
+                title={t('contests.freeze.presentationHelp')}
+                startIcon={<IconifyIcon icon="mdi:fullscreen" />}
+              >
+                {t('contests.freeze.presentation')}
+              </Button>
+            )}
             <IconButton size="small" onClick={onClose} aria-label={t('common.close')}>
               <IconifyIcon icon="mdi:close" />
             </IconButton>
@@ -342,7 +414,12 @@ export default function ContestResolverDialog({
             <CircularProgress aria-label={t('common.loading')} />
           </div>
         ) : (
-          <Ceremony contest={contest} data={data} problemDetails={problemDetails} />
+          <Ceremony
+            contest={contest}
+            data={data}
+            problemDetails={problemDetails}
+            presentation={presentation}
+          />
         )}
       </div>
     </Dialog>

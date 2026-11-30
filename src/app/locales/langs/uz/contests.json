@@ -1,6 +1,12 @@
 {
   "contests": {
     "freeze": {
+      "finalPlace": "Yakuniy o‘rin",
+      "announcePlace": "O‘rinni e’lon qilish",
+      "presentation": "Faqat jadval",
+      "exitPresentation": "To‘liq ekrandan chiqish",
+      "presentationHelp": "Jadvalga bosib boshqaruvni ko‘rsating. ← → qadam, Space avtomatik namoyish, Esc chiqish.",
+      "columnTotals": "{{scored}} ta ball olgan, {{pending}} ta ochilmagan",
       "rank": "O‘rin",
       "minutes": "Muzlatish davomiyligi (daqiqa)",
       "minutesHint": "Contest tugashiga necha daqiqa qolganda jadval muzlatiladi. 0 — o‘chirilgan.",
