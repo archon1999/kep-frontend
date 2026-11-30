@@ -5,7 +5,6 @@ import {
   accents,
   crystal,
   dot,
-  festiveBulb,
   paints,
   sample,
   star,
@@ -20,7 +19,7 @@ type Painter = (
   elapsed: number,
   moving: boolean,
 ) => void;
-type ParticleKind = 'tree' | 'snow' | 'lights' | 'frost';
+type ParticleKind = 'tree' | 'snow' | 'frost';
 
 const particles = Array.from({ length: 112 }, (_, i) => ({
   x: (0.19 + i * 0.618034) % 1,
@@ -52,7 +51,7 @@ function field(ctx: Context, { w, h }: SceneBox, c: Colors, elapsed: number, kin
       const y = h + 12 - ((p.y * h + time * (7 + 12 * p.depth)) % (h + 24));
       const color = i % 3 === 0 ? c.ice : c.gold;
       star(ctx, x, y, 0.58 + p.depth * 0.88, color, 0.28 + shimmer * 0.47);
-    } else if (kind === 'frost') {
+    } else {
       const y = p.y * h + sway * 2;
       crystal(
         ctx,
@@ -63,15 +62,6 @@ function field(ctx: Context, { w, h }: SceneBox, c: Colors, elapsed: number, kin
         0.22 + shimmer * 0.38,
         p.phase + sway * 0.19,
       );
-    } else {
-      const y = p.y * h + Math.sin(time * 0.32 + p.phase) * 6;
-      const color = i % 4 === 0 ? c.ice : c.gold;
-      ctx.fillStyle = color;
-      ctx.globalAlpha = 0.04 + shimmer * 0.08;
-      ctx.beginPath();
-      ctx.arc(x, y, 3 + p.depth * 5 + shimmer * 2, 0, Math.PI * 2);
-      ctx.fill();
-      dot(ctx, x, y, size, color, 0.22 + shimmer * 0.48);
     }
   }
 }
@@ -124,41 +114,10 @@ function paintIce(
   }
 }
 
-function garland(ctx: Context, box: SceneBox, c: Colors, elapsed: number) {
-  const { w, h } = box;
-  const time = elapsed / 1000;
-  // Three cables drape into the viewport from different attachment points.
-  const strands = [
-    [-0.04, 0.1, 0.17, 0.26, 0.46, -0.035],
-    [1.025, 0.14, 0.84, 0.49, 1.035, 0.77],
-    [-0.045, 0.65, 0.065, 1.02, 0.38, 1.025],
-  ];
-  for (const [i, [ax, ay, bx, by, ex, ey]] of strands.entries()) {
-    const bendX = bx * w + 3 * Math.sin(time + i);
-    const bendY = by * h + 3 * Math.sin(time * 0.8 + i);
-    ctx.beginPath();
-    ctx.moveTo(ax * w, ay * h);
-    ctx.quadraticCurveTo(bendX, bendY, ex * w, ey * h);
-    ctx.strokeStyle = c.pine;
-    ctx.globalAlpha = 0.53;
-    ctx.lineWidth = 1.1;
-    ctx.stroke();
-    const bulbs = Math.max(4, Math.round(Math.hypot((ex - ax) * w, (ey - ay) * h) / 45));
-    for (let j = 0; j < bulbs; j++) {
-      const t = (j + 0.5) / bulbs,
-        s = 1 - t;
-      const x = s * s * ax * w + 2 * s * t * bendX + t * t * ex * w;
-      const y = s * s * ay * h + 2 * s * t * bendY + t * t * ey * h;
-      festiveBulb(ctx, c, x, y, (t - 0.5) * 0.24, i * 13 + j, time);
-    }
-  }
-  field(ctx, box, c, elapsed, 'lights');
-}
-
 export const viewportPaints: Record<NewYearEffect, Painter> = {
   tree: (ctx, box, c, time, moving) => paintTrees(paints.tree, ctx, box, c, time, moving),
   snow: (ctx, box, c, time) => field(ctx, box, c, time, 'snow'),
-  lights: garland,
+  lights: paints.lights,
   frost: (ctx, box, c, time, moving) => paintIce(paints.frost, ctx, box, c, time, moving),
   fireworks: (ctx, box, c, time, moving) => paints.fireworks(ctx, box, c, time, moving, true),
 };

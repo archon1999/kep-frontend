@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Box,
@@ -163,6 +163,22 @@ export default function NewYearMenu() {
   const player = useNewYearMusic();
   const id = useId();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const header = trigger.current?.closest('header');
+    if (effect !== 'lights' || !header) return;
+    const style = document.documentElement.style;
+    const align = () => {
+      style.setProperty('--kep-garland-top', header.getBoundingClientRect().bottom + 'px');
+    };
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      style.removeProperty('--kep-garland-top');
+    };
+  }, [effect]);
   const update = (change: Parameters<typeof setNewYearPreferences>[0]) => {
     setNewYearPreferences(change);
     syncAudio();
@@ -172,6 +188,7 @@ export default function NewYearMenu() {
   return (
     <>
       <Button
+        ref={trigger}
         className="kep-new-year-trigger"
         variant="text"
         color="neutral"

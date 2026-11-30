@@ -13,6 +13,16 @@
   contain: strict;
   opacity: 0.76;
 }
+.kep-new-year-viewport[data-new-year-effect='lights'] {
+  inset: var(--kep-garland-top, 0px) 0 auto;
+  height: clamp(30px, 3vw, 44px);
+  opacity: 1;
+}
+.kep-new-year-art[data-new-year-effect='lights'] {
+  --kep-lamp-amber: color-mix(in srgb, var(--kep-logo-sand) 50%, #ffc66e);
+  --kep-lamp-aqua: color-mix(in srgb, var(--kep-logo-ice) 50%, #85e4d4);
+  --kep-lamp-sage: color-mix(in srgb, var(--kep-logo-mid) 48%, #8bbd99);
+}
 .kep-new-year-landing {
   position: absolute;
   inset: 0;

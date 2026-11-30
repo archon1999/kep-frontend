@@ -72,8 +72,6 @@ export default function NewYearScene({
         else paint(ctx, box, palette, position, !still);
         (fullPage ? viewportAccents : accents)[kind](ctx, box, palette, position, !still);
       } else {
-        if (kind === 'lights' && !fullPage && placement !== 'landing')
-          ctx.translate(0, box.h * 0.32);
         paint(ctx, box, palette, position, !still);
       }
       ctx.restore();
@@ -117,9 +115,9 @@ export default function NewYearScene({
       const css = getComputedStyle(canvas);
       const token = (key: string) => css.getPropertyValue(key).trim();
       palette = {
-        gold: token('--kep-logo-sand'),
-        ice: token('--kep-logo-ice'),
-        pine: token('--kep-logo-mid'),
+        gold: token(kind === 'lights' ? '--kep-lamp-amber' : '--kep-logo-sand'),
+        ice: token(kind === 'lights' ? '--kep-lamp-aqua' : '--kep-logo-ice'),
+        pine: token(kind === 'lights' ? '--kep-lamp-sage' : '--kep-logo-mid'),
         frost: token('--kep-muted'),
         ink: token('--kep-text'),
       };
@@ -162,7 +160,8 @@ export default function NewYearScene({
     };
   }, [effect, revision, placement, theme]);
 
-  if (!effect) return children ?? null;
+  if (!effect || (effect === 'lights' && placement !== 'viewport' && placement !== 'preview'))
+    return children ?? null;
   return (
     <canvas
       className={'kep-new-year-art kep-new-year-' + placement}
