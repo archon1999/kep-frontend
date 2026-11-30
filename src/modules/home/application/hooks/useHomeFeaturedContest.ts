@@ -24,6 +24,7 @@ export const useHomeFeaturedContest = () => {
 
   return {
     contest,
+    featuredContestId: contest?.id ?? (featured.isLoading ? promo?.contestId : undefined),
     isLoading: isPromoLoading || (promo ? featured.isLoading : latest.isLoading),
     error: !contest && (promo ? featured.error : (latest.error ?? promoError)),
     retry: () => {

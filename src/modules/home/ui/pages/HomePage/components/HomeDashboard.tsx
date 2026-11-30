@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { Alert, Button } from '@mui/material';
 import { getResourceByUsername, resources } from 'app/routes/resources';
 import type { AuthUser } from 'modules/authentication/domain';
+import { useHomeFeaturedContest } from 'modules/home/application/hooks/useHomeFeaturedContest';
 import { useUserActivityHistory } from 'modules/home/application/queries';
 import KepIcon from 'shared/components/base/KepIcon';
 import MixedText from 'shared/components/common/MixedText';
@@ -39,6 +40,7 @@ const shortcuts = [
 const HomeDashboard = ({ user }: { user: AuthUser }) => {
   const { t } = useTranslation();
   const history = useUserActivityHistory(user.username, 20);
+  const featured = useHomeFeaturedContest();
   const name = user.firstName?.trim() || user.username;
   return (
     <FramedPage>
@@ -93,9 +95,9 @@ const HomeDashboard = ({ user }: { user: AuthUser }) => {
         <div className="kep-dashboard-grid">
           <div className="kep-dashboard-main">
             <div className="kep-dashboard-section">
-              <ContestsSection />
+              <ContestsSection {...featured} />
             </div>
-            <EventsSection compact />
+            <EventsSection compact excludeContestId={featured.featuredContestId} />
           </div>
           <aside className="kep-dashboard-aside" aria-label={t('homePage.dashboard.personal')}>
             <DashboardPanel className="kep-dashboard-history">

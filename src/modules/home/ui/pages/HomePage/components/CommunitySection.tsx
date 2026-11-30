@@ -18,14 +18,19 @@ import UpdatesSection from './UpdatesSection';
 export const EventsSection = ({
   compact = false,
   hideWhenEmpty = false,
+  excludeContestId,
 }: {
   compact?: boolean;
   hideWhenEmpty?: boolean;
+  excludeContestId?: number;
 }) => {
   const { t } = useTranslation();
   const { data, isLoading, error, mutate } = useHomePromos();
-  if (hideWhenEmpty && !isLoading && !error && !data?.length) return null;
-  if (compact && !isLoading && !error && !data?.length) {
+  const events = data?.filter(
+    (promo) => excludeContestId === undefined || promo.contestId !== excludeContestId,
+  );
+  if (hideWhenEmpty && !isLoading && !error && !events?.length) return null;
+  if (compact && !isLoading && !error && !events?.length) {
     return (
       <PointerSpotlight
         element="section"
@@ -74,8 +79,8 @@ export const EventsSection = ({
           >
             {t('homePage.landing.loadError')}
           </Alert>
-        ) : data?.length ? (
-          data.map((promo) => (
+        ) : events?.length ? (
+          events.map((promo) => (
             <PointerSpotlight className="kep-event-card" key={promo.id}>
               <span className="kep-event-category">
                 <span className="kep-live-dot" aria-hidden="true" />

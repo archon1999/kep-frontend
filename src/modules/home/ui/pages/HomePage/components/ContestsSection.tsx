@@ -7,7 +7,7 @@ import { ContestStatus } from 'modules/contests/domain/entities/contest-status';
 import { ContestListItem } from 'modules/contests/domain/entities/contest.entity';
 import ContestStatusChip from 'modules/contests/ui/shared/components/ContestStatusChip';
 import { getContestTypeTitle } from 'modules/contests/ui/shared/utils/contestType';
-import { useHomeFeaturedContest } from 'modules/home/application/hooks/useHomeFeaturedContest';
+import type { useHomeFeaturedContest } from 'modules/home/application/hooks/useHomeFeaturedContest';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import EmptyState from 'shared/components/common/EmptyState';
 import MixedText from 'shared/components/common/MixedText';
@@ -103,9 +103,13 @@ const HomeContestCard = ({ contest }: { contest: ContestListItem }) => {
   );
 };
 
-const ContestsSection = () => {
+const ContestsSection = ({
+  contest,
+  isLoading,
+  error,
+  retry,
+}: ReturnType<typeof useHomeFeaturedContest>) => {
   const { t } = useTranslation();
-  const { contest, isLoading, error, retry } = useHomeFeaturedContest();
   return (
     <section className="kep-dashboard-contest">
       <Stack
