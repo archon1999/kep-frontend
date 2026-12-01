@@ -14,7 +14,7 @@ interface Preferences {
 
 const storageKey = 'kep:new-year';
 const defaults: Preferences = {
-  mode: 'random',
+  mode: 'snow',
   sound: false,
   volume: 45,
   music: false,

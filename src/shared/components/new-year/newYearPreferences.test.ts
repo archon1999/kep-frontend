@@ -8,18 +8,18 @@ import {
   setNewYearPreferences,
 } from './newYearPreferences.ts';
 
-test('missing or malformed holiday preferences default to random and accept valid saved fields independently', () => {
+test('missing or malformed holiday preferences default to pixel snow and accept valid saved fields independently', () => {
   const musicDefaults = { music: false, musicVolume: 30 };
   for (const raw of [null, '{', 'null', '"tree"', '{}']) {
     assert.deepEqual(readNewYearPreferences(raw), {
-      mode: 'random',
+      mode: 'snow',
       sound: false,
       volume: 45,
       ...musicDefaults,
     });
   }
   assert.deepEqual(readNewYearPreferences('{"mode":"old","sound":"on","volume":130}'), {
-    mode: 'random',
+    mode: 'snow',
     sound: false,
     volume: 100,
     ...musicDefaults,
