@@ -9,14 +9,14 @@ import {
   DuelDetailPageWorkspaceTab,
   DuelProblem,
 } from 'modules/duels/domain/index.ts';
-import { usePersistedCode } from 'modules/problems/application/hooks/usePersistedCode';
-import { useProblemLanguage } from 'modules/problems/application/hooks/useProblemLanguage';
-import {
-  checkProblemSampleTests,
-  runProblemCustomTest,
-} from 'modules/problems/application/mutations';
+import type { ProblemSamples } from 'modules/problems/application/hooks/useProblemSamples';
+import { useProblemWorkspace } from 'modules/problems/application/hooks/useProblemWorkspace';
 import { useDuelWorkspaceAttempts } from 'modules/problems/application/queries.ts';
 import { AttemptsListParams } from 'modules/problems/domain/contracts/problems.repository';
+import type {
+  SampleTestResult,
+  WorkspaceEditorTab,
+} from 'modules/problems/domain/entities/workspace.types';
 import ProblemsAttemptsTable from 'modules/problems/ui/shared/components/ProblemsAttemptsTable.tsx';
 import { ProblemBody } from 'modules/problems/ui/shared/components/problem-detail/ProblemBody';
 import ProblemDescriptionSkeleton from 'modules/problems/ui/shared/components/problem-detail/ProblemDescriptionSkeleton';
@@ -27,7 +27,6 @@ import { ProblemWorkspaceLayout } from 'modules/problems/ui/shared/components/pr
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import EmptyState from 'shared/components/common/EmptyState';
 import MixedText from 'shared/components/common/MixedText';
-import { VerdictKey } from 'shared/components/problems/attemptVerdict.utils';
 import { WorkspacePane, WorkspaceToolbar } from 'shared/components/sections/common/Workspace';
 import useGridPagination from 'shared/hooks/useGridPagination';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
@@ -68,27 +67,17 @@ export type DuelDetailPageWorkspaceProps = {
     timeLimit?: number | null;
     memoryLimit?: number | null;
   } | null;
-  selectedSampleIndex: number;
-  onSampleChange: (value: number) => void;
-  input: string;
-  onInputChange: (value: string) => void;
+  samples: ProblemSamples;
   output: string;
-  answer: string;
   onRun: () => void;
   onSubmit: () => void;
   onCheckSamples: () => void;
   isRunning: boolean;
   isSubmitting: boolean;
   isCheckingSamples: boolean;
-  checkSamplesResult: Array<{
-    verdict?: VerdictKey;
-    verdictTitle?: string;
-    input?: string;
-    output?: string;
-    answer?: string;
-  }>;
-  editorTab: 'console' | 'samples';
-  onEditorTabChange: (value: 'console' | 'samples') => void;
+  checkSamplesResult: SampleTestResult[];
+  editorTab: WorkspaceEditorTab;
+  onEditorTabChange: (value: WorkspaceEditorTab) => void;
   editorTheme: 'vs' | 'vs-dark';
 };
 
@@ -97,20 +86,10 @@ type DuelDetailQueryState = {
   problem: string;
 };
 
-type CheckSamplesResult = Array<{
-  verdict?: VerdictKey;
-  verdictTitle?: string;
-  input?: string;
-  output?: string;
-  answer?: string;
-}>;
-
 type DuelDetailPageWorkspaceCurrentUser =
   | {
       id?: number | string;
       username?: string;
-      permissions?: unknown;
-      isSuperuser?: boolean;
     }
   | null
   | undefined;
@@ -140,24 +119,6 @@ const formatDuelDetailPageDate = (value?: string | null) => {
   return formatCalendarDateTime(value, value);
 };
 
-const useProblemPermissions = (permissionsRaw: unknown) =>
-  useMemo(() => {
-    if (!permissionsRaw) return { canUseCheckSamples: false };
-    if (typeof permissionsRaw === 'string') {
-      try {
-        permissionsRaw = JSON.parse(permissionsRaw);
-      } catch {
-        return { canUseCheckSamples: false };
-      }
-    }
-
-    const value = permissionsRaw as Record<string, unknown>;
-
-    return {
-      canUseCheckSamples: Boolean(value.canUseCheckSamples ?? value.can_use_check_samples),
-    };
-  }, [permissionsRaw]);
-
 export const useDuelDetailPageWorkspaceState = ({
   duel,
   isLoading,
@@ -168,7 +129,6 @@ export const useDuelDetailPageWorkspaceState = ({
   const { t } = useTranslation();
   const themeMode = useThemeMode();
   const redirectToLogin = useLoginRedirect();
-  const permissions = useProblemPermissions(currentUser?.permissions);
   const {
     state: routeState,
     patchState,
@@ -193,15 +153,7 @@ export const useDuelDetailPageWorkspaceState = ({
       problem: 'push',
     },
   });
-  const [selectedSampleIndex, setSelectedSampleIndex] = useState(0);
-  const [input, setInput] = useState('');
-  const [answer, setAnswer] = useState('');
-  const [output, setOutput] = useState('');
-  const [isRunning, setIsRunning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isCheckingSamples, setIsCheckingSamples] = useState(false);
-  const [checkSamplesResult, setCheckSamplesResult] = useState<CheckSamplesResult>([]);
-  const [editorTab, setEditorTab] = useState<'console' | 'samples'>('console');
   const [editorTheme, setEditorTheme] = useState<'vs' | 'vs-dark'>(
     themeMode.mode === 'dark' ? 'vs-dark' : 'vs',
   );
@@ -210,9 +162,9 @@ export const useDuelDetailPageWorkspaceState = ({
   const actionStatesRef = useRef({
     currentUser,
     hasCode: false,
-    isRunning,
+    isRunning: false,
     isSubmitting,
-    isCheckingSamples,
+    isCheckingSamples: false,
     canUseCheckSamples: false,
     isWorkspaceLocked: true,
     isSubmitLocked: true,
@@ -272,7 +224,6 @@ export const useDuelDetailPageWorkspaceState = ({
   const showDuelAttempts = Boolean(
     currentUser && duel && (duel.viewerRole !== 'spectator' || duel.duelType?.code === 'BallF'),
   );
-  const canUseCheckSamples = Boolean(permissions.canUseCheckSamples || currentUser?.isSuperuser);
 
   useEffect(() => {
     setEditorTheme(themeMode.mode === 'dark' ? 'vs-dark' : 'vs');
@@ -314,54 +265,6 @@ export const useDuelDetailPageWorkspaceState = ({
       if (nextProblem?.unlockAt) setField('problem', nextProblem.symbol);
     });
   }, [currentUser?.id, navigationProblems, setField]);
-
-  useEffect(() => {
-    setSelectedSampleIndex(0);
-    setInput('');
-    setOutput('');
-    setAnswer('');
-    setCheckSamplesResult([]);
-    setEditorTab('console');
-  }, [activeProblem?.problem?.id]);
-
-  useEffect(() => {
-    const sampleTest = activeProblem?.problem?.sampleTests?.[selectedSampleIndex];
-    setInput(sampleTest?.input ?? '');
-    setAnswer(sampleTest?.output ?? '');
-    setOutput('');
-  }, [activeProblem?.problem?.id, activeProblem?.problem?.sampleTests, selectedSampleIndex]);
-
-  useEffect(() => {
-    if (!currentUser?.username) return undefined;
-
-    const unsubscribers: Array<() => void> = [];
-
-    unsubscribers.push(
-      wsService.on('custom-test-result', (result: any) => {
-        const text = `${result.output ?? ''}${result.error ?? ''}`;
-        const meta = [
-          result.time ? `Time: ${result.time}ms` : null,
-          result.memory ? `Memory: ${result.memory}KB` : null,
-        ]
-          .filter(Boolean)
-          .join(' | ');
-        setOutput([text.trim(), meta].filter(Boolean).join('\n'));
-        setIsRunning(false);
-      }),
-    );
-
-    unsubscribers.push(
-      wsService.on('check-sample-tests-result', (result: any) => {
-        setCheckSamplesResult(result ?? []);
-        setIsCheckingSamples(false);
-        setEditorTab('samples');
-      }),
-    );
-
-    return () => {
-      unsubscribers.forEach((unsubscribe) => unsubscribe());
-    };
-  }, [currentUser?.username]);
 
   useEffect(() => {
     if (!currentUser?.id || !duel?.id) return;
@@ -450,19 +353,34 @@ export const useDuelDetailPageWorkspaceState = ({
     isLoading: isAttemptsLoading,
   } = useDuelWorkspaceAttempts(attemptsParams);
 
-  const { selectedLang, setSelectedLang, selectedLanguage } = useProblemLanguage({
-    availableLanguages: activeProblem?.problem?.availableLanguages,
-    defaultLang: activeProblem?.problem?.availableLanguages?.[0]?.lang,
-  });
-
   const storageKey =
     duel?.id && activeProblem?.problem?.id
       ? `duel-${duel.id}-problem-${activeProblem.problem.id}-code`
       : null;
 
-  const { editorKey, codeRef, hasCode, persistCode } = usePersistedCode({
+  const {
+    editorKey,
+    codeRef,
+    hasCode,
+    persistCode,
+    selectedLang,
+    setSelectedLang,
+    selectedLanguage,
+    samples,
+    output,
+    checkSamplesResult,
+    editorTab,
+    setEditorTab,
+    canUseCheckSamples,
+    handleRun,
+    handleCheckSamples,
+    isRunning,
+    isCheckingSamples,
+  } = useProblemWorkspace({
+    problem: activeProblem?.problem,
     storageKey,
-    template: selectedLanguage?.codeTemplate || '',
+    scope: `duel:${duel?.id}:${activeProblem?.problem?.id}`,
+    locked: isWorkspaceLocked,
   });
 
   const updateSearch = (values: { tab?: DuelDetailPageWorkspaceTab; symbol?: string | null }) => {
@@ -510,90 +428,6 @@ export const useDuelDetailPageWorkspaceState = ({
       toast.error(message);
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleRun = async () => {
-    if (!currentUser) {
-      redirectToLogin();
-      return;
-    }
-
-    if (
-      !activeProblem?.problem?.id ||
-      !selectedLang ||
-      !codeRef.current ||
-      isRunning ||
-      duel?.status === -1
-    ) {
-      return;
-    }
-
-    setIsRunning(true);
-    setOutput('');
-    try {
-      const response = await runProblemCustomTest({
-        problemId: activeProblem.problem.id,
-        sourceCode: codeRef.current,
-        lang: selectedLang,
-        inputData: input,
-      });
-
-      if (response?.id) {
-        wsService.send('custom-test-add', response.id);
-        window.setTimeout(() => setIsRunning(false), 8000);
-      } else {
-        setIsRunning(false);
-      }
-    } catch (error: any) {
-      const message =
-        error?.response?.data?.detail ??
-        error?.response?.data?.message ??
-        error?.message ??
-        t('duels.error');
-      toast.error(message);
-      setIsRunning(false);
-    }
-  };
-
-  const handleCheckSamples = async () => {
-    if (!currentUser) {
-      redirectToLogin();
-      return;
-    }
-
-    if (
-      !activeProblem?.problem?.id ||
-      !selectedLang ||
-      !codeRef.current ||
-      isCheckingSamples ||
-      duel?.status === -1
-    ) {
-      return;
-    }
-
-    setIsCheckingSamples(true);
-    setCheckSamplesResult([]);
-    try {
-      const response = await checkProblemSampleTests(activeProblem.problem.id, {
-        sourceCode: codeRef.current,
-        lang: selectedLang,
-      });
-
-      if (response?.id) {
-        wsService.send('check-sample-tests-add', response.id);
-        window.setTimeout(() => setIsCheckingSamples(false), 15000);
-      } else {
-        setIsCheckingSamples(false);
-      }
-    } catch (error: any) {
-      const message =
-        error?.response?.data?.detail ??
-        error?.response?.data?.message ??
-        error?.message ??
-        t('duels.error');
-      toast.error(message);
-      setIsCheckingSamples(false);
     }
   };
 
@@ -721,12 +555,8 @@ export const useDuelDetailPageWorkspaceState = ({
       selectedLang,
       onLangChange: setSelectedLang,
       selectedLanguage,
-      selectedSampleIndex,
-      onSampleChange: setSelectedSampleIndex,
-      input,
-      onInputChange: setInput,
+      samples,
       output,
-      answer,
       onRun: handleRun,
       onSubmit: handleSubmit,
       onCheckSamples: handleCheckSamples,
@@ -773,12 +603,8 @@ const DuelDetailPageWorkspace = ({
   selectedLang,
   onLangChange,
   selectedLanguage,
-  selectedSampleIndex,
-  onSampleChange,
-  input,
-  onInputChange,
+  samples,
   output,
-  answer,
   onRun,
   onSubmit,
   onCheckSamples,
@@ -915,13 +741,8 @@ const DuelDetailPageWorkspace = ({
       onCodeChange={onCodeChange}
       selectedLang={selectedLang}
       onLangChange={onLangChange}
-      sampleTests={activeProblem.problem.sampleTests ?? []}
-      selectedSampleIndex={selectedSampleIndex}
-      onSampleChange={onSampleChange}
-      input={input}
-      onInputChange={onInputChange}
+      samples={samples}
       output={output}
-      answer={answer}
       onRun={onRun}
       onSubmit={onSubmit}
       onCheckSamples={onCheckSamples}

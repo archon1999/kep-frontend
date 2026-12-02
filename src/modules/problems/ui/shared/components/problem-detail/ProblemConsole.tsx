@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, MenuItem, Select, Stack, Tab, Tabs, Typography } from '@mui/material';
+import type { ProblemSamples } from 'modules/problems/application/hooks/useProblemSamples';
 import type { SampleTestResult } from 'modules/problems/domain/entities/workspace.types';
 import { ConsoleTextArea } from 'shared/components/code-workspace/ConsoleTextArea';
 import ClipboardButton from 'shared/components/common/ClipboardButton';
@@ -10,13 +11,8 @@ import { WorkspacePane, WorkspaceToolbar } from 'shared/components/sections/comm
 type ConsoleView = 'input' | 'output' | 'answer';
 
 interface ProblemConsoleProps {
-  input: string;
+  samples: ProblemSamples;
   output: string;
-  answer: string;
-  onInputChange: (value: string) => void;
-  sampleCount: number;
-  selectedSampleIndex: number;
-  onSampleChange: (value: number) => void;
   editorTab: 'console' | 'samples';
   onEditorTabChange: (value: 'console' | 'samples') => void;
   showSampleResultsTab: boolean;
@@ -25,13 +21,8 @@ interface ProblemConsoleProps {
 }
 
 const ProblemConsole = ({
-  input,
+  samples,
   output,
-  answer,
-  onInputChange,
-  sampleCount,
-  selectedSampleIndex,
-  onSampleChange,
   editorTab,
   onEditorTabChange,
   showSampleResultsTab,
@@ -44,16 +35,13 @@ const ProblemConsole = ({
   useEffect(() => {
     if (output) setView('output');
   }, [output]);
-  useEffect(() => {
-    setView('input');
-  }, [selectedSampleIndex]);
   const selected = showSampleResultsTab && editorTab === 'samples' ? 'samples' : view;
   const labels = {
     input: t('problems.detail.customInput'),
     output: t('problems.detail.yourOutput'),
     answer: t('problems.detail.expectedOutput'),
   };
-  const values = { input, output, answer };
+  const values = { input: samples.selected.input, output, answer: samples.selected.output };
 
   return (
     <WorkspacePane component="section" aria-label={t('problems.detail.console')}>
@@ -91,29 +79,40 @@ const ProblemConsole = ({
             />
           )}
         </Tabs>
-        {sampleCount > 0 && (
-          <Select
-            size="small"
-            variant="outlined"
-            value={selectedSampleIndex}
-            onChange={(event) => {
-              onSampleChange(Number(event.target.value));
-              onEditorTabChange('console');
-              setView('input');
-            }}
-            disabled={isDisabled}
-            inputProps={{ 'aria-label': t('problems.detail.sample') }}
-            MenuProps={{ slotProps: { paper: { variant: 'framed' } } }}
-            sx={{ my: 0.75, minWidth: 100, fontSize: 12, '& .MuiSelect-select': { py: 0.75 } }}
-          >
-            {Array.from({ length: sampleCount }, (_, index) => (
-              <MenuItem key={index} value={index}>
-                {t('problems.detail.sample')} {index + 1}
-              </MenuItem>
-            ))}
-          </Select>
-        )}
+        <Select
+          size="small"
+          variant="outlined"
+          value={samples.selected.id}
+          displayEmpty
+          renderValue={samples.options.length ? undefined : () => t('problems.detail.sample')}
+          onChange={(event) => {
+            if (event.target.value === 'add') samples.addSample();
+            else samples.selectSample(event.target.value);
+            onEditorTabChange('console');
+            setView('input');
+          }}
+          disabled={isDisabled}
+          inputProps={{ 'aria-label': t('problems.detail.sample') }}
+          MenuProps={{ slotProps: { paper: { variant: 'framed' } } }}
+          sx={{ my: 0.75, minWidth: 100, fontSize: 12, '& .MuiSelect-select': { py: 0.75 } }}
+        >
+          {samples.options.map((option) => (
+            <MenuItem key={option.id} value={option.id}>
+              {option.isCustom
+                ? t('problems.detail.customSample', { number: option.number })
+                : `${t('problems.detail.sample')} ${option.number}`}
+            </MenuItem>
+          ))}
+          <MenuItem value="add" sx={{ color: 'primary.main' }}>
+            {t('problems.detail.addSample')}
+          </MenuItem>
+        </Select>
       </WorkspaceToolbar>
+      {samples.storageError && (
+        <Typography role="status" variant="caption" color="warning.main" sx={{ px: 2, py: 0.5 }}>
+          {t('problems.detail.sampleStorageError')}
+        </Typography>
+      )}
       <Box
         role="tabpanel"
         id={`${id}-panel`}
@@ -126,9 +125,10 @@ const ProblemConsole = ({
               label={labels[selected]}
               value={values[selected]}
               onChange={(value) => {
-                if (selected === 'input') onInputChange(value);
+                if (selected === 'input') samples.editSample('input', value);
+                if (selected === 'answer') samples.editSample('output', value);
               }}
-              readOnly={selected !== 'input'}
+              readOnly={selected === 'output'}
               disabled={isDisabled}
               placeholder={
                 selected === 'output'

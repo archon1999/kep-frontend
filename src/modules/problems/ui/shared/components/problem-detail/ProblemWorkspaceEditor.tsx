@@ -30,13 +30,8 @@ export const ProblemWorkspaceEditor = ({
     editorKey,
     codeRef,
     persistCode,
-    input,
-    setInput,
-    answer,
+    samples,
     output,
-    selectedSampleIndex,
-    setSelectedSampleIndex,
-    sampleTests,
     checkSamplesResult,
     editorTab,
     setEditorTab,
@@ -60,13 +55,8 @@ export const ProblemWorkspaceEditor = ({
       onCodeChange={persistCode}
       selectedLang={selectedLang}
       onLangChange={setSelectedLang}
-      sampleTests={sampleTests}
-      selectedSampleIndex={selectedSampleIndex}
-      onSampleChange={setSelectedSampleIndex}
-      input={input}
-      onInputChange={setInput}
+      samples={samples}
       output={output}
-      answer={answer}
       onRun={handleRun}
       onSubmit={handleSubmit}
       onCheckSamples={handleCheckSamples}

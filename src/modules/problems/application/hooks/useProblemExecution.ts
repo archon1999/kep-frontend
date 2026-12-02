@@ -1,10 +1,7 @@
-import { type RefObject, useEffect, useEffectEvent, useState } from 'react';
+import { type RefObject, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from 'app/providers/AuthProvider';
-import type {
-  ProblemDetail,
-  ProblemSampleTest,
-} from 'modules/problems/domain/entities/problem.entity';
+import type { ProblemDetail } from 'modules/problems/domain/entities/problem.entity';
 import type {
   AnswerForInputResult,
   CustomTestResult,
@@ -12,6 +9,7 @@ import type {
   WorkspaceEditorTab,
 } from 'modules/problems/domain/entities/workspace.types';
 import { useScopedAsyncTask } from 'shared/hooks/useScopedAsyncTask';
+import { getApiErrorMessage } from 'shared/lib/apiError';
 import { useLoginRedirect } from 'shared/lib/authRedirect';
 import { wsService } from 'shared/services/websocket';
 import { toast } from 'sonner';
@@ -20,9 +18,8 @@ import {
   getProblemAnswerForInput,
   runProblemCustomTest,
 } from '../mutations';
-import { getWorkspaceErrorMessage } from '../workspace-error';
+import { useProblemSamples } from './useProblemSamples';
 
-const EMPTY_SAMPLES: ProblemSampleTest[] = [];
 type Options = {
   problem?: ProblemDetail;
   scope: string;
@@ -47,33 +44,28 @@ export const useProblemExecution = ({
   const runTask = useScopedAsyncTask(taskScope);
   const samplesTask = useScopedAsyncTask(taskScope);
   const answerTask = useScopedAsyncTask(taskScope);
-  const [input, setInput] = useState('');
-  const [answer, setAnswer] = useState('');
+  const samples = useProblemSamples(problem, currentUser?.username);
+  const { selected } = samples;
+  const runSample = useRef<typeof selected | null>(null);
+  const answerSample = useRef<typeof selected | null>(null);
   const [output, setOutput] = useState('');
-  const [selectedSampleIndex, setSelectedSampleIndex] = useState(0);
   const [checkSamplesResult, setCheckSamplesResult] = useState<SampleTestResult[]>([]);
   const [editorTab, setEditorTab] = useState<WorkspaceEditorTab>('console');
-  const sampleTests = problem?.sampleTests ?? EMPTY_SAMPLES;
 
   useEffect(() => {
-    setSelectedSampleIndex(0);
-    setInput('');
-    setOutput('');
-    setAnswer('');
     setCheckSamplesResult([]);
     setEditorTab('console');
-  }, [scope]);
+  }, [taskScope]);
 
   useEffect(() => {
-    const sample = sampleTests[selectedSampleIndex];
-    if (sample) {
-      setInput(sample.input ?? '');
-      setAnswer(sample.output ?? '');
-    }
-  }, [scope, sampleTests, selectedSampleIndex]);
+    setOutput('');
+  }, [taskScope, selected.id, selected.input]);
+
+  const matchesInput = (sample: typeof selected | null) =>
+    sample?.id === selected.id && sample.input === selected.input;
 
   const onCustomResult = useEffectEvent((result: CustomTestResult) => {
-    if (!runTask.complete()) return;
+    if (!runTask.complete() || !matchesInput(runSample.current)) return;
     const text = `${result.output ?? ''}${result.error ?? ''}`;
     const meta = [
       result.time != null ? `Time: ${result.time}ms` : null,
@@ -90,7 +82,13 @@ export const useProblemExecution = ({
   });
   const onAnswerResult = useEffectEvent((result: AnswerForInputResult) => {
     if (!allowAnswer || !answerTask.complete()) return;
-    setAnswer(result?.answer ? `${t('problems.detail.answer')}: ${result.answer}` : '');
+    if (
+      typeof result?.answer === 'string' &&
+      matchesInput(answerSample.current) &&
+      answerSample.current?.output === selected.output
+    ) {
+      samples.editSample('output', result.answer);
+    }
   });
 
   useEffect(() => {
@@ -111,22 +109,24 @@ export const useProblemExecution = ({
     return false;
   };
   const onError = (error: unknown) =>
-    toast.error(getWorkspaceErrorMessage(error, t('problems.detail.error')));
+    toast.error(getApiErrorMessage(error, t('problems.detail.error')));
   const handleRun = () => {
     if (!requireUser() || !problem?.id || !selectedLang || !codeRef.current || locked) return;
     return runTask.run(
       () => {
+        runSample.current = selected;
         setOutput('');
         return runProblemCustomTest({
           problemId: problem.id,
           sourceCode: codeRef.current,
           lang: selectedLang,
-          inputData: input,
+          inputData: selected.input,
         });
       },
       {
         onSuccess: (result) => {
           if (result?.id) wsService.send('custom-test-add', result.id);
+          else runTask.complete();
         },
         onError,
         waitForResultMs: 8000,
@@ -146,6 +146,7 @@ export const useProblemExecution = ({
       {
         onSuccess: (result) => {
           if (result?.id) wsService.send('check-sample-tests-add', result.id);
+          else samplesTask.complete();
         },
         onError,
         waitForResultMs: 15000,
@@ -155,14 +156,16 @@ export const useProblemExecution = ({
   const handleAnswerForInput = (payload?: { id?: number }) => {
     if (!allowAnswer || !requireUser() || !problem?.id || locked) return;
     return answerTask.run<{ id?: number }>(
-      () =>
-        payload?.id
+      () => {
+        answerSample.current = selected;
+        return payload?.id
           ? Promise.resolve(payload)
           : getProblemAnswerForInput(problem.id, {
-              input_data: input,
+              input_data: selected.input,
               lang: selectedLang,
               sourceCode: codeRef.current,
-            }),
+            });
+      },
       {
         onSuccess: (result) => {
           if (result?.id) wsService.send('answer-for-input-add', result.id);
@@ -174,13 +177,9 @@ export const useProblemExecution = ({
   };
 
   return {
-    input,
-    setInput,
-    answer,
+    samples,
+    input: selected.input,
     output,
-    selectedSampleIndex,
-    setSelectedSampleIndex,
-    sampleTests,
     checkSamplesResult,
     editorTab,
     setEditorTab,

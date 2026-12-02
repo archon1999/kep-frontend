@@ -13,11 +13,8 @@ import {
 } from '@mui/material';
 import { useAuth } from 'app/providers/AuthProvider';
 import { resources } from 'app/routes/resources';
-import {
-  AttemptLangs,
-  ProblemDetail,
-  ProblemSampleTest,
-} from 'modules/problems/domain/entities/problem.entity';
+import type { ProblemSamples } from 'modules/problems/application/hooks/useProblemSamples';
+import { AttemptLangs, ProblemDetail } from 'modules/problems/domain/entities/problem.entity';
 import type { SampleTestResult } from 'modules/problems/domain/entities/workspace.types';
 import { detectPastedLanguage } from 'modules/problems/domain/utils/detectPastedLanguage';
 import type { editor as MonacoEditor } from 'monaco-editor';
@@ -36,13 +33,8 @@ interface ProblemEditorPanelProps {
   onCodeChange: (value: string) => void;
   selectedLang: string;
   onLangChange: (value: string) => void;
-  sampleTests: ProblemSampleTest[];
-  selectedSampleIndex: number;
-  onSampleChange: (value: number) => void;
-  input: string;
-  onInputChange: (value: string) => void;
+  samples: ProblemSamples;
   output: string;
-  answer: string;
   onRun: () => void;
   onSubmit: () => void;
   onCheckSamples: () => void;
@@ -72,13 +64,8 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
     onCodeChange,
     selectedLang,
     onLangChange,
-    sampleTests,
-    selectedSampleIndex,
-    onSampleChange,
-    input,
-    onInputChange,
+    samples,
     output,
-    answer,
     checkSamplesResult,
     editorTab,
     onEditorTabChange,
@@ -289,13 +276,9 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
           }
           console={
             <ProblemConsole
-              input={input}
+              key={problem?.id}
+              samples={samples}
               output={output}
-              answer={answer}
-              onInputChange={onInputChange}
-              sampleCount={sampleTests.length}
-              selectedSampleIndex={selectedSampleIndex}
-              onSampleChange={onSampleChange}
               editorTab={editorTab}
               onEditorTabChange={onEditorTabChange}
               showSampleResultsTab={showSampleResultsTab}
