@@ -32,7 +32,7 @@ interface ProblemEditorPanelProps {
   editorKey: string;
   onCodeChange: (value: string) => void;
   selectedLang: string;
-  onLangChange: (value: string) => void;
+  onLangChange: (value: string, source?: string) => void;
   samples: ProblemSamples;
   output: string;
   onRun: () => void;
@@ -83,6 +83,7 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
   );
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const pendingEdit = useRef<object | null>(null);
   const [editor, setEditor] = useState<MonacoEditor.IStandaloneCodeEditor | null>(null);
   const availableLanguages = problem?.availableLanguages;
 
@@ -111,7 +112,8 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
         return;
       }
 
-      onLangChange(detectedLang);
+      pendingEdit.current = null;
+      onLangChange(detectedLang, model.getValue());
     });
 
     return () => subscription.dispose();
@@ -139,10 +141,11 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
     }
 
     const content = await file.text();
-    editor?.setValue(content);
-    onCodeChange(content);
     if (matchedLang !== selectedLang) {
-      onLangChange(matchedLang);
+      onLangChange(matchedLang, content);
+    } else {
+      editor?.setValue(content);
+      onCodeChange(content);
     }
 
     event.target.value = '';
@@ -257,9 +260,14 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
                 onRun={props.onRun}
                 defaultValue={initialCode}
                 onMount={setEditor}
-                onChange={(value) => {
-                  if (isDisabled || typeof value !== 'string') return;
-                  onCodeChange(value);
+                onChange={(value, event) => {
+                  if (isDisabled || event.isFlush || typeof value !== 'string') return;
+                  // Monaco reports the edit before its paste event identifies the destination language.
+                  const edit = {};
+                  pendingEdit.current = edit;
+                  queueMicrotask(() => {
+                    if (pendingEdit.current === edit) onCodeChange(value);
+                  });
                 }}
                 options={{
                   minimap: { enabled: false },

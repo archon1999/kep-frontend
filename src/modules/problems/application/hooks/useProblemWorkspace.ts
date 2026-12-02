@@ -26,8 +26,10 @@ export const useProblemWorkspace = ({
     defaultLang: problem?.availableLanguages?.[0]?.lang,
   });
   const draft = usePersistedCode({
-    storageKey,
+    storageKey: language.selectedLanguage ? storageKey : null,
     template: language.selectedLanguage?.codeTemplate || '',
+    language: language.selectedLang,
+    availableLanguages: problem?.availableLanguages,
   });
   const execution = useProblemExecution({
     problem,
@@ -41,6 +43,10 @@ export const useProblemWorkspace = ({
   return {
     ...language,
     ...draft,
+    setSelectedLang: (lang: string, source?: string) => {
+      if (source !== undefined) draft.persistCode(source, lang);
+      language.setSelectedLang(lang);
+    },
     ...execution,
     canUseCheckSamples: Boolean(permissions.canUseCheckSamples || currentUser?.isSuperuser),
   };

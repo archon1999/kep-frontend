@@ -1,10 +1,14 @@
 import type { MutableRefObject } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { getItemFromStore, setItemToStore } from 'shared/lib/utils';
+import type { ProblemAvailableLanguage } from '../../domain/entities/problem.entity';
+import { detectPastedLanguage } from '../../domain/utils/detectPastedLanguage';
 
 interface UsePersistedCodeParams {
   storageKey?: string | null;
   template?: string | null;
+  language?: string;
+  availableLanguages?: ProblemAvailableLanguage[];
 }
 
 interface UsePersistedCodeResult {
@@ -12,64 +16,80 @@ interface UsePersistedCodeResult {
   editorKey: string;
   codeRef: MutableRefObject<string>;
   hasCode: boolean;
-  persistCode: (value: string) => void;
+  persistCode: (value: string, targetLanguage?: string) => void;
 }
+
+const draftKey = (base: string, language?: string) => (language ? `${base}:${language}` : base);
 
 export const usePersistedCode = ({
   storageKey,
   template,
+  language,
+  availableLanguages,
 }: UsePersistedCodeParams): UsePersistedCodeResult => {
   const [initialCode, setInitialCode] = useState('');
-  const [editorKey, setEditorKey] = useState('problem-editor');
   const [hasCode, setHasCode] = useState(false);
   const codeRef = useRef('');
-  const lastKeyRef = useRef<string | null>(null);
-  const isEditedRef = useRef(false);
+  const memory = useRef(new Map<string, string>());
+  const editorKey = storageKey ? draftKey(storageKey, language) : 'problem-editor';
 
-  useEffect(() => {
-    if (!storageKey) {
-      codeRef.current = '';
-      setInitialCode('');
-      setHasCode(false);
-      lastKeyRef.current = null;
-      isEditedRef.current = false;
-      return;
-    }
-
-    const isSameKey = lastKeyRef.current === storageKey;
-    if (isSameKey && isEditedRef.current) return;
-
-    let storedCode: unknown;
+  const read = useCallback((key: string): string | undefined => {
+    if (memory.current.has(key)) return memory.current.get(key);
     try {
-      storedCode = getItemFromStore(storageKey);
+      const value = getItemFromStore(key);
+      if (typeof value === 'string') return value;
     } catch {
-      // Browsers may deny storage access; the editor must still work in memory.
+      // A draft stays available in this tab when browser storage is disabled.
     }
-    const nextCode = typeof storedCode === 'string' ? storedCode : template || '';
+    return undefined;
+  }, []);
 
-    codeRef.current = nextCode;
-    setInitialCode(nextCode);
-    setHasCode(Boolean(nextCode));
-    lastKeyRef.current = storageKey;
-    isEditedRef.current = false;
-    setEditorKey(`${storageKey}-${Date.now()}`);
-  }, [storageKey, template]);
+  const write = useCallback((key: string, value: string) => {
+    try {
+      setItemToStore(key, JSON.stringify(value));
+      memory.current.delete(key);
+    } catch {
+      memory.current.set(key, value);
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    let draft = storageKey ? read(editorKey) : undefined;
+    if (draft === undefined && storageKey && language && availableLanguages?.length) {
+      const legacy = read(storageKey);
+      if (legacy?.trim()) {
+        const normalized = legacy.replace(/\r\n/g, '\n').trim();
+        const isStarter = availableLanguages.some(
+          (item) => item.codeTemplate?.replace(/\r\n/g, '\n').trim() === normalized,
+        ) || /^\/\/ KEPLang [\d.]+\n\/\/ Yechimingizni shu yerga yozing\.$/.test(normalized);
+        if (!isStarter) {
+          const ownerKey = `${storageKey}:legacy-language`;
+          const savedOwner = read(ownerKey);
+          const owner = savedOwner ?? detectPastedLanguage(legacy, availableLanguages, language) ?? language;
+          if (!savedOwner) write(ownerKey, owner);
+          if (owner === language) {
+            draft = legacy;
+            write(editorKey, legacy);
+          }
+        }
+      }
+    }
+    const code = draft ?? (storageKey ? template || '' : '');
+    codeRef.current = code;
+    setInitialCode(code);
+    setHasCode(Boolean(code));
+  }, [storageKey, editorKey, template, language, availableLanguages, read, write]);
 
   const persistCode = useCallback(
-    (value: string) => {
-      codeRef.current = value;
-      setHasCode(Boolean(value));
-      isEditedRef.current = true;
-      lastKeyRef.current = storageKey ?? lastKeyRef.current;
-      if (!storageKey) return;
-
-      try {
-        setItemToStore(storageKey, JSON.stringify(value ?? ''));
-      } catch {
-        // ignore storage write errors to avoid breaking the editor
+    (value: string, targetLanguage = language) => {
+      if (targetLanguage === language) {
+        if (codeRef.current === value) return;
+        codeRef.current = value;
+        setHasCode(Boolean(value));
       }
+      if (storageKey) write(draftKey(storageKey, targetLanguage), value);
     },
-    [storageKey],
+    [language, storageKey, write],
   );
 
   return { initialCode, editorKey, codeRef, hasCode, persistCode };

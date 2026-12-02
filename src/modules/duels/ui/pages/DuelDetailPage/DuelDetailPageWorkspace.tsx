@@ -62,7 +62,7 @@ export type DuelDetailPageWorkspaceProps = {
   editorKey: string;
   onCodeChange: (value: string) => void;
   selectedLang: string;
-  onLangChange: (value: string) => void;
+  onLangChange: (value: string, source?: string) => void;
   selectedLanguage?: {
     timeLimit?: number | null;
     memoryLimit?: number | null;
