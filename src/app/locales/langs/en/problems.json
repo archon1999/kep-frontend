@@ -1,6 +1,11 @@
 {
   "problems": {
     "exampleLab": {
+      "play": "Play",
+      "pause": "Pause",
+      "replay": "Replay",
+      "seek": "Animation position",
+      "textView": "Text view",
       "answer": "Your output",
       "check": "Check output",
       "reset": "Reset",

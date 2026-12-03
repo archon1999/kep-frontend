@@ -1,10 +1,18 @@
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Button, Paper, Stack, TextField, Typography } from '@mui/material';
+import { ExampleAnimation } from './ExampleAnimation';
+import { type ExampleMotion, isMotion, validClip } from './exampleMotion';
 
-type Action = { label: string; to: number };
-type Frame = { caption: string; rows: string[]; output: string; actions: Action[] };
-type Example = { title: string; frames: Frame[] };
+type Action = { label: string; to: number; clip?: number[] };
+type Frame = {
+  caption: string;
+  rows: string[];
+  output: string;
+  actions: Action[];
+  clip?: number[];
+};
+type Example = { title: string; frames: Frame[]; motion?: ExampleMotion };
 
 function readExample(encoded: string): Example | null {
   if (encoded.length > 200_000) return null;
@@ -35,6 +43,7 @@ function readExample(encoded: string): Example | null {
           return null;
       }
     }
+    if (!isMotion(value.motion)) delete value.motion;
     return value;
   } catch {
     return null;
@@ -46,42 +55,69 @@ const tokens = (s: string) => s.trim().split(/\s+/u).join(' ');
 function Player({ example }: { example: Example }) {
   const { t } = useTranslation();
   const titleId = useId();
-  const [frameIndex, setFrameIndex] = useState(0);
+  const [selection, setSelection] = useState<{ index: number; clip?: number[]; revision: number }>({
+    index: 0,
+    revision: 0,
+  });
   const [answer, setAnswer] = useState('');
   const [checked, setChecked] = useState(false);
-  const frame = example.frames[frameIndex];
+  const frame = example.frames[selection.index];
+  const clip = selection.clip ?? frame.clip;
+  const motion = example.motion;
 
-  const selectFrame = (next: number) => {
-    setFrameIndex(next);
+  const selectFrame = (index: number, nextClip?: number[]) => {
+    setSelection((last) => ({ index, clip: nextClip, revision: last.revision + 1 }));
     setAnswer('');
     setChecked(false);
   };
 
   return (
-    <Paper component="section" variant="outlined" aria-labelledby={titleId} sx={{ my: 2, p: 2 }}>
+    <Paper
+      component="section"
+      variant="outlined"
+      aria-labelledby={titleId}
+      sx={{ my: 2.5, p: { xs: 1.5, sm: 2 }, borderRadius: 2 }}
+    >
       <Stack spacing={1.5}>
         <Typography id={titleId} variant="h6">
           {example.title}
         </Typography>
         <Typography aria-live="polite">{frame.caption}</Typography>
-        <Box
-          component="pre"
-          sx={{ m: 0, p: 1.5, overflowX: 'auto', bgcolor: 'action.hover', borderRadius: 1 }}
-        >
-          {frame.rows.join('\n')}
-        </Box>
+        {motion && validClip(clip, motion) ? (
+          <ExampleAnimation
+            key={selection.revision}
+            motion={motion}
+            clip={clip}
+            description={frame.rows.join(' · ')}
+          />
+        ) : (
+          <Box component="pre" sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1 }}>
+            {frame.rows.join('\n')}
+          </Box>
+        )}
         <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}>
           {frame.actions.map((action) => (
             <Button
               key={action.label}
               size="small"
               variant="outlined"
-              onClick={() => selectFrame(action.to)}
+              onClick={() => selectFrame(action.to, action.clip)}
             >
               {action.label}
             </Button>
           ))}
         </Stack>
+        {motion && validClip(clip, motion) && (
+          <Box
+            component="details"
+            sx={{ '& summary': { cursor: 'pointer', color: 'text.secondary', fontSize: 14 } }}
+          >
+            <summary>{t('problems.exampleLab.textView')}</summary>
+            <Box component="pre" sx={{ mt: 1, p: 1, whiteSpace: 'pre-wrap' }}>
+              {frame.rows.join('\n')}
+            </Box>
+          </Box>
+        )}
         <TextField
           multiline
           minRows={1}
@@ -107,7 +143,14 @@ function Player({ example }: { example: Example }) {
             {t('problems.exampleLab.reset')}
           </Button>
         </Stack>
-        <Box role="status">
+        <Box
+          role="status"
+          sx={{
+            color: tokens(answer) === tokens(frame.output) ? 'success.main' : 'warning.main',
+            fontWeight: 600,
+            '&:empty': { display: 'none' },
+          }}
+        >
           {checked &&
             (tokens(answer) === tokens(frame.output)
               ? t('problems.exampleLab.correct')

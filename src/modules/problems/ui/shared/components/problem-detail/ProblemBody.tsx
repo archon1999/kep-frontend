@@ -6,6 +6,7 @@ import IconifyIcon from 'shared/components/base/IconifyIcon';
 import ClipboardButton from 'shared/components/common/ClipboardButton';
 import DialogHeader from 'shared/components/common/DialogHeader';
 import RichCodeContent from 'shared/components/common/rich-code/RichCodeContent';
+import { InteractiveExample } from './InteractiveExample';
 import { CustomProblemBody } from './ProblemCustomBodies';
 import './ProblemStatement.css';
 
@@ -51,6 +52,7 @@ export const ProblemBody = ({ problem }: ProblemBodyProps) => {
     return () => window.removeEventListener('resize', handleResize);
   }, [problem.id]);
 
+  const example = problem.body?.match(/data-kep-lab="([A-Za-z0-9+/=]+)"/)?.[1];
   const shouldRenderBody = problem.id !== 1637;
 
   return (
@@ -191,6 +193,8 @@ export const ProblemBody = ({ problem }: ProblemBodyProps) => {
             <StatementText html={problem.comment} />
           </Box>
         ) : null}
+
+        {example ? <InteractiveExample encoded={example} /> : null}
 
         {problem.attachments?.length ? (
           <Box mt={2.5}>

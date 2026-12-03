@@ -1,6 +1,11 @@
 {
   "problems": {
     "exampleLab": {
+      "play": "Davom etish",
+      "pause": "Pauza",
+      "replay": "Takrorlash",
+      "seek": "Animatsiya vaqti",
+      "textView": "Matn ko‘rinishi",
       "answer": "Javobingiz",
       "check": "Tekshirish",
       "reset": "Boshidan",

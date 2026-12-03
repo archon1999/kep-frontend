@@ -16,7 +16,6 @@ import type { ProblemDetail } from 'modules/problems/domain/entities/problem.ent
 import Swiper from 'shared/components/base/Swiper';
 import { useMonacoTheme } from 'shared/hooks/useMonacoTheme';
 import { toast } from 'sonner';
-import { InteractiveExample } from './InteractiveExample';
 import 'swiper/css';
 import { SwiperSlide } from 'swiper/react';
 
@@ -1412,8 +1411,5 @@ const CUSTOM_COMPONENTS: Record<number, FC<CustomProblemBodyProps>> = {
 
 export const CustomProblemBody = ({ problem }: CustomProblemBodyProps) => {
   const Component = CUSTOM_COMPONENTS[problem.id];
-  if (Component) return <Component problem={problem} />;
-
-  const encoded = problem.body?.match(/data-kep-lab="([A-Za-z0-9+/=]+)"/)?.[1];
-  return encoded ? <InteractiveExample encoded={encoded} /> : null;
+  return Component ? <Component problem={problem} /> : null;
 };
