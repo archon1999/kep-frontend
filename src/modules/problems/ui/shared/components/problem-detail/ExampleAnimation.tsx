@@ -1,7 +1,9 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Button, Paper, Slider, Stack, Tooltip, Typography, useTheme } from '@mui/material';
+import { Box, Button, Slider, Stack, Tab, Tabs, Typography, useTheme } from '@mui/material';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
+import ClipboardButton from 'shared/components/common/ClipboardButton';
+import { WorkspacePane, WorkspaceToolbar } from 'shared/components/sections/common/Workspace';
 import useChartPalette from 'shared/hooks/useChartPalette';
 import { exampleAppearance } from './exampleAppearance';
 import { type ExampleMotion, createPlayback } from './exampleMotion';
@@ -11,9 +13,10 @@ interface ExampleAnimationProps {
   clip: number[];
   rows: string[];
   revision: number;
+  onReset: () => void;
 }
 
-export function ExampleAnimation({ motion, clip, rows, revision }: ExampleAnimationProps) {
+export function ExampleAnimation({ motion, clip, rows, revision, onReset }: ExampleAnimationProps) {
   const { t } = useTranslation();
   const palette = useChartPalette();
   const { typography } = useTheme();
@@ -21,9 +24,11 @@ export function ExampleAnimation({ motion, clip, rows, revision }: ExampleAnimat
   const playback = useRef<ReturnType<typeof createPlayback>>(undefined);
   const [control, setControl] = useState<'play' | 'pause' | 'replay'>('play');
   const [progress, setProgress] = useState(0);
-  const [showText, setShowText] = useState(false);
-  const textId = useId();
-  const label = t('problems.exampleLab.' + control);
+  const [view, setView] = useState<'animation' | 'text'>('animation');
+  const id = useId();
+  const duration = (motion.stepMs * (clip.length - 1)) / 1000;
+  const time = ((duration * progress) / 100).toFixed(1) + ' / ' + duration.toFixed(1);
+  const text = rows.join('\n');
 
   useLayoutEffect(() => {
     if (!canvas.current) return;
@@ -40,8 +45,42 @@ export function ExampleAnimation({ motion, clip, rows, revision }: ExampleAnimat
   }, [motion, clip, revision, palette, typography.fontFamily]);
 
   return (
-    <Paper variant="panel" sx={{ containerType: 'inline-size', mx: '2px' }}>
-      <Box sx={{ bgcolor: 'background.paper', py: 0.75 }}>
+    <WorkspacePane sx={{ height: 'auto', border: 1, borderColor: 'divider' }}>
+      <WorkspaceToolbar sx={{ py: 0, px: { xs: 1, sm: 1.5 }, gap: 0.5, minHeight: 44 }}>
+        <Tabs
+          value={view}
+          onChange={(_, next) => setView(next)}
+          aria-label={t('problems.exampleLab.view')}
+          sx={{ flex: 1, minWidth: 0, '& .MuiTab-root': { fontSize: 13, px: 1, minWidth: 0 } }}
+        >
+          <Tab
+            value="animation"
+            label={t('problems.exampleLab.animation')}
+            id={id + '-animation'}
+            aria-controls={id + '-stage'}
+          />
+          <Tab
+            value="text"
+            label={t('problems.exampleLab.textView')}
+            id={id + '-text'}
+            aria-controls={id + '-data'}
+          />
+        </Tabs>
+        <Button
+          size="small"
+          startIcon={<IconifyIcon icon="mdi:restart" />}
+          onClick={onReset}
+          sx={{ flexShrink: 0, fontSize: 13 }}
+        >
+          {t('problems.exampleLab.reset')}
+        </Button>
+      </WorkspaceToolbar>
+      <Box
+        role="tabpanel"
+        id={id + '-stage'}
+        aria-labelledby={id + '-animation'}
+        hidden={view !== 'animation'}
+      >
         <Box
           component="canvas"
           ref={canvas}
@@ -50,79 +89,56 @@ export function ExampleAnimation({ motion, clip, rows, revision }: ExampleAnimat
           sx={{
             display: 'block',
             width: '100%',
-            maxWidth: 500,
+            maxWidth: 480,
             mx: 'auto',
             aspectRatio: '440 / ' + motion.height,
           }}
         />
-      </Box>
-      <Stack
-        direction="row"
-        alignItems="center"
-        gap={1.5}
-        sx={{ px: 1.5, py: 0.75, borderTop: 1, borderColor: 'divider' }}
-      >
-        <Tooltip title={label}>
+        <Stack
+          direction="row"
+          alignItems="center"
+          gap={1.75}
+          sx={{ px: 1.5, py: 1, borderTop: 1, borderColor: 'divider' }}
+        >
           <Button
-            variant="soft"
-            shape="circle"
+            variant="contained"
             size="small"
-            aria-label={label}
+            startIcon={<IconifyIcon icon={'mdi:' + control} />}
             onClick={() => playback.current?.toggle()}
-            sx={{ flexShrink: 0 }}
+            sx={{ flexShrink: 0, fontSize: 13 }}
           >
-            <IconifyIcon icon={'mdi:' + control} sx={{ fontSize: 20 }} />
+            {t('problems.exampleLab.' + control)}
           </Button>
-        </Tooltip>
-        <Slider
-          size="small"
-          value={progress}
-          aria-label={t('problems.exampleLab.seek')}
-          getAriaValueText={(value) => value + '%'}
-          onChange={(_, value) => playback.current?.seek(Number(value) / 100)}
-          sx={{ flex: 1, minWidth: 0, mx: 0.5 }}
-        />
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{ fontVariantNumeric: 'tabular-nums', textAlign: 'end', minWidth: '4ch' }}
-        >
-          {progress}%
-        </Typography>
-        <Button
-          size="small"
-          color={showText ? 'primary' : 'neutral'}
-          variant={showText ? 'soft' : 'text'}
-          aria-label={t('problems.exampleLab.textView')}
-          title={t('problems.exampleLab.textView')}
-          aria-expanded={showText}
-          aria-controls={textId}
-          onClick={() => setShowText((v) => !v)}
-          sx={{ flexShrink: 0, minWidth: 32, px: 1, gap: 0.75 }}
-        >
-          <IconifyIcon icon="mdi:text-box-outline" sx={{ fontSize: 18 }} />
-          <Box component="span" sx={{ '@container (max-width: 360px)': { display: 'none' } }}>
-            {t('problems.exampleLab.textView')}
-          </Box>
-        </Button>
-      </Stack>
-      <Box
-        component="pre"
-        id={textId}
-        hidden={!showText}
-        sx={{
-          m: 0,
-          px: 2,
-          py: 1.5,
-          whiteSpace: 'pre-wrap',
-          overflowWrap: 'anywhere',
-          borderTop: 1,
-          borderColor: 'divider',
-          fontFamily: 'var(--kep-code-font)',
-        }}
-      >
-        {rows.join('\n')}
+          <Slider
+            size="small"
+            value={progress}
+            aria-label={t('problems.exampleLab.seek')}
+            getAriaValueText={(value) => value + '%'}
+            onChange={(_, value) => playback.current?.seek(Number(value) / 100)}
+            sx={{ flex: 1, minWidth: 0 }}
+          />
+          <Typography variant="metric" sx={{ fontSize: 15, whiteSpace: 'nowrap' }}>
+            {time}
+          </Typography>
+        </Stack>
       </Box>
-    </Paper>
+      <Box
+        role="tabpanel"
+        id={id + '-data'}
+        aria-labelledby={id + '-text'}
+        hidden={view !== 'text'}
+        sx={{ position: 'relative', py: 2, pl: 2, pr: 5, minHeight: 84 }}
+      >
+        <Box component="pre" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+          {text}
+        </Box>
+        <ClipboardButton
+          text={text}
+          iconOnly
+          size="small"
+          sx={{ position: 'absolute', top: 1, right: 1 }}
+        />
+      </Box>
+    </WorkspacePane>
   );
 }

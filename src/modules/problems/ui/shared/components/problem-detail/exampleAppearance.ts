@@ -1,4 +1,5 @@
 import { type Palette, alpha, getContrastRatio } from '@mui/material/styles';
+import { medalColors } from 'app/theme/colors/medals';
 import { blue, purple, red } from 'app/theme/palette/colors';
 import type { ExampleAppearance } from './exampleMotion';
 
@@ -8,8 +9,14 @@ export function exampleAppearance(
   fontFamily = 'system-ui, sans-serif',
 ): ExampleAppearance {
   const { background, primary, secondary, text, common } = palette;
+  const medals = medalColors[palette.mode];
   const swatches: Record<string, string> = {
     '#102238': background.default,
+    '#131821': background.elevation1,
+    '#191e28': palette.divider,
+    '#e5bf73': medals.gold,
+    '#c6cedb': medals.silver,
+    '#cc936d': medals.bronze,
     '#203b56': background.elevation2,
     '#34506a': primary.lighter,
     '#385773': background.elevation4,

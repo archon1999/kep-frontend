@@ -1,7 +1,8 @@
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Button, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
+import { ConsoleTextArea } from 'shared/components/code-workspace/ConsoleTextArea';
 import { ExampleAnimation } from './ExampleAnimation';
 import { type ExampleMotion, isMotion, validClip } from './exampleMotion';
 
@@ -72,6 +73,7 @@ function Player({ example }: { example: Example }) {
     setChecked(false);
   };
 
+  const animated = motion && validClip(clip, motion);
   const correct = checked && tokens(answer) === tokens(frame.output);
 
   return (
@@ -80,32 +82,19 @@ function Player({ example }: { example: Example }) {
       aria-labelledby={titleId}
       direction="column"
       gap={1.5}
-      sx={{ mt: 2.5, pt: 1.5, borderTop: 1, borderColor: 'divider', minWidth: 0 }}
+      sx={{ mt: 2.5, minWidth: 0 }}
     >
-      <Stack direction="row" alignItems="center" gap={1}>
-        <IconifyIcon icon="mdi:gesture-tap" sx={{ color: 'primary.main', fontSize: 19 }} />
-        <Typography id={titleId} variant="body1" component="h2" sx={{ flex: 1 }}>
-          {example.title}
-        </Typography>
-        <Button
-          size="small"
-          color="neutral"
-          startIcon={<IconifyIcon icon="mdi:restart" />}
-          onClick={() => selectFrame(0)}
-          sx={{ flexShrink: 0 }}
-        >
-          {t('problems.exampleLab.reset')}
-        </Button>
-      </Stack>
-      <Typography variant="body2" component="div" aria-live="polite" sx={{ lineHeight: 1.6 }}>
-        {frame.caption}
+      <Typography id={titleId} variant="body1" component="h2">
+        {example.title}
       </Typography>
-      {motion && validClip(clip, motion) ? (
+      <Box aria-live="polite">{frame.caption}</Box>
+      {animated ? (
         <ExampleAnimation
           revision={selection.revision}
           motion={motion}
           clip={clip}
           rows={frame.rows}
+          onReset={() => selectFrame(0)}
         />
       ) : (
         <Box component="pre" sx={{ p: 1.5, bgcolor: 'action.hover', whiteSpace: 'pre-wrap' }}>
@@ -123,22 +112,39 @@ function Player({ example }: { example: Example }) {
             {action.label}
           </Button>
         ))}
+        {!animated && (
+          <Button size="small" onClick={() => selectFrame(0)}>
+            {t('problems.exampleLab.reset')}
+          </Button>
+        )}
       </Stack>
-      <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1.5} sx={{ pt: 0.75 }}>
-        <TextField
-          multiline
-          minRows={1}
-          maxRows={6}
-          variant="outlined"
-          size="small"
-          label={t('problems.exampleLab.answer')}
-          value={answer}
-          sx={{ flex: '1 1 130px', minWidth: 0 }}
-          onChange={(event) => {
-            setAnswer(event.target.value);
-            setChecked(false);
+      <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1.5}>
+        <Box
+          sx={{
+            flex: '1 1 135px',
+            minWidth: 0,
+            border: 1,
+            borderColor: 'divider',
+            '& textarea': {
+              minHeight: 42,
+              height: 'auto',
+              p: 1,
+              fieldSizing: 'content',
+              maxHeight: 156,
+              lineHeight: 1.6,
+            },
           }}
-        />
+        >
+          <ConsoleTextArea
+            label={t('problems.exampleLab.answer')}
+            placeholder={t('problems.exampleLab.answer')}
+            value={answer}
+            onChange={(value) => {
+              setAnswer(value);
+              setChecked(false);
+            }}
+          />
+        </Box>
         <Button
           variant="contained"
           disabled={!answer.trim()}

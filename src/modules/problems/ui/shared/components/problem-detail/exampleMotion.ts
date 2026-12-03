@@ -10,6 +10,7 @@ interface Shape {
   text?: string;
   ink?: string;
   size?: number;
+  typeface?: 'metric' | 'code' | 'label';
 }
 
 export interface ExampleMotion {
@@ -113,7 +114,11 @@ function drawShape(
     }
   }
   if (shape.text) {
-    ctx.font = '600 ' + (shape.size ?? 17) + 'px ' + font;
+    const metric = shape.typeface === 'metric';
+    const code = shape.typeface === 'code';
+    const family = metric ? '"Alpha Lyrae", ' + font : code ? '"JetBrains Mono", monospace' : font;
+    const weight = metric ? 500 : code ? 400 : 600;
+    ctx.font = weight + ' ' + (shape.size ?? 16) + 'px ' + family;
     ctx.fillStyle = shape.ink ?? '#F5F9FF';
     ctx.fillText(shape.text, x, y);
   }
@@ -212,6 +217,8 @@ export function createPlayback(
     { threshold: 0.2 },
   );
   observer.observe(canvas);
+  const refreshFonts = () => paint(ctx, scene, clip, progress, font);
+  document.fonts.addEventListener('loadingdone', refreshFonts);
   sync();
   return {
     // A scheme change repaints the paused frame without restarting the animation.
@@ -243,6 +250,7 @@ export function createPlayback(
     },
     destroy() {
       observer.disconnect();
+      document.fonts.removeEventListener('loadingdone', refreshFonts);
       cancelAnimationFrame(request);
     },
   };
