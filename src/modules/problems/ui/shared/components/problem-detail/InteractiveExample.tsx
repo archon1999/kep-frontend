@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Button, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, Stack, TextField, Typography } from '@mui/material';
+import IconifyIcon from 'shared/components/base/IconifyIcon';
 import { ExampleAnimation } from './ExampleAnimation';
 import { type ExampleMotion, isMotion, validClip } from './exampleMotion';
 
@@ -71,93 +72,105 @@ function Player({ example }: { example: Example }) {
     setChecked(false);
   };
 
+  const correct = checked && tokens(answer) === tokens(frame.output);
+
   return (
-    <Paper
+    <Stack
       component="section"
-      variant="outlined"
       aria-labelledby={titleId}
-      sx={{ my: 2.5, p: { xs: 1.5, sm: 2 }, borderRadius: 2 }}
+      direction="column"
+      gap={1.5}
+      sx={{ mt: 2.5, pt: 1.5, borderTop: 1, borderColor: 'divider', minWidth: 0 }}
     >
-      <Stack spacing={1.5}>
-        <Typography id={titleId} variant="h6">
+      <Stack direction="row" alignItems="center" gap={1}>
+        <IconifyIcon icon="mdi:gesture-tap" sx={{ color: 'primary.main', fontSize: 19 }} />
+        <Typography id={titleId} variant="body1" component="h2" sx={{ flex: 1 }}>
           {example.title}
         </Typography>
-        <Typography aria-live="polite">{frame.caption}</Typography>
-        {motion && validClip(clip, motion) ? (
-          <ExampleAnimation
-            key={selection.revision}
-            motion={motion}
-            clip={clip}
-            description={frame.rows.join(' · ')}
-          />
-        ) : (
-          <Box component="pre" sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1 }}>
-            {frame.rows.join('\n')}
-          </Box>
-        )}
-        <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}>
-          {frame.actions.map((action) => (
-            <Button
-              key={action.label}
-              size="small"
-              variant="outlined"
-              onClick={() => selectFrame(action.to, action.clip)}
-            >
-              {action.label}
-            </Button>
-          ))}
-        </Stack>
-        {motion && validClip(clip, motion) && (
-          <Box
-            component="details"
-            sx={{ '& summary': { cursor: 'pointer', color: 'text.secondary', fontSize: 14 } }}
+        <Button
+          size="small"
+          color="neutral"
+          startIcon={<IconifyIcon icon="mdi:restart" />}
+          onClick={() => selectFrame(0)}
+          sx={{ flexShrink: 0 }}
+        >
+          {t('problems.exampleLab.reset')}
+        </Button>
+      </Stack>
+      <Typography variant="body2" component="div" aria-live="polite" sx={{ lineHeight: 1.6 }}>
+        {frame.caption}
+      </Typography>
+      {motion && validClip(clip, motion) ? (
+        <ExampleAnimation
+          revision={selection.revision}
+          motion={motion}
+          clip={clip}
+          rows={frame.rows}
+        />
+      ) : (
+        <Box component="pre" sx={{ p: 1.5, bgcolor: 'action.hover', whiteSpace: 'pre-wrap' }}>
+          {frame.rows.join('\n')}
+        </Box>
+      )}
+      <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}>
+        {frame.actions.map((action) => (
+          <Button
+            key={action.label}
+            size="small"
+            variant="outlined"
+            onClick={() => selectFrame(action.to, action.clip)}
           >
-            <summary>{t('problems.exampleLab.textView')}</summary>
-            <Box component="pre" sx={{ mt: 1, p: 1, whiteSpace: 'pre-wrap' }}>
-              {frame.rows.join('\n')}
-            </Box>
-          </Box>
-        )}
+            {action.label}
+          </Button>
+        ))}
+      </Stack>
+      <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1.5} sx={{ pt: 0.75 }}>
         <TextField
           multiline
           minRows={1}
           maxRows={6}
+          variant="outlined"
           size="small"
           label={t('problems.exampleLab.answer')}
           value={answer}
+          sx={{ flex: '1 1 130px', minWidth: 0 }}
           onChange={(event) => {
             setAnswer(event.target.value);
             setChecked(false);
           }}
         />
-        <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}>
-          <Button
-            size="small"
-            variant="contained"
-            disabled={!answer.trim()}
-            onClick={() => setChecked(true)}
-          >
-            {t('problems.exampleLab.check')}
-          </Button>
-          <Button size="small" onClick={() => selectFrame(0)}>
-            {t('problems.exampleLab.reset')}
-          </Button>
-        </Stack>
-        <Box
-          role="status"
-          sx={{
-            color: tokens(answer) === tokens(frame.output) ? 'success.main' : 'warning.main',
-            fontWeight: 600,
-            '&:empty': { display: 'none' },
-          }}
+        <Button
+          variant="contained"
+          disabled={!answer.trim()}
+          startIcon={<IconifyIcon icon="mdi:check" />}
+          onClick={() => setChecked(true)}
         >
-          {checked &&
-            (tokens(answer) === tokens(frame.output)
-              ? t('problems.exampleLab.correct')
-              : t('problems.exampleLab.retry'))}
-        </Box>
+          {t('problems.exampleLab.check')}
+        </Button>
       </Stack>
-    </Paper>
+      <Stack
+        direction="row"
+        alignItems="center"
+        gap={0.75}
+        role="status"
+        sx={{
+          color: correct ? 'success.dark' : 'warning.dark',
+          typography: 'body2',
+          fontWeight: 600,
+          '&:empty': { display: 'none' },
+        }}
+      >
+        {checked && (
+          <>
+            <IconifyIcon
+              icon={correct ? 'mdi:check-circle-outline' : 'mdi:alert-circle-outline'}
+              sx={{ fontSize: 18 }}
+            />
+            {t(correct ? 'problems.exampleLab.correct' : 'problems.exampleLab.retry')}
+          </>
+        )}
+      </Stack>
+    </Stack>
   );
 }
 

@@ -1,82 +1,128 @@
-import { useEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Button, Stack } from '@mui/material';
+import { Box, Button, Paper, Slider, Stack, Tooltip, Typography, useTheme } from '@mui/material';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
+import useChartPalette from 'shared/hooks/useChartPalette';
+import { exampleAppearance } from './exampleAppearance';
 import { type ExampleMotion, createPlayback } from './exampleMotion';
 
 interface ExampleAnimationProps {
   motion: ExampleMotion;
   clip: number[];
-  description: string;
+  rows: string[];
+  revision: number;
 }
 
-export function ExampleAnimation({ motion, clip, description }: ExampleAnimationProps) {
+export function ExampleAnimation({ motion, clip, rows, revision }: ExampleAnimationProps) {
   const { t } = useTranslation();
+  const palette = useChartPalette();
+  const { typography } = useTheme();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const slider = useRef<HTMLInputElement>(null);
   const playback = useRef<ReturnType<typeof createPlayback>>(undefined);
   const [control, setControl] = useState<'play' | 'pause' | 'replay'>('play');
+  const [progress, setProgress] = useState(0);
+  const [showText, setShowText] = useState(false);
+  const textId = useId();
+  const label = t('problems.exampleLab.' + control);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!canvas.current) return;
-    let previous: 'play' | 'pause' | 'replay' | undefined;
-    const player = createPlayback(canvas.current, motion, clip, (progress, mode) => {
-      if (slider.current) slider.current.value = String(progress);
-      if (mode !== previous) setControl(mode);
-      previous = mode;
+    const player = createPlayback(canvas.current, motion, clip, (fraction, mode) => {
+      setProgress(Math.round(fraction * 100));
+      setControl(mode);
     });
     playback.current = player;
     return () => player?.destroy();
-  }, [motion, clip]);
+  }, [motion, clip, revision]);
+
+  useLayoutEffect(() => {
+    playback.current?.setAppearance(exampleAppearance(palette, typography.fontFamily));
+  }, [motion, clip, revision, palette, typography.fontFamily]);
 
   return (
-    <Box
-      sx={{
-        borderRadius: 2,
-        overflow: 'hidden',
-        background: 'linear-gradient(150deg, #172d46, #0d1b30)',
-      }}
-    >
-      <Box
-        component="canvas"
-        ref={canvas}
-        role="img"
-        aria-label={description}
-        sx={{
-          display: 'block',
-          width: '100%',
-          maxWidth: 580,
-          mx: 'auto',
-          aspectRatio: '440 / ' + motion.height,
-        }}
-      />
+    <Paper variant="panel" sx={{ containerType: 'inline-size', mx: '2px' }}>
+      <Box sx={{ bgcolor: 'background.paper', py: 0.75 }}>
+        <Box
+          component="canvas"
+          ref={canvas}
+          role="img"
+          aria-label={rows.join(' · ')}
+          sx={{
+            display: 'block',
+            width: '100%',
+            maxWidth: 500,
+            mx: 'auto',
+            aspectRatio: '440 / ' + motion.height,
+          }}
+        />
+      </Box>
       <Stack
         direction="row"
         alignItems="center"
-        spacing={1.5}
-        sx={{ px: 1.5, py: 0.75, bgcolor: '#09182c' }}
+        gap={1.5}
+        sx={{ px: 1.5, py: 0.75, borderTop: 1, borderColor: 'divider' }}
       >
+        <Tooltip title={label}>
+          <Button
+            variant="soft"
+            shape="circle"
+            size="small"
+            aria-label={label}
+            onClick={() => playback.current?.toggle()}
+            sx={{ flexShrink: 0 }}
+          >
+            <IconifyIcon icon={'mdi:' + control} sx={{ fontSize: 20 }} />
+          </Button>
+        </Tooltip>
+        <Slider
+          size="small"
+          value={progress}
+          aria-label={t('problems.exampleLab.seek')}
+          getAriaValueText={(value) => value + '%'}
+          onChange={(_, value) => playback.current?.seek(Number(value) / 100)}
+          sx={{ flex: 1, minWidth: 0, mx: 0.5 }}
+        />
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ fontVariantNumeric: 'tabular-nums', textAlign: 'end', minWidth: '4ch' }}
+        >
+          {progress}%
+        </Typography>
         <Button
           size="small"
-          onClick={() => playback.current?.toggle()}
-          startIcon={<IconifyIcon icon={control === 'replay' ? 'mdi:replay' : 'mdi:' + control} />}
-          sx={{ flexShrink: 0, color: '#d2f7f0', textTransform: 'none', minHeight: 32 }}
+          color={showText ? 'primary' : 'neutral'}
+          variant={showText ? 'soft' : 'text'}
+          aria-label={t('problems.exampleLab.textView')}
+          title={t('problems.exampleLab.textView')}
+          aria-expanded={showText}
+          aria-controls={textId}
+          onClick={() => setShowText((v) => !v)}
+          sx={{ flexShrink: 0, minWidth: 32, px: 1, gap: 0.75 }}
         >
-          {t('problems.exampleLab.' + control)}
+          <IconifyIcon icon="mdi:text-box-outline" sx={{ fontSize: 18 }} />
+          <Box component="span" sx={{ '@container (max-width: 360px)': { display: 'none' } }}>
+            {t('problems.exampleLab.textView')}
+          </Box>
         </Button>
-        <Box
-          component="input"
-          ref={slider}
-          type="range"
-          min={0}
-          max={1}
-          step={0.001}
-          defaultValue={0}
-          aria-label={t('problems.exampleLab.seek')}
-          onInput={(e) => playback.current?.seek(e.currentTarget.valueAsNumber)}
-          sx={{ flex: 1, minWidth: 0, cursor: 'pointer', accentColor: '#54ddc1', height: 26 }}
-        />
       </Stack>
-    </Box>
+      <Box
+        component="pre"
+        id={textId}
+        hidden={!showText}
+        sx={{
+          m: 0,
+          px: 2,
+          py: 1.5,
+          whiteSpace: 'pre-wrap',
+          overflowWrap: 'anywhere',
+          borderTop: 1,
+          borderColor: 'divider',
+          fontFamily: 'var(--kep-code-font)',
+        }}
+      >
+        {rows.join('\n')}
+      </Box>
+    </Paper>
   );
 }

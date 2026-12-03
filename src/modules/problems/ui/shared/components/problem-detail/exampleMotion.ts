@@ -19,6 +19,11 @@ export interface ExampleMotion {
   pictures: number[][];
 }
 
+export interface ExampleAppearance {
+  fontFamily: string;
+  color: (swatch: string, fill?: string) => string;
+}
+
 type PlaybackState = 'play' | 'pause' | 'replay';
 
 function validIndex(i: number, size: number) {
@@ -78,7 +83,13 @@ export function validClip(clip: number[] | undefined, motion: ExampleMotion): cl
   );
 }
 
-function drawShape(ctx: CanvasRenderingContext2D, shape: Shape, p: number[], alpha: number) {
+function drawShape(
+  ctx: CanvasRenderingContext2D,
+  shape: Shape,
+  p: number[],
+  alpha: number,
+  font: string,
+) {
   if (alpha <= 0) return;
   const [x, y, w, h] = p;
   ctx.globalAlpha = alpha;
@@ -102,7 +113,7 @@ function drawShape(ctx: CanvasRenderingContext2D, shape: Shape, p: number[], alp
     }
   }
   if (shape.text) {
-    ctx.font = '600 ' + (shape.size ?? 17) + 'px system-ui, sans-serif';
+    ctx.font = '600 ' + (shape.size ?? 17) + 'px ' + font;
     ctx.fillStyle = shape.ink ?? '#F5F9FF';
     ctx.fillText(shape.text, x, y);
   }
@@ -113,6 +124,7 @@ function paint(
   motion: ExampleMotion,
   clip: number[],
   progress: number,
+  font: string,
 ) {
   const t = progress * (clip.length - 1);
   const index = Math.min(Math.floor(t), clip.length - 2);
@@ -126,7 +138,7 @@ function paint(
   for (const shape of next) {
     const old = before.get(shape.id);
     if (!old || old.path !== shape.path || old.p.length !== shape.p.length) {
-      drawShape(ctx, shape, shape.p, amount);
+      drawShape(ctx, shape, shape.p, amount, font);
       continue;
     }
     before.delete(shape.id);
@@ -137,13 +149,13 @@ function paint(
       old.text === shape.text &&
       old.ink === shape.ink
     ) {
-      drawShape(ctx, shape, p, 1);
+      drawShape(ctx, shape, p, 1, font);
     } else {
-      drawShape(ctx, old, p, 1 - amount);
-      drawShape(ctx, shape, p, amount);
+      drawShape(ctx, old, p, 1 - amount, font);
+      drawShape(ctx, shape, p, amount, font);
     }
   }
-  for (const old of before.values()) drawShape(ctx, old, old.p, 1 - amount);
+  for (const old of before.values()) drawShape(ctx, old, old.p, 1 - amount, font);
 }
 
 export function createPlayback(
@@ -163,6 +175,8 @@ export function createPlayback(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
+  let scene = motion;
+  let font = 'system-ui, sans-serif';
   const duration = motion.stepMs * (clip.length - 1);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let progress = reduced ? 1 : 0;
@@ -171,7 +185,7 @@ export function createPlayback(
   let request = 0;
   let last = 0;
   const render = () => {
-    paint(ctx, motion, clip, progress);
+    paint(ctx, scene, clip, progress, font);
     update(progress, progress === 1 ? 'replay' : playing ? 'pause' : 'play');
   };
 
@@ -200,6 +214,23 @@ export function createPlayback(
   observer.observe(canvas);
   sync();
   return {
+    // A scheme change repaints the paused frame without restarting the animation.
+    setAppearance({ fontFamily, color }: ExampleAppearance) {
+      font = fontFamily;
+      scene = {
+        ...motion,
+        parts: motion.parts.map((s) => {
+          const fill = s.fill && color(s.fill);
+          return {
+            ...s,
+            fill,
+            stroke: s.stroke && color(s.stroke),
+            ink: color(s.ink ?? '#F5F9FF', fill),
+          };
+        }),
+      };
+      paint(ctx, scene, clip, progress, font);
+    },
     toggle() {
       if (progress === 1) progress = 0;
       playing = !playing;

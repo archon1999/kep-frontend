@@ -31,3 +31,14 @@
 .problem-statement-text li + li {
   margin-top: 0.2em;
 }
+
+/* Only light-background illustrations explicitly marked by the author. */
+.problem-body .problem-statement-text img[data-kep-diagram='light'] {
+  display: block;
+  margin-inline: auto;
+}
+
+[data-kep-color-scheme='dark'] .problem-body .problem-statement-text img[data-kep-diagram='light'] {
+  filter: invert(1) hue-rotate(180deg) saturate(0.8) brightness(1.1);
+  mix-blend-mode: screen;
+}
