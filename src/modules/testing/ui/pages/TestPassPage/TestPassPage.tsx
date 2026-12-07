@@ -206,6 +206,7 @@ const TestPassPage = () => {
         open={m.isFinished}
         result={m.hasFinishResult ? m.finishResult : null}
         total={m.testPass.test.questionsCount ?? m.questions.length}
+        onReview={m.handleReview}
         onClose={closeResult}
       />
     </FramedPage>

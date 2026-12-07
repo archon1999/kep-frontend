@@ -109,6 +109,7 @@ export const resources = {
   Tests: '/tests',
   Test: '/tests/:id',
   TestPass: '/tests/test-pass/:id',
+  TestReview: '/tests/test-pass/:id/review',
 
   Projects: '/projects',
   ProjectsRating: '/projects/rating',

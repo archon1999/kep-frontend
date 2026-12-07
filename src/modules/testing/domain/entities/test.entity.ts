@@ -21,5 +21,6 @@ export interface Test {
   questionsCount?: number;
   passesCount?: number;
   lastPassed?: string;
+  lastPassId?: number;
   canStart?: boolean;
 }

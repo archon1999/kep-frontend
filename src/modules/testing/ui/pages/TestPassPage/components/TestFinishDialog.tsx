@@ -15,11 +15,13 @@ const TestFinishDialog = ({
   open,
   result,
   total,
+  onReview,
   onClose,
 }: {
   open: boolean;
   result: number | null;
   total: number;
+  onReview: () => void;
   onClose: () => void;
 }) => {
   const { t } = useTranslation();
@@ -51,8 +53,13 @@ const TestFinishDialog = ({
           <Typography color="text.secondary">{t('tests.finishNoResult')}</Typography>
         )}
       </DialogContent>
-      <DialogActions>
-        <Button variant="contained" fullWidth onClick={onClose} autoFocus>
+      <DialogActions
+        sx={{ flexDirection: 'column', gap: 1, '& > :not(style) ~ :not(style)': { ml: 0 } }}
+      >
+        <Button variant="contained" fullWidth onClick={onReview} autoFocus>
+          {t('tests.review.open')}
+        </Button>
+        <Button fullWidth onClick={onClose}>
           {t('tests.returnToTest')}
         </Button>
       </DialogActions>

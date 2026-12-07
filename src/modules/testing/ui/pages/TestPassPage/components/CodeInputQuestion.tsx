@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Box, Stack, TextField, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { TestPassQuestion } from 'modules/testing/domain/entities/test-pass.types';
+import QuestionHeader from 'modules/testing/ui/shared/components/QuestionHeader';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
-import QuestionHeader from './QuestionHeader';
 
 interface CodeInputQuestionProps {
   question: TestPassQuestion;

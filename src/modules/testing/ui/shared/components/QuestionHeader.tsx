@@ -3,7 +3,7 @@ import { TestPassQuestion } from 'modules/testing/domain/entities/test-pass.type
 import MathJaxView from 'shared/components/base/MathJaxView.tsx';
 
 interface QuestionHeaderProps {
-  question: TestPassQuestion;
+  question: Pick<TestPassQuestion, 'number' | 'body' | 'audio'> & { text?: string };
 }
 
 const QuestionHeader = ({ question }: QuestionHeaderProps) => (

@@ -79,12 +79,14 @@ export const mapTest = (payload: any): Test => ({
   userCompleted: payload?.userCompleted ?? payload?.user_completed,
   questionsCount: payload?.questionsCount ?? payload?.questions_count ?? payload?.questions?.length,
   passesCount: payload?.passesCount ?? payload?.passes_count,
+  lastPassId: payload?.lastPassId ?? payload?.last_pass_id,
   lastPassed: payload?.lastPassed ?? payload?.last_passed,
   canStart: payload?.canStart ?? payload?.can_start ?? false,
 });
 
 export const mapTestPass = (payload: any): TestPass => ({
   id: payload?.id,
+  finished: payload?.finished ?? undefined,
   started: payload?.started ?? payload?.started_at ?? '',
   test: mapTest(payload?.test ?? {}),
 });

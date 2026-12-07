@@ -7,6 +7,7 @@ import {
   TestingRepository,
 } from '../../domain/contracts/testing.repository.ts';
 import { type TestsListParams, testingApiClient } from '../api/testing.client.ts';
+import { mapTestReview } from '../mappers/test-review.mapper.ts';
 import {
   mapFinishTestResponse,
   mapPageResult,
@@ -30,6 +31,10 @@ export class HttpTestingRepository implements TestingRepository {
   async getTestPass(testPassId: string): Promise<TestPass> {
     const result = await testingApiClient.getTestPass(testPassId);
     return mapTestPass(result);
+  }
+
+  async getReview(id: string) {
+    return mapTestReview(await testingApiClient.getReview(id));
   }
 
   async getBestResults(testId: string): Promise<TestResultRow[]> {
