@@ -38,6 +38,21 @@ test('review keeps selected and correct options distinct and preserves a zero sc
   assert.equal(r.questions[0].explanation, base.explanation);
   assert.deepEqual(reviewSummary(r.questions), { correct: 0, incorrect: 1, skipped: 1 });
 });
+test('legacy encoded tags are legible and submitted code stays literal', () => {
+  const raw = 'print("&lt;tag&gt;")';
+  const [q] = mapTestReview({
+    ...payload,
+    questions: [
+      {
+        ...base,
+        options: [{ text: '&lt;input type=&quot;text&quot;&gt;', selected: false, correct: true }],
+        submitted: [raw],
+      },
+    ],
+  }).questions;
+  assert.equal(q.options[0].text, '<input type="text">');
+  assert.equal(q.submitted[0], raw);
+});
 test('localized review handles camel case, code, empty attempts and stored grades', () => {
   const r = mapTestReview({
     ...payload,

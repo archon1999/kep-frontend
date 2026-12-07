@@ -1,3 +1,4 @@
+import { decodeHtmlEntities } from '../../../../shared/lib/html.ts';
 import type { TestReview } from '../../domain/entities/test-review.types.ts';
 import type { QuestionType } from '../../domain/enums/question-type.enum.ts';
 
@@ -42,7 +43,11 @@ export const mapTestReview = (dto: ReviewDto): TestReview => ({
     answered: q.answered,
     correct: q.correct,
     revised: q.revised,
-    options: q.options.map(({ text, selected, correct }) => ({ text, selected, correct })),
+    options: q.options.map(({ text, selected, correct }) => ({
+      text: decodeHtmlEntities(text),
+      selected,
+      correct,
+    })),
     submitted: q.submitted,
     expected: q.expected,
     explanation: q.explanation,

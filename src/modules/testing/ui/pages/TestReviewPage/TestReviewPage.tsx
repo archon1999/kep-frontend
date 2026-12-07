@@ -27,6 +27,7 @@ const TestReviewPage = () => {
         variant="detail"
         title={t('tests.review.title')}
         backTo={back}
+        backLabel={t(data && !data.hidden ? 'tests.returnToTest' : 'tests.backToList')}
         subtitle={data?.title}
       />
       <Box
