@@ -6,6 +6,7 @@ export function getVisibleOfficialRank(contestant: ContestantEntity) {
   if (
     contestant.rowType === 'upsolve' ||
     contestant.isVirtual ||
+    contestant.isUnrated ||
     contestant.isOfficial === false ||
     contestant.isDisqualified
   )

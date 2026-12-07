@@ -30,6 +30,7 @@ const mapTeam = (payload: any): ContestantTeam => ({
 });
 
 export const mapContestant = (payload: any): ContestantEntity => {
+  const official = payload?.isOfficial ?? payload?.official;
   return {
     id: payload?.id !== undefined ? toNumber(payload.id) : undefined,
     rowType: payload?.rowType ?? payload?.row_type ?? 'official',
@@ -76,10 +77,7 @@ export const mapContestant = (payload: any): ContestantEntity => {
     hasContestExclusion: Boolean(payload?.hasContestExclusion ?? payload?.has_contest_exclusion),
     isVirtual: payload?.isVirtual ?? payload?.virtual ?? false,
     isUnrated: payload?.isUnrated ?? payload?.unrated ?? false,
-    isOfficial:
-      payload?.isOfficial !== undefined
-        ? Boolean(payload?.isOfficial)
-        : (payload?.official ?? undefined),
+    isOfficial: official == null ? undefined : Boolean(official),
     virtualTime: payload?.virtualTime ?? payload?.virtual_time ?? null,
     country: payload?.country ?? payload?.user?.country ?? undefined,
     rowIndex: payload?.rowIndex ?? payload?.row_index,
