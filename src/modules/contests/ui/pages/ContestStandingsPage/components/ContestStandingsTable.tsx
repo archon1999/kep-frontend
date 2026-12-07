@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { useMediaQuery } from '@mui/material';
 import { DataGrid, useGridApiRef } from '@mui/x-data-grid';
 import type { ContestStandingsPageModel } from 'modules/contests/application/hooks/useContestStandingsPage';
+import { ContestStatus } from 'modules/contests/domain/entities/contest-status';
 import { ContestantEntity } from 'modules/contests/domain/entities/contestant.entity';
 import {
   contestantMatchesUsername,
@@ -11,8 +13,10 @@ import {
 } from 'modules/contests/domain/utils/standings';
 import { formatContestPoints, isAcmStyle } from 'modules/contests/ui/shared/utils/contestType';
 import { getDataGridNoRowsOverlaySlotProps } from 'shared/components/common/DataGridNoRowsOverlay';
+import { useNewYear } from 'shared/components/new-year/newYearPreferences';
 import DataGridListPagination from 'shared/components/pagination/DataGridListPagination';
 import { useContestStandingsColumns } from './useContestStandingsColumns';
+import { useStandingsRankRise } from './useStandingsRankRise';
 
 type Props = Pick<
   ContestStandingsPageModel,
@@ -22,6 +26,7 @@ type Props = Pick<
   | 'contestants'
   | 'total'
   | 'isLoading'
+  | 'showingPreviousResults'
   | 'paginationModel'
   | 'onPaginationModelChange'
   | 'currentUsername'
@@ -42,6 +47,7 @@ const ContestStandingsTable = ({
   contestants,
   total,
   isLoading,
+  showingPreviousResults,
   paginationModel,
   onPaginationModelChange,
   currentUsername,
@@ -55,14 +61,27 @@ const ContestStandingsTable = ({
   onModerate,
 }: Props) => {
   const { t } = useTranslation();
+  const { search } = useLocation();
+  const { effect } = useNewYear();
   const dataGridApiRef = useGridApiRef();
   const focusedParticipantRef = useRef<string | null>(null);
   const isCompactLayout = useMediaQuery('(max-width:600px)');
+  const standingsScope = JSON.stringify([contestId, currentUsername, search, standingsPage]);
+  const rankRise = useStandingsRankRise(
+    contestants,
+    standingsScope,
+    Boolean(effect) &&
+      contest?.statusCode === ContestStatus.Already &&
+      !contest.standingsFrozen &&
+      !isLoading &&
+      !showingPreviousResults,
+  );
   const columns = useContestStandingsColumns({
     contest,
     contestId,
     contestProblems,
     isCompactLayout,
+    festiveRanks: Boolean(effect),
     canModerate,
     canSelectFinalists,
     onModerate,
@@ -176,6 +195,7 @@ const ContestStandingsTable = ({
             ? 'MuiDataGrid-row--participantTarget'
             : '',
           acmScoreGroupRowClasses.get(getStandingsRowId(row)) ?? '',
+          rankRise?.has(getStandingsRowId(row)) ? 'kep-new-year-rank-rise' : '',
           row.rowType !== 'upsolve' && row.id ? 'MuiDataGrid-row--clickable' : '',
         ]
           .filter(Boolean)

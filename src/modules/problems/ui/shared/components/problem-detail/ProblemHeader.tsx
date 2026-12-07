@@ -10,6 +10,7 @@ import KepcoinSpendConfirm from 'shared/components/common/KepcoinSpendConfirm';
 import Logo from 'shared/components/common/Logo';
 import MixedText from 'shared/components/common/MixedText';
 import { ScrambleText } from 'shared/components/motion/InteractionEffects';
+import NewYearSubmitButton from 'shared/components/new-year/NewYearSubmitButton';
 import { useLoginRedirect } from 'shared/lib/authRedirect';
 
 interface ProblemHeaderProps {
@@ -260,7 +261,7 @@ export const ProblemHeader = ({
 
         <Tooltip title={t('problems.detail.submitHotkey')}>
           <span>
-            <Button
+            <NewYearSubmitButton
               variant="contained"
               color="primary"
               onClick={requireAuth(onSubmit)}
@@ -270,7 +271,7 @@ export const ProblemHeader = ({
               endIcon={<IconifyIcon icon="mdi:arrow-top-right" />}
             >
               <ScrambleText>{t('problems.detail.submit')}</ScrambleText>
-            </Button>
+            </NewYearSubmitButton>
           </span>
         </Tooltip>
       </Stack>

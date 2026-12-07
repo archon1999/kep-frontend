@@ -9,6 +9,7 @@ import IconifyIcon from 'shared/components/base/IconifyIcon';
 import Logo from 'shared/components/common/Logo.tsx';
 import MixedText from 'shared/components/common/MixedText';
 import { ScrambleText } from 'shared/components/motion/InteractionEffects';
+import NewYearSubmitButton from 'shared/components/new-year/NewYearSubmitButton';
 import { WorkspaceToolbar } from 'shared/components/sections/common/Workspace';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import { stringParam } from 'shared/lib/queryParams';
@@ -230,7 +231,7 @@ const DuelDetailPageHeader = ({
           </Tooltip>
           <Tooltip title={t('problems.detail.submitHotkey')}>
             <span>
-              <Button
+              <NewYearSubmitButton
                 variant="contained"
                 onClick={onSubmit}
                 disabled={isSubmitting || !hasCode || isSubmitLocked}
@@ -238,7 +239,7 @@ const DuelDetailPageHeader = ({
                 endIcon={<IconifyIcon icon="mdi:arrow-top-right" />}
               >
                 <ScrambleText>{t('problems.detail.submit')}</ScrambleText>
-              </Button>
+              </NewYearSubmitButton>
             </span>
           </Tooltip>
         </Stack>

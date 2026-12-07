@@ -250,6 +250,7 @@ const DailyTasksMenu = ({ type = 'default', label }: DailyTasksMenuProps) => {
           </Stack>
         ) : (
           <Streak
+            festive
             streak={streakValue}
             animateValue
             color="inherit"

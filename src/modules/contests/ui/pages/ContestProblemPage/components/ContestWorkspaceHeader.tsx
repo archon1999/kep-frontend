@@ -10,6 +10,7 @@ import IconifyIcon from 'shared/components/base/IconifyIcon';
 import Logo from 'shared/components/common/Logo';
 import MixedText from 'shared/components/common/MixedText';
 import { ScrambleText } from 'shared/components/motion/InteractionEffects';
+import NewYearSubmitButton from 'shared/components/new-year/NewYearSubmitButton';
 
 interface ContestWorkspaceHeaderProps {
   contest?: ContestDetail;
@@ -105,7 +106,7 @@ const ContestWorkspaceHeader = ({
           </Tooltip>
           <Tooltip title={t('problems.detail.submitHotkey')}>
             <span>
-              <Button
+              <NewYearSubmitButton
                 variant="contained"
                 onClick={onSubmit}
                 disabled={isSubmitting || !hasCode || isSubmissionLocked}
@@ -113,7 +114,7 @@ const ContestWorkspaceHeader = ({
                 endIcon={<IconifyIcon icon="mdi:arrow-top-right" />}
               >
                 <ScrambleText>{t('problems.detail.submit')}</ScrambleText>
-              </Button>
+              </NewYearSubmitButton>
             </span>
           </Tooltip>
         </Stack>

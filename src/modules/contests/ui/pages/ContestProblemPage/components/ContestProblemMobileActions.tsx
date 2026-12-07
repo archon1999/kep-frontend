@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Stack } from '@mui/material';
 import type { useContestProblemPage } from 'modules/contests/application/hooks/useContestProblemPage';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
+import NewYearSubmitButton from 'shared/components/new-year/NewYearSubmitButton';
 
 type Props = {
   model: Pick<
@@ -67,15 +68,16 @@ export const ContestProblemMobileActions = ({ model }: Props) => {
           >
             {isRunning ? t('problems.detail.running') : t('problems.detail.run')}
           </Button>
-          <Button
+          <NewYearSubmitButton
             variant="contained"
             color="primary"
             onClick={handleSubmit}
+            loading={isSubmitting}
             disabled={!hasCode || isSubmitting || model.isSubmissionLocked}
             sx={{ flex: 1, minWidth: 0, minHeight: 44 }}
           >
             {t('problems.detail.submit')}
-          </Button>
+          </NewYearSubmitButton>
         </>
       ) : (
         <Button

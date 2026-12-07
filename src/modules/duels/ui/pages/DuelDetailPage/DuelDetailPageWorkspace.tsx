@@ -27,6 +27,7 @@ import { ProblemWorkspaceLayout } from 'modules/problems/ui/shared/components/pr
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import EmptyState from 'shared/components/common/EmptyState';
 import MixedText from 'shared/components/common/MixedText';
+import NewYearSubmitButton from 'shared/components/new-year/NewYearSubmitButton';
 import { WorkspacePane, WorkspaceToolbar } from 'shared/components/sections/common/Workspace';
 import useGridPagination from 'shared/hooks/useGridPagination';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
@@ -809,7 +810,7 @@ const DuelDetailPageWorkspace = ({
             >
               {t('problems.detail.run')}
             </Button>
-            <Button
+            <NewYearSubmitButton
               variant="contained"
               fullWidth
               disabled={isSubmitting || !hasCode || duel.status === -1 || !activeProblem?.canSubmit}
@@ -818,7 +819,7 @@ const DuelDetailPageWorkspace = ({
               endIcon={<IconifyIcon icon="mdi:arrow-top-right" />}
             >
               {t('problems.detail.submit')}
-            </Button>
+            </NewYearSubmitButton>
           </Stack>
         }
       />

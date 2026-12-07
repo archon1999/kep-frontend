@@ -22,6 +22,7 @@ import {
   useProblemDetail,
   useStudyPlan,
 } from '../queries';
+import { rememberSubmittedAttempt } from '../recent-submissions';
 import { getWorkspaceErrorMessage } from '../workspace-error';
 import { useProblemWorkspace } from './useProblemWorkspace';
 import { useProblemWorkspaceRoute } from './useProblemWorkspaceRoute';
@@ -106,7 +107,8 @@ export const useProblemDetailPage = () => {
           lang: workspace.selectedLang,
         }),
       {
-        onSuccess: async () => {
+        onSuccess: async (attemptId) => {
+          rememberSubmittedAttempt(attemptId);
           toast.success(t('problems.detail.submitSuccess'));
           route.handleTabChange('attempts');
           await Promise.allSettled([mutateAttempts()]);

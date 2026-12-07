@@ -18,6 +18,7 @@ import {
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip.tsx';
 import ContestantActions from './ContestantActions';
+import { getVisibleOfficialRank } from './useStandingsRankRise';
 
 const getPerformanceLabel = (row: ContestantEntity) =>
   row.rank === 1 ? '∞' : (row.performance ?? '—');
@@ -27,6 +28,7 @@ const getContestantProblemInfo = (row: ContestantEntity, problemSymbol: string) 
 
 type Options = Pick<ContestStandingsPageModel, 'contest' | 'contestId' | 'contestProblems'> & {
   isCompactLayout: boolean;
+  festiveRanks: boolean;
   canModerate: boolean;
   canSelectFinalists: boolean;
   onModerate: (contestant: ContestantEntity) => void;
@@ -36,6 +38,7 @@ export const useContestStandingsColumns = ({
   contestId,
   contestProblems,
   isCompactLayout,
+  festiveRanks,
   canModerate,
   canSelectFinalists,
   onModerate,
@@ -65,12 +68,22 @@ export const useContestStandingsColumns = ({
             </Typography>
           </Stack>
         ),
-        renderCell: ({ row }) =>
-          row.rowType === 'upsolve' ? null : (
-            <Typography variant="body2" fontWeight={700} color={getRankColor(row.rank)}>
+        renderCell: ({ row }) => {
+          if (row.rowType === 'upsolve') return null;
+          const rank = getVisibleOfficialRank(row);
+          const podium = festiveRanks && rank !== undefined && rank <= 3;
+          return (
+            <Typography
+              component="span"
+              variant="body2"
+              fontWeight={700}
+              color={getRankColor(row.rank)}
+              className={podium ? 'kep-new-year-podium-rank' : undefined}
+            >
               {row.rank ?? '—'}
             </Typography>
-          ),
+          );
+        },
       },
       {
         field: 'username',
@@ -303,6 +316,7 @@ export const useContestStandingsColumns = ({
     contestId,
     contestProblems,
     finalistsEnabled,
+    festiveRanks,
     isCompactLayout,
     onModerate,
     problemMap,

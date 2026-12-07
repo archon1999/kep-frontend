@@ -193,8 +193,9 @@ export class HttpContestsRepository implements ContestsRepository {
   async submitSolution(
     contestId: number | string,
     payload: { contestProblem: string; sourceCode: string; lang: string },
-  ): Promise<void> {
-    await contestsApiClient.submitSolution(contestId, payload);
+  ): Promise<number | undefined> {
+    const response = await contestsApiClient.submitSolution(contestId, payload);
+    return typeof response?.id === 'number' ? response.id : undefined;
   }
 
   async purchaseVirtualContest(contestId: number | string): Promise<void> {

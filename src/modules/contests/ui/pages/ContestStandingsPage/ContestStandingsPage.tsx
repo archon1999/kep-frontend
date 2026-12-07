@@ -175,6 +175,7 @@ const ContestStandingsPage = () => {
           contestants={contestants}
           total={total}
           isLoading={isLoading}
+          showingPreviousResults={showingPreviousResults}
           paginationModel={paginationModel}
           onPaginationModelChange={onPaginationModelChange}
           currentUsername={currentUsername}

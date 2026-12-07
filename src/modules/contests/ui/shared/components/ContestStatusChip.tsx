@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { Chip } from '@mui/material';
+import { Box, Chip } from '@mui/material';
 import { ContestStatus } from 'modules/contests/domain/entities/contest-status';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
+import NewYearSpark from 'shared/components/new-year/NewYearSpark';
 
 const contestStatusPresentation = {
   [ContestStatus.Already]: {
@@ -32,7 +33,16 @@ const ContestStatusChip = ({ status }: { status?: ContestStatus }) => {
       size="small"
       variant="status"
       color={color}
-      icon={<IconifyIcon icon={icon} />}
+      icon={
+        status === ContestStatus.Finished ? (
+          <IconifyIcon icon={icon} />
+        ) : (
+          <Box component="span" sx={{ display: 'inline-flex', position: 'relative' }}>
+            <IconifyIcon icon={icon} />
+            <NewYearSpark className="kep-new-year-status-spark" />
+          </Box>
+        )
+      }
       label={t(label)}
     />
   );

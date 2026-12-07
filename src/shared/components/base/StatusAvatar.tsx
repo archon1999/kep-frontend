@@ -1,12 +1,14 @@
 import { Avatar, AvatarProps, BadgeProps, badgeClasses } from '@mui/material';
 import clsx from 'clsx';
+import NewYearAvatarHat from 'shared/components/new-year/NewYearAvatarHat';
 import OutlinedBadge from 'shared/components/styled/OutlinedBadge';
 
 interface StatusAvatarProps extends AvatarProps {
   status: 'online' | 'offline';
+  festive?: boolean;
 }
 
-const StatusAvatar = ({ status, ...rest }: StatusAvatarProps) => {
+const StatusAvatar = ({ status, festive, ...rest }: StatusAvatarProps) => {
   return (
     <OutlinedBadge
       overlap="circular"
@@ -27,6 +29,7 @@ const StatusAvatar = ({ status, ...rest }: StatusAvatarProps) => {
       }}
     >
       <Avatar {...rest} />
+      {festive && <NewYearAvatarHat />}
     </OutlinedBadge>
   );
 };

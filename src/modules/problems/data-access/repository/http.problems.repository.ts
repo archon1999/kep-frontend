@@ -225,8 +225,13 @@ export class HttpProblemsRepository implements ProblemsRepository {
   async submitSolution(
     problemId: number,
     payload: { sourceCode: string; lang: string; [key: string]: unknown },
-  ): Promise<void> {
-    await problemsApiClient.submit(problemId, payload);
+  ): Promise<number | undefined> {
+    const response: unknown = await problemsApiClient.submit(problemId, payload);
+    if (!response || typeof response !== 'object') return undefined;
+
+    const result = response as { attemptId?: unknown; attempt_id?: unknown };
+    const attemptId = result.attemptId ?? result.attempt_id;
+    return typeof attemptId === 'number' ? attemptId : undefined;
   }
 
   async runCustomTest(payload: {

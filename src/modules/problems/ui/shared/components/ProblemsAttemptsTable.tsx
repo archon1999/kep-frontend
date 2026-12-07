@@ -20,10 +20,13 @@ import { useAuth } from 'app/providers/AuthProvider';
 import { getResourceById, resources } from 'app/routes/resources';
 import { rerunProblemAttempt } from 'modules/problems/application/mutations';
 import { subscribeToAttemptUpdates } from 'modules/problems/application/queries';
+import { claimRecentAcceptance } from 'modules/problems/application/recent-submissions';
 import { AttemptListItem, Verdicts } from 'modules/problems/domain/entities/problem.entity';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover.tsx';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import { getDataGridNoRowsOverlaySlotProps } from 'shared/components/common/DataGridNoRowsOverlay';
+import NewYearAcceptedBurst from 'shared/components/new-year/NewYearAcceptedBurst';
+import { getNewYear } from 'shared/components/new-year/newYearPreferences';
 import DataGridListPagination from 'shared/components/pagination/DataGridListPagination';
 import AttemptLanguage from 'shared/components/problems/AttemptLanguage';
 import AttemptVerdict from 'shared/components/problems/AttemptVerdict';
@@ -76,6 +79,7 @@ const ProblemsAttemptsTable = ({
   const stableRowCount = useStableGridRowCount(total, Boolean(isLoading));
   const [rows, setRows] = useState<AttemptListItem[]>(attempts ?? []);
   const [lastUpdatedAttempt, setLastUpdatedAttempt] = useState<AttemptListItem | null>(null);
+  const [celebratedAttempt, setCelebratedAttempt] = useState<AttemptListItem | null>(null);
   const [selectedAttempt, setSelectedAttempt] = useState<AttemptListItem | null>(null);
   const [protocolAttempt, setProtocolAttempt] = useState<AttemptListItem | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
@@ -83,10 +87,37 @@ const ProblemsAttemptsTable = ({
   const trackedIdsRef = useRef<number[]>([]);
   const rowsRef = useRef<AttemptListItem[]>(attempts ?? []);
 
+  const celebrateAcceptance = useCallback(
+    (attempt: AttemptListItem, previousVerdict?: number) => {
+      if (
+        !currentUser?.username ||
+        attempt.user.username !== currentUser.username ||
+        attempt.verdict !== Verdicts.Accepted ||
+        attempt.canView === false
+      )
+        return false;
+
+      const wasPending = previousVerdict === Verdicts.InQueue || previousVerdict === Verdicts.Running;
+      if (!claimRecentAcceptance(attempt.id, wasPending) || !getNewYear().effect || document.hidden)
+        return false;
+
+      setLastUpdatedAttempt(attempt);
+      setCelebratedAttempt(attempt);
+      return true;
+    },
+    [currentUser?.username],
+  );
+  const clearCelebration = useCallback(() => setCelebratedAttempt(null), []);
+
   useEffect(() => {
     const nextRows = attempts ?? [];
+    const previousVerdicts = new Map(rowsRef.current.map((attempt) => [attempt.id, attempt.verdict]));
     rowsRef.current = nextRows;
     setRows(nextRows);
+
+    for (const attempt of nextRows) {
+      if (celebrateAcceptance(attempt, previousVerdicts.get(attempt.id))) break;
+    }
 
     if (selectedAttempt) {
       const freshAttempt = (attempts ?? []).find((item) => item.id === selectedAttempt.id);
@@ -101,7 +132,7 @@ const ProblemsAttemptsTable = ({
         setProtocolAttempt((prev) => (prev ? { ...prev, ...freshProtocolAttempt } : prev));
       }
     }
-  }, [attempts, selectedAttempt?.id, protocolAttempt?.id]);
+  }, [attempts, selectedAttempt?.id, protocolAttempt?.id, celebrateAcceptance]);
 
   useEffect(() => {
     if (!currentUser?.username) {
@@ -162,6 +193,10 @@ const ProblemsAttemptsTable = ({
 
       if (currentUser?.username && updatedAttempt.user?.username === currentUser.username) {
         setLastUpdatedAttempt(updatedAttempt);
+        if (updatedAttempt.verdict !== Verdicts.Accepted) {
+          setCelebratedAttempt((previous) => (previous?.id === updatedAttempt.id ? null : previous));
+        }
+        celebrateAcceptance(updatedAttempt, currentAttempt.verdict);
       }
 
       setSelectedAttempt((prev) =>
@@ -171,7 +206,12 @@ const ProblemsAttemptsTable = ({
     });
 
     return unsubscribe;
-  }, [currentUser?.username]);
+  }, [currentUser?.username, celebrateAcceptance]);
+
+  const activeCelebration =
+    celebratedAttempt?.user.username === currentUser?.username ? celebratedAttempt : null;
+  // Keep the accepted result in place while older subscriptions replay their latest state.
+  const feedbackAttempt = activeCelebration ?? lastUpdatedAttempt;
 
   const handleOpenDetail = useCallback((attempt: AttemptListItem) => {
     setSelectedAttempt(attempt);
@@ -639,7 +679,7 @@ const ProblemsAttemptsTable = ({
         />
       )}
 
-      {lastUpdatedAttempt && (
+      {feedbackAttempt && (
         <Paper
           sx={{
             position: 'fixed',
@@ -650,13 +690,16 @@ const ProblemsAttemptsTable = ({
             borderRadius: 2,
           }}
         >
+          {activeCelebration && (
+            <NewYearAcceptedBurst key={activeCelebration.id} onComplete={clearCelebration} />
+          )}
           <AttemptVerdict
-            verdict={lastUpdatedAttempt.verdict as VerdictKey | undefined}
-            title={lastUpdatedAttempt.verdictTitle || t('problems.attempts.unknownVerdict')}
-            testCaseNumber={lastUpdatedAttempt.testCaseNumber}
-            summary={lastUpdatedAttempt.judgeSummary}
-            balls={lastUpdatedAttempt.balls}
-            showBalls={['grader', 'ioi'].includes(lastUpdatedAttempt.judgeSummary?.mode ?? '')}
+            verdict={feedbackAttempt.verdict as VerdictKey | undefined}
+            title={feedbackAttempt.verdictTitle || t('problems.attempts.unknownVerdict')}
+            testCaseNumber={feedbackAttempt.testCaseNumber}
+            summary={feedbackAttempt.judgeSummary}
+            balls={feedbackAttempt.balls}
+            showBalls={['grader', 'ioi'].includes(feedbackAttempt.judgeSummary?.mode ?? '')}
             sx={{ fontWeight: 800 }}
           />
         </Paper>

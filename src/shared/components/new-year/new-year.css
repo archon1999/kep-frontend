@@ -51,6 +51,317 @@
   width: 74px;
   height: 52px;
 }
+.kep-new-year-hat {
+  position: absolute;
+  inset-block-start: -15%;
+  inset-inline-start: -11%;
+  width: 72%;
+  height: 49%;
+  z-index: 1;
+  transform: rotate(-17deg);
+  transform-origin: 65% 75%;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #0c101777);
+}
+.kep-new-year-hat::before,
+.kep-new-year-hat::after,
+.kep-new-year-hat > span {
+  content: '';
+  position: absolute;
+}
+.kep-new-year-hat::before {
+  inset: 0 3% 12% 8%;
+  background: linear-gradient(135deg, #f08a77, #b3324b 76%);
+  clip-path: polygon(
+    0 49%,
+    12% 22%,
+    26% 22%,
+    26% 8%,
+    49% 8%,
+    49% 0,
+    68% 0,
+    68% 14%,
+    81% 14%,
+    81% 28%,
+    91% 28%,
+    91% 45%,
+    100% 45%,
+    100% 100%,
+    31% 100%,
+    31% 55%,
+    14% 55%,
+    14% 79%,
+    0 79%
+  );
+}
+.kep-new-year-hat::after {
+  inset: 70% 0 2% 31%;
+  background: linear-gradient(180deg, #f4f3e8 58%, #a9d2d4);
+  clip-path: polygon(
+    8% 0,
+    92% 0,
+    92% 16%,
+    100% 16%,
+    100% 84%,
+    92% 84%,
+    92% 100%,
+    8% 100%,
+    8% 84%,
+    0 84%,
+    0 16%,
+    8% 16%
+  );
+}
+.kep-new-year-hat > span {
+  inset-block-start: 58%;
+  inset-inline-start: 0;
+  width: 24%;
+  aspect-ratio: 1;
+  background: #f3f1e5;
+  clip-path: polygon(
+    25% 0,
+    75% 0,
+    75% 25%,
+    100% 25%,
+    100% 75%,
+    75% 75%,
+    75% 100%,
+    25% 100%,
+    25% 75%,
+    0 75%,
+    0 25%,
+    25% 25%
+  );
+}
+
+.kep-new-year-submit-trail,
+.kep-new-year-accepted-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.kep-new-year-submit-trail {
+  overflow: hidden;
+}
+.kep-new-year-submit-trail::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent, var(--kep-logo-ice)) center bottom 4px / 72% 1px no-repeat,
+    linear-gradient(var(--kep-logo-ice), var(--kep-logo-ice)) 83% calc(100% - 3px) / 4px 4px
+      no-repeat,
+    linear-gradient(var(--kep-logo-sand), var(--kep-logo-sand)) 75% calc(100% - 8px) / 2px 2px
+      no-repeat;
+  animation: kep-new-year-submit-trail 630ms ease-out both;
+}
+@keyframes kep-new-year-submit-trail {
+  0% {
+    transform: translateX(-95%);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(24%);
+    opacity: 0;
+  }
+}
+
+.kep-new-year-accepted-burst {
+  --kep-winter-ac-gold: var(--kep-logo-sand);
+  --kep-winter-ac-ice: var(--kep-logo-ice);
+  animation: kep-new-year-accepted-burst 920ms ease-out both;
+}
+.kep-new-year-accepted-burst::before,
+.kep-new-year-accepted-burst::after {
+  content: '';
+  position: absolute;
+}
+.kep-new-year-accepted-burst::before {
+  inset: -3px;
+  border: 1px solid var(--kep-winter-ac-ice);
+  border-radius: inherit;
+}
+.kep-new-year-accepted-burst::after {
+  inset: -10px;
+  background:
+    linear-gradient(var(--kep-winter-ac-ice), var(--kep-winter-ac-ice)) 7% 6% / 4px 4px no-repeat,
+    linear-gradient(var(--kep-winter-ac-gold), var(--kep-winter-ac-gold)) 42% 1% / 2px 2px no-repeat,
+    linear-gradient(var(--kep-winter-ac-gold), var(--kep-winter-ac-gold)) 96% 0% / 4px 4px no-repeat,
+    linear-gradient(var(--kep-winter-ac-ice), var(--kep-winter-ac-ice)) 99% 36% / 2px 2px no-repeat,
+    linear-gradient(var(--kep-winter-ac-ice), var(--kep-winter-ac-ice)) 77% 98% / 3px 3px no-repeat,
+    linear-gradient(var(--kep-winter-ac-gold), var(--kep-winter-ac-gold)) 28% 94% / 3px 3px
+      no-repeat,
+    linear-gradient(var(--kep-winter-ac-gold), var(--kep-winter-ac-gold)) 0 63% / 3px 3px no-repeat;
+}
+@keyframes kep-new-year-accepted-burst {
+  0% {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+@keyframes kep-new-year-feedback-fade {
+  0%,
+  45% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kep-new-year-submit-trail::before,
+  .kep-new-year-accepted-burst {
+    animation-name: kep-new-year-feedback-fade;
+  }
+}
+.kep-new-year-podium-rank {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.95em;
+  min-block-size: 1.7em;
+  padding-inline: 0.25em;
+  border: 1px solid color-mix(in srgb, currentColor 42%, transparent);
+  border-radius: 2px;
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, currentColor 18%, transparent),
+    transparent
+  );
+}
+.kep-new-year-podium-rank::before {
+  content: '';
+  position: absolute;
+  inset: auto 2px 1px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 4px);
+  opacity: 0.28;
+  pointer-events: none;
+}
+.kep-new-year-podium-rank::after,
+.kep-new-year-spark::before {
+  content: '';
+  position: absolute;
+  width: 7px;
+  aspect-ratio: 1;
+  inset-block-start: -3px;
+  inset-inline-end: -3px;
+  background: currentColor;
+  clip-path: polygon(
+    40% 0,
+    60% 0,
+    60% 31%,
+    69% 31%,
+    69% 40%,
+    100% 40%,
+    100% 60%,
+    69% 60%,
+    69% 69%,
+    60% 69%,
+    60% 100%,
+    40% 100%,
+    40% 69%,
+    31% 69%,
+    31% 60%,
+    0 60%,
+    0 40%,
+    31% 40%,
+    31% 31%,
+    40% 31%
+  );
+  pointer-events: none;
+}
+.kep-new-year-rank-rise {
+  background-image: linear-gradient(
+    100deg,
+    transparent 26%,
+    color-mix(in srgb, var(--kep-logo-ice) 16%, transparent) 43%,
+    color-mix(in srgb, var(--kep-logo-sand) 27%, transparent) 53%,
+    transparent 71%
+  );
+  background-size: 225% 100%;
+  background-repeat: no-repeat;
+  animation: kep-new-year-rank-sweep 1080ms ease-out both;
+}
+@keyframes kep-new-year-rank-sweep {
+  from {
+    background-position: 137% center;
+  }
+  to {
+    background-position: -37% center;
+  }
+}
+
+.kep-new-year-spark {
+  position: absolute;
+  inset-block-start: var(--kep-winter-spark-top, -3px);
+  inset-inline-end: var(--kep-winter-spark-end, -4px);
+  width: var(--kep-winter-spark-size, 10px);
+  aspect-ratio: 1;
+  color: var(--kep-logo-ice);
+  pointer-events: none;
+  animation: kep-new-year-spark-appear 750ms ease-out both;
+}
+.kep-new-year-spark::before {
+  inset: 0;
+  width: 100%;
+}
+.kep-new-year-spark::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-end: -2px;
+  width: 2px;
+  height: 2px;
+  background: var(--kep-logo-sand);
+}
+.kep-new-year-status-spark {
+  --kep-winter-spark-size: 8px;
+  --kep-winter-spark-end: -3px;
+}
+.kep-new-year-streak-spark {
+  --kep-winter-spark-size: 9px;
+  --kep-winter-spark-end: -2px;
+}
+.kep-new-year-countdown-spark {
+  --kep-winter-spark-size: 15px;
+  --kep-winter-spark-top: 1px;
+  --kep-winter-spark-end: -8px;
+}
+@keyframes kep-new-year-spark-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  58% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.85;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kep-new-year-spark,
+  .kep-new-year-rank-rise {
+    animation: none;
+  }
+  .kep-new-year-rank-rise {
+    background-size: 100% 100%;
+  }
+}
+
 @media (max-width: 600px) {
   .kep-landing .kep-hero-copy:has(> .kep-new-year-landing) {
     padding-block-start: max(52px, var(--kep-content-inset));
@@ -74,7 +385,21 @@
 }
 @media print {
   .kep-new-year-art,
+  .kep-new-year-hat,
+  .kep-new-year-submit-trail,
+  .kep-new-year-accepted-burst,
+  .kep-new-year-spark,
+  .kep-new-year-podium-rank::before,
+  .kep-new-year-podium-rank::after,
   .kep-new-year-trigger {
     display: none !important;
+  }
+  .kep-new-year-rank-rise {
+    animation: none;
+    background-image: none;
+  }
+  .kep-new-year-podium-rank {
+    background: none;
+    border-color: transparent;
   }
 }

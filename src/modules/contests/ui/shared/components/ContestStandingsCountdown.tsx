@@ -17,6 +17,7 @@ import { getResourceByParams, resources } from 'app/routes/resources';
 import { ContestDetail } from 'modules/contests/domain/entities/contest-detail.entity';
 import { ContestStatus } from 'modules/contests/domain/entities/contest-status';
 import DialogHeader from 'shared/components/common/DialogHeader';
+import NewYearSpark from 'shared/components/new-year/NewYearSpark';
 import { getCountdownParts, getDateTimeValue } from 'shared/lib/dateTime';
 import { countdownStyles } from './ContestStandingsCountdown.styles';
 
@@ -28,18 +29,21 @@ const TimeUnit = ({
   label,
   value,
   accent = false,
+  festive = false,
 }: {
   label: string;
   value: number;
   accent?: boolean;
+  festive?: boolean;
 }) => (
-  <Stack sx={countdownStyles.unit}>
+  <Stack sx={[countdownStyles.unit, festive && { position: 'relative' }]}>
     <Typography variant="metric" sx={[countdownStyles.digits, accent && countdownStyles.seconds]}>
       {String(value).padStart(2, '0')}
     </Typography>
     <Typography variant="pixel" component="span" sx={countdownStyles.unitLabel}>
       {label}
     </Typography>
+    {festive && <NewYearSpark className="kep-new-year-countdown-spark" />}
   </Stack>
 );
 
@@ -123,6 +127,7 @@ const ContestStandingsCountdown = ({ contest }: ContestStandingsCountdownProps) 
       ? Math.min(100, Math.max(0, 100 - (remainingMs / durationMs) * 100))
       : undefined;
   const isClosing = remainingMs > 0 && remainingMs <= 5 * 60 * 1000;
+  const isFinalMinute = remainingMs > 0 && remainingMs <= 60_000;
 
   return (
     <>
@@ -145,7 +150,12 @@ const ContestStandingsCountdown = ({ contest }: ContestStandingsCountdownProps) 
               <Box aria-hidden="true" sx={countdownStyles.separator} />
               <TimeUnit label={t('contests.timeLabels.minute')} value={minutes} />
               <Box aria-hidden="true" sx={countdownStyles.separator} />
-              <TimeUnit label={t('contests.timeLabels.second')} value={seconds} accent />
+              <TimeUnit
+                label={t('contests.timeLabels.second')}
+                value={seconds}
+                accent
+                festive={isFinalMinute}
+              />
             </Box>
           </CardContent>
           {elapsed !== undefined && (

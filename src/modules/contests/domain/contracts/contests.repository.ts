@@ -79,7 +79,7 @@ export interface ContestsRepository {
   submitSolution: (
     contestId: number | string,
     payload: { contestProblem: string; sourceCode: string; lang: string },
-  ) => Promise<void>;
+  ) => Promise<number | undefined>;
   purchaseVirtualContest: (contestId: number | string) => Promise<void>;
   startVirtualContest: (contestId: number | string) => Promise<void>;
   register: (contestId: number | string, teamId?: number) => Promise<ContestDetail>;

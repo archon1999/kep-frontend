@@ -3,6 +3,7 @@ import { Button, IconButton, Stack, Tooltip } from '@mui/material';
 import type { useProblemDetailPage } from 'modules/problems/application/hooks/useProblemDetailPage';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepcoinSpendConfirm from 'shared/components/common/KepcoinSpendConfirm';
+import NewYearSubmitButton from 'shared/components/new-year/NewYearSubmitButton';
 
 type Props = {
   model: Pick<
@@ -110,11 +111,12 @@ export const ProblemMobileActions = ({ model }: Props) => {
       >
         {isRunning ? t('problems.detail.running') : t('problems.detail.run')}
       </Button>
-      <Button
+      <NewYearSubmitButton
         variant="contained"
         color="primary"
         startIcon={<IconifyIcon icon="mdi:send-outline" />}
         onClick={handleSubmit}
+        loading={isSubmitting}
         disabled={!hasCode || isSubmitting}
         sx={{
           flex: 1,
@@ -128,7 +130,7 @@ export const ProblemMobileActions = ({ model }: Props) => {
         }}
       >
         {t('problems.detail.submit')}
-      </Button>
+      </NewYearSubmitButton>
       {showAnswerForInputAction ? (
         <KepcoinSpendConfirm
           value={1}

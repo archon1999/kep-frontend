@@ -99,6 +99,7 @@ const ProfileMenu = ({ type = 'default' }: ProfileMenuProps) => {
     >
       <Stack direction="row" alignItems="center" spacing={1.25} sx={{ flex: 1 }}>
         <StatusAvatar
+          festive
           alt={username}
           status="online"
           src={user.avatar ?? undefined}
@@ -156,6 +157,7 @@ const ProfileMenu = ({ type = 'default' }: ProfileMenuProps) => {
           }}
         >
           <StatusAvatar
+            festive
             status="online"
             alt={username}
             src={user.avatar ?? undefined}

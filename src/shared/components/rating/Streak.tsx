@@ -4,6 +4,7 @@ import fire2 from 'shared/assets/images/icons/fire-2.webp';
 import fire3 from 'shared/assets/images/icons/fire-3.webp';
 import fire4 from 'shared/assets/images/icons/fire-4.webp';
 import { ScrambleText } from 'shared/components/motion/InteractionEffects';
+import NewYearSpark from 'shared/components/new-year/NewYearSpark';
 
 const getStreakIcon = (streak: number, maxStreak: number) => {
   if (streak === 0) {
@@ -26,6 +27,7 @@ interface StreakProps extends StackProps {
   fontWeight?: TypographyProps['fontWeight'];
   color?: TypographyProps['color'];
   animateValue?: boolean;
+  festive?: boolean;
 }
 
 const Streak = ({
@@ -37,6 +39,7 @@ const Streak = ({
   fontWeight = 700,
   color = 'text.primary',
   animateValue = false,
+  festive = false,
   spacing = 0.75,
   alignItems = 'center',
   direction = 'row',
@@ -46,15 +49,25 @@ const Streak = ({
   const numericMaxStreak = typeof maxStreak === 'number' ? maxStreak : 0;
   const displayValue = typeof streak === 'number' ? streak : fallback;
   const streakIcon = getStreakIcon(numericStreak, numericMaxStreak);
+  const icon = (
+    <Box
+      component="img"
+      src={streakIcon}
+      alt="Daily streak"
+      sx={{ width: iconSize, height: iconSize }}
+    />
+  );
 
   return (
     <Stack direction={direction} spacing={spacing} alignItems={alignItems} {...stackProps}>
-      <Box
-        component="img"
-        src={streakIcon}
-        alt="Daily streak"
-        sx={{ width: iconSize, height: iconSize }}
-      />
+      {festive && numericStreak > 0 ? (
+        <Box component="span" sx={{ display: 'inline-flex', position: 'relative' }}>
+          {icon}
+          <NewYearSpark className="kep-new-year-streak-spark" />
+        </Box>
+      ) : (
+        icon
+      )}
       <Typography variant={textVariant} fontWeight={fontWeight} color={color}>
         {animateValue ? <ScrambleText>{String(displayValue)}</ScrambleText> : displayValue}
       </Typography>

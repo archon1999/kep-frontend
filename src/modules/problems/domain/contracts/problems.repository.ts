@@ -136,7 +136,7 @@ export interface ProblemsRepository {
   submitSolution(
     problemId: number,
     payload: { sourceCode: string; lang: string; [key: string]: unknown },
-  ): Promise<void>;
+  ): Promise<number | undefined>;
   runCustomTest(payload: {
     problemId?: number | string;
     sourceCode: string;

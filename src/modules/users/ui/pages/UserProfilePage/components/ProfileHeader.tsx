@@ -78,6 +78,7 @@ const ProfileHeader = ({
           <Tooltip title={status || ''}>
             <Box sx={{ flexShrink: 0 }}>
               <StatusAvatar
+                festive
                 src={user.avatar}
                 alt={user.username}
                 status={user.isOnline ? 'online' : 'offline'}
@@ -115,6 +116,7 @@ const ProfileHeader = ({
               {user.country && <CountryFlagIcon code={user.country} size={20} />}
               {user.streak ? (
                 <Streak
+                  festive
                   streak={user.streak}
                   maxStreak={user.maxStreak}
                   iconSize={18}

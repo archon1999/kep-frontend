@@ -6,6 +6,7 @@ import { useDocumentTitle } from 'app/providers/DocumentTitleProvider';
 import { getResourceByParams, resources } from 'app/routes/resources';
 import { useProblemWorkspace } from 'modules/problems/application/hooks/useProblemWorkspace';
 import { useAttemptsList } from 'modules/problems/application/queries';
+import { rememberSubmittedAttempt } from 'modules/problems/application/recent-submissions';
 import { getWorkspaceErrorMessage } from 'modules/problems/application/workspace-error';
 import useGridPagination from 'shared/hooks/useGridPagination';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
@@ -142,7 +143,8 @@ export const useContestProblemPage = () => {
           lang: workspace.selectedLang,
         }),
       {
-        onSuccess: async () => {
+        onSuccess: async (attemptId) => {
+          rememberSubmittedAttempt(attemptId);
           toast.success(t('problems.detail.submitSuccess'));
           setField('activeTab', 'attempts');
           await Promise.allSettled([mutateAttempts(), mutateContestProblems(), mutateContestant()]);
