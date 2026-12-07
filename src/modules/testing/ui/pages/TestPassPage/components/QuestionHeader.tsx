@@ -19,6 +19,16 @@ const QuestionHeader = ({ question }: QuestionHeaderProps) => (
       '& table': { maxWidth: '100%' },
     }}
   >
+    {question.audio && (
+      <Box
+        component="audio"
+        key={question.audio}
+        controls
+        preload="metadata"
+        src={question.audio}
+        sx={{ display: 'block', width: '100%', maxWidth: 480, mb: 2 }}
+      />
+    )}
     {question.body ? (
       <MathJaxView rawHtml={question.body} sx={{ fontSize: '1rem', lineHeight: 1.8 }} />
     ) : (
