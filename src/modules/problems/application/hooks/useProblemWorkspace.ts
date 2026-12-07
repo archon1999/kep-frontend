@@ -43,6 +43,7 @@ export const useProblemWorkspace = ({
   return {
     ...language,
     ...draft,
+    htmlSource: currentUser && language.selectedLang === 'html' ? draft.initialCode : undefined,
     setSelectedLang: (lang: string, source?: string) => {
       if (source !== undefined) draft.persistCode(source, lang);
       language.setSelectedLang(lang);

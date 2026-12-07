@@ -669,7 +669,10 @@ const DuelDetailPageWorkspace = ({
               </Typography>
             }
           />
-          <ProblemBody problem={activeProblem.problem} />
+          <ProblemBody
+            problem={activeProblem.problem}
+            htmlSource={isAuthenticated && selectedLang === 'html' ? codeRef.current : undefined}
+          />
         </Stack>
         <Box
           component="section"

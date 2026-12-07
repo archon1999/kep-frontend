@@ -8,6 +8,7 @@ type Props = {
     ReturnType<typeof useProblemDetailPage>,
     | 'problem'
     | 'selectedLanguage'
+    | 'htmlSource'
     | 'showInitialSkeleton'
     | 'activeTab'
     | 'handleTabChange'
@@ -52,6 +53,7 @@ export const ProblemDetailDescription = ({ model, isMobileDetail }: Props) => {
   return problem && !showInitialSkeleton ? (
     <ProblemDescription
       problem={problem}
+      htmlSource={model.htmlSource}
       selectedDifficultyColor={selectedDifficultyColor}
       activeTab={activeTab === 'code' ? 'description' : activeTab}
       onTabChange={handleTabChange}

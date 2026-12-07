@@ -17,6 +17,7 @@ type Props = {
     ReturnType<typeof useContestProblemPage>,
     | 'problem'
     | 'selectedLanguage'
+    | 'htmlSource'
     | 'isSubmitting'
     | 'showInitialSkeleton'
     | 'currentUser'
@@ -77,7 +78,7 @@ export const ContestProblemDescription = ({ model, isNarrowLayout }: Props) => {
               memoryLimit={selectedLanguage?.memoryLimit ?? problem.memoryLimit ?? 0}
             />
 
-            <ProblemBody problem={problem} />
+            <ProblemBody problem={problem} htmlSource={model.htmlSource} />
 
             {isNarrowLayout && canOpenOriginalProblem && upsolveHref ? (
               <Button

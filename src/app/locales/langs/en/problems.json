@@ -448,6 +448,12 @@
       "subtaskProblem": "Subtask problem",
       "targetImageUnavailable": "The reference image is unavailable.",
       "targetImageMissing": "No reference image was provided.",
+      "tileHint": "Drag a tile or select it and then select its destination.",
+      "weightedTileHint": "Length is on top and weight below. Drag a tile or select it and then its destination.",
+      "eventFormat": "Use five integers per line for day, height, width, top and left. Keep the event inside its day.",
+      "nextMonthTask": "Write a getNextMonth function that takes a Date and returns the first day of the next month as a Date.",
+      "aprilTask": "Print your April Fools’ joke.",
+      "aprilLength": "Your joke must contain at least 20 characters.",
       "previewLabel": "Preview",
       "targetLabel": "Reference",
       "missingStatementTask": "Reconstruct the missing problem statement."

@@ -448,6 +448,12 @@
       "solverSortShortestCode": "Qisqa kod",
       "targetImageUnavailable": "Namuna rasmini ko‘rsatib bo‘lmadi.",
       "targetImageMissing": "Namuna rasmi berilmagan.",
+      "tileHint": "Bo‘lakni sudrang yoki avval bo‘lakni, so‘ng joyini tanlang.",
+      "weightedTileHint": "Yuqorida uzunlik, pastda vazn berilgan. Bo‘lakni sudrang yoki avval bo‘lakni, so‘ng joyini tanlang.",
+      "eventFormat": "Har qatorda kun, balandlik, kenglik, yuqoridan va chapdan masofani beshta butun son bilan yozing. Hodisa bir kun chegarasiga sig‘ishi kerak.",
+      "nextMonthTask": "Date obyektini qabul qiladigan getNextMonth funksiyasini yozing. Funksiya keyingi oyning birinchi kunini Date obyekti sifatida qaytarsin.",
+      "aprilTask": "1-aprel uchun tayyorlagan hazilingizni dastur orqali chiqaring.",
+      "aprilLength": "Hazilingiz kamida 20 ta belgidan iborat bo‘lsin.",
       "previewLabel": "Ko‘rib chiqish",
       "targetLabel": "Namuna",
       "missingStatementTask": "Yo‘qolgan masala shartini aniqlang."

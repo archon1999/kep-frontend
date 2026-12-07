@@ -12,6 +12,7 @@ import './ProblemStatement.css';
 
 interface ProblemBodyProps {
   problem: ProblemDetail;
+  htmlSource?: string;
 }
 
 const StatementText = ({ html }: { html: string | null | undefined }) => (
@@ -33,7 +34,7 @@ const formatAttachmentSize = (size?: number) => {
   return `${value >= 10 || unitIndex === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[unitIndex]}`;
 };
 
-export const ProblemBody = ({ problem }: ProblemBodyProps) => {
+export const ProblemBody = ({ problem, htmlSource }: ProblemBodyProps) => {
   const { t } = useTranslation();
   const contentRef = useRef<HTMLDivElement | null>(null);
   const clueTitleId = useId();
@@ -48,6 +49,7 @@ export const ProblemBody = ({ problem }: ProblemBodyProps) => {
       }
     };
 
+    handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, [problem.id]);
@@ -113,7 +115,9 @@ export const ProblemBody = ({ problem }: ProblemBodyProps) => {
       >
         {shouldRenderBody ? <StatementText html={problem.body} /> : null}
 
-        <CustomProblemBody problem={problem} />
+        {problem.id !== 1870 && (
+          <CustomProblemBody key={problem.id} problem={problem} htmlSource={htmlSource} />
+        )}
 
         {problem.inputData ? (
           <Stack direction="column" mt={2.5}>
@@ -194,6 +198,7 @@ export const ProblemBody = ({ problem }: ProblemBodyProps) => {
           </Box>
         ) : null}
 
+        {problem.id === 1870 && <CustomProblemBody problem={problem} />}
         {example ? <InteractiveExample encoded={example} /> : null}
 
         {problem.attachments?.length ? (

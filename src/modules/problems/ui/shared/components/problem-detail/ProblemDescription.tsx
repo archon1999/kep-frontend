@@ -70,6 +70,7 @@ const getEditorLanguage = (lang: string) =>
 
 interface ProblemDescriptionProps {
   problem: ProblemDetail;
+  htmlSource?: string;
   selectedDifficultyColor: DifficultyColor;
   activeTab: TabValue;
   onTabChange: (value: TabValue) => void;
@@ -94,6 +95,7 @@ interface ProblemDescriptionProps {
 
 export const ProblemDescription = ({
   problem,
+  htmlSource,
   selectedDifficultyColor,
   activeTab,
   onTabChange,
@@ -246,7 +248,7 @@ export const ProblemDescription = ({
               }
             />
 
-            <ProblemBody problem={problem} />
+            <ProblemBody problem={problem} htmlSource={htmlSource} />
 
             {problem.tags?.length || problem.topics?.length ? (
               <Accordion>

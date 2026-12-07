@@ -1,33 +1,25 @@
-import {
-  ChangeEvent,
-  FC,
-  KeyboardEvent,
-  MouseEvent,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { ChangeEvent, FC, KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import Editor from '@monaco-editor/react';
 import { Box, Button, Card, Chip, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import { useAuth } from 'app/providers/AuthProvider';
 import type { ProblemDetail } from 'modules/problems/domain/entities/problem.entity';
 import Swiper from 'shared/components/base/Swiper';
-import { useMonacoTheme } from 'shared/hooks/useMonacoTheme';
 import { toast } from 'sonner';
 import 'swiper/css';
 import { SwiperSlide } from 'swiper/react';
+import { ProblemHtmlPreview } from './ProblemHtmlPreview';
+import { ProblemTilePuzzle } from './ProblemTilePuzzle';
 
 interface CustomProblemBodyProps {
   problem: ProblemDetail;
+  htmlSource?: string;
 }
 
 const randomInt = (lower: number, upper: number) =>
   Math.floor(Math.random() * (upper - lower)) + lower;
 
 const formatTimeParts = (ms: number) => {
-  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
@@ -43,55 +35,50 @@ const formatTimeParts = (ms: number) => {
 
 interface CountdownBannerProps {
   durationMs: number;
-  onFinish?: () => void;
+  message: string;
   resetOnFocusChange?: boolean;
 }
 
 const CountdownBanner = ({
   durationMs,
-  onFinish,
+  message,
   resetOnFocusChange = false,
 }: CountdownBannerProps) => {
-  const [startedAt, setStartedAt] = useState(() => Date.now());
+  const { t } = useTranslation();
   const [remainingMs, setRemainingMs] = useState(durationMs);
-  const [finished, setFinished] = useState(false);
 
   useEffect(() => {
-    setStartedAt(Date.now());
-    setRemainingMs(durationMs);
-    setFinished(false);
-  }, [durationMs]);
-
-  useEffect(() => {
+    let deadline = Date.now() + durationMs;
+    let timer: number;
     const tick = () => {
-      const elapsed = Date.now() - startedAt;
-      const rest = Math.max(0, durationMs - elapsed);
-      setRemainingMs(rest);
-      if (rest <= 0 && !finished) {
-        setFinished(true);
-        onFinish?.();
+      const remaining = Math.max(0, deadline - Date.now());
+      setRemainingMs(remaining);
+      if (!remaining) {
+        window.clearInterval(timer);
+        toast.success(message);
       }
     };
-
-    const id = window.setInterval(tick, 1000);
-    tick();
-    return () => window.clearInterval(id);
-  }, [durationMs, finished, onFinish, startedAt]);
-
-  useEffect(() => {
-    if (!resetOnFocusChange) return;
     const reset = () => {
-      setStartedAt(Date.now());
+      window.clearInterval(timer);
       setRemainingMs(durationMs);
-      setFinished(false);
+      if (resetOnFocusChange && (document.hidden || !document.hasFocus())) return;
+      deadline = Date.now() + durationMs;
+      timer = window.setInterval(tick, 1000);
     };
-    window.addEventListener('blur', reset);
-    window.addEventListener('focus', reset);
+
+    reset();
+    if (resetOnFocusChange) {
+      window.addEventListener('blur', reset);
+      window.addEventListener('focus', reset);
+      document.addEventListener('visibilitychange', reset);
+    }
     return () => {
+      window.clearInterval(timer);
       window.removeEventListener('blur', reset);
       window.removeEventListener('focus', reset);
+      document.removeEventListener('visibilitychange', reset);
     };
-  }, [durationMs, resetOnFocusChange]);
+  }, [durationMs, message, resetOnFocusChange]);
 
   const { hours, minutes, seconds } = formatTimeParts(remainingMs);
 
@@ -120,7 +107,7 @@ const CountdownBanner = ({
             {hours}
           </Typography>
           <Typography variant="body2" color="inherit">
-            Hour
+            {t('contests.timeLabels.hour')}
           </Typography>
         </Stack>
         <Stack direction="column" spacing={0.5} alignItems="center">
@@ -128,7 +115,7 @@ const CountdownBanner = ({
             {minutes}
           </Typography>
           <Typography variant="body2" color="inherit">
-            Minute
+            {t('contests.timeLabels.minute')}
           </Typography>
         </Stack>
         <Stack direction="column" spacing={0.5} alignItems="center">
@@ -136,7 +123,7 @@ const CountdownBanner = ({
             {seconds}
           </Typography>
           <Typography variant="body2" color="inherit">
-            Second
+            {t('contests.timeLabels.second')}
           </Typography>
         </Stack>
       </Stack>
@@ -144,352 +131,40 @@ const CountdownBanner = ({
   );
 };
 
-interface HtmlEditorPreviewProps {
-  problem: ProblemDetail;
-  storageKey: string;
-  frameWidth?: number;
-  frameHeight?: number;
-  overlayColor?: string;
-}
-
-const HtmlEditorPreview = ({
-  problem,
-  storageKey,
-  frameWidth = 300,
-  frameHeight = 300,
-  overlayColor,
-}: HtmlEditorPreviewProps) => {
-  const { t } = useTranslation();
-  const codeTheme = useMonacoTheme();
-  const [draft, setDraft] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem(storageKey);
-    } catch {
-      return null;
-    }
-  });
-  const template = problem.availableLanguages?.find((language) => language.lang === 'html')?.codeTemplate;
-  const html = draft ?? template ?? '';
-  const [isHovering, setIsHovering] = useState(false);
-  const [outputWidth, setOutputWidth] = useState(100);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-
-  const outputHtml = useMemo(
-    () => `
-      <html style="height: 100%; width: 100%;">
-        <body style="overflow: hidden; height: 100%; width: 100%;">
-          ${html.replace(/<\\s*img/gi, '<imga')}
-        </body>
-      </html>
-    `,
-    [html],
+const htmlBody =
+  (width: number, height: number, background?: string) =>
+  ({ problem, htmlSource }: CustomProblemBodyProps) => (
+    <ProblemHtmlPreview
+      problem={problem}
+      htmlSource={htmlSource}
+      width={width}
+      height={height}
+      background={background}
+    />
   );
 
-  const handleChange = (value: string | undefined) => {
-    const nextDraft = value ?? '';
-    setDraft(nextDraft);
-    try {
-      localStorage.setItem(storageKey, nextDraft);
-    } catch {
-      // The editor still keeps the draft in memory if storage is unavailable.
-    }
-  };
-
-  const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
-    if (!isHovering) {
-      setOutputWidth(100);
-      return;
-    }
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const baseWidth = bounds.width || frameWidth || 1;
-    const relativeX = event.clientX - bounds.left;
-    const percent = Math.max(0, Math.min(100, (relativeX / baseWidth) * 100));
-    setOutputWidth(percent);
-  };
-
-  const previewWidth = frameWidth;
-  const previewHeight = frameHeight;
-
-  return (
-    <Stack direction="column" spacing={2}>
-      <Editor
-        height="400px"
-        defaultLanguage="html"
-        theme={codeTheme.theme}
-        beforeMount={codeTheme.beforeMount}
-        value={html}
-        onChange={handleChange}
-        options={{
-          minimap: { enabled: false },
-          fontSize: 14,
-          tabSize: 2,
-          automaticLayout: true,
-        }}
-      />
-
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-        <Stack direction="column" spacing={1} flex={1}>
-          <Typography variant="subtitle1" fontWeight={600}>
-            Output
-          </Typography>
-          <Box
-            ref={containerRef}
-            onMouseEnter={() => setIsHovering(true)}
-            onMouseLeave={() => {
-              setIsHovering(false);
-              setOutputWidth(100);
-            }}
-            onMouseMove={handleMouseMove}
-            sx={{
-              width: previewWidth,
-              height: previewHeight,
-              position: 'relative',
-              cursor: 'col-resize',
-              overflow: 'hidden',
-            }}
-          >
-            <Box
-              sx={{
-                position: 'absolute',
-                inset: 0,
-                width: `${outputWidth}%`,
-                overflow: 'hidden',
-                pointerEvents: 'none',
-                mixBlendMode: 'normal',
-                boxShadow: isHovering ? 'red 1px 0px 0px' : 'none',
-                backgroundColor: overlayColor ?? 'inherit',
-                zIndex: 1,
-              }}
-            >
-              <Box
-                component="iframe"
-                srcDoc={outputHtml}
-                title={t('problems.detail.previewLabel')}
-                sandbox="allow-same-origin"
-                sx={{
-                  border: 0,
-                  outline: 0,
-                  width: previewWidth,
-                  height: previewHeight,
-                }}
-              />
-            </Box>
-            {problem.image ? (
-              <Box
-                component="img"
-                src={problem.image}
-                alt={t('problems.detail.targetLabel')}
-                sx={{
-                  position: 'absolute',
-                  inset: 0,
-                  width: previewWidth,
-                  height: previewHeight,
-                  objectFit: 'cover',
-                  borderRadius: 1,
-                }}
-              />
-            ) : (
-              <Stack
-                sx={{
-                  position: 'absolute',
-                  inset: 0,
-                  bgcolor: 'background.neutral',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: 1,
-                }}
-              >
-                <Typography variant="body2" color="text.secondary">
-                  {t('problems.detail.targetImageUnavailable')}
-                </Typography>
-              </Stack>
-            )}
-          </Box>
-        </Stack>
-
-        <Stack direction="column" spacing={1} flex={1}>
-          <Typography variant="subtitle1" fontWeight={600}>
-            {t('problems.detail.targetLabel')}
-          </Typography>
-          {problem.image ? (
-            <Box
-              component="img"
-              src={problem.image}
-              alt={t('problems.detail.targetLabel')}
-              sx={{
-                width: previewWidth,
-                height: previewHeight,
-                objectFit: 'cover',
-                borderRadius: 1,
-              }}
-            />
-          ) : (
-            <Typography variant="body2" color="text.secondary">
-              {t('problems.detail.targetImageMissing')}
-            </Typography>
-          )}
-        </Stack>
-      </Stack>
-    </Stack>
-  );
-};
-
-const HtmlEditorBody =
-  ({
-    storageKey,
-    frameWidth,
-    frameHeight,
-    overlayColor,
-  }: {
-    storageKey: string;
-    frameWidth?: number;
-    frameHeight?: number;
-    overlayColor?: string;
-  }) =>
-  ({ problem }: CustomProblemBodyProps) => {
-    return (
-      <HtmlEditorPreview
-        key={storageKey}
-        problem={problem}
-        storageKey={storageKey}
-        frameWidth={frameWidth}
-        frameHeight={frameHeight}
-        overlayColor={overlayColor}
-      />
-    );
-  };
-
-const DraggableGridBody = (scriptName: 'problem-1869.js' | 'problem-1905.js') => {
-  const scriptId = `custom-grid-${scriptName}`;
-  return (_props: CustomProblemBodyProps) => {
-    const listRef = useRef<HTMLDivElement | null>(null);
-
-    useEffect(() => {
-      const loadScript = (src: string, id: string) =>
-        new Promise<void>((resolve, reject) => {
-          if (document.getElementById(id)) {
-            resolve();
-            return;
-          }
-          const script = document.createElement('script');
-          script.src = src;
-          script.async = true;
-          script.id = id;
-          script.onload = () => resolve();
-          script.onerror = reject;
-          document.body.appendChild(script);
-        });
-
-      const load = async () => {
-        try {
-          await loadScript('https://code.jquery.com/jquery-3.7.1.min.js', 'grid-jquery');
-          await loadScript(
-            'https://cdnjs.cloudflare.com/ajax/libs/gsap/latest/TweenMax.min.js',
-            'grid-tweenmax',
-          );
-          await loadScript(
-            'https://cdnjs.cloudflare.com/ajax/libs/gsap/latest/utils/Draggable.min.js',
-            'grid-draggable',
-          );
-          await loadScript(`/assets/js/${scriptName}`, scriptId);
-        } catch (error) {
-          console.error('Failed to load grid scripts', error);
-        }
-      };
-
-      load();
-
-      return () => {
-        if (listRef.current) {
-          listRef.current.innerHTML = '';
-        }
-        if ((window as any).tiles) {
-          delete (window as any).tiles;
-        }
-      };
-    }, []);
-
-    useEffect(() => {
-      const is1905 = scriptName === 'problem-1905.js';
-      let shown = false;
-      const intervalId = window.setInterval(() => {
-        const tiles: any[] = Array.from((window as any).tiles || []);
-        if (!tiles.length) return;
-        let prevTile: any | null = null;
-        let sumL = 0;
-        let sumX = 0;
-        let ok = true;
-
-        for (const el of tiles) {
-          if (prevTile && prevTile.y !== el.tile.y) {
-            if (sumL !== 12 || (is1905 && sumX !== 12)) {
-              ok = false;
-            }
-            sumL = 0;
-            sumX = 0;
-          }
-          prevTile = el.tile;
-          sumL += el.tile.colspan;
-          sumX += el.tile.w ?? 0;
-        }
-
-        if (ok && !shown) {
-          shown = true;
-          const message =
-            scriptName === 'problem-1869.js' ? 'Answeris  20232912' : 'Answeris  232912';
-          toast.success(message);
-        }
-      }, 5000);
-
-      return () => window.clearInterval(intervalId);
-    }, [scriptName]);
-
-    return (
-      <Box
-        ref={listRef}
-        id="list"
-        sx={(theme) => ({
-          mt: 2,
-          position: 'relative',
-          minHeight: 260,
-          backgroundColor: 'background.neutral',
-          borderRadius: 1,
-          overflow: 'hidden',
-          '& .tile': {
-            position: 'absolute',
-            backgroundColor: theme.vars.palette.primary.main,
-            color: theme.vars.palette.common.white,
-            padding: '5px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            borderRadius: 0.5,
-          },
-        })}
-      />
-    );
-  };
-};
-
-const Problem1615Body: FC<CustomProblemBodyProps> = () => {
-  const btnRef = useRef<HTMLButtonElement | null>(null);
-
+const DisabledButton = ({ second = false }: { second?: boolean }) => {
+  const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const id = window.setInterval(() => {
-      if (btnRef.current) {
-        btnRef.current.disabled = true;
-      }
+    const button = ref.current;
+    if (!button) return;
+    // React suppresses synthetic clicks on a disabled prop even after the player enables the DOM button.
+    const reveal = () => {
+      if (second) console.log('Clicked! Answer is number of all tags (problemset)');
+      else console.log('1952');
+    };
+    button.addEventListener('click', reveal);
+    const interval = window.setInterval(() => {
+      button.disabled = true;
     }, 100);
-    return () => window.clearInterval(id);
-  }, []);
+    return () => {
+      button.removeEventListener('click', reveal);
+      window.clearInterval(interval);
+    };
+  }, [second]);
 
   return (
-    <Button
-      variant="contained"
-      id="mustbeclicked"
-      disabled
-      onClick={() => console.log('1952')}
-      ref={btnRef}
-    >
+    <Button variant="contained" id="mustbeclicked" disabled ref={ref}>
       Click
     </Button>
   );
@@ -512,7 +187,12 @@ const Problem1623Body: FC<CustomProblemBodyProps> = () => {
         src="https://www.slashfilm.com/img/gallery/the-good-the-bad-and-the-ugly-ending-explained/intro-1645045469.jpg"
         sx={{ width: 300, maxWidth: '100%', height: 'auto', borderRadius: 1 }}
       />
-      <audio ref={audioRef} src="/assets/audio/the-ugly.weba" />
+      <audio
+        controls
+        ref={audioRef}
+        style={{ maxWidth: '100%' }}
+        src="/assets/audio/the-ugly.weba"
+      />
     </Stack>
   );
 };
@@ -537,55 +217,33 @@ const Problem1628Body: FC<CustomProblemBodyProps> = () => {
   return null;
 };
 
-const Problem1630Body: FC<CustomProblemBodyProps> = () => {
+const HoverPuzzle = ({ moving = false }: { moving?: boolean }) => {
   const [position, setPosition] = useState({ top: 0, left: 0 });
+  const move = () => setPosition({ top: randomInt(0, 101), left: randomInt(0, 101) });
 
-  const changePosition = () => {
-    setPosition({ top: randomInt(1, 500), left: randomInt(1, 500) });
-  };
+  useEffect(() => {
+    if (!moving) return;
+    const interval = window.setInterval(move, 250);
+    return () => window.clearInterval(interval);
+  }, [moving]);
 
   return (
-    <Box sx={{ position: 'relative', height: 540, maxWidth: '100%' }}>
-      <Tooltip title="A5k12UIc10">
+    <Box sx={{ position: 'relative', height: 540, maxWidth: 560 }}>
+      <Tooltip title={moving ? 'KEPPEK' : 'A5k12UIc10'}>
         <Chip
           color="primary"
           label="Hover"
-          onMouseEnter={changePosition}
+          tabIndex={0}
+          onMouseEnter={moving ? undefined : move}
           sx={{
             position: 'absolute',
-            top: position.top,
-            left: position.left,
+            top: `${position.top}%`,
+            left: `${position.left}%`,
+            transform: `translate(-${position.left}%, -${position.top}%)`,
           }}
         />
       </Tooltip>
     </Box>
-  );
-};
-
-const Problem1631Body: FC<CustomProblemBodyProps> = () => {
-  const btnRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      if (btnRef.current) {
-        btnRef.current.disabled = true;
-      }
-    }, 100);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const handleClick = () => {
-    console.log('Clicked! But... to be continued');
-    const answer = 'Answer is number of all tags(problemset)';
-    if (answer) {
-      // noop, just to keep the original intent
-    }
-  };
-
-  return (
-    <Button variant="contained" id="mustbeclicked" disabled onClick={handleClick} ref={btnRef}>
-      Click
-    </Button>
   );
 };
 
@@ -598,7 +256,9 @@ const Problem1633Body: FC<CustomProblemBodyProps> = () => {
     return () => window.clearTimeout(timeoutId);
   }, []);
 
-  return <audio ref={audioRef} src="/assets/audio/1633.mp3" />;
+  return (
+    <audio controls ref={audioRef} style={{ maxWidth: '100%' }} src="/assets/audio/1633.mp3" />
+  );
 };
 
 const Problem1634Body: FC<CustomProblemBodyProps> = () => {
@@ -615,7 +275,7 @@ const Problem1634Body: FC<CustomProblemBodyProps> = () => {
 
 const Problem1635Body: FC<CustomProblemBodyProps> = () => {
   const { currentUser } = useAuth();
-  const words = ['har', 'bir', 'odamda', 'bitta', 'bo`lak', 'bo`larklar', 'sonini', 'toping'];
+  const words = ['har', 'bir', 'odamda', 'bitta', 'bo`lak', 'bo`laklar', 'sonini', 'toping'];
 
   const index = useMemo(() => {
     const username: string | undefined = currentUser?.username;
@@ -716,12 +376,7 @@ const Problem1638Body: FC<CustomProblemBodyProps> = () => {
 };
 
 const Problem1639Body: FC<CustomProblemBodyProps> = () => {
-  return (
-    <CountdownBanner
-      durationMs={1000 * 60 * 60}
-      onFinish={() => toast.success('Oltinni tagi sabr!')}
-    />
-  );
+  return <CountdownBanner durationMs={1000 * 60 * 60} message="Oltinni tagi sabr!" />;
 };
 
 const Problem1737Body: FC<CustomProblemBodyProps> = () => {
@@ -750,6 +405,7 @@ const Problem1842Body: FC<CustomProblemBodyProps> = () => {
       setMagicChar(magicString[index] ?? '');
     };
 
+    handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, [magicString]);
@@ -810,148 +466,90 @@ const Problem1843Body: FC<CustomProblemBodyProps> = () => {
   );
 };
 
-const Problem1870Body: FC<CustomProblemBodyProps> = () => {
-  const DEFAULT_OUTPUT = `1 240 75 30 0
-1 240 75 280 0
-1 50 75 30 80
-1 50 75 250 80
-1 230 75 40 160
-1 240 75 280 160
-2 270 75 30 0
-2 70 75 60 80
-2 80 75 100 160
-2 70 155 190 80
-2 210 75 310 0
-2 100 75 310 80
-2 120 75 400 160
-3 90 55 60 0
-3 100 55 90 60
-3 400 55 120 120
-3 220 55 140 180
-4 80 115 180 0
-4 40 115 220 120
-4 10 43 275 96
-4 80 43 290 96
-4 15 91 345 144
-4 25 43 278 144
-4 60 43 280 192
-4 250 43 270 0
-4 125 43 270 48
-5 270 55 30 0
-5 30 55 30 60
-5 60 55 90 60
-5 85 55 35 120
-5 70 55 50 180
-5 30 175 160 60`;
-
-  type Block = { day: number; height: number; width: number; top: number; left: number };
-  const [output, setOutput] = useState(DEFAULT_OUTPUT);
-  const [blocks, setBlocks] = useState<Block[][]>(() => Array.from({ length: 7 }, () => []));
-
-  useEffect(() => {
-    const timeoutId = window.setTimeout(() => {
-      const next: Block[][] = Array.from({ length: 7 }, () => []);
-      const lines = output
-        .split('\n')
-        .map((line) => line.trim())
-        .filter(Boolean);
-      for (const line of lines) {
-        const [day, height, width, top, left] = line.split(' ');
-        const parsed: Block = {
-          day: Number(day),
-          height: Number(height),
-          width: Number(width),
-          top: Number(top),
-          left: Number(left),
-        };
-        if (Number.isFinite(parsed.day) && parsed.day >= 1 && parsed.day <= 7) {
-          next[parsed.day - 1].push(parsed);
-        }
+const Problem1870Body: FC<CustomProblemBodyProps> = ({ problem }) => {
+  const { t } = useTranslation();
+  const sample = problem.sampleTests?.[0];
+  const [output, setOutput] = useState(sample?.output ?? '');
+  const dayWidth = Number(sample?.input?.trim().split(/\s+/)[0]) || 235;
+  const { days, invalid } = useMemo(() => {
+    type EventBlock = { height: number; width: number; top: number; left: number };
+    const days: EventBlock[][] = Array.from({ length: 7 }, () => []);
+    let invalid = false;
+    for (const row of output.split('\n')) {
+      if (!row.trim()) continue;
+      const fields = row.trim().split(/\s+/).map(Number);
+      const [day, height, width, top, left] = fields;
+      if (
+        fields.length !== 5 ||
+        !fields.every(Number.isSafeInteger) ||
+        day < 1 ||
+        day > 7 ||
+        height <= 0 ||
+        width <= 0 ||
+        top < 0 ||
+        left < 0 ||
+        height + top > 24 * 60 ||
+        width + left > dayWidth
+      ) {
+        invalid = true;
+        continue;
       }
-      setBlocks(next);
-    }, 2000);
-    return () => window.clearTimeout(timeoutId);
-  }, [output]);
-
-  const boardHeight = useMemo(() => {
-    const max = blocks.flat().reduce((acc, block) => Math.max(acc, block.top + block.height), 0);
-    return Math.max(220, max + 20);
-  }, [blocks]);
-
-  const timelineMarks = [
-    '',
-    '9:00',
-    '9:30',
-    '10:00',
-    '10:30',
-    '11:00',
-    '11:30',
-    '12:00',
-    '12:30',
-    '13:00',
-    '13:30',
-    '14:00',
-    '14:30',
-    '15:00',
-    '15:30',
-    '16:00',
-    '16:30',
-    '17:00',
-    '',
-  ];
+      days[day - 1].push({ height, width, top, left });
+    }
+    return { days, invalid };
+  }, [dayWidth, output]);
+  const height = Math.max(540, ...days.flat().map((block) => block.top + block.height));
 
   return (
     <Stack direction="column" spacing={2}>
       <TextField
-        label="Output"
+        label={t('problems.detail.yourOutput')}
         value={output}
         onChange={(event) => setOutput(event.target.value)}
         fullWidth
         multiline
-        minRows={6}
+        rows={8}
+        error={invalid}
+        helperText={invalid ? t('problems.detail.eventFormat') : undefined}
       />
-
       <Box sx={{ overflowX: 'auto' }}>
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: `80px repeat(${blocks.length}, 240px)`,
-            gap: 2,
-            minWidth: 400,
+            gridTemplateColumns: `52px repeat(${days.length}, ${dayWidth}px)`,
+            gap: 1,
+            width: 'max-content',
           }}
         >
-          <Stack direction="column" spacing={0.5}>
-            {timelineMarks.map((mark, index) => (
+          <Box sx={{ position: 'relative' }}>
+            {Array.from({ length: 17 }, (_, i) => (
               <Typography
-                key={index}
+                key={i}
                 variant="caption"
-                color={index % 2 === 0 ? 'text.disabled' : 'text.primary'}
+                color={i % 2 ? 'text.disabled' : 'text.primary'}
+                sx={{ position: 'absolute', top: (i + 1) * 30, lineHeight: 1 }}
               >
-                {mark}
+                {9 + Math.floor(i / 2)}:{i % 2 ? '30' : '00'}
               </Typography>
             ))}
-          </Stack>
-
-          {blocks.map((dayBlocks, idx) => (
+          </Box>
+          {days.map((events, day) => (
             <Box
-              key={idx}
-              sx={(theme) => ({
+              key={day}
+              sx={{
                 position: 'relative',
-                height: boardHeight,
+                height,
                 bgcolor: 'background.level1',
-                borderRadius: 2,
-                border: `1px dashed ${theme.palette.divider}`,
-              })}
+                outline: '1px dashed',
+                outlineColor: 'divider',
+              }}
             >
-              {dayBlocks.map((event, eventIdx) => (
+              {events.map((block, index) => (
                 <Box
-                  key={`${idx}-${eventIdx}`}
+                  key={index}
+                  style={block}
                   sx={{
                     position: 'absolute',
-                    top: event.top,
-                    left: event.left,
-                    height: event.height,
-                    width: event.width,
                     bgcolor: 'khaki',
                     border: '1px solid yellowgreen',
                     borderRadius: 1,
@@ -991,76 +589,32 @@ const Problem1903Body: FC<CustomProblemBodyProps> = () => {
   );
 };
 
-const Problem1953Body: FC<CustomProblemBodyProps> = () => {
-  const [position, setPosition] = useState({ top: 0, left: 0 });
-
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setPosition({ top: randomInt(1, 500), left: randomInt(1, 500) });
-    }, 250);
-    return () => window.clearInterval(id);
-  }, []);
-
-  return (
-    <Box sx={{ position: 'relative', height: 540, maxWidth: '100%' }}>
-      <Tooltip title="KEPPEK">
-        <Chip
-          color="primary"
-          label="Hover"
-          sx={{
-            position: 'absolute',
-            top: position.top,
-            left: position.left,
-          }}
-        />
-      </Tooltip>
-    </Box>
-  );
-};
+const Problem1953Body = () => <HoverPuzzle moving />;
 
 const Problem1954Body: FC<CustomProblemBodyProps> = () => {
-  return (
-    <CountdownBanner
-      durationMs={1000 * 60 * 60}
-      resetOnFocusChange
-      onFinish={() => toast.success('Reskep')}
-    />
-  );
+  return <CountdownBanner durationMs={1000 * 60 * 60} resetOnFocusChange message="Reskep" />;
 };
 
 const Problem1966Body: FC<CustomProblemBodyProps> = () => {
-  const { i18n } = useTranslation();
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    const id = window.setTimeout(() => setVisible(false), 150);
+    const id = window.setTimeout(() => setVisible(false), 100);
     return () => window.clearTimeout(id);
   }, []);
 
   if (!visible) return null;
 
-  const lang = (i18n as any)?.language ?? 'en';
-  let text = '';
-  if (lang.startsWith('uz')) {
-    text =
-      "getNextMonth nomli funksiya yarating. Funksiya argument sifatida bitta sanani qabul qiladi. Natija sifatida keyingi sanani birinchi kuni bo'lgan sana obyektini qaytaring.";
-  } else if (lang.startsWith('ru')) {
-    text =
-      'Создайте функцию getNextMonth. Функция принимает в качестве аргумента одну дату. В качестве результата возвращает объект даты с первым днем следующего месяца.';
-  } else {
-    text =
-      'Create a getNextMonth function. The function takes one date as an argument. Returns a date object with the first day of the next date as the result.';
-  }
-
   return (
     <Stack direction="column" spacing={1}>
-      <Typography>{text}</Typography>
+      <Typography>{t('problems.detail.nextMonthTask')}</Typography>
       <Typography
         component="pre"
         sx={{ fontFamily: 'monospace', bgcolor: 'background.level1', p: 1, borderRadius: 1 }}
       >
-        {`let date = new Date("2023-02-10");
-getNextMonth(date) # 2023-03-01`}
+        {`const date = new Date("2023-02-10");
+getNextMonth(date) // 2023-03-01`}
       </Typography>
     </Stack>
   );
@@ -1088,11 +642,8 @@ const Problem2286Body: FC<CustomProblemBodyProps> = () => {
 
   const getRowState = (rowIndex: number) => {
     const normalized = values[rowIndex].join('');
-    if (!normalized) return 'idle';
-    if (
-      normalized.length === rows[rowIndex].length &&
-      hashAnswer(normalized) === rows[rowIndex].hash
-    ) {
+    if (normalized.length < rows[rowIndex].length) return 'idle';
+    if (hashAnswer(normalized) === rows[rowIndex].hash) {
       return 'correct';
     }
     return 'wrong';
@@ -1113,7 +664,7 @@ const Problem2286Body: FC<CustomProblemBodyProps> = () => {
       return next;
     });
     if (nextChar && cellIndex + 1 < rows[rowIndex].length) {
-      window.requestAnimationFrame(() => focusCell(rowIndex, cellIndex + 1));
+      focusCell(rowIndex, cellIndex + 1);
     }
   };
 
@@ -1123,7 +674,8 @@ const Problem2286Body: FC<CustomProblemBodyProps> = () => {
     event: KeyboardEvent<HTMLInputElement>,
   ) => {
     if (event.key === 'Backspace' && !values[rowIndex][cellIndex] && cellIndex > 0) {
-      window.requestAnimationFrame(() => focusCell(rowIndex, cellIndex - 1));
+      event.preventDefault();
+      focusCell(rowIndex, cellIndex - 1);
     }
     if (event.key === 'ArrowLeft' && cellIndex > 0) {
       event.preventDefault();
@@ -1201,6 +753,9 @@ const Problem2286Body: FC<CustomProblemBodyProps> = () => {
                           onKeyDown={(event: KeyboardEvent<HTMLInputElement>) =>
                             handleKeyDown(rowIndex, letterIndex, event)
                           }
+                          onFocus={(event) => {
+                            if (event.target instanceof HTMLInputElement) event.target.select();
+                          }}
                           inputMode="text"
                           maxLength={1}
                           spellCheck={false}
@@ -1238,21 +793,28 @@ const Problem2293Body: FC<CustomProblemBodyProps> = ({ problem }) => {
   const [visibleChar, setVisibleChar] = useState(formula[0]);
 
   useEffect(() => {
-    const loadMarker = `${problem.id}-${performance.timeOrigin}`;
-    const seenLoadMarker = sessionStorage.getItem(loadKey);
-    const currentIndex = Number(localStorage.getItem(storageKey) ?? '0');
-
-    if (seenLoadMarker === loadMarker) {
-      const safeIndex = ((currentIndex % formula.length) + formula.length) % formula.length;
-      setVisibleChar(formula[safeIndex]);
-      return;
+    const marker = `${problem.id}-${performance.timeOrigin}`;
+    const nextIndex = (stored: number, repeated: boolean) => {
+      if (!Number.isInteger(stored) || stored < 0 || stored >= formula.length) return 0;
+      return repeated ? stored : (stored + 1) % formula.length;
+    };
+    try {
+      const stored = Number(localStorage.getItem(storageKey) ?? -1);
+      const repeated = sessionStorage.getItem(loadKey) === marker;
+      const next = nextIndex(stored, repeated);
+      setVisibleChar(formula[next]);
+      if (!repeated || stored !== next) {
+        localStorage.setItem(storageKey, String(next));
+        sessionStorage.setItem(loadKey, marker);
+      }
+    } catch {
+      // History entries survive a reload even when web storage is disabled.
+      const state = window.history.state;
+      const next = nextIndex(state?.[storageKey], state?.[loadKey] === marker);
+      setVisibleChar(formula[next]);
+      window.history.replaceState({ ...state, [storageKey]: next, [loadKey]: marker }, '');
     }
-
-    const nextIndex = (((currentIndex + 1) % formula.length) + formula.length) % formula.length;
-    localStorage.setItem(storageKey, String(nextIndex));
-    sessionStorage.setItem(loadKey, loadMarker);
-    setVisibleChar(formula[nextIndex]);
-  }, []);
+  }, [problem.id]);
 
   return (
     <Box
@@ -1275,7 +837,7 @@ const Problem2293Body: FC<CustomProblemBodyProps> = ({ problem }) => {
 };
 
 const Problem2294Body: FC<CustomProblemBodyProps> = () => {
-  const { i18n } = useTranslation();
+  const { t } = useTranslation();
   const [stage, setStage] = useState(0);
 
   useEffect(() => {
@@ -1287,120 +849,48 @@ const Problem2294Body: FC<CustomProblemBodyProps> = () => {
     };
   }, []);
 
-  if (stage === 0) {
-    return null;
-  }
-
-  const lang = (i18n as any)?.language ?? 'en';
-  let firstText = '';
-  let secondText = '';
-  if (lang.startsWith('uz')) {
-    firstText = "1-aprel hazilingizni tayyorlab qo'ygan bo'lsangiz, shu yerga yozing.";
-    secondText = "Yozadigan matningiz uzunligi kamida 20 ta belgidan iborat bo'lsin.";
-  } else if (lang.startsWith('ru')) {
-    firstText =
-      '\u0415\u0441\u043b\u0438 \u0432\u044b \u0443\u0436\u0435 \u043f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u0438\u043b\u0438 \u0441\u0432\u043e\u044e \u043f\u0435\u0440\u0432\u043e\u0430\u043f\u0440\u0435\u043b\u044c\u0441\u043a\u0443\u044e \u0448\u0443\u0442\u043a\u0443, \u043d\u0430\u043f\u0438\u0448\u0438\u0442\u0435 \u0435\u0451 \u0441\u044e\u0434\u0430.';
-    secondText =
-      '\u0414\u043b\u0438\u043d\u0430 \u0442\u0435\u043a\u0441\u0442\u0430 \u0434\u043e\u043b\u0436\u043d\u0430 \u0431\u044b\u0442\u044c \u043d\u0435 \u043c\u0435\u043d\u044c\u0448\u0435 20 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432.';
-  } else {
-    firstText = 'If you already prepared your April Fools joke, write it here.';
-    secondText = 'The text length must be at least 20 characters.';
-  }
-
+  if (stage === 0) return null;
   return (
     <Stack direction="column" spacing={1.5} sx={{ mt: 1 }}>
-      <Typography>{firstText}</Typography>
-      {stage >= 2 ? <Typography>{secondText}</Typography> : null}
+      <Typography>{t('problems.detail.aprilTask')}</Typography>
+      {stage >= 2 && <Typography>{t('problems.detail.aprilLength')}</Typography>}
     </Stack>
   );
 };
 
 const CUSTOM_COMPONENTS: Record<number, FC<CustomProblemBodyProps>> = {
-  1615: Problem1615Body,
+  1615: () => <DisabledButton />,
   1623: Problem1623Body,
   1624: Problem1624Body,
   1628: Problem1628Body,
-  1630: Problem1630Body,
-  1631: Problem1631Body,
+  1630: () => <HoverPuzzle />,
+  1631: () => <DisabledButton second />,
   1633: Problem1633Body,
   1634: Problem1634Body,
   1635: Problem1635Body,
   1637: Problem1637Body,
   1638: Problem1638Body,
   1639: Problem1639Body,
-  1703: HtmlEditorBody({
-    storageKey: 'problem-1703code-editor-codehtml',
-    frameWidth: 285,
-    frameHeight: 320,
-    overlayColor: '#7367f0',
-  }),
-  1733: HtmlEditorBody({
-    storageKey: 'problem-1733code-editor-codehtml',
-    frameWidth: 300,
-    frameHeight: 300,
-  }),
-  1734: HtmlEditorBody({
-    storageKey: 'problem-1734code-editor-codehtml',
-    frameWidth: 285,
-    frameHeight: 320,
-  }),
-  1735: HtmlEditorBody({
-    storageKey: 'problem-1735code-editor-codehtml',
-    frameWidth: 250,
-    frameHeight: 200,
-  }),
-  1736: HtmlEditorBody({
-    storageKey: 'problem-1736code-editor-codehtml',
-    frameWidth: 250,
-    frameHeight: 200,
-  }),
+  1703: htmlBody(285, 320),
+  1733: htmlBody(300, 300),
+  1734: htmlBody(285, 320),
+  1735: htmlBody(200, 250),
+  1736: htmlBody(300, 300, '#f8f8f8'),
   1737: Problem1737Body,
-  1739: HtmlEditorBody({
-    storageKey: 'template-code-problem-1739-html',
-    frameWidth: 300,
-    frameHeight: 200,
-  }),
-  1740: HtmlEditorBody({
-    storageKey: 'template-code-problem-1740-html',
-    frameWidth: 300,
-    frameHeight: 200,
-  }),
-  1741: HtmlEditorBody({
-    storageKey: 'template-code-problem-1741-html',
-    frameWidth: 400,
-    frameHeight: 200,
-  }),
-  1742: HtmlEditorBody({
-    storageKey: 'template-code-problem-1742-html',
-    frameWidth: 400,
-    frameHeight: 300,
-  }),
-  1743: HtmlEditorBody({
-    storageKey: 'template-code-problem-1743-html',
-    frameWidth: 400,
-    frameHeight: 300,
-  }),
-  1744: HtmlEditorBody({
-    storageKey: 'template-code-problem-1744-html',
-    frameWidth: 320,
-    frameHeight: 240,
-  }),
-  1840: HtmlEditorBody({
-    storageKey: 'template-code-problem-1840-html',
-    frameWidth: 300,
-    frameHeight: 200,
-  }),
-  1841: HtmlEditorBody({
-    storageKey: 'template-code-problem-1841-html',
-    frameWidth: 300,
-    frameHeight: 200,
-  }),
+  1739: htmlBody(300, 200),
+  1740: htmlBody(300, 200),
+  1741: htmlBody(400, 200),
+  1742: htmlBody(400, 300),
+  1743: htmlBody(400, 300),
+  1744: htmlBody(300, 200),
+  1840: htmlBody(300, 200, '#f8f8f8'),
+  1841: htmlBody(300, 200, '#2a2a8b'),
   1842: Problem1842Body,
   1843: Problem1843Body,
-  1869: DraggableGridBody('problem-1869.js'),
+  1869: () => <ProblemTilePuzzle />,
   1870: Problem1870Body,
   1903: Problem1903Body,
-  1905: DraggableGridBody('problem-1905.js'),
+  1905: () => <ProblemTilePuzzle weighted />,
   1953: Problem1953Body,
   1954: Problem1954Body,
   1966: Problem1966Body,
@@ -1409,7 +899,7 @@ const CUSTOM_COMPONENTS: Record<number, FC<CustomProblemBodyProps>> = {
   2294: Problem2294Body,
 };
 
-export const CustomProblemBody = ({ problem }: CustomProblemBodyProps) => {
-  const Component = CUSTOM_COMPONENTS[problem.id];
-  return Component ? <Component problem={problem} /> : null;
+export const CustomProblemBody = (props: CustomProblemBodyProps) => {
+  const Component = CUSTOM_COMPONENTS[props.problem.id];
+  return Component ? <Component {...props} /> : null;
 };

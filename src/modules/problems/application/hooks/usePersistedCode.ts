@@ -74,6 +74,13 @@ export const usePersistedCode = ({
         }
       }
     }
+    // The former preview editor kept an independent, unscoped HTML draft.
+    const problemId = storageKey?.match(/^problem-(\d+)-code$/)?.[1];
+    if (language === 'html' && problemId && draft === undefined) {
+      draft = read(`problem-${problemId}code-editor-codehtml`) ??
+        read(`template-code-problem-${problemId}-html`);
+      if (draft !== undefined) write(editorKey, draft);
+    }
     const code = draft ?? (storageKey ? template || '' : '');
     codeRef.current = code;
     setInitialCode(code);
@@ -85,6 +92,7 @@ export const usePersistedCode = ({
       if (targetLanguage === language) {
         if (codeRef.current === value) return;
         codeRef.current = value;
+        if (language === 'html') setInitialCode(value);
         setHasCode(Boolean(value));
       }
       if (storageKey) write(draftKey(storageKey, targetLanguage), value);
