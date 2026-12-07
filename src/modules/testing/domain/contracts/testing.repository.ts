@@ -1,4 +1,5 @@
 import { TestPass } from '../entities/test-pass.entity.ts';
+import type { TestReview } from '../entities/test-review.types.ts';
 import { Test } from '../entities/test.entity.ts';
 
 export interface PageResult<T> {
@@ -30,6 +31,7 @@ export interface TestingRepository {
   listTests: (params?: { page?: number; pageSize?: number }) => Promise<PageResult<Test>>;
   getTest: (testId: string) => Promise<Test>;
   getTestPass: (testPassId: string) => Promise<TestPass>;
+  getReview: (testPassId: string) => Promise<TestReview>;
   getBestResults: (testId: string) => Promise<TestResultRow[]>;
   getLastResults: (testId: string) => Promise<TestResultRow[]>;
   startTest: (testId: number) => Promise<StartTestResponse>;

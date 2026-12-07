@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { MenuItem, Stack, TextField, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { TestPassQuestion } from 'modules/testing/domain/entities/test-pass.types';
-import QuestionHeader from './QuestionHeader';
+import QuestionHeader from 'modules/testing/ui/shared/components/QuestionHeader';
 import SortableList from './SortableList';
 
 interface ConformityQuestionProps {

@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink } from 'react-router';
 import { Box, Button, LinearProgress, Stack, Typography } from '@mui/material';
+import { getResourceById, resources } from 'app/routes/resources';
 import { Test } from 'modules/testing/domain';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepcoinSpendConfirm from 'shared/components/common/KepcoinSpendConfirm';
@@ -90,6 +92,17 @@ const TestStartPanel = ({
           </Typography>
           <Typography variant="body2">{test.lastPassed || t('tests.notPassed')}</Typography>
         </Stack>
+        {test.lastPassId && (
+          <Button
+            variant="outlined"
+            fullWidth
+            component={RouterLink}
+            to={getResourceById(resources.TestReview, test.lastPassId)}
+            startIcon={<IconifyIcon icon="mdi:clipboard-text-search-outline" />}
+          >
+            {t('tests.review.latest')}
+          </Button>
+        )}
         <Box sx={{ pt: 2.5, borderTop: '1px solid var(--kep-line)' }}>
           {!canStart && (
             <Stack

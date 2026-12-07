@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { useAuth } from 'app/providers/AuthProvider';
 import useSWR from 'swr';
 import { testingRepository } from '../data-access';
 import { Test, TestPass } from '../domain';
@@ -25,8 +27,25 @@ export const useTestsCatalog = (userId?: string | number, enabled = true) =>
     },
   );
 
-export const useTestDetail = (testId?: string) =>
-  useSWR<Test>(testId ? ['test-detail', testId] : null, () => testingRepository.getTest(testId!));
+export const useTestDetail = (testId?: string) => {
+  const { currentUser, isAuthLoading } = useAuth();
+  const { i18n } = useTranslation();
+  return useSWR<Test>(
+    testId && !isAuthLoading ? ['test-detail', testId, currentUser?.username, i18n.language] : null,
+    () => testingRepository.getTest(testId!),
+    { dedupingInterval: 0 },
+  );
+};
+
+export const useTestReview = (id?: string) => {
+  const { currentUser } = useAuth();
+  const { i18n } = useTranslation();
+  return useSWR(
+    id && currentUser ? ['test-review', id, currentUser.username, i18n.language] : null,
+    () => testingRepository.getReview(id!),
+    { keepPreviousData: false },
+  );
+};
 
 export const useTestPass = (testPassId?: string) =>
   useSWR<TestPass>(testPassId ? ['test-pass', testPassId] : null, () =>

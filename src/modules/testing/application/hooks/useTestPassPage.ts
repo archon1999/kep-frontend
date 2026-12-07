@@ -235,7 +235,7 @@ export const useTestPassPage = () => {
   }, [timerReady, remainingMs]);
 
   useEffect(() => {
-    if (!timerReady || !testPass || isFinished) {
+    if (!timerReady || !testPass || testPass.finished || isFinished) {
       return;
     }
 
@@ -244,6 +244,15 @@ export const useTestPassPage = () => {
       handleFinish(true);
     }
   }, [timerReady, remainingMs, testPass, isFinishing, isFinished]);
+
+  const handleReview = () => {
+    if (testPass) navigate(getResourceById(resources.TestReview, testPass.id), { replace: true });
+  };
+
+  useEffect(() => {
+    if (testPass?.finished)
+      navigate(getResourceById(resources.TestReview, testPass.id), { replace: true });
+  }, [testPass?.finished, testPass?.id, navigate]);
 
   const handleNavigateToTest = () => {
     if (testPass) {
@@ -273,6 +282,7 @@ export const useTestPassPage = () => {
     questions,
     currentIndex,
     handleQuestionSelect,
+    handleReview,
     handleNavigateToTest,
     hasFinishResult,
     updateState,

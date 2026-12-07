@@ -98,7 +98,12 @@ import {
 } from 'modules/problems/ui/pages';
 import { ProjectDetailPage, ProjectsListPage, ProjectsRatingPage } from 'modules/projects/ui/pages';
 import { ShopPage } from 'modules/shop/ui/pages';
-import { TestDetailPage, TestPassPage, TestsListPage } from 'modules/testing/ui/pages';
+import {
+  TestDetailPage,
+  TestPassPage,
+  TestReviewPage,
+  TestsListPage,
+} from 'modules/testing/ui/pages';
 import { TournamentPage, TournamentsListPage } from 'modules/tournaments/ui/pages';
 import { UserProfilePage, UsersListPage } from 'modules/users/ui/pages';
 import AdminGuard from 'shared/components/guard/AdminGuard';
@@ -536,6 +541,11 @@ export const routes: RouteObject[] = [
             path: resources.Test,
             element: <TestDetailPage />,
             handle: { titleKey: 'pageTitles.test', fallbackTitleKey: 'pageTitles.tests' },
+          },
+          {
+            path: resources.TestReview,
+            element: withAuthGuard(<TestReviewPage />),
+            handle: { titleKey: 'tests.review.title' },
           },
           {
             path: resources.TestPass,

@@ -22,6 +22,10 @@ export const testingApiClient = {
     const response = await instance.get(`/api/test-pass/${testPassId}/`);
     return response.data;
   },
+  getReview: async (testPassId: string) => {
+    const response = await instance.get(`/api/test-pass/${testPassId}/review/`);
+    return response.data;
+  },
   getBestResults: async (testId: string) => {
     const response = await instance.get(`/api/tests/${testId}/best-results/`);
     return response.data;

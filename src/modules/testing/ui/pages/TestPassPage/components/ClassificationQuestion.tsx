@@ -13,9 +13,9 @@ import {
   ClassificationGroup,
   TestPassQuestion,
 } from 'modules/testing/domain/entities/test-pass.types';
+import QuestionHeader from 'modules/testing/ui/shared/components/QuestionHeader';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import { DragLocation, moveClassificationItem } from '../dragAndDrop';
-import QuestionHeader from './QuestionHeader';
 
 interface ClassificationQuestionProps {
   question: TestPassQuestion;
