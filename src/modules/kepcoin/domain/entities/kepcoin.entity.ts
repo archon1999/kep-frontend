@@ -16,6 +16,7 @@ export enum KepcoinEarnType {
   MerchRefund = 15,
   OneTimeTaskCompletion = 16,
   Giveaway = 17,
+  DailyTaskSet = 18,
 }
 
 export enum KepcoinSpendType {

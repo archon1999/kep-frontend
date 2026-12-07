@@ -134,6 +134,7 @@
       "bonusFromAdmin": "Бонус от админа",
       "dailyActivity": "Ежедневная активность",
       "dailyTaskCompletion": "Ежедневное задание выполнено",
+      "dailyTaskSet": "Бонус за все три задания дня",
       "dailyRatingWinner": "Победитель ежедневнего рейтинга задач",
       "weeklyRatingWinner": "Победитель еженедельнего рейтинга задач",
       "monthlyRatingWinner": "Победитель ежемесячнего рейтинга задач",
@@ -166,7 +167,7 @@
       "merch": "Мерч"
     },
     "actions": {
-      "openDailyTasks": "Daily tasks",
+      "openDailyTasks": "Ежедневные задачи",
       "openRating": "Рейтинг",
       "openArena": "Arena",
       "openContests": "Контесты",

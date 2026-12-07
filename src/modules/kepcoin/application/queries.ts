@@ -11,6 +11,13 @@ import type {
 
 const repository = new HttpKepcoinRepository();
 
+export const useDailyTasks = (username: string | undefined, language: string, open: boolean) =>
+  useSWR(
+    username ? ['daily-tasks', username, language] : null,
+    () => repository.getDailyTasks(),
+    { revalidateOnFocus: true, refreshInterval: open ? 20_000 : 0 },
+  );
+
 export const useKepcoinSummary = () =>
   useSWR<KepcoinSummary>(['kepcoin-summary'], () => repository.getSummary(), {
     revalidateOnFocus: false,

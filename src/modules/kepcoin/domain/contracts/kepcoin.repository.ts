@@ -1,3 +1,4 @@
+import type { DailyTaskBoard } from '../entities/daily-tasks.types';
 import type {
   AccountConnectionsResponse,
   KepcoinEarnHistoryItem,
@@ -15,6 +16,7 @@ export interface KepcoinHistoryParams {
 }
 
 export interface KepcoinRepository {
+  getDailyTasks: () => Promise<DailyTaskBoard>;
   getSummary: () => Promise<KepcoinSummary>;
   getEarnHistory: (
     params: KepcoinHistoryParams,

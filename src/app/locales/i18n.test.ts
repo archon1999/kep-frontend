@@ -64,6 +64,13 @@ test('legacy locale preferences resolve to standard language codes and native pl
     for (const key of [
       'notifications.challengeFinishedDescription',
       'common.dailyTasks.subtitle',
+      'common.dailyTasks.streakSecured',
+      'common.dailyTasks.tiers.easy',
+      'common.dailyTasks.tiers.medium',
+      'common.dailyTasks.tiers.hard',
+      'common.dailyTasks.setBonus',
+      'common.dailyTasks.bonusAwarded',
+      'kepcoinPage.earnTypes.dailyTaskSet',
       'problems.detail.targetImageMissing',
       'common.session.expired',
       'common.session.unavailable',

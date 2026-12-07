@@ -13,6 +13,7 @@ import type {
   OneTimeTaskVerifyResponse,
   TaskCategoriesResponse,
 } from '../../domain/entities/kepcoin.entity';
+import type { ApiDailyTasks } from '../mappers/daily-tasks.mapper';
 
 export interface ApiKepcoinSummaryResponse {
   kepcoin?: number;
@@ -30,6 +31,7 @@ interface ApiStreakResponse {
 }
 
 export const kepcoinApiClient = {
+  getDailyTasks: () => axiosFetcher('/api/daily-tasks') as Promise<ApiDailyTasks>,
   getSummary: async (): Promise<ApiKepcoinSummaryResponse> => {
     const [balanceResponse, streakResponse] = await Promise.all([
       apiClient.apiMyKepcoinList() as Promise<KepCoinBalance>,

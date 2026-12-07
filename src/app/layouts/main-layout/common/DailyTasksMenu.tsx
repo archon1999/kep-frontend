@@ -1,10 +1,12 @@
-import { MouseEvent, useMemo, useState } from 'react';
+import { MouseEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink } from 'react-router';
 import {
   Box,
   Button,
   Divider,
   LinearProgress,
+  Link,
   Popover,
   Skeleton,
   Stack,
@@ -12,72 +14,49 @@ import {
   paperClasses,
 } from '@mui/material';
 import { useAuth } from 'app/providers/AuthProvider';
+import { resources } from 'app/routes/resources';
+import { useDailyTasks } from 'modules/kepcoin/application/queries';
+import type { DailyTaskKind } from 'modules/kepcoin/domain/entities/daily-tasks.types';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import EmptyState from 'shared/components/common/EmptyState';
 import KepcoinValue from 'shared/components/common/KepcoinValue';
 import Streak from 'shared/components/rating/Streak';
 import { cssVarRgba } from 'shared/lib/utils';
-import axiosFetcher from 'shared/services/axios/axiosFetcher';
-import useSWR from 'swr';
 import ActivityMenuHeader from './ActivityMenuHeader';
-
-enum DailyTaskType {
-  Problem = 1,
-  Test = 2,
-  Challenge = 3,
-}
-
-type DailyTask = {
-  type: DailyTaskType;
-  kepcoin: number;
-  progress: number;
-  total: number;
-  completed: boolean;
-  description: string;
-};
-
-type DailyTasksResponse = {
-  streak: number;
-  maxStreak: number;
-  dailyTasks: DailyTask[];
-};
 
 interface DailyTasksMenuProps {
   type?: 'default' | 'slim' | 'action';
   label?: string;
 }
 
-const taskIconMap: Record<DailyTaskType, string> = {
-  [DailyTaskType.Problem]: 'material-symbols:code',
-  [DailyTaskType.Test]: 'material-symbols:quiz-outline-rounded',
-  [DailyTaskType.Challenge]: 'material-symbols:flag-rounded',
+const destinations: Record<DailyTaskKind, { icon: string; path: string }> = {
+  problem: { icon: 'material-symbols:code', path: resources.Problems },
+  test: { icon: 'material-symbols:quiz-outline-rounded', path: resources.Tests },
+  challenge: { icon: 'material-symbols:flag-rounded', path: resources.Challenges },
 };
 
+const tierColors = { easy: 'success.main', medium: 'primary.main', hard: 'warning.dark' };
+
 const DailyTasksMenu = ({ type = 'default', label }: DailyTasksMenuProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const { currentUser } = useAuth();
 
-  const { data, error, isLoading, mutate } = useSWR<DailyTasksResponse>(
-    currentUser ? ['/api/daily-tasks', { method: 'get' }] : null,
-    axiosFetcher,
-    {
-      revalidateOnFocus: false,
-      shouldRetryOnError: false,
-    },
+  const open = Boolean(anchorEl);
+  const { data, error, isLoading, mutate } = useDailyTasks(
+    currentUser?.username,
+    i18n.language,
+    open,
   );
-
-  const dailyTasks = data?.dailyTasks ?? [];
-  const completedTasks = useMemo(
-    () => dailyTasks.filter((task) => task.completed).length,
-    [dailyTasks],
-  );
+  const dailyTasks = data?.tasks ?? [];
+  const completedTasks = data?.completedCount ?? 0;
+  const setBonus = data?.setBonus;
 
   const handleClose = () => setAnchorEl(null);
 
   const handleOpen = (event: MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
-    mutate();
+    void mutate();
   };
 
   if (!currentUser) {
@@ -86,8 +65,6 @@ const DailyTasksMenu = ({ type = 'default', label }: DailyTasksMenuProps) => {
 
   const streakValue = data?.streak ?? 0;
   const maxStreak = data?.maxStreak ?? 0;
-  const progress = dailyTasks.length ? Math.round((completedTasks / dailyTasks.length) * 100) : 0;
-  const open = Boolean(anchorEl);
 
   const renderTasks = () => {
     if (isLoading) {
@@ -130,7 +107,7 @@ const DailyTasksMenu = ({ type = 'default', label }: DailyTasksMenuProps) => {
         {dailyTasks.map((task, index) => (
           <Stack
             component="li"
-            key={`${task.type}-${task.description}-${index}`}
+            key={`${task.kind}-${task.description}-${index}`}
             direction="row"
             spacing={1.5}
             alignItems="flex-start"
@@ -154,11 +131,22 @@ const DailyTasksMenu = ({ type = 'default', label }: DailyTasksMenuProps) => {
               }}
             >
               <IconifyIcon
-                icon={task.completed ? 'material-symbols:check-rounded' : taskIconMap[task.type]}
+                icon={
+                  task.completed ? 'material-symbols:check-rounded' : destinations[task.kind].icon
+                }
                 sx={{ fontSize: 19 }}
               />
             </Box>
             <Box sx={{ minWidth: 0, flex: 1 }}>
+              {task.tier && (
+                <Typography
+                  variant="caption"
+                  color={tierColors[task.tier]}
+                  sx={{ display: 'block', fontWeight: 700, mb: 0.25 }}
+                >
+                  {t(`common.dailyTasks.tiers.${task.tier}`)}
+                </Typography>
+              )}
               <Stack
                 direction="row"
                 spacing={1.5}
@@ -169,10 +157,27 @@ const DailyTasksMenu = ({ type = 'default', label }: DailyTasksMenuProps) => {
                   variant="body2"
                   sx={{ flex: 1, fontWeight: 500, lineHeight: 1.55, overflowWrap: 'anywhere' }}
                 >
-                  {task.description}
+                  {task.completed ? (
+                    task.description
+                  ) : (
+                    <Link
+                      component={RouterLink}
+                      to={destinations[task.kind].path}
+                      onClick={handleClose}
+                      underline="hover"
+                      color="inherit"
+                    >
+                      {task.description}
+                      {'\u00a0'}
+                      <IconifyIcon
+                        icon="material-symbols:arrow-forward-rounded"
+                        sx={{ color: 'primary.main', verticalAlign: 'middle' }}
+                      />
+                    </Link>
+                  )}
                 </Typography>
                 <KepcoinValue
-                  value={task.kepcoin}
+                  value={task.reward}
                   iconSize={17}
                   textVariant="pixel"
                   sx={{ flexShrink: 0, pt: 0.25, '& .MuiTypography-root': { fontSize: 17 } }}
@@ -304,21 +309,63 @@ const DailyTasksMenu = ({ type = 'default', label }: DailyTasksMenuProps) => {
               direction="row"
               alignItems="center"
               justifyContent="space-between"
-              sx={{ mb: 1.25 }}
+              role="status"
+              spacing={1.5}
             >
-              <Typography variant="caption" color="text.secondary">
-                {t('common.dailyTasks.completed')}
-              </Typography>
-              <Typography variant="pixel" sx={{ fontSize: 19 }}>
+              <Stack
+                direction="row"
+                alignItems="center"
+                spacing={1}
+                color={data?.streakSecured ? 'success.main' : 'text.secondary'}
+              >
+                {data?.streakSecured && (
+                  <IconifyIcon
+                    icon="material-symbols:check-circle-rounded"
+                    sx={{ flexShrink: 0 }}
+                  />
+                )}
+                <Typography variant="body2" fontWeight={600}>
+                  {data?.streakSecured
+                    ? t('common.dailyTasks.streakSecured')
+                    : t('common.dailyTasks.completed')}
+                </Typography>
+              </Stack>
+              <Typography variant="pixel" sx={{ fontSize: 19, whiteSpace: 'nowrap' }}>
                 {completedTasks} / {dailyTasks.length}
               </Typography>
             </Stack>
-            <LinearProgress
-              aria-label={t('common.dailyTasks.completed')}
-              variant="determinate"
-              value={progress}
-              sx={{ height: 3, borderRadius: 0, bgcolor: 'divider' }}
-            />
+            {setBonus && (
+              <Stack
+                direction="row"
+                alignItems="center"
+                justifyContent="space-between"
+                spacing={1.5}
+                sx={{ mt: 1 }}
+                role="status"
+              >
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  spacing={1}
+                  color={setBonus.awarded ? 'success.main' : 'text.secondary'}
+                >
+                  <IconifyIcon
+                    icon={
+                      setBonus.awarded
+                        ? 'material-symbols:check-circle-rounded'
+                        : 'material-symbols:featured-seasonal-and-gifts-rounded'
+                    }
+                    sx={{ flexShrink: 0 }}
+                  />
+                  <Typography variant="body2" fontWeight={600}>
+                    {setBonus.awarded
+                      ? t('common.dailyTasks.bonusAwarded')
+                      : t('common.dailyTasks.setBonus')}
+                  </Typography>
+                </Stack>
+                <KepcoinValue value={`+${setBonus.reward}`} iconSize={17} sx={{ flexShrink: 0 }} />
+              </Stack>
+            )}
           </Box>
         )}
       </Popover>

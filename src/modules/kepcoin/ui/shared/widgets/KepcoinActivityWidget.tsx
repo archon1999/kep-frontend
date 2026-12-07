@@ -24,6 +24,7 @@ const earnTypeKeyMap: Record<KepcoinEarnType, string> = {
   [KepcoinEarnType.BonusFromAdmin]: 'kepcoinPage.earnTypes.bonusFromAdmin',
   [KepcoinEarnType.DailyActivity]: 'kepcoinPage.earnTypes.dailyActivity',
   [KepcoinEarnType.DailyTaskCompletion]: 'kepcoinPage.earnTypes.dailyTaskCompletion',
+  [KepcoinEarnType.DailyTaskSet]: 'kepcoinPage.earnTypes.dailyTaskSet',
   [KepcoinEarnType.DailyProblemsRatingWin]: 'kepcoinPage.earnTypes.dailyRatingWinner',
   [KepcoinEarnType.WeeklyProblemsRatingWin]: 'kepcoinPage.earnTypes.weeklyRatingWinner',
   [KepcoinEarnType.MonthlyProblemsRatingWin]: 'kepcoinPage.earnTypes.monthlyRatingWinner',

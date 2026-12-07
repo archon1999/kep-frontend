@@ -13,9 +13,14 @@ import type {
   TaskCategoriesResponse,
 } from '../../domain/entities/kepcoin.entity';
 import { kepcoinApiClient } from '../api/kepcoin.client';
+import { mapDailyTasks } from '../mappers/daily-tasks.mapper';
 import { mapApiEarnHistoryToDomain, mapApiSpendHistoryToDomain } from '../mappers/kepcoin.mapper';
 
 export class HttpKepcoinRepository implements KepcoinRepository {
+  async getDailyTasks() {
+    return mapDailyTasks(await kepcoinApiClient.getDailyTasks());
+  }
+
   async getSummary(): Promise<KepcoinSummary> {
     const summary = await kepcoinApiClient.getSummary();
 

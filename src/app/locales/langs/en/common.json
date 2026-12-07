@@ -68,7 +68,15 @@
     },
     "dailyTasks": {
       "title": "Daily tasks",
-      "subtitle": "Complete all of today’s tasks to earn Kepcoin and continue your streak.",
+      "subtitle": "Complete any one task to keep your streak. Each completed task earns Kepcoin.",
+      "streakSecured": "Streak secured for today",
+      "tiers": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard"
+      },
+      "setBonus": "Bonus for all 3 tasks",
+      "bonusAwarded": "Bonus earned",
       "tasksCount": "{{count}} tasks",
       "completed": "Completed",
       "empty": "No daily tasks for now"

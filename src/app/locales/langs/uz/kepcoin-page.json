@@ -134,6 +134,7 @@
       "bonusFromAdmin": "Admindan bonus",
       "dailyActivity": "Kunlik faollik",
       "dailyTaskCompletion": "Kunlik topshiriq bajarildi",
+      "dailyTaskSet": "Uchala kunlik vazifa uchun bonus",
       "dailyRatingWinner": "Kunlik masalalar reytingi g'olibi",
       "weeklyRatingWinner": "Haftalik masalalar reytingi g'olibi",
       "monthlyRatingWinner": "Oylik masalalar reytingi g'olibi",
@@ -166,7 +167,7 @@
       "merch": "Merch"
     },
     "actions": {
-      "openDailyTasks": "Daily tasks",
+      "openDailyTasks": "Kunlik vazifalar",
       "openRating": "Reyting",
       "openArena": "Arena",
       "openContests": "Kontestlar",

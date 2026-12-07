@@ -68,7 +68,15 @@
     },
     "dailyTasks": {
       "title": "Kunlik vazifalar",
-      "subtitle": "Bugungi barcha topshiriqlarni bajarib Kepcoin oling va seriyani davom ettiring.",
+      "subtitle": "Seriyani davom ettirish uchun bitta vazifa yetarli. Har bir bajarilgan vazifa uchun Kepcoin olasiz.",
+      "streakSecured": "Bugungi seriya saqlandi",
+      "tiers": {
+        "easy": "Oson",
+        "medium": "O‘rtacha",
+        "hard": "Qiyin"
+      },
+      "setBonus": "Uchala vazifa uchun bonus",
+      "bonusAwarded": "Bonus olindi",
       "tasksCount": "{{count}} ta vazifa",
       "completed": "Bajarilgan",
       "empty": "Hozircha kunlik vazifalar yo'q"
