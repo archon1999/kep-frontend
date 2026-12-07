@@ -16,12 +16,16 @@ import {
   ProblemsStatisticsParams,
 } from '../domain/contracts/problems.repository.ts';
 
-export const useProblemsList = (params: ProblemsListParams | null) => {
+export const useProblemsList = (
+  params: ProblemsListParams | null,
+  options?: { keepPreviousData: boolean },
+) => {
   const { currentUser } = useAuth();
   const { i18n } = useTranslation();
   return useSWR(
     params ? ['problems-list', currentUser?.username, i18n.language, params] : null,
     () => problemsRepository.list(params!),
+    options,
   );
 };
 

@@ -180,5 +180,5 @@ export const buildAdvisorPreviewParams = (
     ...problemsListQueryDefaults,
     ...buildProblemsListPatch(currentFilters),
     ...buildAdvisorFilterPatch(patch),
-    pageSize: 1,
+    pageSize: 3,
   });

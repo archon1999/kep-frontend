@@ -84,7 +84,8 @@ const ProblemsListFilterBar = ({
     return map;
   }, [groups]);
 
-  const orderingValue = filter.ordering ?? 'id';
+  const orderingValue =
+    filter.ordering === 'problem_rating,id' ? 'problem_rating,-solved' : (filter.ordering ?? 'id');
 
   const handleOrderingChange = (value: string) => {
     onChange('ordering', value);

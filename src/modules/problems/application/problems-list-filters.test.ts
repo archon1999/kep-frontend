@@ -63,7 +63,7 @@ test('advisor replaces its managed criteria without losing user search, favorite
   assert.equal(next.problem_rating_max, '1600');
 });
 
-test('preview requests the first problem from the same filtered catalogue the viewer will open', () => {
+test('preview requests the first three problems from the same catalogue the viewer will open', () => {
   const current = {
     ...problemsListQueryDefaults,
     search: 'graph',
@@ -77,8 +77,29 @@ test('preview requests the first problem from the same filtered catalogue the vi
   const option = { tags: [61], ordering: '-problem_rating,solved', competitive_langs_only: 'true' };
   const catalogue = buildProblemsListFilter({ ...current, ...buildAdvisorFilterPatch(option) });
   const preview = buildAdvisorPreviewParams(buildProblemsListFilter(current), option);
-  assert.deepEqual(preview, { ...catalogue, pageSize: 1 });
+  assert.deepEqual(preview, { ...catalogue, pageSize: 3 });
   assert.equal(preview.page, 1);
   assert.equal(preview.search, 'graph');
   assert.equal(preview.favorites, true);
+});
+
+test('expanding a recommendation explicitly clears search and favorites while keeping the skill and status', () => {
+  const current = { ...problemsListQueryDefaults, search: 'abc', favorites: true, page: 6 };
+  const patch = {
+    search: '',
+    favorites: false,
+    status: 2,
+    tags: [88],
+    exclusive_lang: 'sql',
+    ordering: 'problem_rating,id',
+  };
+  const preview = buildAdvisorPreviewParams(buildProblemsListFilter(current), patch);
+  assert.equal(preview.search, undefined);
+  assert.equal(preview.favorites, undefined);
+  assert.equal(preview.status, 2);
+  assert.deepEqual(preview.tags, [88]);
+  assert.deepEqual(preview, {
+    ...buildProblemsListFilter({ ...current, ...buildAdvisorFilterPatch(patch) }),
+    pageSize: 3,
+  });
 });
