@@ -2,8 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Box, Chip, Stack, Typography, chipClasses } from '@mui/material';
 import { getEventHighlightStyles } from 'app/theme/styles/listPage';
-import { useContestRemainingMs } from 'modules/contests/application/hooks/useContestCountdown';
-import { ContestCountdownTiles } from 'modules/contests/ui/shared/components/ContestCountdownTiles';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import { ScrambleText } from 'shared/components/motion/InteractionEffects';
 import { formatDateTime } from 'shared/lib/dateTime';
@@ -13,20 +11,6 @@ interface UpcomingContestLinkProps {
   startTime: string;
   href: string;
 }
-
-const UpcomingCountdown = ({ startTime }: { startTime: string }) => {
-  const { t } = useTranslation();
-  const remainingMs = useContestRemainingMs(startTime);
-  return (
-    <Box sx={{ gridArea: 'timer', width: { xs: '100%', sm: 236 }, minWidth: 0 }}>
-      <ContestCountdownTiles
-        remainingMs={remainingMs}
-        label={t('contests.countdownCard.starts')}
-        compact
-      />
-    </Box>
-  );
-};
 
 const UpcomingContestLink = ({ title, startTime, href }: UpcomingContestLinkProps) => {
   const { t } = useTranslation();
@@ -40,11 +24,11 @@ const UpcomingContestLink = ({ title, startTime, href }: UpcomingContestLinkProp
         backgroundColor: 'var(--kep-bg)',
         border: '1px solid var(--kep-line)',
         display: 'grid',
-        gridTemplateColumns: { xs: 'minmax(0, 1fr) auto', sm: 'minmax(0, 1fr) auto auto' },
-        gridTemplateAreas: { xs: '"identity arrow" "timer timer"', sm: '"identity timer arrow"' },
+        gridTemplateColumns: { xs: 'minmax(0, 1fr) auto', md: 'minmax(0, 1fr) auto auto' },
+        gridTemplateAreas: { xs: '"identity arrow" "time time"', md: '"identity time arrow"' },
         alignItems: 'center',
         columnGap: { xs: 1.5, md: 2 },
-        rowGap: 1.5,
+        rowGap: 0.75,
         py: 2,
         pl: { xs: 2, sm: 2.5 },
         pr: 2,
@@ -89,24 +73,20 @@ const UpcomingContestLink = ({ title, startTime, href }: UpcomingContestLinkProp
             {title}
           </ScrambleText>
         </Typography>
-        <Chip
-          component="time"
-          dateTime={startTime}
-          variant="category"
-          size="small"
-          icon={<IconifyIcon icon="mdi:calendar-outline" aria-hidden />}
-          label={t('contests.startsLabel', { date: formatDateTime(startTime, 'compactDateTime') })}
-          sx={{
-            alignSelf: 'flex-start',
-            maxWidth: '100%',
-            height: 'auto',
-            minHeight: 28,
-            fontVariantNumeric: 'tabular-nums',
-            [`& .${chipClasses.label}`]: { whiteSpace: 'normal' },
-          }}
-        />
       </Stack>
-      <UpcomingCountdown startTime={startTime} />
+      <Chip
+        component="time"
+        dateTime={startTime}
+        variant="category"
+        icon={<IconifyIcon icon="mdi:calendar-outline" aria-hidden />}
+        label={t('contests.startsLabel', { date: formatDateTime(startTime, 'compactDateTime') })}
+        sx={{
+          gridArea: 'time',
+          justifySelf: 'start',
+          fontVariantNumeric: 'tabular-nums',
+          [`& .${chipClasses.label}`]: { whiteSpace: 'normal' },
+        }}
+      />
       <Box
         component="span"
         className="contests-upcoming-arrow"

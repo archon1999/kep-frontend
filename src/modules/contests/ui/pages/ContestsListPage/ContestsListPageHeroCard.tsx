@@ -1,8 +1,10 @@
 import { MouseEventHandler } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
-import { Button, Skeleton } from '@mui/material';
+import { Button, Skeleton, Stack } from '@mui/material';
 import { resources } from 'app/routes/resources';
+import { useContestRemainingMs } from 'modules/contests/application/hooks/useContestCountdown';
+import { ContestCountdownTiles } from 'modules/contests/ui/shared/components/ContestCountdownTiles';
 import { useFeaturedContestPromo } from 'modules/home/application/hooks/useFeaturedContestPromo';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import FilterButton from 'shared/components/common/FilterButton';
@@ -19,6 +21,14 @@ interface ContestsListPageHeroCardProps {
   onToggleFilters: MouseEventHandler<HTMLButtonElement>;
 }
 
+const UpcomingCountdown = ({ startTime }: { startTime: string }) => {
+  const { t } = useTranslation();
+  const remainingMs = useContestRemainingMs(startTime);
+  return (
+    <ContestCountdownTiles remainingMs={remainingMs} label={t('contests.countdownCard.starts')} />
+  );
+};
+
 const ContestsListPageHeroCard = ({
   canViewMyStats,
   filtersOpen,
@@ -29,13 +39,16 @@ const ContestsListPageHeroCard = ({
   const { t } = useTranslation();
   const { nextContest, isLoading } = useFeaturedContestPromo({ revalidateOnUpcomingStart: true });
   const upcomingAction = nextContest?.startTime ? (
-    <UpcomingContestLink
-      title={nextContest.title}
-      startTime={nextContest.startTime}
-      href={nextContest.href}
-    />
+    <Stack gap={1} sx={{ width: '100%', minWidth: 0 }}>
+      <UpcomingContestLink
+        title={nextContest.title}
+        startTime={nextContest.startTime}
+        href={nextContest.href}
+      />
+      <UpcomingCountdown startTime={nextContest.startTime} />
+    </Stack>
   ) : isLoading ? (
-    <Skeleton variant="rectangular" sx={{ height: { xs: 190, sm: 122 } }} aria-hidden="true" />
+    <Skeleton variant="rectangular" sx={{ height: { xs: 228, md: 184 } }} aria-hidden="true" />
   ) : undefined;
 
   return (
