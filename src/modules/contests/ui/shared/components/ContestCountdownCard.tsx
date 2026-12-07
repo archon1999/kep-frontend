@@ -13,11 +13,13 @@ import {
   Typography,
 } from '@mui/material';
 import { getResourceByParams, resources } from 'app/routes/resources';
+import { useContestRemainingMs } from 'modules/contests/application/hooks/useContestCountdown';
 import { ContestDetail } from 'modules/contests/domain/entities/contest-detail.entity';
 import { ContestStatus } from 'modules/contests/domain/entities/contest-status';
 import KepIcon from 'shared/components/base/KepIcon';
 import DialogHeader from 'shared/components/common/DialogHeader';
-import { formatDateTime, getCountdownParts, getDateTimeValue } from 'shared/lib/dateTime';
+import { formatDateTime } from 'shared/lib/dateTime';
+import { ContestCountdownTiles } from './ContestCountdownTiles';
 
 interface ContestCountdownCardProps {
   contest?: ContestDetail | null;
@@ -26,34 +28,13 @@ interface ContestCountdownCardProps {
 
 type CountdownPhase = ContestStatus.NotStarted | ContestStatus.Already | ContestStatus.Finished;
 
-const CountdownTile = ({ value, label }: { value: string; label: string }) => (
-  <Stack
-    spacing={0.75}
-    alignItems="center"
-    sx={{ flex: 1, minWidth: 0, py: 1.5, border: 1, borderColor: 'divider' }}
-  >
-    <Typography variant="metric" sx={{ fontSize: { xs: 32, md: 36 }, lineHeight: 1.1 }}>
-      {value}
-    </Typography>
-    <Typography variant="label" color="text.secondary">
-      {label}
-    </Typography>
-  </Stack>
-);
-
 const ContestCountdownCard = ({ contest, isLoading = false }: ContestCountdownCardProps) => {
   const { t } = useTranslation();
   const [isLoadedOnce, setIsLoadedOnce] = useState(Boolean(contest));
-  const [now, setNow] = useState(Date.now());
   const [phase, setPhase] = useState<CountdownPhase | null>(contest?.statusCode ?? null);
   const [activeModal, setActiveModal] = useState<'start' | 'finish' | null>(null);
   const prevPhaseRef = useRef<CountdownPhase | null>(null);
   const initializedRef = useRef(false);
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     setPhase(contest?.statusCode ?? null);
@@ -73,8 +54,7 @@ const ContestCountdownCard = ({ contest, isLoading = false }: ContestCountdownCa
     return null;
   }, [finishDate, safePhase, startDate]);
 
-  const diffMs = targetDate ? Math.max(getDateTimeValue(targetDate) - now, 0) : 0;
-  const { hours: totalHours, minutes, seconds } = getCountdownParts(diffMs);
+  const diffMs = useContestRemainingMs(targetDate);
 
   useEffect(() => {
     if (!targetDate || phase === null) return;
@@ -132,12 +112,6 @@ const ContestCountdownCard = ({ contest, isLoading = false }: ContestCountdownCa
       color: 'success' as const,
     };
   }, [contest, safePhase, t]);
-
-  const tiles = [
-    { value: String(totalHours).padStart(2, '0'), label: t('contests.timeLabels.hour') },
-    { value: String(minutes).padStart(2, '0'), label: t('contests.timeLabels.minute') },
-    { value: String(seconds).padStart(2, '0'), label: t('contests.timeLabels.second') },
-  ];
 
   const helperLabel = useMemo(() => {
     if (safePhase === ContestStatus.NotStarted && startDate) {
@@ -206,11 +180,7 @@ const ContestCountdownCard = ({ contest, isLoading = false }: ContestCountdownCa
                 </>
               ) : (
                 <>
-                  <Stack direction="row" gap={1}>
-                    {tiles.map((item) => (
-                      <CountdownTile key={item.label} value={item.value} label={item.label} />
-                    ))}
-                  </Stack>
+                  <ContestCountdownTiles remainingMs={diffMs} label={statusChip.label} />
                   {helperLabel && (
                     <Typography variant="body2" color="text.secondary">
                       {helperLabel}

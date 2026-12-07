@@ -186,10 +186,11 @@ export const competitionEvents: CompetitionEvent[] = [
       },
       {
         key: 'final',
-        start: '2026-12-12T13:30:00+05:00',
-        end: '2026-12-12T16:30:00+05:00',
+        start: '2026-12-12T13:35:00+05:00',
+        end: '2026-12-12T16:35:00+05:00',
         mode: 'offline',
         problems: 12,
+        contestId: 507,
       },
     ],
     prizeGroups: [
@@ -217,10 +218,10 @@ export const competitionEvents: CompetitionEvent[] = [
       { time: '09:00–09:45', key: 'checkIn' },
       { time: '09:45–13:00', key: 'opening' },
       { time: '13:00–13:30', key: 'briefing' },
-      { time: '13:30–16:30', key: 'competition' },
-      { time: '16:30–19:00', key: 'awards' },
+      { time: '13:35–16:35', key: 'competition' },
+      { time: '16:35–19:00', key: 'awards' },
     ],
     results: [],
-    sources: [],
+    sources: [{ key: 'organizer', url: 'https://revolution.uz/uz/revo-cup-2026' }],
   },
 ];

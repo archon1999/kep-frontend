@@ -96,6 +96,11 @@ export const EventPrizes = ({ model }: { model: CompetitionEventModel }) => {
       </EventSection>
       {event.nominations && (
         <EventSection id="nominations" title={sectionTitle('nominations')}>
+          {event.id === 'revo2026' && (
+            <Typography variant="body1" sx={{ maxWidth: 850, lineHeight: 1.8, mb: 2 }}>
+              {copy('nominationRules')}
+            </Typography>
+          )}
           <Box className="event-nominations">
             {event.nominations.map((nomination) => (
               <Box className="event-nomination" key={nomination.key}>

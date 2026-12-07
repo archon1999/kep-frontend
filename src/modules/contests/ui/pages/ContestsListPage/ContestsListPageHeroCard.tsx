@@ -35,11 +35,7 @@ const ContestsListPageHeroCard = ({
       href={nextContest.href}
     />
   ) : isLoading ? (
-    <Skeleton
-      variant="rectangular"
-      sx={{ height: { xs: 145, sm: 115, md: 90 } }}
-      aria-hidden="true"
-    />
+    <Skeleton variant="rectangular" sx={{ height: { xs: 190, sm: 122 } }} aria-hidden="true" />
   ) : undefined;
 
   return (

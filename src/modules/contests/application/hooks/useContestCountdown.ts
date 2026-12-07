@@ -1,21 +1,28 @@
 import { useEffect, useState } from 'react';
-import { diffDateTime, formatCountdownClock } from 'shared/lib/dateTime';
+import { formatCountdownClock, getDateTimeValue } from 'shared/lib/dateTime';
 import { ContestStatus } from '../../domain/entities/contest-status';
 
-export const useContestCountdown = (finishTime?: string, status?: ContestStatus) => {
-  const [timeLeft, setTimeLeft] = useState('');
+export const useContestRemainingMs = (target?: string | null) => {
+  const [now, setNow] = useState(Date.now);
+  const end = getDateTimeValue(target);
   useEffect(() => {
-    if (!finishTime || status !== ContestStatus.Already) {
-      setTimeLeft('');
-      return;
-    }
-    const update = () => {
-      const remaining = diffDateTime(finishTime, undefined, 'millisecond');
-      setTimeLeft(remaining > 0 ? formatCountdownClock(remaining) : '');
+    if (!end) return;
+    let timer: number;
+    const tick = () => {
+      const current = Date.now();
+      setNow(current);
+      if (current < end) timer = window.setTimeout(tick, Math.min(1000, end - current));
     };
-    update();
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
-  }, [finishTime, status]);
-  return timeLeft;
+    tick();
+    return () => window.clearTimeout(timer);
+  }, [end]);
+
+  return Math.max(end - now, 0);
+};
+
+export const useContestCountdown = (finishTime?: string, status?: ContestStatus) => {
+  const remaining = useContestRemainingMs(
+    status === ContestStatus.Already ? finishTime : undefined,
+  );
+  return remaining > 0 ? formatCountdownClock(remaining) : '';
 };

@@ -169,23 +169,23 @@
       "revo2026": {
         "title": "REVO CUP 2026",
         "context": "GDG Urgench DevFest 2026",
-        "summary": "Sport dasturlash musobaqasi. 28–29-noyabrda onlayn saralash, 12-dekabrda Urganchda final.",
-        "register": "Ro‘yxatdan o‘tish",
+        "summary": "12-dekabr kuni Urganchda 120 nafar finalchi 12 ta masalani yechish uchun bellashadi. Final Toshkent vaqti bilan 13:35 da boshlanadi.",
+        "openFinal": "Finalga o‘tish",
         "sections": {
           "nominations": "Maxsus sovg‘alar"
         },
         "venue": "Urganch · Oflayn final 12-dekabr",
         "fundLabel": "Umumiy mukofot jamg‘armasi",
         "finalistsLabel": "Oflayn final ishtirokchilari",
-        "eligibility": "Individual musobaqa ACM (ICPC) formatida o‘tkaziladi. Top-120 finalchi 12-dekabrda Urganchdagi oflayn finalda shaxsan qatnashadi.",
+        "eligibility": "12-dekabr kuni Urganchda bo‘lib o‘tadigan finalda 120 nafar ishtirokchi yakka tartibda bellashadi. Final 13:35 dan 16:35 gacha davom etadi. Barcha vaqtlar Toshkent vaqti bilan ko‘rsatilgan.",
         "nominations": {
           "firstBlood": {
             "title": "First Blood",
-            "body": "Finaldagi har bir masala bo‘yicha Top-20’dan tashqarida birinchi AC olgan ishtirokchiga beriladi."
+            "body": "Har bir masala uchun alohida sovg‘a beriladi. Uni shu masalani da’vogarlar orasida birinchi bo‘lib yechgan ishtirokchi oladi."
           },
           "female": {
             "title": "Best Female Coder",
-            "body": "Top-20’dan tashqarida eng yuqori o‘rinni egallagan qiz ishtirokchi."
+            "body": "Kamida bitta masalani yechgan qizlar orasida eng yuqori o‘rinni egallagan finalchi. Top-20 dagilar ham qatnashadi."
           },
           "youngest": {
             "title": "Youngest Rising Star",
@@ -201,7 +201,7 @@
           },
           "lastMinute": {
             "title": "Last Minute Hero",
-            "body": "16:15–16:30 oralig‘ida AC olib, yakuniy jadvalda eng ko‘p pog‘ona ko‘tarilgan ishtirokchi."
+            "body": "Oxirgi 15 daqiqada (16:20–16:35) yuborgan AC yechimi bilan eng ko‘p pog‘ona ko‘tarilgan finalchi. Tenglikda yakuniy o‘rni yuqoriroq ishtirokchi g‘olib bo‘ladi."
           },
           "persistent": {
             "title": "Persistent Coder",
@@ -214,16 +214,16 @@
             "body": "Avval yechilgan masalalar soni taqqoslanadi. Tenglikda umumiy jarima vaqti kamroq ishtirokchi ustun bo‘ladi."
           },
           "penalty": {
-            "title": "Har xato urinish uchun 20 daqiqa",
-            "body": "AC olingan daqiqaga undan oldingi har bir jarimali urinish uchun 20 daqiqa qo‘shiladi. Yechilmagan masalaga jarima yozilmaydi."
+            "title": "ACM-10 bo‘yicha jarima",
+            "body": "Har bir yechilgan masala uchun birinchi AC gacha o‘tgan vaqtga undan oldingi har bir jarimali urinish uchun 10 daqiqa qo‘shiladi. Yechilmagan masala uchun jarima yozilmaydi."
           },
           "compilation": {
             "title": "Compilation Error istisnosi",
-            "body": "CE natijasi qaytgan yuborishlar uchun 20 daqiqalik jarima qo‘shilmaydi."
+            "body": "Kompilyatsiya xatosi (CE) va namuna testlaridan o‘ta olmagan urinishlar uchun jarima qo‘shilmaydi."
           },
           "freeze": {
-            "title": "16:00 da jadval muzlatiladi",
-            "body": "Oxirgi 30 daqiqaning urinishlari yashirin qabul qilinadi. 16:30–19:00 oralig‘ida Sport zalidagi yopilish marosimida natijalar ochiladi."
+            "title": "16:05 da jadval muzlatiladi",
+            "body": "Oxirgi 30 daqiqada o‘z urinishlaringiz natijasini ko‘rasiz. Umumiy jadvaldagi o‘zgarishlar yashiriladi. Natijalar sahnada e’lon qilinadi va jadval 19:00 da ochiladi."
           },
           "fairPlay": {
             "title": "Mustaqil ishlash va anti-plagiat",
@@ -231,7 +231,7 @@
           },
           "identity": {
             "title": "Finalda shaxsni tasdiqlash",
-            "body": "13:00–13:30 dagi brifingda pasport yoki ID-karta taqdim etiladi. Profil ma’lumotlari hujjatga mos kelishi shart."
+            "body": "13:00–13:30 dagi brifingga pasport, ID-karta yoki tug‘ilganlik haqidagi guvohnomani olib keling. Profilingizdagi ma’lumotlar hujjatga mos bo‘lishi kerak."
           },
           "payment": {
             "title": "Pul mukofotlari 5 bank ish kunida",
@@ -256,14 +256,15 @@
             "place": "O‘quv binosidagi seminar xonalari"
           },
           "competition": {
-            "title": "Oflayn final · 12 masala · 16:00 da freeze",
+            "title": "Oflayn final · 12 ta masala · 16:05 da jadval muzlatiladi",
             "place": "O‘quv binosidagi seminar xonalari"
           },
           "awards": {
             "title": "Yopilish marosimi, unfreeze va taqdirlash",
             "place": "Sport zali"
           }
-        }
+        },
+        "nominationRules": "Best Female Coder uchun barcha qizlar, qolgan nominatsiyalar uchun esa 21-o‘rin va undan keyingi o‘rinlarni egallagan finalchilar da’vogarlik qiladi. Har bir ishtirokchi bittadan nominatsiyada g‘olib bo‘lishi mumkin. Turli masalalar uchun First Blood bundan mustasno."
       }
     },
     "editionTitles": {

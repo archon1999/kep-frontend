@@ -169,23 +169,23 @@
       "revo2026": {
         "title": "REVO CUP 2026",
         "context": "GDG Urgench DevFest 2026",
-        "summary": "Competitive programming with online qualifiers on 28–29 November and a final in Urgench on 12 December.",
-        "register": "Register for the contest",
+        "summary": "On 12 December, 120 finalists will tackle 12 problems in Urgench. The final starts at 13:35 Tashkent time.",
+        "openFinal": "Open the final",
         "sections": {
           "nominations": "Special gifts"
         },
         "venue": "Urgench · On-site final on 12 December",
         "fundLabel": "Total prize fund",
         "finalistsLabel": "On-site finalists",
-        "eligibility": "An individual competition using ACM (ICPC) scoring. The Top 120 finalists must attend the on-site final in Urgench on 12 December.",
+        "eligibility": "The individual on-site final takes place in Urgench on 12 December, from 13:35 to 16:35. All 120 finalists compete in person. All times are in Tashkent time.",
         "nominations": {
           "firstBlood": {
             "title": "First Blood",
-            "body": "For each final problem, the gift goes to the first contestant outside the Top 20 to get an accepted solution."
+            "body": "A separate gift for each problem goes to the first eligible finalist to solve it."
           },
           "female": {
             "title": "Best Female Coder",
-            "body": "The highest-ranked female finalist outside the Top 20."
+            "body": "The highest-ranked female finalist with at least one accepted solution, including those in the top 20."
           },
           "youngest": {
             "title": "Youngest Rising Star",
@@ -201,7 +201,7 @@
           },
           "lastMinute": {
             "title": "Last Minute Hero",
-            "body": "The finalist gaining the most places through an AC during 16:15–16:30."
+            "body": "The finalist who gains the most places with an accepted submission in the last 15 minutes (16:20–16:35). Higher final rank breaks ties."
           },
           "persistent": {
             "title": "Persistent Coder",
@@ -214,16 +214,16 @@
             "body": "Participants are ranked first by solved problems. Equal solve counts are decided by lower total penalty."
           },
           "penalty": {
-            "title": "20 minutes per penalised attempt",
-            "body": "For each solved problem, add its acceptance minute and 20 minutes for each earlier penalised attempt. Unsolved problems add no penalty."
+            "title": "ACM-10 scoring",
+            "body": "For each solved problem, take the minutes from the start to the first accepted submission and add 10 minutes per earlier penalised attempt. Unsolved problems add no penalty."
           },
           "compilation": {
             "title": "Compilation Error exemption",
-            "body": "Submissions returning CE do not incur the 20-minute penalty."
+            "body": "Compilation errors (CE) and submissions that fail on a sample test carry no penalty."
           },
           "freeze": {
-            "title": "Standings freeze at 16:00",
-            "body": "Submissions in the final 30 minutes are hidden from the public standings. Results are revealed during the 16:30–19:00 closing ceremony in the sports hall."
+            "title": "Standings freeze at 16:05",
+            "body": "You can still see your own verdicts during the last 30 minutes. Changes to the public standings are hidden. Results will be revealed on stage, and the public standings will reopen at 19:00."
           },
           "fairPlay": {
             "title": "Independent work and plagiarism checks",
@@ -231,7 +231,7 @@
           },
           "identity": {
             "title": "Identity verification at the final",
-            "body": "Bring a passport or ID card to the 13:00–13:30 briefing. Profile information must match the identity document."
+            "body": "Bring a passport, ID card or birth certificate to the 13:00–13:30 briefing. Your profile details must match your document."
           },
           "payment": {
             "title": "Payment within five banking days",
@@ -256,14 +256,15 @@
             "place": "Seminar rooms in the teaching building"
           },
           "competition": {
-            "title": "On-site final · 12 problems · freeze at 16:00",
+            "title": "On-site final · 12 problems · standings freeze at 16:05",
             "place": "Seminar rooms in the teaching building"
           },
           "awards": {
             "title": "Closing ceremony, standings unfreeze and awards",
             "place": "Sports hall"
           }
-        }
+        },
+        "nominationRules": "Best Female Coder is open to all female finalists. The other awards are for finalists who place 21st or lower. Each finalist can win one special award, with an exception for First Blood on different problems."
       }
     },
     "editionTitles": {

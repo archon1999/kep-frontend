@@ -1,4 +1,6 @@
+import { Link as RouterLink } from 'react-router';
 import { Box, Button, Stack, Typography } from '@mui/material';
+import { getResourceById, resources } from 'app/routes/resources';
 import type { CompetitionEventModel } from 'modules/contests/application/hooks/useCompetitionEvent';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import MixedText from 'shared/components/common/MixedText';
@@ -7,6 +9,7 @@ import { PageHeroSurface } from 'shared/components/sections/common/PageHeader';
 
 export const Revo2026Hero = ({ model }: { model: CompetitionEventModel }) => {
   const { event, common, copy, live, currentStage, countdown, formatters } = model;
+  const finalId = event.stages.find((stage) => stage.key === 'final')?.contestId;
   return (
     <Box
       component={PageHeroSurface}
@@ -31,16 +34,16 @@ export const Revo2026Hero = ({ model }: { model: CompetitionEventModel }) => {
             {copy('summary')}
           </Typography>
           <Stack direction="row" gap={1.5} className="event-actions" sx={{ mt: 3 }} flexWrap="wrap">
-            <Button
-              component="a"
-              href="https://revolution.uz/uz/revo-cup-2026"
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="contained"
-              endIcon={<IconifyIcon icon="mdi:arrow-top-right" />}
-            >
-              {copy('register')}
-            </Button>
+            {finalId && (
+              <Button
+                component={RouterLink}
+                to={getResourceById(resources.Contest, finalId)}
+                variant="contained"
+                endIcon={<IconifyIcon icon="mdi:arrow-top-right" />}
+              >
+                {copy('openFinal')}
+              </Button>
+            )}
             <Button
               component="a"
               href="#schedule"
