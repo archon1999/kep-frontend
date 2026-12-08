@@ -178,6 +178,7 @@ const BrainGame = ({ id, best, onScore, audio }: MiniGameProps & { id: BrainGame
     >
       {phase === 'intro' ? (
         <MiniGameIntro
+          best={best}
           id={id}
           title={t(`games.catalog.${id}.title`)}
           description={t(`gamesMinis.brain.instructions.${id}`)}
@@ -186,6 +187,7 @@ const BrainGame = ({ id, best, onScore, audio }: MiniGameProps & { id: BrainGame
         />
       ) : phase === 'done' ? (
         <MiniGameCompletion
+          id={id}
           score={score}
           best={best}
           title={t('gamesMinis.brain.finished')}

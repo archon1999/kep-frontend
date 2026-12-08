@@ -143,6 +143,7 @@ const MemoryGridGame = ({ best, onScore, audio }: MiniGameProps) => {
     >
       {phase === 'intro' ? (
         <MiniGameIntro
+          best={best}
           id="memory-grid"
           title={t('gamesMinis.memoryGrid.readyTitle')}
           description={t('gamesMinis.memoryGrid.instructions')}
@@ -151,6 +152,7 @@ const MemoryGridGame = ({ best, onScore, audio }: MiniGameProps) => {
         />
       ) : phase === 'done' ? (
         <MiniGameCompletion
+          id="memory-grid"
           score={score}
           best={best}
           title={t(

@@ -27,6 +27,20 @@
     "featured": "3D dunyoni kashf eting",
     "multiplayer": "Onlayn sarguzasht",
     "progress": "O‘yin jarayoni",
+    "categories": {
+      "label": "O‘yin yo‘nalishi",
+      "all": "Barchasi",
+      "adventure": "Sarguzasht",
+      "logic": "Mantiq",
+      "math": "Hisob",
+      "memory": "Xotira va diqqat"
+    },
+    "randomShort": "Tasodifiy",
+    "random": "Tasodifiy o‘yin",
+    "localScores": "Shaxsiy rekordlaringiz shu qurilmada saqlangan.",
+    "localBest": "Bu qurilmadagi rekord",
+    "another": "Boshqa o‘yin",
+    "partial": "Ayrim o‘yinlarning natijalari yuklanmadi.",
     "quickGames": "Tezkor o‘yinlar",
     "rankDescription": "Umumiy ball har bir o‘yindagi eng yaxshi natijangizdan hisoblanadi.",
     "catalog": {

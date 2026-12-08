@@ -679,6 +679,7 @@ const KepperWorldGame = ({ onScore, best, player }: Props) => {
     >
       {!started ? (
         <MiniGameIntro
+          best={best}
           id="keppy-world"
           title={t('games.world.section')}
           description={t('games.world.intro')}

@@ -1,9 +1,13 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink, useLocation } from 'react-router';
 import { Box, Button, Stack, Typography } from '@mui/material';
+import type { GameId } from 'modules/games/domain';
+import { gamePath, gamePreviewSrc, nextGame, parseCategory } from 'modules/games/ui/shared/catalog';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 
 type Props = {
+  id: GameId;
   score: number;
   best: number;
   title: string;
@@ -11,9 +15,11 @@ type Props = {
   onReplay: () => void;
 };
 
-const MiniGameCompletion = ({ score, best, title, detail, onReplay }: Props) => {
+const MiniGameCompletion = ({ id, score, best, title, detail, onReplay }: Props) => {
   const { t } = useTranslation();
 
+  const { state } = useLocation();
+  const next = nextGame(id);
   const result = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -39,7 +45,7 @@ const MiniGameCompletion = ({ score, best, title, detail, onReplay }: Props) => 
         py: { xs: 3, md: 4 },
         display: 'grid',
         gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 220px' },
-        gridTemplateAreas: { xs: '"score" "summary"', md: '"summary score"' },
+        gridTemplateAreas: { xs: '"score" "summary" "next"', md: '"summary score" "next next"' },
         alignItems: 'center',
         gap: { xs: 2, md: 4 },
       }}
@@ -109,6 +115,47 @@ const MiniGameCompletion = ({ score, best, title, detail, onReplay }: Props) => 
           </Typography>
         </Stack>
       </Box>
+      <Stack
+        component={RouterLink}
+        to={gamePath(next)}
+        state={{ gamesCategory: parseCategory(state?.gamesCategory) }}
+        direction="row"
+        alignItems="center"
+        gap={2}
+        sx={{
+          gridArea: 'next',
+          minWidth: 0,
+          borderTop: 1,
+          borderColor: 'divider',
+          pt: 2.5,
+          color: 'text.primary',
+          textDecoration: 'none',
+          '&:hover, &:focus-visible': { color: 'primary.main' },
+          '&:focus-visible': {
+            outline: '2px solid',
+            outlineColor: 'primary.main',
+            outlineOffset: 4,
+          },
+        }}
+      >
+        <Box
+          component="img"
+          src={gamePreviewSrc(next)}
+          alt=""
+          sx={{ width: { xs: 76, sm: 112 }, aspectRatio: '16 / 9' }}
+        />
+        <Box sx={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+          <Typography variant="caption" color="text.secondary">
+            {t('games.another')}
+          </Typography>
+          <Typography fontWeight={600}>{t(`games.catalog.${next}.title`)}</Typography>
+        </Box>
+        <IconifyIcon
+          icon="mdi:arrow-right"
+          width={20}
+          sx={{ color: 'primary.main', flexShrink: 0 }}
+        />
+      </Stack>
     </Box>
   );
 };
