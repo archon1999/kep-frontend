@@ -14,7 +14,7 @@ import {
 import { RatingInfoApiResponse, UserRatingsApiResponse } from '../api/users.client';
 
 const normalizeRating = (rating?: unknown): RatingValue | undefined => {
-  if (!rating) return undefined;
+  if (rating == null) return undefined;
 
   if (typeof rating === 'object') {
     const ratingData = rating as Record<string, unknown>;
@@ -93,8 +93,8 @@ const normalizeRatingInfo = (rating?: RatingInfoApiResponse): UserRatingInfo | u
   return {
     value: rating.value,
     maxValue: rating.maxValue ?? rating.max_value,
-    rank: rating.rank,
-    percentile: rating.percentile,
+    rank: rating.rank ?? undefined,
+    percentile: rating.percentile ?? undefined,
     title: rating.title,
   };
 };

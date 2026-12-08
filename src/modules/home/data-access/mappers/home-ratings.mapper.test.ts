@@ -25,3 +25,15 @@ test('missing or malformed ratings never become fabricated scores', () => {
   assert.equal(result.skillsRating.rank, undefined);
   assert.equal(result.contestsRating.value, undefined);
 });
+
+test('unranked zero scores and a lone ranked user keep missing percentiles', () => {
+  const result = mapHomeUserRatings({
+    skillsRating: { value: 0, rank: null, percentile: null },
+    activityRating: { value: 4.1, rank: 1, percentile: null },
+  });
+  assert.equal(result.skillsRating.value, 0);
+  assert.equal(result.skillsRating.rank, undefined);
+  assert.equal(result.skillsRating.percentile, undefined);
+  assert.equal(result.activityRating.rank, 1);
+  assert.equal(result.activityRating.percentile, undefined);
+});

@@ -141,6 +141,7 @@ const LeadersSection = ({ compact = false }: { compact?: boolean }) => {
                   </PointerSpotlight>
                 ))
               : data?.data.map((user, index) => {
+                  const rank = user.rowIndex ?? index + 1;
                   const metric = user[selected.field];
                   const value = typeof metric === 'object' ? metric?.value : metric;
                   const number = value == null ? undefined : Number(value);
@@ -159,9 +160,9 @@ const LeadersSection = ({ compact = false }: { compact?: boolean }) => {
                       >
                         <span
                           className="kep-leader-rank"
-                          style={{ color: getRankColor(index + 1, 'var(--kep-muted)') }}
+                          style={{ color: getRankColor(rank, 'var(--kep-muted)') }}
                         >
-                          {String(index + 1).padStart(2, '0')}
+                          {String(rank).padStart(2, '0')}
                         </span>
                         <Avatar
                           src={user.avatar ?? undefined}

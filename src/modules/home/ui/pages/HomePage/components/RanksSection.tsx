@@ -125,9 +125,11 @@ const RanksSection = ({ ratings, isLoading }: RanksSectionProps) => {
                     {value ?? '—'}
                   </Typography>
 
-                  <Tooltip title={t('homePage.ranks.percentile', { percentile: percentile })}>
+                  <Tooltip
+                    title={percentile == null ? '' : t('homePage.ranks.percentile', { percentile })}
+                  >
                     <Typography variant="subtitle2" fontWeight={500} color="text.secondary">
-                      #{rank}
+                      {rank != null ? '#' + rank : t('homePage.dashboard.unranked')}
                     </Typography>
                   </Tooltip>
                 </Stack>
@@ -139,13 +141,15 @@ const RanksSection = ({ ratings, isLoading }: RanksSectionProps) => {
                 ) : null}
               </Stack>
 
-              <Tooltip title={percentile}>
-                <LinearProgress
-                  aria-label={t('homePage.ranks.percentile', { percentile: percentile ?? 0 })}
-                  variant="determinate"
-                  value={percentile ?? 0}
-                />
-              </Tooltip>
+              {percentile != null && (
+                <Tooltip title={t('homePage.ranks.percentile', { percentile })}>
+                  <LinearProgress
+                    aria-label={t('homePage.ranks.percentile', { percentile })}
+                    variant="determinate"
+                    value={percentile}
+                  />
+                </Tooltip>
+              )}
             </Paper>
           );
         })}

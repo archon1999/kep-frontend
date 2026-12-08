@@ -60,12 +60,12 @@
         "challenges": "Bellashuvlar"
       },
       "info": {
-        "skillsRating": "Yechilgan masalalar, masala reytingi, musobaqa va bellashuv reytinglari asosida hisoblanadi.",
-        "activityRating": "Oxirgi 30 kundagi faollik, bajarilgan kunlik topshiriqlar va Kepcoin daromadi asosida. Admin bonuslari hisoblanmaydi.",
+        "skillsRating": "Masala yechish va contest natijalaridan kuchlirog‘i 60 ballgacha, ikkinchisi 30 ballgacha, Challenge 10 ballgacha beradi. Amaliyotda eng qiyin 20 ta yechim va jami yechimlar soni hisoblanadi.",
+        "activityRating": "Toshkent vaqti bilan oxirgi 30 ta to‘liq kunning o‘rtachasi. Bir kunda 1, 2 yoki 3 va undan ko‘p natija uchun 70, 90 yoki 100 ball beriladi. Natijasiz kunlarda tasdiqlangan urinish 25 ball, faqat kirish 2 ball beradi. Kepcoin miqdori hisobga olinmaydi.",
         "contests": "Reytingli dasturlash musobaqalaridagi natijalaringiz asosida.",
         "challenges": "Reytingli savol-javob bellashuvlaridagi natijalaringiz asosida."
       },
-      "percentile": "Siz foydalanuvchilarning {{percentile}}% dan yaxshiroqsiz"
+      "percentile": "Reytingdagi o‘rningiz {{percentile}}-persentilga mos keladi"
     },
     "statistics": {
       "title": "Statistika",

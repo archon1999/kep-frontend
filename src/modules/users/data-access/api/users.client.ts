@@ -25,8 +25,8 @@ export interface RatingInfoApiResponse {
   value?: number | string;
   maxValue?: number | string;
   max_value?: number | string;
-  rank?: number;
-  percentile?: number;
+  rank?: number | null;
+  percentile?: number | null;
   title?: string;
 }
 

@@ -60,12 +60,12 @@
         "challenges": "Challenges"
       },
       "info": {
-        "skillsRating": "Based on solved problems, problem rating, contest rating, and challenge rating.",
-        "activityRating": "Based on daily activity, completed daily tasks, and Kepcoin earned in the last 30 days, excluding admin bonuses.",
+        "skillsRating": "Your stronger result in problem solving or contests contributes up to 60 points, the other up to 30, and challenges up to 10. Practice considers your 20 hardest solves and your total number of solves.",
+        "activityRating": "Average over the last 30 complete days in Tashkent. One, two or three or more results earn 70, 90 or 100 points per day. Without a result, a qualifying attempt earns 25 points and a visit alone earns 2. Kepcoin amounts do not affect the score.",
         "contests": "Your rating from rated programming contests.",
         "challenges": "Your rating from rated question challenges."
       },
-      "percentile": "You are better than {{percentile}}% of users"
+      "percentile": "Your percentile among ranked users is {{percentile}}"
     },
     "statistics": {
       "title": "Statistics",

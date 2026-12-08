@@ -32,15 +32,24 @@ const DashboardRatings = ({ username }: { username: string }) => {
         <div className="kep-dashboard-ratings">
           {ratings.map(({ key, label, pattern }) => {
             const rating = data?.[key];
-            const percentile = Math.min(100, Math.max(0, rating?.percentile ?? 0));
+            const percentile =
+              rating?.percentile == null
+                ? undefined
+                : Math.min(100, Math.max(0, rating.percentile));
+            const help =
+              key === 'skillsRating' || key === 'activityRating'
+                ? t(`homePage.ranks.info.${key}`)
+                : '';
             return (
               <PointerSpotlight className="kep-dashboard-rating" key={key}>
                 <DashboardPattern kind={pattern} />
                 <div className="kep-dashboard-rating-label">
-                  <Link to={getResourceByUsername(resources.UserProfileRatings, username)}>
-                    <span>{t(`homePage.ranks.labels.${label}`)}</span>
-                    <IconifyIcon icon="mdi:arrow-top-right" aria-hidden="true" />
-                  </Link>
+                  <Tooltip title={help} describeChild>
+                    <Link to={getResourceByUsername(resources.UserProfileRatings, username)}>
+                      <span>{t(`homePage.ranks.labels.${label}`)}</span>
+                      <IconifyIcon icon="mdi:arrow-top-right" aria-hidden="true" />
+                    </Link>
+                  </Tooltip>
                   {!isLoading &&
                     rating?.title &&
                     (key === 'contestsRating' || key === 'challengesRating') && (
@@ -74,18 +83,22 @@ const DashboardRatings = ({ username }: { username: string }) => {
                     </>
                   )}
                 </div>
-                <Tooltip title={t('homePage.ranks.percentile', { percentile })}>
-                  <div
-                    className="kep-dashboard-rating-bar"
-                    role="progressbar"
-                    aria-label={t(`homePage.ranks.labels.${label}`)}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={percentile}
-                  >
-                    <span style={{ width: `${percentile}%` }} />
-                  </div>
-                </Tooltip>
+                {percentile !== undefined ? (
+                  <Tooltip title={t('homePage.ranks.percentile', { percentile })}>
+                    <div
+                      className="kep-dashboard-rating-bar"
+                      role="progressbar"
+                      aria-label={t(`homePage.ranks.labels.${label}`)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={percentile}
+                    >
+                      <span style={{ width: `${percentile}%` }} />
+                    </div>
+                  </Tooltip>
+                ) : (
+                  <div className="kep-dashboard-rating-bar" aria-hidden="true" />
+                )}
               </PointerSpotlight>
             );
           })}
