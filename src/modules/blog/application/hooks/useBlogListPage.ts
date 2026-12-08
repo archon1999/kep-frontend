@@ -61,7 +61,7 @@ export const useBlogListPage = () => {
     () => ({
       page: state.page,
       pageSize: PAGE_SIZE,
-      title: filters.title || undefined,
+      title: filters.title.trim() || undefined,
       author: filters.author || undefined,
       order_by: filters.orderBy || undefined,
       topic: filters.topic || undefined,

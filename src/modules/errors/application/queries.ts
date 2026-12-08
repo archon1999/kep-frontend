@@ -1,15 +1,21 @@
-import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { errorsRepository } from '../data-access';
 import type { ErrorPageContent } from '../domain';
 
-export const useNotFoundContent = (): ErrorPageContent => {
-  return useMemo(() => errorsRepository.getNotFoundContent(), []);
+const useLocalizedContent = (content: ErrorPageContent): ErrorPageContent => {
+  const { t } = useTranslation();
+  return {
+    ...content,
+    title: t(content.title),
+    description: t(content.description),
+    ctaLabel: t(content.ctaLabel),
+  };
 };
 
-export const useForbiddenContent = (): ErrorPageContent => {
-  return useMemo(() => errorsRepository.getForbiddenContent(), []);
-};
+export const useNotFoundContent = () => useLocalizedContent(errorsRepository.getNotFoundContent());
 
-export const useUnexpectedErrorContent = (): ErrorPageContent => {
-  return useMemo(() => errorsRepository.getUnexpectedErrorContent(), []);
-};
+export const useForbiddenContent = () =>
+  useLocalizedContent(errorsRepository.getForbiddenContent());
+
+export const useUnexpectedErrorContent = () =>
+  useLocalizedContent(errorsRepository.getUnexpectedErrorContent());

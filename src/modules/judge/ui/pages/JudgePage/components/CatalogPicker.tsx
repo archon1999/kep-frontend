@@ -20,16 +20,18 @@ export default function CatalogPicker({ user, item, used, run, onPin }: Props) {
   const { i18n } = useTranslation();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<CatalogCandidate | null>(null);
-  const term = useDebouncedValue(query.trim());
-  const ready = term.length >= 2 || /^\d+$/.test(term);
-  const search = useCatalogSearch(user, item.id, ready ? term : '', i18n.language);
+  const draft = query.trim().replace(/^#(?=\d+$)/, '');
+  const term = useDebouncedValue(draft);
+  const waiting = draft !== term;
+  const ready = !selected && (draft.length >= 2 || /^\d+$/.test(draft));
+  const search = useCatalogSearch(user, item.id, ready && !waiting ? term : '', i18n.language);
   return (
     <Stack direction={{ xs: 'column', sm: 'row' }} alignItems="flex-start" gap={1}>
       <Autocomplete<CatalogCandidate>
         fullWidth
         size="small"
         value={selected}
-        options={search.data ?? []}
+        options={waiting || search.isLoading || search.error ? [] : (search.data ?? [])}
         inputValue={query}
         filterOptions={(items) => items}
         getOptionDisabled={(option) => !option.supported || used.includes(option.id)}
@@ -45,7 +47,7 @@ export default function CatalogPicker({ user, item, used, run, onPin }: Props) {
         getOptionLabel={(option) => '#' + option.id + ' · ' + option.title}
         getOptionKey={(option) => option.id}
         isOptionEqualToValue={(a, b) => a.id === b.id}
-        loading={search.isLoading}
+        loading={ready && (waiting || search.isLoading)}
         loadingText={l('catalogLoading')}
         noOptionsText={l(search.error ? 'failed' : ready ? 'catalogEmpty' : 'catalogHint')}
         onInputChange={(_, value, reason) => {

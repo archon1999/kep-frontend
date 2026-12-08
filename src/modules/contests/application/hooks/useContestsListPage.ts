@@ -62,7 +62,7 @@ export const useContestsListPage = () => {
     () => ({
       page: state.page,
       pageSize: DEFAULT_PAGE_SIZE,
-      title: state.title || undefined,
+      title: state.title.trim() || undefined,
       category: state.category ? String(state.category) : undefined,
       type: state.type,
       is_participated: state.participation === 'participated' ? '1' : undefined,

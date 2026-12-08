@@ -60,7 +60,7 @@ function RelationField({
   const [search, setSearch] = useState('');
   const [chosen, setChosen] = useState(selected);
   useEffect(() => {
-    const timer = window.setTimeout(() => setSearch(input), 250);
+    const timer = window.setTimeout(() => setSearch(input.trim()), 250);
     return () => window.clearTimeout(timer);
   }, [input]);
   const {
@@ -72,6 +72,7 @@ function RelationField({
     { id: recordId, inline, field: field.name, search, values, filter: filterLookup },
     open,
   );
+  const loading = input.trim() !== search || isLoading;
   const options = [
     ...new Map(
       [...chosen, ...selected, ...(data?.options ?? [])].map((option) => [
@@ -96,11 +97,11 @@ function RelationField({
         onClose={() => setOpen(false)}
         disabled={disabled || field.readOnly}
         options={options}
-        filterOptions={(items) => items}
+        filterOptions={(items) => (loading || lookupError ? [] : items)}
         getOptionLabel={(option) => option.label}
         isOptionEqualToValue={(a, b) => String(a.value) === String(b.value)}
         value={multiple ? active : (active[0] ?? null)}
-        loading={isLoading}
+        loading={loading}
         onInputChange={(_, next, reason) => {
           if (reason === 'input' || reason === 'clear') setInput(next);
         }}
@@ -109,7 +110,7 @@ function RelationField({
           setChosen(items);
           onChange(multiple ? items.map((item) => item.value) : (items[0]?.value ?? null), items);
         }}
-        noOptionsText={t('admin.console.noResults')}
+        noOptionsText={t(lookupError ? 'admin.console.lookupError' : 'admin.console.noResults')}
         loadingText={t('admin.console.loading')}
         renderInput={(params) => (
           <TextField

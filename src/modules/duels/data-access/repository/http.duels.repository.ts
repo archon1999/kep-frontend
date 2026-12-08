@@ -52,8 +52,9 @@ export class HttpDuelsRepository implements DuelsRepository {
   async submitToDuel(
     duelId: number | string,
     payload: { duelProblem: string; sourceCode: string; lang: string },
-  ): Promise<void> {
-    await duelsApiClient.submitToDuel(duelId, payload);
+  ): Promise<number | undefined> {
+    const response = await duelsApiClient.submitToDuel(duelId, payload);
+    return typeof response?.id === 'number' ? response.id : undefined;
   }
 
   async getProblemAttempts(

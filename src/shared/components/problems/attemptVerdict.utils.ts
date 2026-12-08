@@ -1,4 +1,5 @@
 import { ChipProps } from '@mui/material';
+import type { TFunction } from 'i18next';
 import { Verdicts } from 'modules/problems/domain/entities/problem.entity';
 
 export { Verdicts } from 'modules/problems/domain/entities/problem.entity';
@@ -68,21 +69,21 @@ export const formatBallScore = (balls?: number | null) => {
   return balls.toFixed(2).replace(/\.?0+$/, '');
 };
 
-export const formatBallsLabel = (value?: number | null) => {
+export const formatBallsLabel = (t: TFunction, value?: number | null) => {
   const formatted = formatBallScore(value);
-  return formatted ? `${formatted} ball` : undefined;
+  return formatted ? t('problems.attempts.modal.ballScore', { value: formatted }) : undefined;
 };
 
-export const formatGroupLabel = (id?: string) => {
+export const formatGroupLabel = (t: TFunction, id?: string) => {
   const raw = String(id ?? '').trim();
   const match = raw.match(/^[gG](\d+)$/);
-  if (match) return `Guruh ${match[1]}`;
-  return raw ? `Guruh ${raw}` : 'Guruh';
+  const label = t('problems.attempts.modal.group');
+  return raw ? `${label} ${match?.[1] ?? raw}` : label;
 };
 
-export const formatSubtaskLabel = (id?: string) => {
+export const formatSubtaskLabel = (t: TFunction, id?: string) => {
   const raw = String(id ?? '').trim();
   const match = raw.match(/^[sS](\d+)$/);
-  if (match) return `Subtask ${match[1]}`;
-  return raw ? `Subtask ${raw}` : 'Subtask';
+  const label = t('problems.attempts.modal.subtask');
+  return raw ? `${label} ${match?.[1] ?? raw}` : label;
 };

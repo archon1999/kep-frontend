@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Chip, ChipProps, Tooltip } from '@mui/material';
 import type { AttemptJudgeSummary } from 'modules/problems/domain/entities/problem.entity';
 import {
@@ -28,10 +29,11 @@ const AttemptVerdict = ({
   summary,
   ...rest
 }: AttemptVerdictProps) => {
+  const { t } = useTranslation();
   const color =
     verdict !== undefined && verdictColorMap[verdict] ? verdictColorMap[verdict] : 'default';
   const shortTitleRaw = verdict !== undefined ? verdictShortTitle[verdict as VerdictKey] : '';
-  const ballLabel = useMemo(() => formatBallsLabel(balls), [balls]);
+  const ballLabel = formatBallsLabel(t, balls);
   const fallbackTitle = title.trim() ? title.trim().slice(0, 3).toUpperCase() : '?';
   const scoreTitle =
     ballLabel &&
@@ -41,7 +43,9 @@ const AttemptVerdict = ({
       ? ballLabel
       : undefined;
   const shortTitle =
-    verdict === Verdicts.PartialSolution || scoreTitle ? (scoreTitle ?? shortTitleRaw) : shortTitleRaw;
+    verdict === Verdicts.PartialSolution || scoreTitle
+      ? (scoreTitle ?? shortTitleRaw)
+      : shortTitleRaw;
   const showTestCase =
     !scoreTitle &&
     typeof testCaseNumber === 'number' &&

@@ -55,28 +55,28 @@
       "notePrefix": "Примечание"
     },
     "tasks": {
-      "empty": "No tasks available right now.",
-      "goToTask": "Go to task",
-      "open": "Open",
-      "view": "View",
-      "start": "Start",
-      "verify": "Verify",
-      "close": "Close",
-      "completed": "Completed",
-      "pending": "Pending",
-      "blocked": "Blocked",
-      "verified": "Task verified successfully",
-      "alreadyCompleted": "This task has already been completed",
-      "startOpened": "Task page opened",
-      "description": "Task description",
-      "flowTitle": "How it works",
+      "empty": "Доступных заданий пока нет.",
+      "goToTask": "Перейти к заданию",
+      "open": "Открыть",
+      "view": "Просмотреть",
+      "start": "Начать",
+      "verify": "Проверить",
+      "close": "Закрыть",
+      "completed": "Выполнено",
+      "pending": "Ожидает",
+      "blocked": "Недоступно",
+      "verified": "Задание успешно проверено",
+      "alreadyCompleted": "Это задание уже выполнено",
+      "startOpened": "Страница задания открыта",
+      "description": "Описание задания",
+      "flowTitle": "Как это работает",
       "verifyCodes": {
-        "telegram_not_linked": "Telegram account is not linked yet.",
-        "google_not_linked": "Google account is not linked yet.",
-        "github_not_linked": "GitHub account is not linked yet.",
-        "missing_required_provider": "A required account connection is missing.",
-        "event_not_found": "Task action was not detected yet.",
-        "telegram_channel_not_subscribed": "Telegram channel subscription was not detected."
+        "telegram_not_linked": "Аккаунт Telegram ещё не подключён.",
+        "google_not_linked": "Аккаунт Google ещё не подключён.",
+        "github_not_linked": "Аккаунт GitHub ещё не подключён.",
+        "missing_required_provider": "Подключите необходимый аккаунт.",
+        "event_not_found": "Действие для задания пока не найдено.",
+        "telegram_channel_not_subscribed": "Подписка на канал Telegram пока не найдена."
       },
       "errors": {
         "startFailed": "Не удалось запустить выполнение задания.",
@@ -84,15 +84,15 @@
       }
     },
     "earnEntry": {
-      "title": "Earn Kepcoin",
+      "title": "Заработать Kepcoin",
       "description": "Посмотрите доступные задания и награды в Kepcoin.",
-      "action": "Earn Kepcoin"
+      "action": "Заработать Kepcoin"
     },
     "earnPage": {
-      "title": "Earn Kepcoin",
+      "title": "Заработать Kepcoin",
       "subtitle": "Выполняйте задания, подтверждайте результат и получайте Kepcoin.",
-      "backToKepcoin": "Back to Kepcoin",
-      "openShop": "Shop",
+      "backToKepcoin": "Вернуться в кошелёк Kepcoin",
+      "openShop": "Магазин",
       "filters": {
         "all": "Все",
         "completed": "Выполненные",
@@ -146,7 +146,7 @@
       "arenaParticipant": "Участник арены:",
       "tournamentParticipant": "Участник турнира",
       "projectTask": "Выполнена задача проекта",
-      "oneTimeTaskCompletion": "Task completed",
+      "oneTimeTaskCompletion": "Задание выполнено",
       "newYear2026Login": "Бонус за вход в Новый год 2026",
       "merchRefund": "Возврат Kepcoin за товар"
     },
@@ -173,7 +173,7 @@
     "actions": {
       "openDailyTasks": "Ежедневные задачи",
       "openRating": "Рейтинг",
-      "openArena": "Arena",
+      "openArena": "Арена",
       "openContests": "Контесты",
       "writeBlog": "Новый блог",
       "openOneTimeTasks": "Задания",

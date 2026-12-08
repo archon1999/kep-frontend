@@ -185,6 +185,7 @@
         "arrayReadOnly": "The array is still writable after the operation."
       },
       "verdictTitles": {
+        "wrongAnswer": "Wrong answer",
         "inQueue": "In queue",
         "running": "Running",
         "judgementFailed": "Judgement failed",
@@ -220,6 +221,8 @@
       "kb": "KB",
       "bytes": "B",
       "modal": {
+        "group": "Group",
+        "subtask": "Subtask",
         "title": "Attempt #{{id}}",
         "unknownUser": "Unknown user",
         "verdict": "Verdict",
@@ -238,8 +241,8 @@
         "subtasks": "Subtasks",
         "groups": "Groups",
         "failedCase": "{{group}} failed on case #{{case}}",
-        "pointsUnit": "ball",
-        "ballScore": "{{value}} ball",
+        "pointsUnit": "pts",
+        "ballScore": "{{value}} pts",
         "summaryStatusAccepted": "Fully solved",
         "summaryStatusScored": "Scored",
         "noJudgeSummary": "No scoring summary available.",
@@ -341,6 +344,13 @@
       "backToRating": "Back to rating"
     },
     "detail": {
+      "interactive": {
+        "click": "Click",
+        "hover": "Hover",
+        "movieScene": "Film still",
+        "spiderManMeme": "Spider-Man meme",
+        "tagCountClue": "Clicked! The answer is the total number of tags in the problemset."
+      },
       "selectProblem": "Select problem",
       "running": "Running...",
       "run": "Run",

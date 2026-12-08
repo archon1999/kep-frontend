@@ -1,3 +1,4 @@
+import { rememberSubmittedAttempt } from 'modules/problems/application/recent-submissions';
 import useSWRMutation from 'swr/mutation';
 import { duelsRepository } from '../data-access';
 import type { DuelsRepository } from '../domain/contracts/duels.repository';
@@ -41,5 +42,7 @@ export const useCounterDuelCall = () =>
       duelsRepository.counterDuelCall(arg.id, arg.payload),
   );
 
-export const submitDuelSolution = (...args: Parameters<DuelsRepository['submitToDuel']>) =>
-  duelsRepository.submitToDuel(...args);
+export const submitDuelSolution = async (...args: Parameters<DuelsRepository['submitToDuel']>) => {
+  const attemptId = await duelsRepository.submitToDuel(...args);
+  rememberSubmittedAttempt(attemptId);
+};

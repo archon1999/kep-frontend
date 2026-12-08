@@ -36,7 +36,7 @@ const ErrorContent = () => {
               color: 'error.main',
             }}
           >
-            {t('errors.unexpectedLabel', { defaultValue: 'Frontend xatoligi' })}
+            {t('errors.unexpectedLabel')}
           </Typography>
           <Typography
             component="h1"
@@ -55,7 +55,7 @@ const ErrorContent = () => {
         </Stack>
 
         <Alert severity="error" variant="outlined">
-          {t('errors.unexpectedHint', { defaultValue: 'Xatolik tafsilotlari konsolda saqlanadi.' })}
+          {t('errors.unexpectedHint')}
         </Alert>
 
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
@@ -63,7 +63,7 @@ const ErrorContent = () => {
             {content.ctaLabel}
           </Button>
           <Button size="large" variant="outlined" onClick={handleGoHome}>
-            {t('errors.goHome', { defaultValue: "Bosh sahifaga o'tish" })}
+            {t('errors.goHome')}
           </Button>
         </Stack>
       </Stack>

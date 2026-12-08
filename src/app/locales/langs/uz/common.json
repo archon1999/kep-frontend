@@ -1,7 +1,35 @@
 {
+  "errors": {
+    "notFound": {
+      "title": "Sahifa topilmadi",
+      "description": "Ayiqchamiz qidirishni davom ettirayotgan paytda ortga qaytishingiz mumkin."
+    },
+    "forbidden": {
+      "title": "Kirish taqiqlangan",
+      "description": "Bu sahifani ochish uchun sizda ruxsat yo‘q."
+    },
+    "unexpected": {
+      "title": "Kutilmagan xatolik yuz berdi",
+      "description": "Sahifani qayta yuklang. Muammo davom etsa, birozdan keyin yana urinib ko‘ring.",
+      "reload": "Sahifani qayta yuklash"
+    },
+    "unexpectedLabel": "Sahifa xatosi",
+    "unexpectedHint": "Xatolik tafsilotlari konsolda saqlanadi.",
+    "goHome": "Bosh sahifaga o‘tish",
+    "goBack": "Ortga qaytish"
+  },
   "home": "Bosh sahifa",
   "kepcoin": "Kepcoin",
   "common": {
+    "error": "Xatolik yuz berdi.",
+    "datePicker": {
+      "selectDate": "Sanani tanlang",
+      "selectTime": "Vaqtni tanlang",
+      "selectDateTime": "Sana va vaqtni tanlang",
+      "clear": "Tozalash",
+      "previousMonth": "Oldingi oy",
+      "nextMonth": "Keyingi oy"
+    },
     "accessibility": {
       "skipToContent": "Asosiy kontentga o'tish"
     },
@@ -134,6 +162,7 @@
     }
   },
   "notifications": {
+    "justNow": "Hozirgina",
     "unread": "O‘qilmagan",
     "all": "Barchasi",
     "systemNotificationTitle": "Tizim bildirishi",

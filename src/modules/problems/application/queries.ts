@@ -1,11 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { useAuth } from 'app/providers/AuthProvider';
-import useSWR from 'swr';
 import { wsService } from 'shared/services/websocket';
+import useSWR from 'swr';
 import { problemsRepository } from '../data-access';
-import { characterCountFilters } from './problems-list-filters';
 import { mapJudgeSummary } from '../data-access/mappers/problems.mapper';
-import type { AttemptListItem } from '../domain/entities/problem.entity';
 import type { ProblemsRepository } from '../domain/contracts/problems.repository';
 import {
   AttemptsListParams,
@@ -16,6 +14,8 @@ import {
   ProblemsRatingParams,
   ProblemsStatisticsParams,
 } from '../domain/contracts/problems.repository.ts';
+import type { AttemptListItem } from '../domain/entities/problem.entity';
+import { characterCountFilters } from './problems-list-filters';
 
 export const useProblemsList = (
   params: ProblemsListParams | null,
@@ -177,7 +177,17 @@ export const getNextProblemId = (...args: Parameters<ProblemsRepository['getProb
 export const getAttemptDetails = (...args: Parameters<ProblemsRepository['getAttempt']>) =>
   problemsRepository.getAttempt(...args);
 
-type AttemptUpdate = Pick<AttemptListItem, 'id' | 'verdict' | 'verdictTitle' | 'testCaseNumber' | 'time' | 'memory' | 'balls' | 'judgeSummary'>;
+type AttemptUpdate = Pick<
+  AttemptListItem,
+  | 'id'
+  | 'verdict'
+  | 'verdictTitle'
+  | 'testCaseNumber'
+  | 'time'
+  | 'memory'
+  | 'balls'
+  | 'judgeSummary'
+>;
 
 export const subscribeToAttemptUpdates = (receive: (update: AttemptUpdate) => void) =>
   wsService.on<Omit<AttemptUpdate, 'judgeSummary'> & { judgeSummary?: unknown }>(

@@ -144,13 +144,14 @@ const htmlBody =
   );
 
 const DisabledButton = ({ second = false }: { second?: boolean }) => {
+  const { t } = useTranslation();
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const button = ref.current;
     if (!button) return;
     // React suppresses synthetic clicks on a disabled prop even after the player enables the DOM button.
     const reveal = () => {
-      if (second) console.log('Clicked! Answer is number of all tags (problemset)');
+      if (second) console.log(t('problems.detail.interactive.tagCountClue'));
       else console.log('1952');
     };
     button.addEventListener('click', reveal);
@@ -161,16 +162,17 @@ const DisabledButton = ({ second = false }: { second?: boolean }) => {
       button.removeEventListener('click', reveal);
       window.clearInterval(interval);
     };
-  }, [second]);
+  }, [second, t]);
 
   return (
     <Button variant="contained" id="mustbeclicked" disabled ref={ref}>
-      Click
+      {t('problems.detail.interactive.click')}
     </Button>
   );
 };
 
 const Problem1623Body: FC<CustomProblemBodyProps> = () => {
+  const { t } = useTranslation();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -183,7 +185,7 @@ const Problem1623Body: FC<CustomProblemBodyProps> = () => {
     <Stack direction="column" spacing={1} alignItems="flex-start">
       <Box
         component="img"
-        alt="ugly"
+        alt={t('problems.detail.interactive.movieScene')}
         src="https://www.slashfilm.com/img/gallery/the-good-the-bad-and-the-ugly-ending-explained/intro-1645045469.jpg"
         sx={{ width: 300, maxWidth: '100%', height: 'auto', borderRadius: 1 }}
       />
@@ -198,10 +200,11 @@ const Problem1623Body: FC<CustomProblemBodyProps> = () => {
 };
 
 const Problem1624Body: FC<CustomProblemBodyProps> = () => {
+  const { t } = useTranslation();
   return (
     <Box
       component="img"
-      alt="ugly"
+      alt={t('problems.detail.interactive.spiderManMeme')}
       src="https://images.news18.com/ibnlive/uploads/2021/12/spiderman-meme-16401651614x3.png"
       sx={{ width: 300, maxWidth: '100%', height: 'auto', borderRadius: 1 }}
     />
@@ -218,6 +221,7 @@ const Problem1628Body: FC<CustomProblemBodyProps> = () => {
 };
 
 const HoverPuzzle = ({ moving = false }: { moving?: boolean }) => {
+  const { t } = useTranslation();
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const move = () => setPosition({ top: randomInt(0, 101), left: randomInt(0, 101) });
 
@@ -232,7 +236,7 @@ const HoverPuzzle = ({ moving = false }: { moving?: boolean }) => {
       <Tooltip title={moving ? 'KEPPEK' : 'A5k12UIc10'}>
         <Chip
           color="primary"
-          label="Hover"
+          label={t('problems.detail.interactive.hover')}
           tabIndex={0}
           onMouseEnter={moving ? undefined : move}
           sx={{

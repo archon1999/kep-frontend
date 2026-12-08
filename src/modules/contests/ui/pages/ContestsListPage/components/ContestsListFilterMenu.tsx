@@ -1,18 +1,11 @@
 import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  InputAdornment,
-  MenuItem,
-  Stack,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from '@mui/material';
+import { MenuItem, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { ContestCategoryEntity } from 'modules/contests/domain/entities/contest.entity';
-import KepIcon from 'shared/components/base/KepIcon';
-import DebouncedTextField from 'shared/components/common/DebouncedTextField';
 import FilterPopover from 'shared/components/common/FilterPopover';
+import SearchTextField from 'shared/components/common/SearchTextField';
 import StyledTextField from 'shared/components/styled/StyledTextField';
+import useDebouncedInput from 'shared/hooks/useDebouncedInput';
 import { filterOptionsSx } from '../ContestsListPage.styles';
 
 interface ContestsListFilterMenuProps {
@@ -51,6 +44,7 @@ const ContestsListFilterMenu = ({
   onParticipationChange,
 }: ContestsListFilterMenuProps) => {
   const { t } = useTranslation();
+  const search = useDebouncedInput(title, onTitleChange);
 
   const renderCategoryValue = (value: unknown): ReactNode => {
     const numericValue = Number(value);
@@ -84,22 +78,34 @@ const ContestsListFilterMenu = ({
       id="contests-filter-menu"
       title={t('problems.filters')}
       anchorEl={anchorEl}
-      onClose={onClose}
-      onReset={onClear}
-      hasActiveFilters={hasActiveFilters}
+      onClose={() => {
+        search.commit();
+        onClose();
+      }}
+      onReset={() => {
+        search.setValue('');
+        onClear();
+      }}
+      hasActiveFilters={hasActiveFilters || Boolean(search.value.trim())}
       resetLabel={t('problems.clear')}
       doneLabel={t('contests.filters.done')}
     >
       <Stack direction="column" gap={2}>
-        <DebouncedTextField
-          value={title}
-          onValueChange={onTitleChange}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <KepIcon name="search" fontSize={20} />
-              </InputAdornment>
-            ),
+        <SearchTextField
+          value={search.value}
+          onChange={(event) => search.setValue(event.target.value)}
+          onClear={() => search.setValue('')}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !search.isComposing) {
+              event.preventDefault();
+              search.commit();
+            }
+          }}
+          slotProps={{
+            htmlInput: {
+              onCompositionStart: () => search.setIsComposing(true),
+              onCompositionEnd: () => search.setIsComposing(false),
+            },
           }}
           label={t('contests.searchLabel')}
           placeholder={t('contests.searchLabel')}

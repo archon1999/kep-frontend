@@ -47,7 +47,7 @@
       "rating": "Рейтинг",
       "results": "Результаты",
       "points": "Очки",
-      "performance": "Performance",
+      "performance": "Результативность",
       "performanceDescription": "Учитывает ваши результаты и рейтинги соперников на начало арены. Сортировка: очки → перформанс → средний рейтинг соперников.",
       "averageOpponentRating": "Средний рейтинг соперников: {{rating}}"
     },
@@ -78,7 +78,7 @@
       "losses": "Поражения: {{count}}"
     },
     "winnersPlace": "{{place}} место",
-    "performanceShort": "Perf",
+    "performanceShort": "Рез.",
     "previewLabel": "Превью арены",
     "liveLabel": "Арена в эфире",
     "finishedLabel": "Финал арены",

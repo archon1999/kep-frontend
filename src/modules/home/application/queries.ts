@@ -46,23 +46,31 @@ const useHomeSWR = <T>(key: readonly unknown[] | null, fetcher: () => Promise<T>
 
 const mapListParams = (pageSize?: number): HomeListParams => ({ pageSize });
 
-export const useHomeNews = (pageSize = 3) =>
-  useHomeSWR<HomeNewsList>(homeKeys.detail(`news-${pageSize}`), () =>
+export const useHomeNews = (pageSize = 3) => {
+  const { i18n } = useTranslation();
+  return useHomeSWR<HomeNewsList>(homeKeys.detail(`news-${pageSize}-${i18n.language}`), () =>
     repository.getNews(mapListParams(pageSize)),
   );
+};
 
-export const useHomePosts = (pageSize = 6) =>
-  useHomeSWR<HomePostsList>(homeKeys.detail(`posts-${pageSize}`), () =>
+export const useHomePosts = (pageSize = 6) => {
+  const { i18n } = useTranslation();
+  return useHomeSWR<HomePostsList>(homeKeys.detail(`posts-${pageSize}-${i18n.language}`), () =>
     repository.getPosts(mapListParams(pageSize)),
   );
+};
 
-export const useHomeUpdates = (pageSize = 4) =>
-  useHomeSWR<HomeSystemUpdatesList>(homeKeys.detail(`system-updates-${pageSize}`), () =>
-    repository.getSystemUpdates(mapListParams(pageSize)),
+export const useHomeUpdates = (pageSize = 4) => {
+  const { i18n } = useTranslation();
+  return useHomeSWR<HomeSystemUpdatesList>(
+    homeKeys.detail(`system-updates-${pageSize}-${i18n.language}`),
+    () => repository.getSystemUpdates(mapListParams(pageSize)),
   );
+};
 
 export const useSystemUpdates = (pageSize = 10) => {
-  type UpdatesKey = readonly ['home', 'system-updates', number, number];
+  const { i18n } = useTranslation();
+  type UpdatesKey = readonly ['home', 'system-updates', string, number, number];
 
   const { data, isLoading, isValidating, size, setSize, mutate } =
     useSWRInfinite<HomeSystemUpdatesList>(
@@ -71,9 +79,9 @@ export const useSystemUpdates = (pageSize = 10) => {
           return null;
         }
 
-        return ['home', 'system-updates', pageSize, pageIndex + 1] as const;
+        return ['home', 'system-updates', i18n.language, pageSize, pageIndex + 1] as const;
       },
-      ([, , pageSizeParam, page]: UpdatesKey) =>
+      ([, , , pageSizeParam, page]: UpdatesKey) =>
         repository.getSystemUpdates({
           page,
           pageSize: pageSizeParam,
@@ -120,9 +128,7 @@ export const useNextBirthdays = (pageSize = 5) =>
   );
 
 export const useOnlineUsers = () =>
-  useHomeSWR<HomeOnlineUsers>(homeKeys.detail('online-users'), () =>
-    repository.getOnlineUsers(),
-  );
+  useHomeSWR<HomeOnlineUsers>(homeKeys.detail('online-users'), () => repository.getOnlineUsers());
 
 export const useUsersChart = () =>
   useHomeSWR<HomeUsersChart>(homeKeys.detail('users-chart'), () => repository.getUsersChart());
@@ -138,7 +144,8 @@ export const useUserRatings = (username?: string | null) =>
   );
 
 export const useUserActivityHistory = (username?: string | null, pageSize = 4) => {
-  type ActivityHistoryKey = readonly ['home', 'activity-history', string, number, number];
+  const { i18n } = useTranslation();
+  type ActivityHistoryKey = readonly ['home', 'activity-history', string, string, number, number];
 
   const { data, isLoading, isValidating, size, setSize, error, mutate } =
     useSWRInfinite<HomeUserActivityHistory>(
@@ -149,9 +156,16 @@ export const useUserActivityHistory = (username?: string | null, pageSize = 4) =
           return null;
         }
 
-        return ['home', 'activity-history', username, pageSize, pageIndex + 1] as const;
+        return [
+          'home',
+          'activity-history',
+          i18n.language,
+          username,
+          pageSize,
+          pageIndex + 1,
+        ] as const;
       },
-      ([, , usernameParam, pageSizeParam, page]: ActivityHistoryKey) =>
+      ([, , , usernameParam, pageSizeParam, page]: ActivityHistoryKey) =>
         repository.getUserActivityHistory(usernameParam, {
           page,
           pageSize: pageSizeParam,

@@ -47,7 +47,7 @@
       "rating": "Reyting",
       "results": "Natijalar",
       "points": "Ochko",
-      "performance": "Performance",
+      "performance": "Samaradorlik",
       "performanceDescription": "Raqiblaringizning arena boshidagi reytinglari va ularga qarshi natijangiz asosida hisoblanadi. Saralash: ochko → performance → raqiblarning o'rtacha reytingi.",
       "averageOpponentRating": "Raqiblarning o'rtacha reytingi: {{rating}}"
     },
@@ -78,10 +78,10 @@
       "losses": "Mag'lubiyat: {{count}}"
     },
     "winnersPlace": "{{place}}-o'rin",
-    "performanceShort": "Perf",
+    "performanceShort": "Samara",
     "previewLabel": "Arena boshlanishidan oldin",
     "liveLabel": "Arena jonli",
-    "finishedLabel": "Arena final",
+    "finishedLabel": "Arena yakunlandi",
     "chaptersLabel": "Bo'limlar",
     "stateDescriptions": {
       "upcoming": "Arena boshlanguncha ro‘yxatdan o‘ting. Shu vaqtgacha ro‘yxatdan chiqish mumkin.",

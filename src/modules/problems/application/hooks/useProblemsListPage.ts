@@ -16,7 +16,12 @@ export const useProblemsListPage = () => {
   const { currentUser } = useAuth();
   const filters = useProblemsListFilters();
   const { filter } = filters;
-  const { data: problemsPage, isLoading: isProblemsLoading } = useProblemsList(filter);
+  const {
+    data: problemsPage,
+    isLoading: isProblemsLoading,
+    error: problemsError,
+    mutate: retryProblems,
+  } = useProblemsList(filter);
   const { data: languages } = useProblemLanguages();
   const { data: categories } = useProblemCategories();
   const { data: groups } = useProblemGroups();
@@ -61,6 +66,8 @@ export const useProblemsListPage = () => {
     problems,
     total,
     isProblemsLoading,
+    problemsError,
+    retryProblems,
     languages,
     categories,
     groups,

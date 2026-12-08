@@ -240,7 +240,7 @@ const UsersDataGrid = ({
               fallback={columnLabels.emptyValue}
             />
             <Typography variant="caption" color="text.secondary" noWrap>
-              max {user.maxStreak ?? columnLabels.emptyValue}
+              {t('users.columns.maxStreak')} {user.maxStreak ?? columnLabels.emptyValue}
             </Typography>
           </Stack>
         );

@@ -91,11 +91,7 @@ const ArenaInfoCard = ({ arena, loginHref, onChanged }: InfoCardProps) => {
       await registerForArena(arena.id);
       await onChanged?.();
     } catch {
-      toast.error(
-        t('common.error', {
-          defaultValue: 'Something went wrong',
-        }),
-      );
+      toast.error(t('common.error'));
     } finally {
       setIsLoadingAction(false);
     }

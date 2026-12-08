@@ -1,5 +1,5 @@
-import { useCallback, useMemo } from 'react';
-import { useSearchParams } from 'react-router';
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
 import type { QueryHistoryMode, QueryParamConfig } from '../lib/queryParams.ts';
 
 type QueryStateRecord = object;
@@ -65,6 +65,11 @@ const useRouteQueryState = <TState extends QueryStateRecord>({
   enabled = true,
 }: UseRouteQueryStateOptions<TState>) => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { key: locationKey } = useLocation();
+  const pendingParams = useRef<{ locationKey: string; params: URLSearchParams }>(undefined);
+  useLayoutEffect(() => {
+    if (pendingParams.current?.locationKey !== locationKey) pendingParams.current = undefined;
+  }, [locationKey]);
 
   const resolvedPageKeys = useMemo(
     () => pageKeys ?? getDefaultPageKeys(defaults),
@@ -85,11 +90,19 @@ const useRouteQueryState = <TState extends QueryStateRecord>({
         return;
       }
 
-      const patch = typeof patchArg === 'function' ? patchArg(state) : patchArg;
-      const nextState = { ...state, ...patch } as TState;
+      // React Router may render several filter updates together. Merge them against
+      // the last URL submitted from this location until navigation commits.
+      const pending = pendingParams.current;
+      const currentParams = pending?.locationKey === locationKey ? pending.params : searchParams;
+      const currentState =
+        currentParams === searchParams
+          ? state
+          : buildStateFromSearchParams(currentParams, defaults, schema);
+      const patch = typeof patchArg === 'function' ? patchArg(currentState) : patchArg;
+      const nextState = { ...currentState, ...patch } as TState;
       const changedKeys = (Object.keys(schema) as Array<keyof TState>).filter((key) => {
         const config = schema[key];
-        return !areValuesEqual(config, state[key], nextState[key]);
+        return !areValuesEqual(config, currentState[key], nextState[key]);
       });
 
       if (!changedKeys.length) {
@@ -112,14 +125,14 @@ const useRouteQueryState = <TState extends QueryStateRecord>({
 
       const finalChangedKeys = (Object.keys(schema) as Array<keyof TState>).filter((key) => {
         const config = schema[key];
-        return !areValuesEqual(config, state[key], nextState[key]);
+        return !areValuesEqual(config, currentState[key], nextState[key]);
       });
 
       if (!finalChangedKeys.length) {
         return;
       }
 
-      const nextSearchParams = new URLSearchParams(searchParams);
+      const nextSearchParams = new URLSearchParams(currentParams);
 
       (Object.keys(schema) as Array<keyof TState>).forEach((key) => {
         const config = schema[key];
@@ -145,12 +158,14 @@ const useRouteQueryState = <TState extends QueryStateRecord>({
         (options?.history !== 'push' &&
           finalChangedKeys.every((key) => historyByKey?.[key] !== 'push'));
 
+      pendingParams.current = { locationKey, params: nextSearchParams };
       setSearchParams(nextSearchParams, { replace: shouldReplace });
     },
     [
       defaults,
       enabled,
       historyByKey,
+      locationKey,
       pageResetKeys,
       resolvedPageKeys,
       schema,

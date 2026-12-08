@@ -80,6 +80,18 @@ test('legacy locale preferences resolve to standard language codes and native pl
       'challenges.ratingPending',
       'challenges.ratingReason.repeatOpponent',
       'challenges.compatibleQuestionsUnavailable',
+      'homePage.activityHistory.types.dailyTaskCompleted.task',
+      'notifications.justNow',
+      'common.datePicker.selectDateTime',
+      'errors.unexpected.title',
+      'errors.goHome',
+      'duels.readyStatusTitle',
+      'duels.sendInvitation',
+      'shop.checkout.invalidPhone',
+      'problems.attempts.verdictTitles.wrongAnswer',
+      'problems.attempts.modal.subtask',
+      'admin.resources.problemChapters.title',
+      'admin.form.subheaders.contestDescriptions',
     ]) {
       assert.equal(
         instance.exists(key, { fallbackLng: false }),

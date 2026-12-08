@@ -189,7 +189,7 @@ export const useUsersListPage = () => {
       page: pageParams.page,
       pageSize: pageParams.pageSize,
       ordering,
-      search: filters.search || undefined,
+      search: filters.search.trim() || undefined,
       country: filters.country || undefined,
       ageFrom: debouncedAgeFilters.ageFrom ? Number(debouncedAgeFilters.ageFrom) : undefined,
       ageTo: debouncedAgeFilters.ageTo ? Number(debouncedAgeFilters.ageTo) : undefined,
@@ -208,7 +208,7 @@ export const useUsersListPage = () => {
     ],
   );
 
-  const { data, isLoading, isValidating } = useUsersList(queryParams);
+  const { data, isLoading, isValidating, error, mutate } = useUsersList(queryParams);
 
   const hasActiveFilters = useMemo(
     () =>
@@ -282,6 +282,8 @@ export const useUsersListPage = () => {
     countries,
     isLoading,
     isValidating,
+    error,
+    retry: mutate,
     filters,
     sortModel,
     hasActiveFilters,

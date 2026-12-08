@@ -8,7 +8,6 @@ import {
   Button,
   CircularProgress,
   IconButton,
-  InputAdornment,
   List,
   ListItem,
   ListItemButton,
@@ -27,8 +26,8 @@ import IconifyIcon from 'shared/components/base/IconifyIcon';
 import DebouncedTextField from 'shared/components/common/DebouncedTextField';
 import EmptyState from 'shared/components/common/EmptyState';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
+import CloseIcon from 'shared/components/icons/CloseIcon';
 import { RecentPage, clearRecentPages, getRecentPages } from 'shared/lib/recent-pages';
-import SearchTextField from './SearchTextField';
 
 type SearchItem = {
   path: string;
@@ -60,11 +59,13 @@ const buildResources = (items: MenuItem[], t: TFunction): (SearchItem & { search
 const SearchResult = ({ handleClose }: { handleClose: () => void }) => {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
+  const [draftStatus, setDraftStatus] = useState<'empty' | 'short' | 'pending' | null>(null);
   const [recentPages, setRecentPages] = useState<RecentPage[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const query = searchQuery.trim();
-  const canSearch = query.length >= 2;
-  const hasTyped = query.length > 0;
+  const canSearch = draftStatus === null && query.length >= 2;
+  const hasTyped = draftStatus === null ? query.length > 0 : draftStatus !== 'empty';
+  const isDebouncing = draftStatus === 'pending';
   const resourcesList = useMemo(() => buildResources(sitemap, t), [t]);
   const sections = canSearch
     ? resourcesList.filter((item) => item.searchText.includes(query.toLowerCase())).slice(0, 5)
@@ -134,12 +135,24 @@ const SearchResult = ({ handleClose }: { handleClose: () => void }) => {
     },
   ];
   const queries = [users, problems, contests, blogs];
-  const isLoading = canSearch && queries.some((result) => result.isLoading || result.isValidating);
+  const isLoading =
+    isDebouncing ||
+    (canSearch && queries.some((result) => result.isLoading || result.isValidating));
   const failedQueries = queries.filter((result) => result.error);
   const hasError = canSearch && failedQueries.length > 0;
-  const visibleGroups = groups.filter((group) => group.items.length > 0);
+  const visibleGroups = canSearch ? groups.filter((group) => group.items.length > 0) : [];
+  const updateDraftStatus = (value: string) => {
+    const draft = value.trim();
+    if (draft === query) setDraftStatus(null);
+    else if (!draft) setDraftStatus('empty');
+    else setDraftStatus(draft.length >= 2 ? 'pending' : 'short');
+  };
+  const commitSearch = (value: string) => {
+    setSearchQuery(value);
+    setDraftStatus(null);
+  };
   const clearSearch = () => {
-    setSearchQuery('');
+    commitSearch('');
     inputRef.current?.focus({ preventScroll: true });
   };
 
@@ -154,27 +167,18 @@ const SearchResult = ({ handleClose }: { handleClose: () => void }) => {
           sx={{ width: 96, '& .kep-pattern-signal': { animation: 'none', opacity: 1 } }}
         />
         <IconButton onClick={handleClose} aria-label={t('common.close')}>
-          <IconifyIcon icon="mdi:close" />
+          <CloseIcon />
         </IconButton>
       </Stack>
       <DebouncedTextField
-        textFieldComponent={SearchTextField}
         fullWidth
         value={searchQuery}
-        onValueChange={setSearchQuery}
+        onDraftChange={updateDraftStatus}
+        onValueChange={commitSearch}
         inputRef={inputRef}
         sx={{ flexShrink: 0 }}
         slotProps={{
           htmlInput: { 'aria-label': t('common.searchPlaceholder') },
-          input: {
-            endAdornment: hasTyped ? (
-              <InputAdornment position="end">
-                <IconButton size="small" onClick={clearSearch} aria-label={t('search.clearQuery')}>
-                  <IconifyIcon icon="mdi:backspace-outline" />
-                </IconButton>
-              </InputAdornment>
-            ) : undefined,
-          },
         }}
       />
       <Box
@@ -223,7 +227,7 @@ const SearchResult = ({ handleClose }: { handleClose: () => void }) => {
               </Typography>
             )}
           </Box>
-        ) : !canSearch ? (
+        ) : !canSearch && !isDebouncing ? (
           <Typography role="status" sx={{ p: 3 }} variant="body2" color="text.secondary">
             {t('search.minCharsHint')}
           </Typography>

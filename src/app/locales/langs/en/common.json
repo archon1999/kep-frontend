@@ -1,7 +1,35 @@
 {
+  "errors": {
+    "notFound": {
+      "title": "Page not found",
+      "description": "No worries! Let's take you back while our bear is searching everywhere."
+    },
+    "forbidden": {
+      "title": "Access denied",
+      "description": "You do not have permission to open this page."
+    },
+    "unexpected": {
+      "title": "An unexpected error occurred",
+      "description": "Reload the page. If the problem keeps happening, try again later.",
+      "reload": "Reload page"
+    },
+    "unexpectedLabel": "Page error",
+    "unexpectedHint": "Error details are recorded in the console.",
+    "goHome": "Go to the homepage",
+    "goBack": "Go back"
+  },
   "home": "Home",
   "kepcoin": "Kepcoin",
   "common": {
+    "error": "Something went wrong.",
+    "datePicker": {
+      "selectDate": "Select date",
+      "selectTime": "Select time",
+      "selectDateTime": "Select date and time",
+      "clear": "Clear",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month"
+    },
     "accessibility": {
       "skipToContent": "Skip to main content"
     },
@@ -134,6 +162,7 @@
     }
   },
   "notifications": {
+    "justNow": "Just now",
     "unread": "Unread",
     "all": "All",
     "systemNotificationTitle": "System notification",

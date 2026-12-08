@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 import {
@@ -47,11 +47,14 @@ type NotificationsResponse =
 
 const notificationsRequestCache = new Map<string, Promise<NotificationsResponse>>();
 
-const getNotificationsRequestKey = (pageNumber: number, showAll: boolean) =>
-  `${showAll ? 'all' : 'unread'}:${pageNumber}:${NOTIFICATIONS_PAGE_SIZE}`;
-
-const loadNotifications = (pageNumber: number, showAll: boolean) => {
-  const requestKey = getNotificationsRequestKey(pageNumber, showAll);
+const loadNotifications = (
+  username: string,
+  language: string,
+  pageNumber: number,
+  showAll: boolean,
+  revision: number,
+) => {
+  const requestKey = JSON.stringify([username, language, pageNumber, showAll, revision]);
   const cachedRequest = notificationsRequestCache.get(requestKey);
 
   if (cachedRequest) {
@@ -152,9 +155,6 @@ const parseContent = (content?: string): NotificationContent => {
   return content as NotificationContent;
 };
 
-const getNotificationMeta = (notification: ApiNotification): string =>
-  notification.createdNaturaltime || formatRelativeTime(notification.created, 'Just now');
-
 interface NotificationView {
   title: string;
   description?: string;
@@ -172,7 +172,8 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
   const [pageNumber, setPageNumber] = useState(1);
   const [pagesCount, setPagesCount] = useState(0);
   const [total, setTotal] = useState(0);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isFetching, setIsFetching] = useState(false);
+  const [loadedLanguage, setLoadedLanguage] = useState<string>();
   const [loadFailed, setLoadFailed] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const [showAll, setShowAll] = useState(false);
@@ -183,9 +184,10 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
   const [systemNotificationAction, setSystemNotificationAction] = useState<
     (NonNullable<NotificationView['action']> & { notificationId?: number }) | null
   >(null);
-  const showAllRef = useRef(showAll);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
   const currentUsername = currentUser?.username;
+  const isLoading = isFetching || (Boolean(currentUsername) && loadedLanguage !== language);
 
   const open = Boolean(anchorEl);
 
@@ -204,18 +206,25 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
       setNotifications([]);
       setTotal(0);
       setPagesCount(0);
-      setIsLoading(false);
+      setIsFetching(false);
+      setLoadedLanguage(undefined);
       return undefined;
     }
 
     let isActive = true;
 
     const fetchNotifications = async () => {
-      setIsLoading(true);
+      setIsFetching(true);
       setLoadFailed(false);
 
       try {
-        const response = await loadNotifications(pageNumber, showAll);
+        const response = await loadNotifications(
+          currentUsername,
+          language,
+          pageNumber,
+          showAll,
+          retryCount,
+        );
 
         if (!isActive) {
           return;
@@ -236,7 +245,8 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
         setTotal(0);
       } finally {
         if (isActive) {
-          setIsLoading(false);
+          setLoadedLanguage(language);
+          setIsFetching(false);
         }
       }
     };
@@ -246,11 +256,7 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
     return () => {
       isActive = false;
     };
-  }, [currentUsername, pageNumber, showAll, retryCount]);
-
-  useEffect(() => {
-    showAllRef.current = showAll;
-  }, [showAll]);
+  }, [currentUsername, language, pageNumber, showAll, retryCount]);
 
   const showSystemNotification = useCallback(
     (notification: ApiNotification) => {
@@ -286,21 +292,10 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
       (notification) => {
         if (!notification) return;
 
-        setNotifications((prevNotifications) => {
-          if (prevNotifications.some((item) => item.id === notification.id)) {
-            return prevNotifications;
-          }
-
-          return [notification, ...prevNotifications];
-        });
-
         if (Number(notification.type) === 1) {
           showSystemNotification(notification);
         }
-
-        if (!showAllRef.current) {
-          setTotal((prevTotal) => prevTotal + 1);
-        }
+        setRetryCount((value) => value + 1);
       },
     );
 
@@ -471,7 +466,10 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
           break;
         }
         case 8: {
-          title = parsedContent.achievementTitle || t('notifications.newAchievement');
+          title =
+            parsedContent.achievementTitle ||
+            notification.message ||
+            t('notifications.newAchievement');
 
           if (currentUsername) {
             action = {
@@ -654,7 +652,9 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
                     color="text.secondary"
                     sx={{ display: 'block', mt: 0.75, fontSize: 11 }}
                   >
-                    {getNotificationMeta(notification)}
+                    {formatRelativeTime(notification.created, '') ||
+                      notification.createdNaturaltime ||
+                      t('notifications.justNow')}
                   </Typography>
                   {view.action && (
                     <Button

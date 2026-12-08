@@ -1,4 +1,5 @@
 ﻿import { UIEvent, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Autocomplete, Avatar, Stack, Typography } from '@mui/material';
 import type { TextFieldProps } from '@mui/material/TextField';
 import type { AdminAutocompleteOption } from 'modules/admin/shared/domain/autocomplete.types';
@@ -61,6 +62,7 @@ const AdminResourceAutocomplete = <
   ) => string | undefined,
   showAvatar = false,
 }: AdminResourceAutocompleteProps<TOption>) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [inputValue, setInputValue] = useState(value ? getOptionLabel(value) : '');
   const [debouncedInputValue, setDebouncedInputValue] = useState(
@@ -78,9 +80,10 @@ const AdminResourceAutocomplete = <
     return () => window.clearTimeout(timeoutId);
   }, [inputValue]);
 
-  const { data, isLoading, isValidating, setSize } = useAdminResourceOptions<TOption>(
+  const awaitingSearch = inputValue.trim() !== debouncedInputValue.trim();
+  const { data, isLoading, isValidating, error, setSize } = useAdminResourceOptions<TOption>(
     resource,
-    debouncedInputValue,
+    debouncedInputValue.trim(),
     open,
   );
 
@@ -100,10 +103,10 @@ const AdminResourceAutocomplete = <
 
   const lastPage = data?.[data.length - 1];
   const hasMore = Boolean(lastPage && lastPage.page < lastPage.pagesCount);
-  const loading = isLoading || isValidating;
+  const loading = awaitingSearch || isLoading;
 
   const handleListboxScroll = (event: UIEvent<HTMLUListElement>) => {
-    if (!hasMore || loading) {
+    if (!hasMore || loading || isValidating || error) {
       return;
     }
 
@@ -125,9 +128,11 @@ const AdminResourceAutocomplete = <
       value={value}
       inputValue={inputValue}
       loading={loading}
+      loadingText={t('admin.console.loading')}
+      noOptionsText={t(error ? 'admin.console.lookupError' : 'admin.console.noResults')}
       getOptionLabel={getOptionLabel}
       isOptionEqualToValue={(option, selectedValue) => option.id === selectedValue.id}
-      filterOptions={(options) => options}
+      filterOptions={(options) => (loading || error ? [] : options)}
       onInputChange={(_, nextValue, reason) => {
         if (reason === 'reset') {
           return;

@@ -133,7 +133,7 @@
     "register": "Зарегистрироваться",
     "unregister": "Отменить регистрацию",
     "purchaseVirtualContest": "Купить виртуальное участие",
-    "startVirtualContest": "Start virtual contest",
+    "startVirtualContest": "Начать виртуальный контест",
     "statistics": {
       "title": "Результаты в контестах",
       "subtitle": "Результаты контестов и история рейтинга {{username}}.",
@@ -309,7 +309,7 @@
       "performance": "Результативность",
       "followingOnly": "Только за кем слежу",
       "allFilters": "Все фильтры",
-      "officialOnly": "Only official",
+      "officialOnly": "Только официальные",
       "problemTotals": "{{solved}} решено / {{attempts}} попыток",
       "contestantResults": "Результаты участника",
       "resultsTab": "Результаты",
@@ -330,7 +330,7 @@
       "disqualified": "Дисквалифицирован",
       "official": "Официально",
       "virtual": "Виртуально",
-      "virtualContestant": "Virtual contestant",
+      "virtualContestant": "Виртуальный участник",
       "unrated": "Вне рейтинга"
     },
     "ratingChanges": {

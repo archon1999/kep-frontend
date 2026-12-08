@@ -1,12 +1,14 @@
 import { Box, Theme, Typography, typographyClasses } from '@mui/material';
 import { TimePickerToolbar, TimePickerToolbarProps } from '@mui/x-date-pickers';
+import { usePickerTranslations } from '@mui/x-date-pickers/hooks';
 import { pickersToolbarClasses } from '@mui/x-date-pickers/internals';
 
 const TimePickersToolbar = ({ className, ...other }: TimePickerToolbarProps) => {
+  const translations = usePickerTranslations();
   return (
     <Box sx={{ p: 3, width: 200 }} className={className}>
       <Typography variant="caption" sx={{ fontWeight: 700, display: 'block', mb: 2 }}>
-        Pick Time
+        {translations.timePickerToolbarTitle}
       </Typography>
       <TimePickerToolbar
         {...other}

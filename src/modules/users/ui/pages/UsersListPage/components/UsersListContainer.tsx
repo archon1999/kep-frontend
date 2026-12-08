@@ -1,8 +1,7 @@
 import { ChangeEvent, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, InputAdornment, Stack } from '@mui/material';
+import { Alert, Box, Button, Stack } from '@mui/material';
 import { FiltersState, useUsersListPage } from 'modules/users/application/hooks/useUsersListPage';
-import IconifyIcon from 'shared/components/base/IconifyIcon';
 import AppliedFilters from 'shared/components/common/AppliedFilters';
 import DebouncedTextField from 'shared/components/common/DebouncedTextField';
 import FilterButton from 'shared/components/common/FilterButton';
@@ -31,6 +30,8 @@ const UsersListContainer = () => {
     countries,
     isLoading,
     isValidating,
+    error,
+    retry,
     filters,
     sortModel,
     hasActiveFilters,
@@ -250,15 +251,6 @@ const UsersListContainer = () => {
                   value={filters.search}
                   onValueChange={(value) => setField('search', value)}
                   placeholder={t('users.filters.searchPlaceholder')}
-                  slotProps={{
-                    input: {
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <IconifyIcon icon="material-symbols:search-rounded" fontSize={20} />
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
                   sx={{
                     maxWidth: { sm: 240, md: 280 },
                     flexGrow: { xs: 1, sm: 0 },
@@ -276,18 +268,28 @@ const UsersListContainer = () => {
               />
             </Box>
 
-            <UsersDataGrid
-              rows={rows}
-              rowCount={rowCount}
-              loading={isLoading || isValidating}
-              paginationModel={paginationModel}
-              onPaginationModelChange={onPaginationModelChange}
-              sortModel={sortModel}
-              onSortModelChange={handleSortModelChange}
-              columnLabels={columnLabels}
-              isFiltered={Boolean(filters.search || hasActiveFilters)}
-              currentUsername={currentUser?.username}
-            />
+            {error ? (
+              <Alert
+                severity="error"
+                sx={{ m: 2 }}
+                action={<Button onClick={() => void retry()}>{t('common.retry')}</Button>}
+              >
+                {t('common.loadFailed')}
+              </Alert>
+            ) : (
+              <UsersDataGrid
+                rows={rows}
+                rowCount={rowCount}
+                loading={isLoading || isValidating}
+                paginationModel={paginationModel}
+                onPaginationModelChange={onPaginationModelChange}
+                sortModel={sortModel}
+                onSortModelChange={handleSortModelChange}
+                columnLabels={columnLabels}
+                isFiltered={Boolean(filters.search || hasActiveFilters)}
+                currentUsername={currentUser?.username}
+              />
+            )}
           </>
         </Box>
       </Stack>

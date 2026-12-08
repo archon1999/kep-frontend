@@ -6,6 +6,7 @@ import SearchTextField from './SearchTextField';
 type DebouncedTextFieldProps = Omit<TextFieldProps, 'value' | 'defaultValue' | 'onChange'> & {
   value: string;
   onValueChange: (value: string) => void;
+  onDraftChange?: (value: string) => void;
   delay?: number;
   textFieldComponent?: ComponentType<TextFieldProps>;
 };
@@ -13,19 +14,24 @@ type DebouncedTextFieldProps = Omit<TextFieldProps, 'value' | 'defaultValue' | '
 const DebouncedTextField = ({
   value,
   onValueChange,
+  onDraftChange,
   delay = 300,
   textFieldComponent: TextFieldComponent = SearchTextField,
   onKeyDown,
   ...props
 }: DebouncedTextFieldProps) => {
   const input = useDebouncedInput(value, onValueChange, delay);
+  const updateDraft = (draft: string) => {
+    onDraftChange?.(draft);
+    input.setValue(draft);
+  };
 
   return (
     <TextFieldComponent
       {...props}
-      {...(TextFieldComponent === SearchTextField ? { onClear: () => input.setValue('') } : {})}
+      {...(TextFieldComponent === SearchTextField ? { onClear: () => updateDraft('') } : {})}
       value={input.value}
-      onChange={(event) => input.setValue(event.target.value)}
+      onChange={(event) => updateDraft(event.target.value)}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         if (event.key === 'Enter' && !event.defaultPrevented && !input.isComposing) input.commit();

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Button, Stack, paperClasses } from '@mui/material';
 import MuiAppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
@@ -7,9 +8,10 @@ import { topnavVibrantStyle } from 'app/theme/styles/vibrantNav';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import VibrantBackground from 'shared/components/common/VibrantBackground';
 import AppbarActionItems from '../common/AppbarActionItems';
-import SearchBox from '../common/search-box/SearchBox';
+import SearchBox, { SearchBoxButton } from '../common/search-box/SearchBox';
 
 const AppBar = () => {
+  const { t } = useTranslation();
   const {
     config: { drawerWidth, navColor },
     handleDrawerToggle,
@@ -48,7 +50,7 @@ const AppBar = () => {
             color="neutral"
             variant="soft"
             shape="circle"
-            aria-label="open drawer"
+            aria-label={t('homePage.landing.footer.menu')}
             onClick={handleDrawerToggle}
           >
             <IconifyIcon icon="material-symbols:menu-rounded" sx={{ fontSize: 20 }} />
@@ -71,7 +73,9 @@ const AppBar = () => {
               }}
             />
           )}
-          <AppbarActionItems />
+          <AppbarActionItems
+            searchComponent={!upMd ? <SearchBoxButton size="small" /> : undefined}
+          />
         </Stack>
       </Toolbar>
     </MuiAppBar>

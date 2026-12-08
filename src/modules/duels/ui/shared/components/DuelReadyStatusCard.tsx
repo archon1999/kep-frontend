@@ -75,8 +75,8 @@ const DuelReadyStatusCard = ({ ready, readyUntil, loading, onToggle }: Props) =>
                   {ready && formattedReadyUntil
                     ? t('duels.readyUntilLabel', { time: formattedReadyUntil })
                     : ready
-                      ? t('duels.notReadyDescription')
-                      : t('duels.readyDescription')}
+                      ? t('duels.readyDescription')
+                      : t('duels.notReadyDescription')}
                 </Typography>
               </Stack>
             </Stack>

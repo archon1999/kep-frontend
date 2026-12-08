@@ -32,6 +32,7 @@
       "clear": "Clear"
     },
     "columns": {
+      "maxStreak": "Best",
       "user": "User",
       "skills": "Skills",
       "activity": "Activity",

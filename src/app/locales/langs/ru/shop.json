@@ -24,6 +24,7 @@
       "caption": "{{color}} / {{size}}"
     },
     "checkout": {
+      "invalidPhone": "Неверный номер телефона",
       "title": "Подтвердите покупку",
       "price": "Стоимость",
       "buy": "Купить",
@@ -40,7 +41,7 @@
       "fullName": "ФИО",
       "phone": "Телефон",
       "address": "Адрес",
-      "telegram": "Telegram username",
+      "telegram": "Имя пользователя в Telegram",
       "noVariant": "Выберите вариант перед покупкой",
       "outOfStock": "Выбранный вариант закончился",
       "insufficientBalance": "Для этого товара недостаточно Kepcoin"

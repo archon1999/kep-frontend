@@ -464,8 +464,8 @@ export const foundationStyles: CSSObject[] = [
     },
   },
   {
-    '@media (max-width: 380px)': {
-      '.kep-topnav .kep-topnav-inner': { paddingInline: '8px' },
+    '@media (max-width: 439px)': {
+      '.kep-topnav .kep-topnav-inner': { paddingInline: '4px' },
       '.action-items': { gap: '2px' },
       '.action-items > .MuiButton-root': { height: '32px', minWidth: '32px', padding: '4px' },
       ".action-items .MuiButton-root[shape='circle'], .action-items > :is(.kepcoin-menu-trigger, .daily-tasks-menu-trigger)":

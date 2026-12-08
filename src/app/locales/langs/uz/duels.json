@@ -1,5 +1,19 @@
 {
   "duels": {
+    "readyStatusTitle": "Duelga tayyorlik",
+    "readyUntilLabel": "{{time}} gacha tayyor",
+    "readyDescription": "Boshqa o‘yinchilar sizni duelga chaqira oladi.",
+    "notReadyDescription": "Duel takliflarini olish uchun tayyor holatiga o‘ting.",
+    "ready": "Tayyor",
+    "notReady": "Tayyor emas",
+    "readyAutoReset": "Tayyorlik holati avtomatik tugaydi",
+    "readyPlayersSubtitle": "Duelga tayyor o‘yinchilarni toping.",
+    "readyPlayersTitle": "Duelga tayyor o‘yinchilar",
+    "readyPlayerDescription": "Bu o‘yinchi duel takliflarini qabul qilmoqda.",
+    "challengeToDuel": "Duelga chaqirish",
+    "noReadyPlayers": "Hozir duelga tayyor o‘yinchilar yo‘q.",
+    "selectPresetDescription": "{{username}}ga yuboriladigan taklif uchun duel sozlamalarini tanlang.",
+    "sendInvitation": "Taklif yuborish",
     "title": "Duellar",
     "queueHeroDescription": "Masalalar to‘plamini tanlang, raqib toping va boshlanish vaqtini kelishing.",
     "tab": {
@@ -29,7 +43,7 @@
     "refresh": "Yangilash",
     "howItWorks": "Qanday ishlaydi",
     "duelType": "Duel turi",
-    "preset": "Preset",
+    "preset": "Andoza",
     "presetDetails": "Preset haqida ma'lumot",
     "presetProblemsCount": "{{count}} ta masala",
     "presetProblemsCountShort": "{{count}}P",

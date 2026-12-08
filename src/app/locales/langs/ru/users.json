@@ -25,13 +25,14 @@
       "ageFrom": "Возраст от",
       "ageTo": "Возраст до",
       "agePlaceholder": "--",
-      "age": "Age",
-      "hasCountry": "Country is set",
-      "hasCodeforces": "Codeforces rating exists",
-      "hasTelegram": "Telegram account exists",
+      "age": "Возраст",
+      "hasCountry": "Страна указана",
+      "hasCodeforces": "Есть рейтинг Codeforces",
+      "hasTelegram": "Указан аккаунт Telegram",
       "clear": "Сбросить"
     },
     "columns": {
+      "maxStreak": "Макс.",
       "user": "Пользователь",
       "skills": "Навыки",
       "activity": "Активность",

@@ -133,6 +133,7 @@ const ProblemsAttemptsTable = ({
   const theme = useTheme();
   const isPhone = useMediaQuery(theme.breakpoints.down('sm'));
   const { currentUser } = useAuth();
+  const currentUsername = currentUser?.username;
   const stableRowCount = useStableGridRowCount(total, Boolean(isLoading));
   const [rows, setRows] = useState<AttemptListItem[]>(attempts ?? []);
   const [lastUpdatedAttempt, setLastUpdatedAttempt] = useState<AttemptListItem | null>(null);
@@ -144,37 +145,29 @@ const ProblemsAttemptsTable = ({
   const trackedIdsRef = useRef<number[]>([]);
   const rowsRef = useRef<AttemptListItem[]>(attempts ?? []);
 
-  const celebrateAcceptance = useCallback(
-    (attempt: AttemptListItem, previousVerdict?: number) => {
-      if (
-        !currentUser?.username ||
-        attempt.user.username !== currentUser.username ||
-        attempt.verdict !== Verdicts.Accepted ||
-        attempt.canView === false
-      )
-        return false;
-
-      const wasPending = previousVerdict === Verdicts.InQueue || previousVerdict === Verdicts.Running;
-      if (!claimRecentAcceptance(attempt.id, wasPending) || !getNewYear().effect || document.hidden)
-        return false;
-
-      setLastUpdatedAttempt(attempt);
-      setCelebratedAttempt(attempt);
-      return true;
-    },
-    [currentUser?.username],
-  );
+  const announceAcceptance = useCallback((attempt: AttemptListItem) => {
+    playSuccessSound();
+    if (!getNewYear().effect || document.hidden) return;
+    setLastUpdatedAttempt(attempt);
+    setCelebratedAttempt(attempt);
+  }, []);
   const clearCelebration = useCallback(() => setCelebratedAttempt(null), []);
 
   useEffect(() => {
     const nextRows = attempts ?? [];
-    const previousVerdicts = new Map(rowsRef.current.map((attempt) => [attempt.id, attempt.verdict]));
+    const previousVerdicts = new Map(
+      rowsRef.current.map((attempt) => [attempt.id, attempt.verdict]),
+    );
     rowsRef.current = nextRows;
     setRows(nextRows);
 
+    let firstAcceptance: AttemptListItem | undefined;
     for (const attempt of nextRows) {
-      if (celebrateAcceptance(attempt, previousVerdicts.get(attempt.id))) break;
+      if (claimRecentAcceptance(attempt, currentUsername, previousVerdicts.get(attempt.id))) {
+        firstAcceptance ??= attempt;
+      }
     }
+    if (firstAcceptance) announceAcceptance(firstAcceptance);
 
     if (selectedAttempt) {
       const freshAttempt = (attempts ?? []).find((item) => item.id === selectedAttempt.id);
@@ -189,7 +182,7 @@ const ProblemsAttemptsTable = ({
         setProtocolAttempt((prev) => (prev ? { ...prev, ...freshProtocolAttempt } : prev));
       }
     }
-  }, [attempts, selectedAttempt?.id, protocolAttempt?.id, celebrateAcceptance]);
+  }, [attempts, selectedAttempt?.id, protocolAttempt?.id, currentUsername, announceAcceptance]);
 
   useEffect(() => {
     if (!currentUser?.username) {
@@ -218,7 +211,7 @@ const ProblemsAttemptsTable = ({
   );
 
   useEffect(() => {
-    if (!currentUser?.username) return undefined;
+    if (!currentUsername) return undefined;
 
     const unsubscribe = subscribeToAttemptUpdates((payload) => {
       const currentAttempt = rowsRef.current.find((attempt) => attempt.id === payload.id);
@@ -240,20 +233,16 @@ const ProblemsAttemptsTable = ({
       );
       setRows(rowsRef.current);
 
-      const isAcceptedVerdict =
-        payload.verdict === Verdicts.Accepted ||
-        updatedAttempt.verdictTitle.toLowerCase() === 'accepted';
-
-      if (isAcceptedVerdict && updatedAttempt.canView !== false) {
-        playSuccessSound();
-      }
-
-      if (currentUser?.username && updatedAttempt.user?.username === currentUser.username) {
+      if (updatedAttempt.user.username === currentUsername) {
         setLastUpdatedAttempt(updatedAttempt);
         if (updatedAttempt.verdict !== Verdicts.Accepted) {
-          setCelebratedAttempt((previous) => (previous?.id === updatedAttempt.id ? null : previous));
+          setCelebratedAttempt((previous) =>
+            previous?.id === updatedAttempt.id ? null : previous,
+          );
         }
-        celebrateAcceptance(updatedAttempt, currentAttempt.verdict);
+        if (claimRecentAcceptance(updatedAttempt, currentUsername, currentAttempt.verdict)) {
+          announceAcceptance(updatedAttempt);
+        }
       }
 
       setSelectedAttempt((prev) =>
@@ -263,7 +252,7 @@ const ProblemsAttemptsTable = ({
     });
 
     return unsubscribe;
-  }, [currentUser?.username, celebrateAcceptance]);
+  }, [currentUsername, announceAcceptance]);
 
   const activeCelebration =
     celebratedAttempt?.user.username === currentUser?.username ? celebratedAttempt : null;

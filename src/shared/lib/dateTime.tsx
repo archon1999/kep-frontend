@@ -1,12 +1,15 @@
 import { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { ruRU } from '@mui/x-date-pickers/locales';
 import dayjs, { ConfigType, Dayjs, ManipulateType, OpUnitType, QUnitType } from 'dayjs';
+import 'dayjs/locale/en';
+import 'dayjs/locale/ru';
+import 'dayjs/locale/uz-latn';
 import duration from 'dayjs/plugin/duration';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { createCalendarDateFormatter } from './calendarDateFormat';
-import 'dayjs/locale/en';
-import 'dayjs/locale/ru';
 
 dayjs.extend(duration);
 dayjs.extend(relativeTime);
@@ -91,11 +94,7 @@ const toDateTime = (value?: DateTimeInput): Dayjs | null => {
   return parsed.isValid() ? parsed : null;
 };
 
-const formatWithPattern = (
-  value: DateTimeInput,
-  pattern: string,
-  fallback: DateTimeFallback,
-) => {
+const formatWithPattern = (value: DateTimeInput, pattern: string, fallback: DateTimeFallback) => {
   const parsed = toDateTime(value);
   if (!parsed) return fallback;
 
@@ -131,8 +130,8 @@ export const formatDateTimeOrOriginal = (
   const parsed = toDateTime(value);
   if (!parsed) return value;
 
-  configureDateTimeLocale();
-  return parsed.format(USER_FACING_FORMATS[format]);
+  const locale = configureDateTimeLocale();
+  return parsed.locale(DAYJS_LOCALE_BY_LOCALE[locale]).format(USER_FACING_FORMATS[format]);
 };
 
 export const formatRelativeTime = (
@@ -142,8 +141,8 @@ export const formatRelativeTime = (
   const parsed = toDateTime(value);
   if (!parsed) return fallback;
 
-  configureDateTimeLocale();
-  return parsed.fromNow();
+  const locale = configureDateTimeLocale();
+  return parsed.locale(DAYJS_LOCALE_BY_LOCALE[locale]).fromNow();
 };
 
 export const formatCalendarDateTime = (
@@ -311,12 +310,29 @@ export const isToday = (value: DateTimeInput) => {
 };
 
 export const DateTimeLocalizationProvider = ({ children }: { children: ReactNode }) => {
-  const locale = configureDateTimeLocale();
+  const { t, i18n } = useTranslation();
+  const locale = configureDateTimeLocale(i18n.language);
+  const russianLabels = ruRU.components.MuiLocalizationProvider.defaultProps.localeText;
 
   return (
     <LocalizationProvider
       dateAdapter={AdapterDayjs}
       adapterLocale={DAYJS_LOCALE_BY_LOCALE[locale]}
+      localeText={{
+        ...(locale === 'ru-RU' ? russianLabels : {}),
+        datePickerToolbarTitle: t('common.datePicker.selectDate'),
+        timePickerToolbarTitle: t('common.datePicker.selectTime'),
+        dateTimePickerToolbarTitle: t('common.datePicker.selectDateTime'),
+        cancelButtonLabel: t('common.cancel'),
+        okButtonLabel: t('common.done'),
+        clearButtonLabel: t('common.datePicker.clear'),
+        fieldClearLabel: t('common.datePicker.clear'),
+        todayButtonLabel: t('calendar.today'),
+        previousMonth: t('common.datePicker.previousMonth'),
+        nextMonth: t('common.datePicker.nextMonth'),
+        openDatePickerDialogue: () => t('common.datePicker.selectDate'),
+        openTimePickerDialogue: () => t('common.datePicker.selectTime'),
+      }}
     >
       {children}
     </LocalizationProvider>

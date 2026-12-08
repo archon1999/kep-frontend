@@ -1,5 +1,19 @@
 {
   "duels": {
+    "readyStatusTitle": "Availability for duels",
+    "readyUntilLabel": "Available until {{time}}",
+    "readyDescription": "Other players can challenge you to a duel.",
+    "notReadyDescription": "Set your status to ready to receive duel invitations.",
+    "ready": "Ready",
+    "notReady": "Not ready",
+    "readyAutoReset": "Availability expires automatically",
+    "readyPlayersSubtitle": "Find players who are available for a duel.",
+    "readyPlayersTitle": "Players ready for a duel",
+    "readyPlayerDescription": "This player is accepting duel invitations.",
+    "challengeToDuel": "Challenge to a duel",
+    "noReadyPlayers": "No players are ready for a duel right now.",
+    "selectPresetDescription": "Choose the duel settings for your invitation to {{username}}.",
+    "sendInvitation": "Send invitation",
     "title": "Duels",
     "queueHeroDescription": "Choose a problem preset, find an opponent, and agree on a start time.",
     "tab": {

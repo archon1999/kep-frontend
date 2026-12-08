@@ -103,6 +103,7 @@
       "markRejected": "Mark rejected"
     },
     "columns": {
+      "all": "All",
       "id": "ID",
       "name": "Name",
       "title": "Title",
@@ -167,6 +168,7 @@
         "details": "Details"
       },
       "subheaders": {
+        "contestDescriptions": "Edit the contest description for each language.",
         "problemTranslations": "Edit statement text per language in one place."
       },
       "fields": {

@@ -1,9 +1,8 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Box, Divider, Stack, Typography } from '@mui/material';
-import { formatAttemptFeedback } from 'shared/components/problems/attemptFeedback';
 import type { AttemptJudgeSummary } from 'modules/problems/domain/entities/problem.entity';
 import AttemptVerdict from 'shared/components/problems/AttemptVerdict.tsx';
+import { formatAttemptFeedback } from 'shared/components/problems/attemptFeedback';
 import {
   formatBallsLabel,
   formatGroupLabel,
@@ -30,13 +29,14 @@ const AttemptJudgeSummaryCard = ({ summary, balls }: AttemptJudgeSummaryCardProp
   const maxScore = summary?.maxScore;
   const isIoiSummary = summary?.mode === 'ioi';
 
-  const scoreLabel = useMemo(() => {
-    if (score === undefined || score === null) return undefined;
-    if (maxScore === undefined || maxScore === null) {
-      return formatBallsLabel(score);
-    }
-    return `${formatScore(score)} / ${formatScore(maxScore)} ball`;
-  }, [maxScore, score]);
+  const scoreLabel =
+    score == null
+      ? undefined
+      : maxScore == null
+        ? formatBallsLabel(t, score)
+        : t('problems.attempts.modal.ballScore', {
+            value: `${formatScore(score)} / ${formatScore(maxScore)}`,
+          });
 
   if (!summary) return null;
 
@@ -65,8 +65,10 @@ const AttemptJudgeSummaryCard = ({ summary, balls }: AttemptJudgeSummaryCardProp
           <Stack spacing={0.5}>
             {summary.subtasks.map((subtask) => (
               <Typography key={`subtask-${subtask.id}`} variant="body1" fontWeight={700}>
-                {formatSubtaskLabel(subtask.id)}: {formatScore(subtask.score)} /{' '}
-                {formatScore(subtask.maxScore)} ball
+                {formatSubtaskLabel(t, subtask.id)}:{' '}
+                {t('problems.attempts.modal.ballScore', {
+                  value: `${formatScore(subtask.score)} / ${formatScore(subtask.maxScore)}`,
+                })}
               </Typography>
             ))}
           </Stack>
@@ -76,8 +78,8 @@ const AttemptJudgeSummaryCard = ({ summary, balls }: AttemptJudgeSummaryCardProp
           {summary.groups.map((group) => (
             <Box key={`group-${group.id}`}>
               <Typography variant="body1" fontWeight={700}>
-                {formatGroupLabel(group.id)}
-                {isIoiSummary ? '' : `: ${formatBallsLabel(group.score ?? 0)}`}
+                {formatGroupLabel(t, group.id)}
+                {isIoiSummary ? '' : `: ${formatBallsLabel(t, group.score ?? 0)}`}
               </Typography>
               <Stack spacing={0.25} sx={{ pl: 2.5, pt: 0.5 }}>
                 {group.cases.map((testCase) => (

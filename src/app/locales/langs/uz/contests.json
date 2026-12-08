@@ -300,7 +300,7 @@
       "points": "Ball",
       "penalties": "Jarimalar",
       "delta": "Reyting o'zgarishi",
-      "performance": "Performance",
+      "performance": "Samaradorlik",
       "followingOnly": "Faqat kuzatayotganlar",
       "officialOnly": "Faqat rasmiy",
       "allFilters": "Barcha filtrlar",
@@ -324,7 +324,7 @@
       "disqualified": "Musobaqadan chetlashtirilgan",
       "official": "Rasmiy",
       "virtual": "Virtual",
-      "virtualContestant": "Virtual contestant",
+      "virtualContestant": "Virtual ishtirokchi",
       "unrated": "Reytingsiz"
     },
     "ratingChanges": {
@@ -370,7 +370,7 @@
       "noFirstSolves": "Birinchi yechimlar yoʻq",
       "badgeLabels": {
         "sniper": "Snayper",
-        "grinder": "Grinder",
+        "grinder": "Tirishqoq",
         "optimizer": "Optimizator",
         "neverGiveUp": "Hech qachon taslim boʻlma"
       },
@@ -388,12 +388,12 @@
       "next": "Keyingi",
       "openOriginal": "Masalaga o'tish",
       "contestFinished": "Kontest yakunlangan. Upsolve rejimida davom eting.",
-      "upsolve": "Upsolve"
+      "upsolve": "Kontestdan keyin yechish"
     },
     "authors": "Mualliflar",
     "registrantsLabel": "{{count}} ta roʻyhatdan oʻtgan",
     "replay": {
-      "title": "Contest replay",
+      "title": "Kontest takrori",
       "close": "Replayni yopish",
       "loading": "Replay tayyorlanmoqda…",
       "retry": "Qayta urinish",
@@ -406,7 +406,7 @@
       "duration": "Replay davomiyligi",
       "minutes": "{{count}} daqiqa",
       "visible": "Ko‘rsatish",
-      "top": "Top {{count}}",
+      "top": "Eng yaxshi {{count}} ta",
       "finished": "Yakunlandi",
       "contestTime": "Contest vaqti",
       "participant": "Ishtirokchi",

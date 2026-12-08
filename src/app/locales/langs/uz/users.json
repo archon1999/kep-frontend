@@ -32,6 +32,7 @@
       "clear": "Tozalash"
     },
     "columns": {
+      "maxStreak": "Eng uzun",
       "user": "Foydalanuvchi",
       "skills": "Koʻnikmalar",
       "activity": "Faollik",

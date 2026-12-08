@@ -20,7 +20,7 @@
       "readOnly": "Ovoz berish tugagan. Yakuniy natijalarni ko‘rish mumkin."
     },
     "home": {
-      "live": "KEP Cover live",
+      "live": "KEP Cover davom etmoqda",
       "subtitle": "KEP Cover ovoz berishi ochiq. Muqovalar va joriy natijalarni ko‘ring.",
       "entries": "{{count}} ishtirokchi",
       "remainingVotes": "{{total}} tadan {{count}} ta ovoz qoldi",

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Stack, StackProps, Typography, TypographyProps } from '@mui/material';
 import fire1 from 'shared/assets/images/icons/fire-1.webp';
 import fire2 from 'shared/assets/images/icons/fire-2.webp';
@@ -45,6 +46,7 @@ const Streak = ({
   direction = 'row',
   ...stackProps
 }: StreakProps) => {
+  const { t } = useTranslation();
   const numericStreak = typeof streak === 'number' ? streak : 0;
   const numericMaxStreak = typeof maxStreak === 'number' ? maxStreak : 0;
   const displayValue = typeof streak === 'number' ? streak : fallback;
@@ -53,7 +55,7 @@ const Streak = ({
     <Box
       component="img"
       src={streakIcon}
-      alt="Daily streak"
+      alt={t('users.columns.streak')}
       sx={{ width: iconSize, height: iconSize }}
     />
   );

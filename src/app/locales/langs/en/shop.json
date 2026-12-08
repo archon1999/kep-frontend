@@ -24,6 +24,7 @@
       "caption": "{{color}} / {{size}}"
     },
     "checkout": {
+      "invalidPhone": "Invalid phone number",
       "title": "Confirm purchase",
       "price": "Cost",
       "buy": "Buy now",

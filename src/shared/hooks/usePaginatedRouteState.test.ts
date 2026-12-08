@@ -82,6 +82,22 @@ test('paginated filters preserve route state through filtering and navigation', 
         view.unmount();
       }
     });
+    await t.test('filter updates before the next render retain both selections', () => {
+      const view = mount('/attempts?page=4&pageSize=50&tab=attempts');
+      try {
+        act(() => {
+          const model = view.model();
+          model.patchFilters({ lang: 'python' });
+          model.patchFilters({ following: true });
+        });
+        assert.equal(view.model().state.lang, 'python');
+        assert.equal(view.model().state.following, true);
+        assert.deepEqual(view.model().pageParams, { page: 1, pageSize: 50 });
+        assert.equal(view.params().get('tab'), 'attempts');
+      } finally {
+        view.unmount();
+      }
+    });
     await t.test('back and forward restore both filter and pagination state', () => {
       const view = mount('/problems?lang=cpp');
       try {
@@ -93,6 +109,19 @@ test('paginated filters preserve route state through filtering and navigation', 
         view.navigate(1);
         assert.equal(view.model().state.lang, 'python');
         assert.deepEqual(view.model().pageParams, { page: 1, pageSize: 50 });
+      } finally {
+        view.unmount();
+      }
+    });
+    await t.test('editing after going back uses the restored filters and page size', () => {
+      const view = mount('/attempts?lang=cpp');
+      try {
+        act(() => view.model().onPaginationModelChange({ page: 2, pageSize: 50 }));
+        view.navigate(-1);
+        act(() => view.model().patchFilters({ following: true }));
+        assert.equal(view.model().state.lang, 'cpp');
+        assert.equal(view.model().state.following, true);
+        assert.deepEqual(view.model().pageParams, { page: 1, pageSize: 20 });
       } finally {
         view.unmount();
       }

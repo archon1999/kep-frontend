@@ -66,7 +66,7 @@ export interface DuelsRepository {
   submitToDuel: (
     duelId: number | string,
     payload: { duelProblem: string; sourceCode: string; lang: string },
-  ) => Promise<void>;
+  ) => Promise<number | undefined>;
 
   getDuelPresets: () => Promise<DuelPreset[]>;
   getDuelTypes: () => Promise<DuelTypeInfo[]>;

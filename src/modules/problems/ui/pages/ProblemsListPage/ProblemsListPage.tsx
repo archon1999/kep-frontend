@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
-import { Box, Grid, Stack } from '@mui/material';
+import { Alert, Box, Button, Grid, Stack } from '@mui/material';
 import { useProblemsListPage } from 'modules/problems/application/hooks/useProblemsListPage';
 import {
   DEFAULT_FILTER_DRAWER_WIDTH,
@@ -48,6 +48,8 @@ const ProblemsListPage = () => {
     problems,
     total,
     isProblemsLoading,
+    problemsError,
+    retryProblems,
     languages,
     categories,
     groups,
@@ -117,13 +119,25 @@ const ProblemsListPage = () => {
               sx={{ borderRight: { md: '1px solid var(--kep-line)' } }}
             >
               <Stack direction="column" spacing={0}>
-                <ProblemList
-                  problems={problems}
-                  isLoading={isProblemsLoading}
-                  filter={filter}
-                  total={total}
-                  onPageChange={handlePageChange}
-                />
+                {problemsError ? (
+                  <Alert
+                    severity="error"
+                    sx={{ m: 2 }}
+                    action={
+                      <Button onClick={() => void retryProblems()}>{t('common.retry')}</Button>
+                    }
+                  >
+                    {t('common.loadFailed')}
+                  </Alert>
+                ) : (
+                  <ProblemList
+                    problems={problems}
+                    isLoading={isProblemsLoading}
+                    filter={filter}
+                    total={total}
+                    onPageChange={handlePageChange}
+                  />
+                )}
               </Stack>
             </Grid>
 

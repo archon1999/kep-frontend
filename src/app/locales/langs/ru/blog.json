@@ -101,7 +101,7 @@
         "coverImageHelper": "JPEG или PNG, до 15 МБ. Рекомендуемые пропорции: 16:9.",
         "topics": "Темы",
         "topicsPlaceholder": "Выберите",
-        "canonicalLink": "Canonical link",
+        "canonicalLink": "Каноническая ссылка",
         "canonicalLinkPlaceholder": "Ссылка",
         "language": "Язык",
         "languageOptions": {

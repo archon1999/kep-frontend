@@ -82,6 +82,8 @@
       "kb": "КБ",
       "bytes": "Б",
       "modal": {
+        "group": "Группа",
+        "subtask": "Подзадача",
         "title": "Попытка №{{id}}",
         "unknownUser": "Неизвестный пользователь",
         "verdict": "Вердикт",
@@ -341,6 +343,13 @@
       "backToRating": "К рейтингу"
     },
     "detail": {
+      "interactive": {
+        "click": "Нажать",
+        "hover": "Наведите курсор",
+        "movieScene": "Кадр из фильма",
+        "spiderManMeme": "Мем с Человеком-пауком",
+        "tagCountClue": "Кнопка сработала! Ответ — общее число тегов в архиве задач."
+      },
       "selectProblem": "Выберите задачу",
       "running": "Запускается...",
       "run": "Запустить",
@@ -359,9 +368,9 @@
       "favorited": "В избранном",
       "favorite": "В избранное",
       "timeLimit": "Лимит времени",
-      "timeLimitShort": "TL",
+      "timeLimitShort": "Время",
       "memoryLimit": "Лимит памяти",
-      "memoryLimitShort": "ML",
+      "memoryLimitShort": "Память",
       "author": "Автор",
       "input": "Ввод",
       "expectedOutput": "Ожидаемый вывод",
@@ -672,7 +681,7 @@
       },
       "answerLabels": {
         "beginner": "Новичок",
-        "interview": "Interview",
+        "interview": "Собеседование",
         "contest": "Контесты",
         "py": "Python",
         "cpp": "C++",
@@ -682,8 +691,8 @@
         "light": "Лёгкий темп",
         "steady": "Ровный темп",
         "focused": "Интенсивный темп",
-        "easy": "Easy",
-        "medium": "Medium",
+        "easy": "Лёгкие",
+        "medium": "Средние",
         "mixed": "Смешанный",
         "arrays": "Массивы",
         "binary-search": "Бинарный поиск",

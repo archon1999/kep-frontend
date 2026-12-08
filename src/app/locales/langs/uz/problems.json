@@ -82,6 +82,8 @@
       "kb": "Kb",
       "bytes": "B",
       "modal": {
+        "group": "Guruh",
+        "subtask": "Qism",
         "title": "Urinish #{{id}}",
         "unknownUser": "Nomaʻlum foydalanuvchi",
         "verdict": "Verdikt",
@@ -278,7 +280,7 @@
     "difficulty": {
       "beginner": "Boshlang‘ich",
       "basic": "Asoslar",
-      "normal": "Normal",
+      "normal": "Oddiy",
       "medium": "Oʻrtacha",
       "advanced": "Ilgʻor",
       "hard": "Qiyin",
@@ -341,6 +343,13 @@
       "backToRating": "Reytingga qaytish"
     },
     "detail": {
+      "interactive": {
+        "click": "Bosing",
+        "hover": "Kursorni olib boring",
+        "movieScene": "Filmdan kadr",
+        "spiderManMeme": "O‘rgimchak odam memi",
+        "tagCountClue": "Tugma bosildi! Javob — masalalar arxividagi barcha teglar soni."
+      },
       "selectProblem": "Masala tanlang",
       "running": "Ishga tushirilmoqda...",
       "run": "Ishga tushirish",
@@ -359,9 +368,9 @@
       "favorited": "Sevimlilarda",
       "favorite": "Sevimlilarga qoʻshish",
       "timeLimit": "Vaqt cheklovi",
-      "timeLimitShort": "TL",
+      "timeLimitShort": "Vaqt",
       "memoryLimit": "Xotira cheklovi",
-      "memoryLimitShort": "ML",
+      "memoryLimitShort": "Xotira",
       "author": "Muallif",
       "input": "Kirish",
       "expectedOutput": "Kutilgan chiqish",
@@ -633,7 +642,7 @@
       },
       "interviewTopics": {
         "arrays": "Array va string",
-        "binarySearch": "Binary search",
+        "binarySearch": "Ikkilik qidiruv",
         "graphs": "Graf",
         "dp": "DP"
       },
@@ -648,7 +657,7 @@
         "topic": "Topic mustahkamlash"
       },
       "contestWeakness": {
-        "greedy": "Greedy",
+        "greedy": "Ochko‘z algoritmlar",
         "graphs": "Graf",
         "dp": "DP",
         "math": "Matematika"
@@ -660,7 +669,7 @@
       },
       "answerLabels": {
         "beginner": "Boshlovchi",
-        "interview": "Interview",
+        "interview": "Suhbat",
         "contest": "Kontest",
         "py": "Python",
         "cpp": "C++",
@@ -670,11 +679,11 @@
         "light": "Yengil temp",
         "steady": "Barqaror temp",
         "focused": "Jadal temp",
-        "easy": "Easy",
-        "medium": "Medium",
+        "easy": "Oson",
+        "medium": "O‘rtacha",
         "mixed": "Aralash",
         "arrays": "Array",
-        "binary-search": "Binary search",
+        "binary-search": "Ikkilik qidiruv",
         "graphs": "Graf",
         "dp": "DP",
         "starter": "Boshlang'ich",
@@ -682,7 +691,7 @@
         "advanced": "Kuchli",
         "upsolve": "Upsolve",
         "topic": "Topic",
-        "greedy": "Greedy",
+        "greedy": "Ochko‘z algoritmlar",
         "math": "Matematika",
         "short": "Qisqa round",
         "virtual": "Virtual",

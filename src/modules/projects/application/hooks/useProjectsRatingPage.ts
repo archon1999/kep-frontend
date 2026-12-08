@@ -1,5 +1,4 @@
 import { useAuth } from 'app/providers/AuthProvider';
-import useDebouncedInput from 'shared/hooks/useDebouncedInput';
 import usePaginatedRouteState from 'shared/hooks/usePaginatedRouteState';
 import { stringParam } from 'shared/lib/queryParams';
 import { useProjectsRating } from '../queries';
@@ -11,13 +10,12 @@ export const useProjectsRatingPage = () => {
     schema: { search: stringParam() },
     initialPageSize: 10,
   });
-  const search = useDebouncedInput(route.state.search, (value) =>
-    route.patchFilters({ search: value }),
-  );
+  const search = route.state.search;
   const query = useProjectsRating({ ...route.pageParams, search: route.state.search });
 
   return {
     search,
+    setSearch: (value: string) => route.patchFilters({ search: value }),
     query,
     currentUser,
     paginationModel: route.paginationModel,

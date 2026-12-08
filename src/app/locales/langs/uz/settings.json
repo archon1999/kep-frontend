@@ -43,7 +43,7 @@
     "region": "Hudud",
     "socialLinks": "Ijtimoiy havolalar",
     "telegram": "Telegram",
-    "publicTelegram": "Public Telegram",
+    "publicTelegram": "Telegram profilini ko‘rsatish",
     "connectedAccounts": "Ulangan akkauntlar",
     "connectedAccountsSubtitle": "Qo‘llab-quvvatlangan xizmatlarni KEP.uz hisobingizga ulang.",
     "connectedAccountsLinked": "Ulangan",
@@ -101,7 +101,7 @@
     "skillsAutocompletePlaceholder": "Katalogdan qidiring yoki oʻzingiznikini yozing",
     "addSkill": "Koʻnikma qoʻshish",
     "removeSkill": "Olib tashlash",
-    "customSkill": "Custom",
+    "customSkill": "Boshqa ko‘nikma",
     "skillLevel": "Koʻnikma darajasi",
     "skillsEmpty": "Hali koʻnikmalar qoʻshilmagan.",
     "skillsDuplicate": "Bu koʻnikma allaqachon qoʻshilgan.",
@@ -124,7 +124,7 @@
     },
     "themeToggleEffects": {
       "polygon": "Polygon",
-      "animeGirl": "Anime girl",
+      "animeGirl": "Anime qahramoni",
       "none": "Yo'q"
     },
     "findSettingPlaceholder": "Sozlamani topish",
@@ -165,7 +165,7 @@
         "corners": "Burchaklar",
         "glow": "Yaltirash",
         "tint": "Tus",
-        "gradient": "Gradient",
+        "gradient": "Rang o‘tishi",
         "glass": "Shisha",
         "primaryColor": "Asosiy rang",
         "fontSize": "Shrift o‘lchami"

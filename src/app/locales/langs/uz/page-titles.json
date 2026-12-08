@@ -1,6 +1,6 @@
 {
   "pageTitles": {
-    "playground": "Editor",
+    "playground": "Muharrir",
     "home": "Bosh sahifa",
     "updates": "Tizimdagi o'zgarishlar",
     "calendar": "Kalendar",
@@ -64,7 +64,7 @@
     "adminProblemAttempts": "Urinishlar - Admin",
     "adminProblemAttemptCreate": "Urinish yaratish - Admin",
     "adminProblemAttemptEdit": "Urinish tahrirlash - Admin",
-    "adminProblemChapters": "Chapters - Admin",
+    "adminProblemChapters": "Bo‘limlar — Admin",
     "adminProblemChapterCreate": "Chapter yaratish - Admin",
     "adminProblemChapterEdit": "Chapter tahrirlash - Admin",
     "adminProblemTags": "Teglar - Admin",

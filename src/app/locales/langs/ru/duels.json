@@ -1,5 +1,19 @@
 {
   "duels": {
+    "readyStatusTitle": "Готовность к дуэлям",
+    "readyUntilLabel": "Доступен до {{time}}",
+    "readyDescription": "Другие игроки могут вызвать вас на дуэль.",
+    "notReadyDescription": "Отметьтесь как готовый игрок, чтобы получать вызовы на дуэли.",
+    "ready": "Готов",
+    "notReady": "Не готов",
+    "readyAutoReset": "Готовность отключается автоматически",
+    "readyPlayersSubtitle": "Найдите игроков, готовых к дуэли.",
+    "readyPlayersTitle": "Игроки, готовые к дуэли",
+    "readyPlayerDescription": "Этот игрок принимает вызовы на дуэль.",
+    "challengeToDuel": "Вызвать на дуэль",
+    "noReadyPlayers": "Сейчас нет игроков, готовых к дуэли.",
+    "selectPresetDescription": "Выберите условия дуэли для приглашения игрока {{username}}.",
+    "sendInvitation": "Отправить приглашение",
     "title": "Дуэли",
     "queueHeroDescription": "Выберите набор задач, найдите соперника и согласуйте время начала.",
     "tab": {

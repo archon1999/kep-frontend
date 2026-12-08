@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Box, ButtonBase, Chip, Stack, TextField, Typography } from '@mui/material';
+import { Avatar, Box, Chip, Stack, Typography } from '@mui/material';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import DebouncedTextField from 'shared/components/common/DebouncedTextField';
 import { ListPagination } from 'shared/components/sections/common/FramedListPage';
@@ -16,9 +16,8 @@ export default function Participants({
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const filtered = users.filter((person) =>
-    person.username.toLowerCase().includes(search.toLowerCase()),
-  );
+  const term = search.trim().toLowerCase();
+  const filtered = users.filter((person) => person.username.toLowerCase().includes(term));
   const currentPage = Math.min(page, Math.max(1, Math.ceil(filtered.length / 24)));
   return (
     <Box className="giveaway-panel" sx={{ p: { xs: 2.5, md: 3.5 } }}>
@@ -35,7 +34,6 @@ export default function Participants({
           <Chip size="small" label={users.length} />
         </Stack>
         <DebouncedTextField
-          textFieldComponent={TextField}
           size="small"
           label={t('giveaways.search')}
           value={search}
@@ -69,7 +67,13 @@ export default function Participants({
             }}
           >
             <UserPopover username={person.username} avatar={person.avatar ?? undefined}>
-              <ButtonBase sx={{ gap: 1, minWidth: 0, borderRadius: 0, textAlign: 'left' }}>
+              <Stack
+                component="span"
+                direction="row"
+                gap={1}
+                alignItems="center"
+                sx={{ minWidth: 0 }}
+              >
                 <Avatar
                   src={person.avatar ?? undefined}
                   alt={person.username}
@@ -80,7 +84,7 @@ export default function Participants({
                 <Typography noWrap variant="body2" fontWeight={600}>
                   {person.username}
                 </Typography>
-              </ButtonBase>
+              </Stack>
             </UserPopover>
             {person.username === username && (
               <Chip size="small" color="success" label={t('giveaways.you')} />

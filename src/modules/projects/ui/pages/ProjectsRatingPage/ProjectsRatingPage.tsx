@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Alert, Box, Button, InputAdornment, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 import { resources } from 'app/routes/resources';
 import { contentInsetSx } from 'app/theme/styles/content';
 import { useProjectsRatingPage } from 'modules/projects/application/hooks/useProjectsRatingPage';
-import IconifyIcon from 'shared/components/base/IconifyIcon';
+import DebouncedTextField from 'shared/components/common/DebouncedTextField';
 import EmptyState from 'shared/components/common/EmptyState';
 import { ListToolbar } from 'shared/components/sections/common/FramedListPage';
 import FramedPage from 'shared/components/sections/common/FramedPage';
@@ -12,8 +12,9 @@ import ProjectsRatingTable from './components/ProjectsRatingTable';
 
 const ProjectsRatingPage = () => {
   const { t } = useTranslation();
-  const { query, search, currentUser, paginationModel, onPaginationModelChange } =
+  const { query, search, setSearch, currentUser, paginationModel, onPaginationModelChange } =
     useProjectsRatingPage();
+  const hasSearch = Boolean(search.trim());
   const empty = !query.isLoading && !query.error && !query.data?.data.length;
 
   return (
@@ -41,23 +42,11 @@ const ProjectsRatingPage = () => {
         </Stack>
       </Box>
       <ListToolbar>
-        <TextField
+        <DebouncedTextField
           size="small"
-          value={search.value}
-          onChange={(event) => search.setValue(event.target.value)}
-          onCompositionStart={() => search.setIsComposing(true)}
-          onCompositionEnd={() => search.setIsComposing(false)}
+          value={search}
+          onValueChange={setSearch}
           placeholder={t('projects.rating.search')}
-          slotProps={{
-            htmlInput: { 'aria-label': t('projects.rating.search') },
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <IconifyIcon icon="mdi:magnify" />
-                </InputAdornment>
-              ),
-            },
-          }}
           sx={{ width: { xs: '100%', sm: 360 } }}
         />
       </ListToolbar>
@@ -77,15 +66,13 @@ const ProjectsRatingPage = () => {
       ) : empty ? (
         <EmptyState
           kind="competitions"
-          title={t(
-            search.value.trim() ? 'projects.rating.emptySearchTitle' : 'projects.rating.emptyTitle',
-          )}
+          title={t(hasSearch ? 'projects.rating.emptySearchTitle' : 'projects.rating.emptyTitle')}
           description={t(
-            search.value ? 'projects.rating.emptySearch' : 'projects.rating.emptyDescription',
+            hasSearch ? 'projects.rating.emptySearch' : 'projects.rating.emptyDescription',
           )}
           action={
-            search.value ? (
-              <Button onClick={() => search.setValue('')}>{t('projects.clearFilters')}</Button>
+            hasSearch ? (
+              <Button onClick={() => setSearch('')}>{t('projects.clearFilters')}</Button>
             ) : undefined
           }
         />

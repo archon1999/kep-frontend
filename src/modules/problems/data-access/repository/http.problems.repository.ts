@@ -97,8 +97,8 @@ const mapFilterToApiParams = (params: ProblemsListParams): ApiProblemsListParams
     apiParams.favorites = 'true';
   }
 
-  if (search) {
-    apiParams.search = search;
+  if (search?.trim()) {
+    apiParams.search = search.trim();
   }
 
   return apiParams as ApiProblemsListParams;

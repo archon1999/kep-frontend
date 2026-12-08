@@ -119,32 +119,44 @@ const SettingsProvider = ({ children }: PropsWithChildren) => {
   };
 
   const prevLocaleRef = useRef(config.locale);
+  const languagePreferenceUpdate = useRef(Promise.resolve());
+  const language = i18n.language;
+  const revalidatedLanguage = useRef(language);
+
+  useEffect(() => {
+    if (revalidatedLanguage.current === language) {
+      return;
+    }
+    revalidatedLanguage.current = language;
+    void mutate(() => true, undefined, { revalidate: true });
+  }, [language, mutate]);
 
   useEffect(() => {
     const nextLocale = config.locale;
     const nextLanguage = toBackendLanguage(nextLocale);
     const nextI18nLanguage = toI18nLanguage(nextLocale);
+    let active = true;
 
     const syncLanguage = async () => {
       await i18n.changeLanguage(nextI18nLanguage);
 
-      if (prevLocaleRef.current === nextLocale) {
+      if (!active || prevLocaleRef.current === nextLocale) {
         return;
       }
 
       prevLocaleRef.current = nextLocale;
-
-      try {
-        await preferencesApiClient.setLanguage(nextLanguage);
-      } catch (error) {
-        console.error('Failed to update language preference', error);
-      }
-
-      await mutate(() => true, undefined, { revalidate: true });
+      languagePreferenceUpdate.current = languagePreferenceUpdate.current
+        .then(() => (active ? preferencesApiClient.setLanguage(nextLanguage) : undefined))
+        .catch((error) => {
+          console.error('Failed to update language preference', error);
+        });
     };
 
     void syncLanguage();
-  }, [config.locale, i18n, mutate]);
+    return () => {
+      active = false;
+    };
+  }, [config.locale, i18n]);
 
   return (
     <SettingsContext

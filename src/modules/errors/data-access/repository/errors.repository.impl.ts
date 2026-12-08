@@ -3,28 +3,27 @@ import type { ErrorPageContent, ErrorsRepository } from '../../domain';
 export class ErrorsRepositoryImpl implements ErrorsRepository {
   getForbiddenContent(): ErrorPageContent {
     return {
-      title: 'Access denied',
-      description: 'You do not have permission to open this page.',
-      ctaLabel: 'Go Back',
+      title: 'errors.forbidden.title',
+      description: 'errors.forbidden.description',
+      ctaLabel: 'errors.goBack',
       ctaHref: '/',
     };
   }
 
   getNotFoundContent(): ErrorPageContent {
     return {
-      title: 'Page not found',
-      description: "No worries! Let's take you back while our bear is searching everywhere.",
-      ctaLabel: 'Go Back',
+      title: 'errors.notFound.title',
+      description: 'errors.notFound.description',
+      ctaLabel: 'errors.goBack',
       ctaHref: '/',
     };
   }
 
   getUnexpectedErrorContent(): ErrorPageContent {
     return {
-      title: 'Kutilmagan xatolik yuz berdi',
-      description:
-        "Sahifa ishlash vaqtida xatolik berdi. Sahifani qayta yuklab ko'ring, muammo davom etsa birozdan keyin yana urinib ko'ring.",
-      ctaLabel: 'Sahifani qayta yuklash',
+      title: 'errors.unexpected.title',
+      description: 'errors.unexpected.description',
+      ctaLabel: 'errors.unexpected.reload',
       ctaHref: '/',
     };
   }

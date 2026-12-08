@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Box, Button, SxProps } from '@mui/material';
 import { ButtonOwnProps } from '@mui/material';
 import { useBreakpoints } from 'app/providers/BreakpointsProvider';
-import IconifyIcon from 'shared/components/base/IconifyIcon';
+import SearchIcon from 'shared/components/icons/SearchIcon';
 import SearchDialog from './SearchDialog';
 import SearchPopover from './SearchPopover';
 
@@ -32,7 +32,7 @@ const SearchBox = ({ sx }: SearchBoxProps) => {
         aria-haspopup="dialog"
         aria-expanded={Boolean(anchorEl)}
         onClick={(event) => setAnchorEl(event.currentTarget)}
-        startIcon={<IconifyIcon icon="mdi:magnify" sx={{ fontSize: 20 }} />}
+        startIcon={<SearchIcon />}
         sx={[
           {
             minWidth: 0,
@@ -78,7 +78,7 @@ export const SearchBoxButton = ({ type = 'default', sx, ...rest }: SearchBoxButt
           size="small"
           variant="soft"
           onClick={() => setOpen(true)}
-          startIcon={<IconifyIcon icon="material-symbols:search-rounded" sx={{ fontSize: 20 }} />}
+          startIcon={<SearchIcon />}
           sx={{ borderRadius: 11, py: '5px', ...sx }}
           {...rest}
         >
@@ -101,10 +101,7 @@ export const SearchBoxButton = ({ type = 'default', sx, ...rest }: SearchBoxButt
           sx={sx}
           {...rest}
         >
-          <IconifyIcon
-            icon="material-symbols:search-rounded"
-            sx={[{ fontSize: 20 }, type === 'slim' && { fontSize: 18 }]}
-          />
+          <SearchIcon sx={type === 'slim' ? { fontSize: 18 } : undefined} />
         </Button>
       )}
       <SearchDialog open={open} handleClose={handleClose} />

@@ -46,7 +46,7 @@ const Topnav = () => {
         className="kep-topnav-inner"
         variant="appbar"
         sx={(theme) => ({
-          px: { xs: 2, sm: 3, md: 5 },
+          px: { xs: 1, sm: 3, md: 5 },
           position: 'relative',
           [theme.breakpoints.between(defaultTopnavMinWidth, 1440)]: {
             '&.kep-topnav-inner .nav-items': { marginInlineStart: '8px', gap: '2px' },
@@ -60,7 +60,7 @@ const Topnav = () => {
             display: { xs: 'flex' },
             alignItems: 'center',
             gap: 1,
-            '@media (max-width: 380px)': { gap: 0.5 },
+            '@media (max-width: 439px)': { gap: 0 },
             pr: { lg: 2 },
           }}
         >
@@ -71,6 +71,7 @@ const Topnav = () => {
             onClick={handleDrawerToggle}
             sx={{
               display: showDesktopNav ? 'none' : 'flex',
+              '@media (max-width: 439px)': { width: 32, height: 32, p: 0 },
             }}
           >
             <IconifyIcon icon="material-symbols:menu-rounded" sx={{ fontSize: 20 }} />
@@ -80,7 +81,7 @@ const Topnav = () => {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <Logo
                 showName={upMd}
-                sx={{ '@media (max-width: 380px)': { width: 26, height: 26 } }}
+                sx={{ '@media (max-width: 439px)': { width: 24, height: 24 } }}
               />
               {upMd && <NavLogoLabel />}
             </Box>
@@ -97,13 +98,7 @@ const Topnav = () => {
           {showDesktopNav && <TopnavItems />}
           <AppbarActionItems
             showThemeToggler
-            searchComponent={
-              upSm ? (
-                <Box sx={{ pr: 1.5 }}>
-                  <SearchBoxButton variant="soft" color="neutral" />
-                </Box>
-              ) : undefined
-            }
+            searchComponent={<SearchBoxButton size={upSm ? 'medium' : 'small'} />}
           />
         </Stack>
       </Toolbar>

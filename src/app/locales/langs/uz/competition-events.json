@@ -41,7 +41,7 @@
       "cpQualifier": "Sport dasturlash · saralash",
       "ctfQualifier": "CTF · saralash",
       "cpFinal": "Sport dasturlash · final",
-      "ctfFinal": "CTF · final"
+      "ctfFinal": "CTF finali"
     },
     "groups": {
       "seniorSchool": "10–11-sinf o‘quvchilari",
@@ -180,31 +180,31 @@
         "eligibility": "12-dekabr kuni Urganchda bo‘lib o‘tadigan finalda 120 nafar ishtirokchi yakka tartibda bellashadi. Final 13:35 dan 16:35 gacha davom etadi. Barcha vaqtlar Toshkent vaqti bilan ko‘rsatilgan.",
         "nominations": {
           "firstBlood": {
-            "title": "First Blood",
+            "title": "Birinchi qabul qilingan yechim",
             "body": "Har bir masala uchun alohida sovg‘a beriladi. Uni shu masalani da’vogarlar orasida birinchi bo‘lib yechgan ishtirokchi oladi."
           },
           "female": {
-            "title": "Best Female Coder",
+            "title": "Eng yaxshi ishtirokchi qiz",
             "body": "Kamida bitta masalani yechgan qizlar orasida eng yuqori o‘rinni egallagan finalchi. Top-20 dagilar ham qatnashadi."
           },
           "youngest": {
-            "title": "Youngest Rising Star",
+            "title": "Eng yosh iste’dod",
             "body": "Kamida bitta AC olgan eng yosh finalchi. Tug‘ilgan sana teng bo‘lsa, yuqori o‘rin ustun."
           },
           "veteran": {
-            "title": "Veteran Coder",
+            "title": "Tajribali dasturchi",
             "body": "Kamida bitta AC olgan eng katta yoshli finalchi. Tug‘ilgan sana teng bo‘lsa, yuqori o‘rin ustun."
           },
           "solution": {
-            "title": "Best Solution",
+            "title": "Eng yaxshi yechim",
             "body": "J, K yoki L masalasining AC yechimlari orasidan murakkablik, vaqt, xotira va kod tozaligi bo‘yicha hakamlar tanlaydi."
           },
           "lastMinute": {
-            "title": "Last Minute Hero",
+            "title": "So‘nggi daqiqa qahramoni",
             "body": "Oxirgi 15 daqiqada (16:20–16:35) yuborgan AC yechimi bilan eng ko‘p pog‘ona ko‘tarilgan finalchi. Tenglikda yakuniy o‘rni yuqoriroq ishtirokchi g‘olib bo‘ladi."
           },
           "persistent": {
-            "title": "Persistent Coder",
+            "title": "Eng tirishqoq ishtirokchi",
             "body": "Bitta masalani eng ko‘p xato urinishdan keyin AC qilgan ishtirokchi. Urinishlar sonini sun’iy ko‘paytirish diskvalifikatsiyaga sabab bo‘ladi."
           }
         },

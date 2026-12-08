@@ -2,7 +2,8 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconButton, InputAdornment, TextFieldProps } from '@mui/material';
 import { useForkRef } from '@mui/material/utils';
-import IconifyIcon from 'shared/components/base/IconifyIcon';
+import CloseIcon from 'shared/components/icons/CloseIcon';
+import SearchIcon from 'shared/components/icons/SearchIcon';
 import StyledTextField from 'shared/components/styled/StyledTextField';
 
 export type SearchTextFieldProps = TextFieldProps & { onClear?: () => void };
@@ -14,6 +15,7 @@ const SearchTextField = ({
   value,
   onClear,
   disabled,
+  label,
   placeholder,
   ...rest
 }: SearchTextFieldProps) => {
@@ -29,6 +31,7 @@ const SearchTextField = ({
       size="small"
       autoComplete="off"
       placeholder={hint}
+      label={label}
       {...rest}
       disabled={disabled}
       value={value}
@@ -58,7 +61,7 @@ const SearchTextField = ({
       slotProps={{
         ...slotProps,
         htmlInput: (ownerState) => ({
-          'aria-label': hint,
+          'aria-label': label ? undefined : hint,
           ...(typeof slotProps?.htmlInput === 'function'
             ? slotProps.htmlInput(ownerState)
             : slotProps?.htmlInput),
@@ -74,7 +77,7 @@ const SearchTextField = ({
             className: ['search-box-input', className].filter(Boolean).join(' '),
             startAdornment: start ?? (
               <InputAdornment position="start">
-                <IconifyIcon icon="mdi:magnify" sx={{ fontSize: 20 }} />
+                <SearchIcon />
               </InputAdornment>
             ),
             endAdornment: (
@@ -92,7 +95,7 @@ const SearchTextField = ({
                       }}
                       sx={{ width: 28, height: 28 }}
                     >
-                      <IconifyIcon icon="mdi:close" sx={{ fontSize: 18 }} />
+                      <CloseIcon sx={{ fontSize: 18 }} />
                     </IconButton>
                   </InputAdornment>
                 ) : null}
