@@ -35,13 +35,22 @@ test('public routes have unique, translated titles and meaningful descriptions i
   }
 });
 
-test('home search title describes the platform without changing the short page label', () => {
-  for (const language of ['en', 'uz', 'ru']) {
+test('home search title uses the localized home page label', () => {
+  for (const [language, title] of Object.entries({
+    en: 'Home',
+    uz: 'Bosh sahifa',
+    ru: 'Главная',
+  })) {
     const { seo } = JSON.parse(
       readFileSync(new URL(`../locales/langs/${language}/seo.json`, import.meta.url), 'utf8'),
     );
-    assert.ok(seo.home.title.length > 20);
-    assert.ok(formatSeoTitle(seo.home.title).endsWith(' - KEP.uz'));
+    const { pageTitles } = JSON.parse(
+      readFileSync(
+        new URL(`../locales/langs/${language}/page-titles.json`, import.meta.url),
+        'utf8',
+      ),
+    );
+    assert.equal(formatSeoTitle(seo.home.title || pageTitles.home), `${title} - KEP.uz`);
     assert.notEqual(seo.home.description, seo.updates.description);
   }
   assert.equal(formatSeoTitle('KEP.uz'), 'KEP.uz');

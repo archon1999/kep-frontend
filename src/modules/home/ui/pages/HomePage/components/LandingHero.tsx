@@ -2,13 +2,14 @@ import { Suspense, lazy } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Alert, Button, Chip, Paper, Skeleton, Typography } from '@mui/material';
-import { normalizeSupportedLocale } from 'app/locales/locale';
 import { resources } from 'app/routes/resources';
 import { useHomePromos, useLandingPageStatistics } from 'modules/home/application/queries';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
+import KepIcon from 'shared/components/base/KepIcon';
 import MixedText from 'shared/components/common/MixedText';
 import NewYearScene from 'shared/components/new-year/NewYearScene';
 import { PageHeroSurface } from 'shared/components/sections/common/PageHeader';
+import { createNumberFormatter } from 'shared/lib/numberFormat';
 import { SectionAction } from './HomePrimitives';
 
 const ProblemExplorer = lazy(() => import('./ProblemExplorer'));
@@ -83,9 +84,20 @@ export const LandingHero = () => {
   );
 };
 
-export const PlatformStatistics = () => {
+const platformMetrics = [
+  { key: 'users', icon: 'users' },
+  { key: 'problems', icon: 'problems' },
+  { key: 'competitions', icon: 'competitions' },
+  { key: 'attempts', icon: 'attempts' },
+] as const;
+
+export const PlatformStatistics = ({ showIcons = false }: { showIcons?: boolean }) => {
   const { t, i18n } = useTranslation();
   const { data, isLoading, error, mutate } = useLandingPageStatistics();
+  const number = createNumberFormatter(
+    { maximumFractionDigits: 0 },
+    i18n.resolvedLanguage ?? i18n.language,
+  );
   if (error) {
     return (
       <Alert
@@ -97,19 +109,34 @@ export const PlatformStatistics = () => {
     );
   }
   return (
-    <div className="kep-statistics" aria-label={t('homePage.statistics.title')}>
-      {(['users', 'problems', 'competitions', 'attempts'] as const).map((key) => (
-        <div key={key}>
+    <div
+      className="kep-statistics"
+      role="list"
+      aria-label={t('homePage.statistics.title')}
+      aria-busy={isLoading}
+    >
+      {platformMetrics.map(({ key, icon }) => (
+        <div key={key} role="listitem">
+          {showIcons && (
+            <span className="kep-statistics-icon" aria-hidden="true">
+              <KepIcon name={icon} width={20} height={20} />
+            </span>
+          )}
           <Typography component="strong" variant="pixel">
             {isLoading ? (
-              <Skeleton width={100} />
+              <Skeleton width="min(100%, 6ch)" />
             ) : data ? (
-              new Intl.NumberFormat(normalizeSupportedLocale(i18n.language)).format(data[key].value)
+              number.format(data[key].value)
             ) : (
               '—'
             )}
           </Typography>
-          <Typography component="span" variant="label" color="text.secondary">
+          <Typography
+            component="span"
+            variant="label"
+            color="text.secondary"
+            className="kep-statistics-label"
+          >
             {t(`homePage.statistics.cards.${key}`)}
           </Typography>
         </div>
