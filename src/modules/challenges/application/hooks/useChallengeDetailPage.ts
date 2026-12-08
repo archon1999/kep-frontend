@@ -98,6 +98,48 @@ export const useChallengeDetailPage = () => {
       : undefined,
   );
 
+  const nextAnswerInMs =
+    challenge?.playerFirst.nextAnswerInMs ?? challenge?.playerSecond.nextAnswerInMs;
+  useEffect(() => {
+    if (
+      !challenge ||
+      sessionExpired ||
+      submitting ||
+      challenge.status === ChallengeStatus.Finished ||
+      (!observing && challenge.status !== ChallengeStatus.Already)
+    )
+      return;
+
+    // Fetch just after the next reveal. A fresh server timestamp schedules the next
+    // answer, while a failed or unchanged response falls back to the normal cadence.
+    const pollMs = 5000;
+    const delay = nextAnswerInMs ? Math.min(pollMs, Math.max(250, nextAnswerInMs + 60)) : pollMs;
+    let stopped = false;
+    const refresh = async () => {
+      try {
+        await mutate();
+      } catch {
+        // SWR exposes the error to the existing retry UI.
+      } finally {
+        if (!stopped) timer = setTimeout(refresh, pollMs);
+      }
+    };
+    let timer = setTimeout(refresh, delay);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [
+    challenge?.id,
+    challenge?.status,
+    challenge?.serverTime,
+    nextAnswerInMs,
+    mutate,
+    observing,
+    sessionExpired,
+    submitting,
+  ]);
+
   const finishHandledRef = useRef(false);
 
   const penaltyInFlightRef = useRef<string | null>(null);

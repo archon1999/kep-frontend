@@ -311,6 +311,7 @@
       "draw": "D",
       "loss": "M"
     },
+    "botProgress": "Bot javoblari {{answered}}/{{total}}",
     "matchScore": "Hisob",
     "waitingForOpponent": "Raqib kutilmoqda",
     "waitingForOpponentDescription": "Javoblaringiz qabul qilindi. Bellashuv tugashi bilan natija chiqadi.",

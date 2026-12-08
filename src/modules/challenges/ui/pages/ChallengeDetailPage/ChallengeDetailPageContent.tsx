@@ -8,6 +8,7 @@ import { Question } from 'modules/testing/domain';
 import MixedText from 'shared/components/common/MixedText';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
 import PageHeader from 'shared/components/sections/common/PageHeader';
+import BotProgress from './components/BotProgress';
 import ChallengeCountdown from './components/ChallengeCountdown';
 import ChallengeQuestionCard, { QuestionCardHandle } from './components/ChallengeQuestionCard';
 import ChallengeResultsCard from './components/ChallengeResultsCard';
@@ -121,6 +122,7 @@ const ChallengeDetailPageContent = ({
               >
                 {t('challenges.matchScore')} · {challenge.playerFirst.result} :{' '}
                 {challenge.playerSecond.result}
+                <BotProgress challenge={challenge} />
               </Box>
               <Box sx={{ p: 'var(--kep-content-inset)' }}>{results}</Box>
             </Box>

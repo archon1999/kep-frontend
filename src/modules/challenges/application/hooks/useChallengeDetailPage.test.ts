@@ -215,6 +215,30 @@ test('challenge submission and recovery use the same question-scoped lock', asyn
       assert.equal(view.hook().timerRunning, false);
       view.unmount();
     });
+    await t.test('refreshes on bot answers while idle and stops when finished', (context) => {
+      context.mock.timers.enable({ apis: ['Date', 'setTimeout', 'setInterval'], now: 1000000 });
+      const view = mount();
+      view.data.playerSecond = { username: 'Legat', isBot: true, nextAnswerInMs: 1200 };
+      view.render();
+      act(() => context.mock.timers.tick(1199));
+      assert.equal(view.syncCalls(), 0);
+      act(() => context.mock.timers.tick(101));
+      assert.equal(view.syncCalls(), 1);
+      assert.equal(view.calls.length, 0);
+      assert.equal(view.hook().secondsLeft, 9);
+      view.data.serverTime = new Date().toISOString();
+      view.data.playerSecond.results = [0, -1, -1];
+      view.render();
+      act(() => context.mock.timers.tick(1300));
+      assert.equal(view.syncCalls(), 2);
+      view.data.status = 1;
+      view.render();
+      act(() => context.mock.timers.tick(10000));
+      assert.equal(view.syncCalls(), 2);
+      view.unmount();
+      context.mock.timers.reset();
+    });
+
     await t.test('polling never restarts the current question clock', async (context) => {
       context.mock.timers.enable({ apis: ['Date', 'setInterval'], now: 1000000 });
       const view = mount();
