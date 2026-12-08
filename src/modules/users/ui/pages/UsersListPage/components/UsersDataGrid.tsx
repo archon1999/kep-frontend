@@ -18,6 +18,7 @@ import ChallengesRatingChip from 'shared/components/rating/ChallengesRatingChip'
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
 import Streak from 'shared/components/rating/Streak';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
+import { createNumberFormatter } from 'shared/lib/numberFormat';
 import { rowMatchesUsername } from 'shared/lib/pinnedRows';
 
 export interface UsersDataGridLabels {
@@ -26,6 +27,7 @@ export interface UsersDataGridLabels {
   activity: string;
   contests: string;
   challenges: string;
+  solvedProblems: string;
   streak: string;
   kepcoin: string;
   lastSeen: string;
@@ -58,7 +60,8 @@ const UsersDataGrid = ({
   isFiltered,
   currentUsername,
 }: UsersDataGridProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const solvedNumber = createNumberFormatter({ maximumFractionDigits: 0 }, i18n.language);
   const stableRowCount = useStableGridRowCount(rowCount, Boolean(loading));
   const columns: GridColDef<GridValidRowModel>[] = [
     {
@@ -197,6 +200,27 @@ const UsersDataGrid = ({
               {user.challengesRating?.value ?? columnLabels.emptyValue}
             </Typography>
           </Stack>
+        );
+      },
+    },
+    {
+      field: 'solvedProblems',
+      headerName: columnLabels.solvedProblems,
+      description: t('users.profile.ratings.solved'),
+      type: 'number',
+      minWidth: 112,
+      sortable: true,
+      renderCell: ({ row }) => {
+        const count = (row as UsersListItem).solvedProblems;
+        return (
+          <Typography
+            variant="body2"
+            fontWeight={650}
+            color={count == null ? 'text.secondary' : 'text.primary'}
+            sx={{ fontVariantNumeric: 'tabular-nums' }}
+          >
+            {count == null ? columnLabels.emptyValue : solvedNumber.format(count)}
+          </Typography>
         );
       },
     },

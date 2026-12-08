@@ -17,7 +17,7 @@ import {
 } from '@mui/material';
 import { DataGrid, GridColDef, GridPaginationModel } from '@mui/x-data-grid';
 import { useAuth } from 'app/providers/AuthProvider';
-import { getResourceById, resources } from 'app/routes/resources';
+import { getResourceById, getResourceByParams, resources } from 'app/routes/resources';
 import { rerunProblemAttempt } from 'modules/problems/application/mutations';
 import { subscribeToAttemptUpdates } from 'modules/problems/application/queries';
 import { claimRecentAcceptance } from 'modules/problems/application/recent-submissions';
@@ -34,6 +34,7 @@ import { VerdictKey } from 'shared/components/problems/attemptVerdict.utils';
 import { ListPagination } from 'shared/components/sections/common/FramedListPage';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
 import { formatCalendarDateTime, formatDateTime as formatUserDateTime } from 'shared/lib/dateTime';
+import { createNumberFormatter } from 'shared/lib/numberFormat';
 import { playSuccessSound } from 'shared/lib/soundSettings';
 import { wsService } from 'shared/services/websocket';
 import AttemptDetailDialog from './AttemptDetailDialog.tsx';
@@ -56,6 +57,58 @@ interface ProblemsAttemptsTableProps {
   paginationStyle?: 'table' | 'list';
 }
 
+const getDefaultProblemLink = ({ contestId, contestProblemSymbol, problemId }: AttemptListItem) =>
+  contestId && contestProblemSymbol
+    ? getResourceByParams(resources.ContestProblem, { id: contestId, symbol: contestProblemSymbol })
+    : getResourceById(resources.Problem, problemId);
+
+const attemptMetrics = [
+  { field: 'time', label: 'time', unit: 'ms', icon: 'mdi:timer-outline', flex: 0.5 },
+  { field: 'memory', label: 'memory', unit: 'kb', icon: 'mdi:memory', flex: 0.5 },
+  { field: 'sourceCodeSize', label: 'size', unit: 'bytes', icon: 'mdi:code-tags', flex: 0.4 },
+] as const;
+
+const AttemptMetricLabel = ({ label, icon }: { label: string; icon: string }) => (
+  <Stack direction="row" alignItems="center" gap={0.5} color="text.secondary">
+    <IconifyIcon icon={icon} fontSize={15} aria-hidden sx={{ flexShrink: 0 }} />
+    <Typography component="span" variant="caption" fontWeight={600} noWrap>
+      {label}
+    </Typography>
+  </Stack>
+);
+
+const AttemptMetricValue = ({
+  value,
+  unit,
+  format,
+}: {
+  value?: number | null;
+  unit: string;
+  format: (value: number) => string;
+}) => (
+  <Stack
+    component="span"
+    direction="row"
+    alignItems="baseline"
+    gap={0.5}
+    sx={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+  >
+    <Typography
+      component="span"
+      variant="body2"
+      fontWeight={650}
+      color={value == null ? 'text.secondary' : 'text.primary'}
+    >
+      {value == null ? '—' : format(value)}
+    </Typography>
+    {value != null && (
+      <Typography component="span" variant="caption" color="text.secondary">
+        {unit}
+      </Typography>
+    )}
+  </Stack>
+);
+
 const ProblemsAttemptsTable = ({
   attempts,
   total,
@@ -73,6 +126,10 @@ const ProblemsAttemptsTable = ({
   paginationStyle = 'table',
 }: ProblemsAttemptsTableProps) => {
   const { t, i18n } = useTranslation();
+  const { format: formatMetric } = useMemo(
+    () => createNumberFormatter({ maximumFractionDigits: 2 }, i18n.language),
+    [i18n.language],
+  );
   const theme = useTheme();
   const isPhone = useMediaQuery(theme.breakpoints.down('sm'));
   const { currentUser } = useAuth();
@@ -347,7 +404,7 @@ const ProblemsAttemptsTable = ({
         renderCell: ({ row }) => (
           <Typography
             component={RouterLink}
-            to={getProblemLink?.(row) ?? getResourceById(resources.Problem, row.problemId)}
+            to={getProblemLink?.(row) ?? getDefaultProblemLink(row)}
             sx={{ textDecoration: 'none', color: 'text.primary', fontWeight: 500 }}
           >
             {row.contestProblemSymbol
@@ -383,42 +440,21 @@ const ProblemsAttemptsTable = ({
           </Button>
         ),
       },
-      {
-        field: 'time',
-        headerName: t('problems.attempts.columns.time'),
+      ...attemptMetrics.map<GridColDef<AttemptListItem>>(({ field, label, unit, flex }) => ({
+        field,
+        headerName: t(`problems.attempts.columns.${label}`),
         minWidth: 80,
-        flex: 0.5,
+        flex,
         sortable: false,
+        align: 'right',
         renderCell: ({ row }) => (
-          <Typography variant="body2" fontWeight={600}>
-            {row.time ?? '—'} {t('problems.attempts.ms')}
-          </Typography>
+          <AttemptMetricValue
+            value={row[field]}
+            unit={t(`problems.attempts.${unit}`)}
+            format={formatMetric}
+          />
         ),
-      },
-      {
-        field: 'memory',
-        headerName: t('problems.attempts.columns.memory'),
-        minWidth: 80,
-        flex: 0.5,
-        sortable: false,
-        renderCell: ({ row }) => (
-          <Typography variant="body2" fontWeight={600}>
-            {row.memory ?? '—'} {t('problems.attempts.kb')}
-          </Typography>
-        ),
-      },
-      {
-        field: 'sourceCodeSize',
-        headerName: t('problems.attempts.columns.size'),
-        minWidth: 80,
-        flex: 0.4,
-        sortable: false,
-        renderCell: ({ row }) => (
-          <Typography variant="body2" fontWeight={600}>
-            {row.sourceCodeSize ?? '—'} B
-          </Typography>
-        ),
-      },
+      })),
     ];
 
     if (!showProblemColumn) {
@@ -450,6 +486,7 @@ const ProblemsAttemptsTable = ({
     showProblemColumn,
     t,
     formatDateTime,
+    formatMetric,
     canOpenAttemptDetail,
     handleOpenDetail,
     handleRerun,
@@ -531,9 +568,7 @@ const ProblemsAttemptsTable = ({
                   {showProblemColumn ? (
                     <Typography
                       component={RouterLink}
-                      to={
-                        getProblemLink?.(row) ?? getResourceById(resources.Problem, row.problemId)
-                      }
+                      to={getProblemLink?.(row) ?? getDefaultProblemLink(row)}
                       color="text.primary"
                       fontSize={13}
                       fontWeight={700}
@@ -621,22 +656,41 @@ const ProblemsAttemptsTable = ({
                       </IconButton>
                     ) : null}
                   </Stack>
-                  <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
-                    <Stack direction="row" alignItems="center" spacing={0.75} minWidth={0}>
-                      <AttemptLanguage lang={row.lang} langFull={row.langFull} size={18} />
-                      <Typography variant="caption" color="text.secondary" noWrap fontWeight={600}>
-                        {row.langFull || row.lang?.toUpperCase() || '—'}
-                      </Typography>
-                    </Stack>
-                    <Stack direction="row" spacing={1.25} flexShrink={0}>
-                      <Typography variant="caption" color="text.secondary" whiteSpace="nowrap">
-                        {row.time ?? '—'} {t('problems.attempts.ms')}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary" whiteSpace="nowrap">
-                        {row.memory ?? '—'} {t('problems.attempts.kb')}
-                      </Typography>
-                    </Stack>
+                  <Stack direction="row" alignItems="center" spacing={0.75} minWidth={0}>
+                    <AttemptLanguage lang={row.lang} langFull={row.langFull} size={18} />
+                    <Typography variant="caption" color="text.secondary" noWrap fontWeight={600}>
+                      {row.langFull || row.lang?.toUpperCase() || '—'}
+                    </Typography>
                   </Stack>
+                  <Box
+                    sx={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                      mt: 0.5,
+                      border: 1,
+                      borderColor: 'divider',
+                      borderRadius: 1.5,
+                      bgcolor: 'background.elevation1',
+                    }}
+                  >
+                    {attemptMetrics.map(({ field, label, unit, icon }) => (
+                      <Stack
+                        key={field}
+                        gap={0.25}
+                        sx={{ px: 1, py: 0.75, '& + &': { borderLeft: 1, borderColor: 'divider' } }}
+                      >
+                        <AttemptMetricLabel
+                          label={t(`problems.attempts.columns.${label}`)}
+                          icon={icon}
+                        />
+                        <AttemptMetricValue
+                          value={row[field]}
+                          unit={t(`problems.attempts.${unit}`)}
+                          format={formatMetric}
+                        />
+                      </Stack>
+                    ))}
+                  </Box>
                 </Stack>
               </Box>
             ))

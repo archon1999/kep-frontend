@@ -23,6 +23,8 @@ export interface UserRatingsApiResponse {
 
 export interface RatingInfoApiResponse {
   value?: number | string;
+  maxValue?: number | string;
+  max_value?: number | string;
   rank?: number;
   percentile?: number;
   title?: string;

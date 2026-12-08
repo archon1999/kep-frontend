@@ -215,6 +215,7 @@
       },
       "ms": "ms",
       "kb": "KB",
+      "bytes": "B",
       "modal": {
         "title": "Attempt #{{id}}",
         "unknownUser": "Unknown user",

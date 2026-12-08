@@ -48,6 +48,7 @@ export const mapApiUserToDomain = (user: any): UsersListItem => ({
   activityRating: normalizeRating(user.activityRating ?? user.activity_rating),
   contestsRating: normalizeRating(user.contestsRating ?? user.contests_rating),
   challengesRating: normalizeRating(user.challengesRating ?? user.challenges_rating),
+  solvedProblems: user.solvedProblems ?? user.solved_problems,
 });
 
 export const mapApiUsersListToDomain = (response: ApiUsersListResult): UsersListResponse => ({
@@ -91,6 +92,7 @@ const normalizeRatingInfo = (rating?: RatingInfoApiResponse): UserRatingInfo | u
 
   return {
     value: rating.value,
+    maxValue: rating.maxValue ?? rating.max_value,
     rank: rating.rank,
     percentile: rating.percentile,
     title: rating.title,

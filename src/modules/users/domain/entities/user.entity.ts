@@ -19,6 +19,7 @@ export interface UsersListItem {
   activityRating?: RatingValue;
   contestsRating?: RatingValue;
   challengesRating?: RatingValue;
+  solvedProblems?: number;
 }
 
 export interface UserDetails {
@@ -39,6 +40,7 @@ export interface UserDetails {
 
 export interface UserRatingInfo {
   value?: number | string;
+  maxValue?: number | string;
   rank?: number;
   percentile?: number;
   title?: string;

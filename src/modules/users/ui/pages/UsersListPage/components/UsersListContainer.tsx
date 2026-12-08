@@ -160,6 +160,7 @@ const UsersListContainer = () => {
     activity: t('users.columns.activity'),
     contests: t('users.columns.contests'),
     challenges: t('users.columns.challenges'),
+    solvedProblems: t('users.columns.solvedProblems'),
     streak: t('users.columns.streak'),
     kepcoin: t('users.columns.kepcoin'),
     lastSeen: t('users.columns.lastSeen'),

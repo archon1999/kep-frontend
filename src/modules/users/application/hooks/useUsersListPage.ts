@@ -22,6 +22,7 @@ const sortFieldMap: Record<string, string> = {
   activityRating: 'activity_rating',
   contestsRating: 'contests_rating__rating',
   challengesRating: 'challenges_rating__rating',
+  solvedProblems: 'solved_problems',
   streak: 'streak',
   kepcoin: 'kepcoin',
   lastSeen: 'last_seen',
