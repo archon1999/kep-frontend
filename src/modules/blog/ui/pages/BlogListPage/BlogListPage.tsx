@@ -1,17 +1,16 @@
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
-import { Box, Button, Skeleton, Stack } from '@mui/material';
+import { Button, Stack } from '@mui/material';
 import { resources } from 'app/routes/resources';
-import { contentGridSx } from 'app/theme/styles/content';
 import { PAGE_SIZE, useBlogListPage } from 'modules/blog/application/hooks/useBlogListPage';
-import BlogCard from 'modules/blog/ui/shared/components/BlogCard';
 import BlogFilters from 'modules/blog/ui/shared/components/BlogFilters';
-import KepIcon from 'shared/components/base/KepIcon';
+import IconifyIcon from 'shared/components/base/IconifyIcon';
 import EmptyState from 'shared/components/common/EmptyState';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
 import { RouteListPagination } from 'shared/components/sections/common/FramedListPage';
 import FramedPage from 'shared/components/sections/common/FramedPage';
 import PageHeader from 'shared/components/sections/common/PageHeader';
+import BlogFeed from './components/BlogFeed';
 
 const BlogListPage = () => {
   const {
@@ -28,8 +27,7 @@ const BlogListPage = () => {
     handleFilterChange,
     handleResetFilters,
     hasActiveFilters,
-    featuredPost,
-    remainingPosts,
+    showLead,
   } = useBlogListPage();
 
   const { t } = useTranslation();
@@ -40,16 +38,27 @@ const BlogListPage = () => {
         variant="detail"
         title={t('blog.title')}
         subtitle={t('blog.subtitle')}
+        sx={{
+          '&&.kep-page-detail': {
+            flexWrap: 'nowrap',
+            gap: 1.5,
+            '& .kep-page-header-actions': { width: 'auto', flexShrink: 0 },
+            '& .kep-page-hero-copy > p': { display: { xs: 'none', sm: 'block' } },
+          },
+        }}
         actionComponent={
           <Stack direction="row" alignItems="center" gap={2}>
-            <PatternArtwork kind="blog" sx={{ width: 150, display: { xs: 'none', md: 'block' } }} />
+            <PatternArtwork
+              kind="writing"
+              sx={{ width: 148, display: { xs: 'none', md: 'block' } }}
+            />
             <Button
               component={RouterLink}
               to={resources.BlogCreate}
               variant="contained"
-              startIcon={<KepIcon name="blog" fontSize={18} />}
+              startIcon={<IconifyIcon icon="mdi:pencil-outline" fontSize={18} />}
             >
-              {t('blog.profile.create')}
+              {t('blog.writeArticle')}
             </Button>
           </Stack>
         }
@@ -61,7 +70,7 @@ const BlogListPage = () => {
         onChange={handleFilterChange}
         hasActiveFilters={hasActiveFilters}
         onReset={handleResetFilters}
-        totalPosts={total}
+        totalPosts={isLoading || error ? undefined : total}
       />
       {error ? (
         <EmptyState
@@ -73,55 +82,8 @@ const BlogListPage = () => {
             </Button>
           }
         />
-      ) : isLoading ? (
-        <Box
-          sx={{
-            ...contentGridSx,
-            bgcolor: 'background.default',
-            gap: 0,
-            borderBottom: 0,
-            '& > *': { minWidth: 0, borderRight: 1, borderBottom: 1, borderColor: 'divider' },
-            gridTemplateColumns: {
-              xs: '1fr',
-              sm: 'repeat(2,minmax(0,1fr))',
-              lg: 'repeat(3,minmax(0,1fr))',
-            },
-          }}
-        >
-          {Array.from({ length: 6 }, (_, index) => (
-            <Box key={index} sx={{ p: 3 }}>
-              <Skeleton variant="rectangular" height={190} />
-              <Skeleton sx={{ mt: 2 }} />
-              <Skeleton width="70%" />
-            </Box>
-          ))}
-        </Box>
-      ) : posts.length ? (
-        <>
-          {featuredPost && (
-            <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-              <BlogCard post={featuredPost} featured />
-            </Box>
-          )}
-          <Box
-            sx={{
-              ...contentGridSx,
-              bgcolor: 'background.default',
-              gap: 0,
-              borderBottom: 0,
-              '& > *': { minWidth: 0, borderRight: 1, borderBottom: 1, borderColor: 'divider' },
-              gridTemplateColumns: {
-                xs: '1fr',
-                sm: 'repeat(2,minmax(0,1fr))',
-                lg: 'repeat(3,minmax(0,1fr))',
-              },
-            }}
-          >
-            {remainingPosts.map((post) => (
-              <BlogCard key={post.id} post={post} />
-            ))}
-          </Box>
-        </>
+      ) : isLoading || posts.length ? (
+        <BlogFeed posts={posts} showLead={showLead} loading={isLoading} />
       ) : (
         <EmptyState
           kind="blog"
@@ -134,7 +96,7 @@ const BlogListPage = () => {
               </Button>
             ) : (
               <Button component={RouterLink} to={resources.BlogCreate} variant="contained">
-                {t('blog.profile.create')}
+                {t('blog.writeArticle')}
               </Button>
             )
           }

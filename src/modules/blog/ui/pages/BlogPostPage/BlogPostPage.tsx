@@ -17,6 +17,7 @@ import { getResourceById, resources } from 'app/routes/resources';
 import { contentGridSx } from 'app/theme/styles/content';
 import { useBlogPostPage } from 'modules/blog/application/hooks/useBlogPostPage';
 import BlogArticleContent from 'modules/blog/ui/shared/components/BlogArticleContent';
+import { BlogDate } from 'modules/blog/ui/shared/components/BlogByline';
 import BlogCard from 'modules/blog/ui/shared/components/BlogCard';
 import CommentsSection from 'modules/blog/ui/shared/components/CommentsSection';
 import {
@@ -89,7 +90,6 @@ const BlogPostPage = () => {
     authorBio,
     articleSource,
     authorBlogUrl,
-    metaDate,
     authorPosts,
     recommendedPosts,
     handleLikePost,
@@ -217,7 +217,7 @@ const BlogPostPage = () => {
             </Typography>
           </UserPopover>
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-            {metaDate} · {t('blog.minRead', { count: readTime })}
+            <BlogDate post={post} /> · {t('blog.minRead', { count: readTime })}
           </Typography>
         </Box>
         <Stack direction="row" gap={0.5} sx={{ ml: { sm: 'auto' }, flexWrap: 'wrap' }}>
@@ -259,15 +259,22 @@ const BlogPostPage = () => {
       >
         <Box component="article" sx={{ minWidth: 0 }}>
           {post.image && (
-            <Box sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'background.level1' }}>
+            <Box
+              sx={{
+                borderBottom: 1,
+                borderColor: 'divider',
+                px: 'var(--kep-content-inset)',
+                py: { xs: 2, md: 3 },
+              }}
+            >
               <Box
                 component="img"
                 src={post.image}
-                alt={post.title}
+                alt=""
                 sx={{
                   display: 'block',
                   width: '100%',
-                  maxHeight: { xs: 220, md: 300 },
+                  maxHeight: { xs: 380, md: 540 },
                   objectFit: 'contain',
                 }}
               />
