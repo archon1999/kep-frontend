@@ -80,7 +80,13 @@ export const useProblemsAttemptsPage = () => {
     [filter, pageParams],
   );
 
-  const { data: attemptsPage, isLoading, mutate } = useAttemptsList(requestParams);
+  const {
+    data: attemptsPage,
+    isLoading,
+    isValidating,
+    error,
+    mutate,
+  } = useAttemptsList(requestParams);
   const { data: languages } = useProblemLanguages();
   const { data: verdictOptions } = useAttemptVerdicts();
 
@@ -173,6 +179,8 @@ export const useProblemsAttemptsPage = () => {
     paginationModel,
     onPaginationModelChange,
     isLoading,
+    isValidating,
+    error,
     isFiltered: Boolean(
       filter.username || filter.problemId || filter.verdict || filter.lang || filter.testCaseNumber,
     ),

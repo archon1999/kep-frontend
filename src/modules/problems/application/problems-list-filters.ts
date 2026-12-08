@@ -55,7 +55,10 @@ export const problemsListQueryDefaults: ProblemsListQueryState = {
 };
 
 export const buildProblemsListFilter = (state: ProblemsListQueryState): ProblemsListParams => ({
-  ordering: state.ordering || initialFilter.ordering,
+  ordering:
+    state.ordering === 'relevance' && !state.search.trim()
+      ? initialFilter.ordering
+      : state.ordering || initialFilter.ordering,
   page: state.page,
   pageSize: state.pageSize,
   tags: state.tags,

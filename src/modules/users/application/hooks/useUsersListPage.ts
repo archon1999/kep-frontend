@@ -17,7 +17,7 @@ const tabOrderingMap = {
 };
 
 const sortFieldMap: Record<string, string> = {
-  username: 'id',
+  username: 'username',
   skillsRating: 'skills_rating',
   activityRating: 'activity_rating',
   contestsRating: 'contests_rating__rating',
@@ -166,7 +166,8 @@ export const useUsersListPage = () => {
 
     const isDescending = state.ordering.startsWith('-');
     const orderingField = isDescending ? state.ordering.slice(1) : state.ordering;
-    const field = orderingFieldMap[orderingField] ?? orderingField;
+    const field =
+      orderingField === 'id' ? 'username' : (orderingFieldMap[orderingField] ?? orderingField);
 
     return [{ field, sort: isDescending ? 'desc' : 'asc' }];
   }, [state.ordering]);

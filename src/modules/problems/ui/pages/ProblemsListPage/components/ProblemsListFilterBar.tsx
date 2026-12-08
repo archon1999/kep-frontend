@@ -87,6 +87,10 @@ const ProblemsListFilterBar = ({
   const orderingValue =
     filter.ordering === 'problem_rating,id' ? 'problem_rating,-solved' : (filter.ordering ?? 'id');
 
+  const availableOrderingOptions = filter.search?.trim()
+    ? [{ label: 'search.relevance', value: 'relevance' }, ...orderingOptions]
+    : orderingOptions;
+
   const handleOrderingChange = (value: string) => {
     onChange('ordering', value);
   };
@@ -263,7 +267,7 @@ const ProblemsListFilterBar = ({
                 value={orderingValue}
                 onChange={handleOrderingChange}
                 ariaLabel="problems ordering"
-                items={orderingOptions.map((option) => ({
+                items={availableOrderingOptions.map((option) => ({
                   value: option.value,
                   label: t(option.label),
                 }))}

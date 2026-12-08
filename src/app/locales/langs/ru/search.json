@@ -1,8 +1,10 @@
 {
+  "search.viewAll": "Показать все",
+  "search.relevance": "По соответствию",
   "search.recent": "Недавние",
   "search.clearHistory": "Очистить историю",
   "search.recentEmpty": "Недавние страницы пока отсутствуют.",
-  "search.minCharsHint": "Введите минимум 2 символа, чтобы начать поиск.",
+  "search.minCharsHint": "Введите номер задачи или минимум 2 символа для поиска.",
   "search.resources": "Разделы",
   "search.users": "Пользователи",
   "search.problems": "Задачи",

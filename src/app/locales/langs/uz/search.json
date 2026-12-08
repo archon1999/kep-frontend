@@ -1,8 +1,10 @@
 {
+  "search.viewAll": "Barchasini ko‘rish",
+  "search.relevance": "Mosligi bo‘yicha",
   "search.recent": "Soʻnggi",
   "search.clearHistory": "Tarixni tozalash",
   "search.recentEmpty": "Hozircha oxirgi sahifalar yoʻq.",
-  "search.minCharsHint": "Qidirishni boshlash uchun kamida 2 ta belgi kiriting.",
+  "search.minCharsHint": "Qidirish uchun masala raqamini yoki kamida 2 ta belgi kiriting.",
   "search.resources": "Resurslar",
   "search.users": "Foydalanuvchilar",
   "search.problems": "Masalalar",

@@ -21,6 +21,11 @@
   "home": "Home",
   "kepcoin": "Kepcoin",
   "common": {
+    "autocomplete": {
+      "clear": "Clear",
+      "open": "Open",
+      "noOptions": "No options"
+    },
     "error": "Something went wrong.",
     "datePicker": {
       "selectDate": "Select date",

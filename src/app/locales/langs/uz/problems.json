@@ -52,6 +52,7 @@
     "statusUnsolved": "Tugallanmagan",
     "attempts": {
       "title": "Urinishlar",
+      "listLoadError": "Urinishlarni yuklab bo‘lmadi. Qayta urinib ko‘ring.",
       "myAttempts": "Mening urinishlarim",
       "onlyMy": "Faqat meniki",
       "refresh": "Yangilash",

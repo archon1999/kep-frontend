@@ -25,6 +25,7 @@ import { AttemptListItem, Verdicts } from 'modules/problems/domain/entities/prob
 import UserPopover from 'modules/users/ui/shared/components/UserPopover.tsx';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import { getDataGridNoRowsOverlaySlotProps } from 'shared/components/common/DataGridNoRowsOverlay';
+import EmptyState from 'shared/components/common/EmptyState';
 import NewYearAcceptedBurst from 'shared/components/new-year/NewYearAcceptedBurst';
 import { getNewYear } from 'shared/components/new-year/newYearPreferences';
 import DataGridListPagination from 'shared/components/pagination/DataGridListPagination';
@@ -492,9 +493,16 @@ const ProblemsAttemptsTable = ({
               <Skeleton key={index} variant="rounded" height={100} sx={{ borderRadius: 2.5 }} />
             ))
           ) : rows.length === 0 ? (
-            <Typography color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>
-              {t('common.dataGrid.noRows.problemAttempts')}
-            </Typography>
+            <EmptyState
+              title={t('common.dataGrid.noRows.problemAttempts')}
+              description={t(
+                isFiltered
+                  ? 'common.dataGrid.emptyState.filteredDescription'
+                  : 'common.dataGrid.emptyState.description',
+              )}
+              kind={isFiltered ? 'search' : 'empty'}
+              compact
+            />
           ) : (
             rows.map((row) => (
               <Box

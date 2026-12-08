@@ -21,6 +21,11 @@
   "home": "Главная",
   "kepcoin": "Кепкоин",
   "common": {
+    "autocomplete": {
+      "clear": "Очистить",
+      "open": "Открыть",
+      "noOptions": "Нет вариантов"
+    },
     "error": "Что-то пошло не так.",
     "datePicker": {
       "selectDate": "Выберите дату",

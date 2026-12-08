@@ -1,4 +1,5 @@
 import { PropsWithChildren, useEffect, useLayoutEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CssBaseline, ThemeProvider as MuiThemeProvider } from '@mui/material';
 import { REFRESH } from 'app/reducers/SettingsReducer';
 import { resolveInitialMode } from 'app/theme/presets';
@@ -7,6 +8,7 @@ import { getItemFromStore } from 'shared/lib/utils';
 import { useSettingsContext } from './SettingsProvider';
 
 const ThemeProvider = ({ children }: PropsWithChildren) => {
+  const { t } = useTranslation();
   const {
     config: {
       locale,
@@ -28,8 +30,15 @@ const ThemeProvider = ({ children }: PropsWithChildren) => {
       primaryColor,
       fontFamily,
       fontSize,
+      autocompleteLabels: {
+        clearText: t('common.autocomplete.clear'),
+        closeText: t('common.close'),
+        openText: t('common.autocomplete.open'),
+        noOptionsText: t('common.autocomplete.noOptions'),
+        loadingText: t('common.loading'),
+      },
     });
-  }, [fontFamily, fontSize, locale, primaryColor, themePreset]);
+  }, [fontFamily, fontSize, locale, primaryColor, t, themePreset]);
 
   useLayoutEffect(() => {
     const root = document.documentElement;

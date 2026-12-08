@@ -53,6 +53,7 @@
     "statusUnsolved": "Unsolved",
     "attempts": {
       "title": "Attempts",
+      "listLoadError": "Could not load attempts. Please try again.",
       "myAttempts": "My attempts",
       "onlyMy": "Only my",
       "refresh": "Refresh",

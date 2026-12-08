@@ -21,6 +21,11 @@
   "home": "Bosh sahifa",
   "kepcoin": "Kepcoin",
   "common": {
+    "autocomplete": {
+      "clear": "Tozalash",
+      "open": "Ochish",
+      "noOptions": "Hech qanday variant topilmadi"
+    },
     "error": "Xatolik yuz berdi.",
     "datePicker": {
       "selectDate": "Sanani tanlang",

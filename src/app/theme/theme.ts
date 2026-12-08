@@ -104,6 +104,13 @@ export interface CreateThemeOptions {
   locale?: SupportedLocales;
   primaryColor?: string | null;
   cssVarPrefix?: string;
+  autocompleteLabels?: {
+    clearText: string;
+    closeText: string;
+    openText: string;
+    noOptionsText: string;
+    loadingText: string;
+  };
 }
 
 export const createTheme = ({
@@ -115,6 +122,7 @@ export const createTheme = ({
   typography,
   primaryColor,
   cssVarPrefix = 'aurora',
+  autocompleteLabels,
 }: CreateThemeOptions) => {
   const muiLocales = getMuiLocale(locale);
 
@@ -172,7 +180,10 @@ export const createTheme = ({
         MuiInputBase: InputBase,
         MuiFormControl: FormControl,
         MuiFormControlLabel: FormControlLabel,
-        MuiAutocomplete: Autocomplete,
+        MuiAutocomplete: {
+          ...Autocomplete,
+          defaultProps: { ...Autocomplete?.defaultProps, ...autocompleteLabels },
+        },
         // ----------
         MuiSelect: Select,
         MuiDialog: Dialog,

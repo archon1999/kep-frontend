@@ -52,6 +52,7 @@
     "statusUnsolved": "Не решено",
     "attempts": {
       "title": "Попытки",
+      "listLoadError": "Не удалось загрузить попытки. Попробуйте ещё раз.",
       "myAttempts": "Мои попытки",
       "onlyMy": "Только мои",
       "refresh": "Обновить",

@@ -33,6 +33,8 @@ type Options = Pick<ContestStandingsPageModel, 'contest' | 'contestId' | 'contes
   canSelectFinalists: boolean;
   onModerate: (contestant: ContestantEntity) => void;
 };
+export const compactRankColumnWidth = 42;
+
 export const useContestStandingsColumns = ({
   contest,
   contestId,
@@ -58,7 +60,7 @@ export const useContestStandingsColumns = ({
         field: 'rank',
         headerName: t('contests.standings.place'),
         minWidth: isCompactLayout ? 40 : 70,
-        width: isCompactLayout ? 42 : undefined,
+        width: isCompactLayout ? compactRankColumnWidth : undefined,
         flex: isCompactLayout ? undefined : 0.3,
         sortable: false,
         renderHeader: (params) => (

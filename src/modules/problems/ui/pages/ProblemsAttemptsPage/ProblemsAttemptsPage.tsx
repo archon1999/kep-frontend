@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Box, Button, Stack, Tooltip } from '@mui/material';
+import { Alert, Box, Button, Stack, Tooltip } from '@mui/material';
 import { resources } from 'app/routes/resources';
 import { useProblemsAttemptsPage } from 'modules/problems/application/hooks/useProblemsAttemptsPage';
 import ProblemsAttemptsTable from 'modules/problems/ui/shared/components/ProblemsAttemptsTable.tsx';
@@ -43,8 +43,11 @@ const ProblemsAttemptsPage = () => {
     paginationModel,
     onPaginationModelChange,
     isLoading,
+    isValidating,
+    error,
     isFiltered,
   } = useProblemsAttemptsPage();
+  const refreshAttempts = () => void mutate().catch(() => {});
   return (
     <FilterDrawerLayout
       anchorEl={filterDrawer.anchorEl}
@@ -92,15 +95,18 @@ const ProblemsAttemptsPage = () => {
 
               <Stack direction="row" spacing={1} sx={{ width: { xs: 1, sm: 'auto' } }}>
                 <Tooltip title={t('problems.attempts.refresh')}>
-                  <Button
-                    variant="soft"
-                    color="neutral"
-                    onClick={() => mutate()}
-                    aria-label={t('problems.attempts.refresh')}
-                    sx={{ minWidth: 44, px: 1.25, flexShrink: 0 }}
-                  >
-                    <IconifyIcon icon="mdi:reload" width={18} height={18} />
-                  </Button>
+                  <span>
+                    <Button
+                      variant="soft"
+                      color="neutral"
+                      onClick={refreshAttempts}
+                      disabled={isValidating}
+                      aria-label={t('problems.attempts.refresh')}
+                      sx={{ minWidth: 44, px: 1.25 }}
+                    >
+                      <IconifyIcon icon="mdi:reload" width={18} height={18} />
+                    </Button>
+                  </span>
                 </Tooltip>
                 <FilterButton
                   id="attempts-filters-button"
@@ -119,17 +125,31 @@ const ProblemsAttemptsPage = () => {
         />
 
         <Box sx={{ minWidth: 0 }}>
-          <ProblemsAttemptsTable
-            surface="section"
-            paginationStyle="list"
-            attempts={attempts}
-            total={total}
-            paginationModel={paginationModel}
-            onPaginationChange={onPaginationModelChange}
-            isLoading={isLoading}
-            onRerun={() => mutate()}
-            isFiltered={isFiltered}
-          />
+          {error ? (
+            <Alert
+              severity="error"
+              action={
+                <Button onClick={refreshAttempts} disabled={isValidating}>
+                  {t('common.retry')}
+                </Button>
+              }
+            >
+              {t('problems.attempts.listLoadError')}
+            </Alert>
+          ) : (
+            <ProblemsAttemptsTable
+              surface="section"
+              paginationStyle="list"
+              attempts={attempts}
+              total={total}
+              paginationModel={paginationModel}
+              onPaginationChange={onPaginationModelChange}
+              isLoading={isLoading}
+              onRerun={refreshAttempts}
+              isFiltered={isFiltered}
+              mobileCards
+            />
+          )}
         </Box>
       </Stack>
     </FilterDrawerLayout>

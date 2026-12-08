@@ -15,7 +15,7 @@ import { formatContestPoints, isAcmStyle } from 'modules/contests/ui/shared/util
 import { getDataGridNoRowsOverlaySlotProps } from 'shared/components/common/DataGridNoRowsOverlay';
 import { useNewYear } from 'shared/components/new-year/newYearPreferences';
 import DataGridListPagination from 'shared/components/pagination/DataGridListPagination';
-import { useContestStandingsColumns } from './useContestStandingsColumns';
+import { compactRankColumnWidth, useContestStandingsColumns } from './useContestStandingsColumns';
 import { useStandingsRankRise } from './useStandingsRankRise';
 
 type Props = Pick<
@@ -116,6 +116,11 @@ const ContestStandingsTable = ({
   }, [contest?.type, contestants]);
 
   useEffect(() => {
+    // Keep the pinned cells mounted as the remaining columns scroll.
+    dataGridApiRef.current?.unstable_setColumnVirtualization(!isCompactLayout);
+  }, [dataGridApiRef, isCompactLayout]);
+
+  useEffect(() => {
     if (!participantTarget || isLoading) {
       return;
     }
@@ -203,6 +208,30 @@ const ContestStandingsTable = ({
       }
       sx={(theme) => ({
         minWidth: 0,
+        ...(isCompactLayout && {
+          '& .MuiDataGrid-columnHeaders': { overflow: 'clip' },
+          '& .MuiDataGrid-row': { bgcolor: 'background.paper' },
+          '& :is(.MuiDataGrid-cell, .MuiDataGrid-columnHeader):is([data-field="rank"], [data-field="username"])':
+            {
+              position: 'sticky',
+              zIndex: 1,
+            },
+          '& .MuiDataGrid-cell:is([data-field="rank"], [data-field="username"])': {
+            bgcolor: 'inherit',
+          },
+          '& .MuiDataGrid-columnHeader:is([data-field="rank"], [data-field="username"])': {
+            bgcolor: 'background.elevation1',
+            zIndex: 2,
+          },
+          '& :is(.MuiDataGrid-cell, .MuiDataGrid-columnHeader)[data-field="rank"]': {
+            left: 0,
+          },
+          '& :is(.MuiDataGrid-cell, .MuiDataGrid-columnHeader)[data-field="username"]': {
+            left: compactRankColumnWidth,
+            borderRight: '1px solid',
+            borderColor: 'divider',
+          },
+        }),
         '& .MuiDataGrid-cell': {
           px: isCompactLayout ? 0.5 : undefined,
           fontSize: isCompactLayout ? '0.75rem' : undefined,

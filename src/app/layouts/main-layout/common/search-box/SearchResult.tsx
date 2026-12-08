@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavLink } from 'react-router';
+import { Link, NavLink, createSearchParams } from 'react-router';
 import {
   Alert,
   Avatar,
@@ -38,6 +38,21 @@ type SearchItem = {
   username?: string;
 };
 
+type SearchGroup = {
+  key: string;
+  items: SearchItem[];
+  total?: number;
+  allResults?: { pathname: string; search: string };
+};
+
+const pageSize = 5;
+const isProblemIdQuery = (value: string) => /^#?[0-9]+$/.test(value);
+const canSearchFor = (value: string) => value.length >= 2 || isProblemIdQuery(value);
+const resultsPage = (pathname: string, params: Record<string, string>) => ({
+  pathname,
+  search: createSearchParams(params).toString(),
+});
+
 const buildResources = (items: MenuItem[], t: TFunction): (SearchItem & { searchText: string })[] =>
   items.flatMap((item) => {
     const label = item.key ? t(item.key) : item.name;
@@ -62,79 +77,100 @@ const SearchResult = ({ handleClose }: { handleClose: () => void }) => {
   const [draftStatus, setDraftStatus] = useState<'empty' | 'short' | 'pending' | null>(null);
   const [recentPages, setRecentPages] = useState<RecentPage[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const resultsId = useId();
   const query = searchQuery.trim();
-  const canSearch = draftStatus === null && query.length >= 2;
+  const isProblemId = isProblemIdQuery(query);
+  const canSearch = draftStatus === null && canSearchFor(query);
+  const canSearchText = canSearch && query.length >= 2 && !(isProblemId && query.startsWith('#'));
   const hasTyped = draftStatus === null ? query.length > 0 : draftStatus !== 'empty';
   const isDebouncing = draftStatus === 'pending';
   const resourcesList = useMemo(() => buildResources(sitemap, t), [t]);
-  const sections = canSearch
-    ? resourcesList.filter((item) => item.searchText.includes(query.toLowerCase())).slice(0, 5)
+  const sections = canSearchText
+    ? resourcesList.filter((item) => item.searchText.includes(query.toLowerCase()))
     : [];
 
-  const users = useUsersList(canSearch ? { search: query, page: 1, pageSize: 5 } : null);
-  const problems = useProblemsList(canSearch ? { search: query, page: 1, pageSize: 5 } : null);
-  const contests = useContestsList(canSearch ? { title: query, page: 1, pageSize: 5 } : null);
-  const blogs = useBlogPosts(canSearch ? { title: query, page: 1, pageSize: 5 } : null);
+  const pagination = { page: 1, pageSize };
+  const problemSearch = { search: query, ordering: 'relevance' };
+  const users = useUsersList(canSearchText ? { search: query, ...pagination } : null);
+  const problems = useProblemsList(canSearch ? { ...problemSearch, ...pagination } : null);
+  const contests = useContestsList(canSearchText ? { title: query, ...pagination } : null);
+  const blogs = useBlogPosts(canSearchText ? { title: query, ...pagination } : null);
 
   useEffect(() => {
     setRecentPages(getRecentPages());
     inputRef.current?.focus({ preventScroll: true });
   }, []);
 
-  const groups: { key: string; items: SearchItem[] }[] = [
+  const problemGroup: SearchGroup = {
+    key: 'problems',
+    total: problems.data?.total,
+    allResults: resultsPage(resources.Problems, problemSearch),
+    items: problems.isLoading
+      ? []
+      : (problems.data?.data ?? []).map((problem) => ({
+          path: getResourceById(resources.Problem, problem.id),
+          label: `${problem.id}. ${problem.title}`,
+          icon: 'mdi:code-tags',
+        })),
+  };
+
+  const groups: SearchGroup[] = [
+    ...(isProblemId ? [problemGroup] : []),
     { key: 'resources', items: sections },
     {
       key: 'users',
-      items: users.isLoading
-        ? []
-        : (users.data?.data ?? []).map((user) => ({
-            path: getResourceByUsername(resources.UserProfile, user.username),
-            username: user.username,
-            label: [user.firstName, user.lastName].filter(Boolean).join(' ') || `@${user.username}`,
-            secondary: user.firstName || user.lastName ? `@${user.username}` : undefined,
-            avatar: user.avatar,
-            icon: 'mdi:account-outline',
-          })),
+      total: users.data?.total,
+      allResults: resultsPage(resources.Users, { search: query }),
+      items:
+        !canSearchText || users.isLoading
+          ? []
+          : (users.data?.data ?? []).map((user) => ({
+              path: getResourceByUsername(resources.UserProfile, user.username),
+              username: user.username,
+              label:
+                [user.firstName, user.lastName].filter(Boolean).join(' ') || `@${user.username}`,
+              secondary: user.firstName || user.lastName ? `@${user.username}` : undefined,
+              avatar: user.avatar,
+              icon: 'mdi:account-outline',
+            })),
     },
-    {
-      key: 'problems',
-      items: problems.isLoading
-        ? []
-        : (problems.data?.data ?? []).map((problem) => ({
-            path: getResourceById(resources.Problem, problem.id),
-            label: `${problem.id}. ${problem.title}`,
-            icon: 'mdi:code-tags',
-          })),
-    },
+    ...(!isProblemId ? [problemGroup] : []),
     {
       key: 'contests',
-      items: contests.isLoading
-        ? []
-        : (contests.data?.data ?? []).map((contest) => ({
-            path: getResourceById(resources.Contest, contest.id),
-            label: contest.title,
-            secondary: [
-              contest.typeInfo?.title ?? contest.type,
-              contest.categoryTitle.replace(/([a-z])([A-Z])/g, '$1 $2'),
-            ]
-              .filter(Boolean)
-              .join(' · '),
-            icon: 'mdi:trophy-outline',
-          })),
+      total: contests.data?.total,
+      allResults: resultsPage(resources.Contests, { title: query }),
+      items:
+        !canSearchText || contests.isLoading
+          ? []
+          : (contests.data?.data ?? []).map((contest) => ({
+              path: getResourceById(resources.Contest, contest.id),
+              label: contest.title,
+              secondary: [
+                contest.typeInfo?.title ?? contest.type,
+                contest.categoryTitle.replace(/([a-z])([A-Z])/g, '$1 $2'),
+              ]
+                .filter(Boolean)
+                .join(' · '),
+              icon: 'mdi:trophy-outline',
+            })),
     },
     {
       key: 'blogs',
-      items: blogs.isLoading
-        ? []
-        : (blogs.data?.data ?? []).map((post) => ({
-            path: getResourceById(resources.BlogPost, post.id),
-            label: post.title,
-            secondary: post.author?.username,
-            icon: 'mdi:book-open-page-variant-outline',
-          })),
+      total: blogs.data?.total,
+      allResults: resultsPage(resources.Blog, { title: query }),
+      items:
+        !canSearchText || blogs.isLoading
+          ? []
+          : (blogs.data?.data ?? []).map((post) => ({
+              path: getResourceById(resources.BlogPost, post.id),
+              label: post.title,
+              secondary: post.author?.username,
+              icon: 'mdi:book-open-page-variant-outline',
+            })),
     },
   ];
-  const queries = [users, problems, contests, blogs];
+  const queries = canSearchText ? [users, problems, contests, blogs] : [problems];
   const isLoading =
     isDebouncing ||
     (canSearch && queries.some((result) => result.isLoading || result.isValidating));
@@ -145,7 +181,7 @@ const SearchResult = ({ handleClose }: { handleClose: () => void }) => {
     const draft = value.trim();
     if (draft === query) setDraftStatus(null);
     else if (!draft) setDraftStatus('empty');
-    else setDraftStatus(draft.length >= 2 ? 'pending' : 'short');
+    else setDraftStatus(canSearchFor(draft) ? 'pending' : 'short');
   };
   const commitSearch = (value: string) => {
     setSearchQuery(value);
@@ -154,6 +190,38 @@ const SearchResult = ({ handleClose }: { handleClose: () => void }) => {
   const clearSearch = () => {
     commitSearch('');
     inputRef.current?.focus({ preventScroll: true });
+  };
+
+  const handleResultKeys = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Enter') return;
+
+    const input = inputRef.current;
+    const active = document.activeElement;
+    const fromInput = active === input;
+    const matches = Array.from(
+      resultsRef.current?.querySelectorAll<HTMLElement>(
+        '[data-search-match] :is(a[href], [role="button"][tabindex="0"]), [data-search-all]',
+      ) ?? [],
+    );
+    const index = matches.findIndex((match) => match === active);
+    if (!matches.length || (!fromInput && index < 0)) return;
+
+    if (event.key === 'Enter') {
+      if (fromInput && !isLoading) {
+        event.preventDefault();
+        matches[0].click();
+      }
+      return;
+    }
+
+    event.preventDefault();
+    if (fromInput) {
+      matches[event.key === 'ArrowDown' ? 0 : matches.length - 1].focus();
+      return;
+    }
+    const next = event.key === 'ArrowDown' ? matches[index + 1] : matches[index - 1];
+    (next ?? input)?.focus();
   };
 
   return (
@@ -176,12 +244,16 @@ const SearchResult = ({ handleClose }: { handleClose: () => void }) => {
         onDraftChange={updateDraftStatus}
         onValueChange={commitSearch}
         inputRef={inputRef}
+        onKeyDown={handleResultKeys}
         sx={{ flexShrink: 0 }}
         slotProps={{
-          htmlInput: { 'aria-label': t('common.searchPlaceholder') },
+          htmlInput: { 'aria-label': t('common.searchPlaceholder'), 'aria-controls': resultsId },
         }}
       />
       <Box
+        id={resultsId}
+        ref={resultsRef}
+        onKeyDown={handleResultKeys}
         sx={{
           maxHeight: 'min(600px, 60dvh)',
           minHeight: 0,
@@ -292,10 +364,22 @@ const SearchResult = ({ handleClose }: { handleClose: () => void }) => {
                     {t(`search.${group.key}`)}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    {group.items.length}
+                    {group.total ?? group.items.length}
                   </Typography>
                 </Stack>
                 <SearchItems items={group.items} onNavigate={handleClose} />
+                {group.allResults && (group.total ?? 0) > group.items.length && (
+                  <Button
+                    data-search-all
+                    component={Link}
+                    to={group.allResults}
+                    size="small"
+                    onClick={handleClose}
+                    sx={{ mx: 3, mb: 1 }}
+                  >
+                    {t('search.viewAll')}
+                  </Button>
+                )}
               </Box>
             ))}
             {!isLoading && !hasError && visibleGroups.length === 0 && (
@@ -321,7 +405,7 @@ const SearchResult = ({ handleClose }: { handleClose: () => void }) => {
 const SearchItems = ({ items, onNavigate }: { items: SearchItem[]; onNavigate: () => void }) => (
   <List sx={{ pt: 0, pb: 1 }}>
     {items.map((item) => (
-      <ListItem key={item.path} disablePadding>
+      <ListItem key={item.path} disablePadding data-search-match>
         {item.username ? (
           <UserPopover
             username={item.username}
