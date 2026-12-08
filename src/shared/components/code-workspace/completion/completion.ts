@@ -35,7 +35,8 @@ const associative = 'begin clear count empty end erase find insert size';
 const methods: Record<string, string> = {
   vector: sequence + ' capacity data reserve',
   deque: sequence + ' pop_front push_front emplace_front',
-  string: sequence + ' append compare data find length replace substr',
+  string:
+    'at back begin clear empty end erase front insert pop_back push_back resize size append compare data find length replace substr',
   set: associative + ' lower_bound upper_bound',
   map: associative + ' at lower_bound upper_bound',
   unordered_set: associative,

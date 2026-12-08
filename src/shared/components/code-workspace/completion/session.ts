@@ -49,7 +49,10 @@ export class CompletionSession {
       return;
     }
     this.active = request;
-    this.deadline = window.setTimeout(() => this.fail(), 7500);
+    this.deadline = window.setTimeout(
+      () => this.fail(),
+      this.language === 'python' && !this.worker ? 30000 : 7500,
+    );
     try {
       if (this.language === 'python') {
         if (!this.worker) {

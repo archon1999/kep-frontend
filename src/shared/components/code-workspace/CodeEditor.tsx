@@ -44,6 +44,7 @@ export const CodeEditor = ({
   const [instance, setInstance] = useState<Parameters<OnMount>>();
   const supported = completionLanguage(language);
   const readOnly = options?.readOnly;
+  const suggestionsEnabled = !supported || !!completionScope;
   useEffect(() => {
     if (!instance || !supported || !completionScope || readOnly) return;
     return attachCompletion(instance[0], instance[1], supported, completionScope);
@@ -89,13 +90,13 @@ export const CodeEditor = ({
         guides: { indentation: true, highlightActiveIndentation: true, bracketPairs: true },
         overviewRulerLanes: 0,
         scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
-        ...(supported && completionScope !== undefined
+        ...(completionScope !== undefined
           ? {
-              wordBasedSuggestions: completionScope
+              wordBasedSuggestions: suggestionsEnabled
                 ? ('currentDocument' as const)
                 : ('off' as const),
-              quickSuggestions: { other: !!completionScope, comments: false, strings: false },
-              suggestOnTriggerCharacters: !!completionScope,
+              quickSuggestions: { other: suggestionsEnabled, comments: false, strings: false },
+              suggestOnTriggerCharacters: suggestionsEnabled,
               quickSuggestionsDelay: 100,
             }
           : {}),

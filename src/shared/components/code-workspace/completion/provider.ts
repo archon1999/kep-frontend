@@ -89,13 +89,23 @@ export function attachCompletion(
       if (cancelled()) return;
       const range = new monaco.Range(line, word.startColumn, line, column);
       const inBudget = source.length <= 65536 && new TextEncoder().encode(source).length <= 65536;
-      const items = inBudget ? await session.complete({ source, line, column }, cancelled) : [];
+      const local = fallback(language, scope, source.slice(0, 65536), before);
+      const semantic = inBudget
+        ? session.complete({ source, line, column }, cancelled)
+        : Promise.resolve([]);
+      // Don't block common STL and built-in names on a cold preamble or WASM download.
+      const canSuggest = local.some((item) => item.label.startsWith(word.word));
+      const items = canSuggest
+        ? await Promise.race([
+            semantic,
+            new Promise<never[]>((resolve) => window.setTimeout(() => resolve([]), 220)),
+          ])
+        : await semantic;
       if (cancelled()) return;
-      const results = items.length
-        ? items
-        : fallback(language, scope, source.slice(0, 65536), before);
+      const results = items.length ? items : local;
       return {
-        incomplete: language === 'cpp' && (items.length >= 60 || before.endsWith('::')),
+        incomplete:
+          !items.length || (language === 'cpp' && (items.length >= 60 || before.endsWith('::'))),
         suggestions: results.map(({ label, detail, kind }, i) => ({
           label,
           insertText: label,
