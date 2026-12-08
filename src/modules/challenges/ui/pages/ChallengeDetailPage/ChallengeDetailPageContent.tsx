@@ -122,7 +122,7 @@ const ChallengeDetailPageContent = ({
               >
                 {t('challenges.matchScore')} · {challenge.playerFirst.result} :{' '}
                 {challenge.playerSecond.result}
-                <BotProgress challenge={challenge} />
+                <BotProgress challenge={challenge} showName />
               </Box>
               <Box sx={{ p: 'var(--kep-content-inset)' }}>{results}</Box>
             </Box>
