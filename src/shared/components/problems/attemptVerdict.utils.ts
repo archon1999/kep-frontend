@@ -69,9 +69,15 @@ export const formatBallScore = (balls?: number | null) => {
   return balls.toFixed(2).replace(/\.?0+$/, '');
 };
 
-export const formatBallsLabel = (t: TFunction, value?: number | null) => {
-  const formatted = formatBallScore(value);
-  return formatted ? t('problems.attempts.modal.ballScore', { value: formatted }) : undefined;
+export const formatBallsLabel = (t: TFunction, value?: number | null, maxValue?: number | null) => {
+  const score = formatBallScore(value);
+  if (score === undefined) return undefined;
+
+  const maximum = formatBallScore(maxValue);
+  return t('problems.attempts.modal.ballScore', {
+    value: maximum === undefined ? score : `${score} / ${maximum}`,
+    interpolation: { escapeValue: false },
+  });
 };
 
 export const formatGroupLabel = (t: TFunction, id?: string) => {
