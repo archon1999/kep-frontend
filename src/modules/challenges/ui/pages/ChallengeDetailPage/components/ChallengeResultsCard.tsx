@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Box, ButtonBase, Stack, SvgIcon, Typography } from '@mui/material';
 import { Challenge, ChallengeStatus } from 'modules/challenges/domain';
 import ChallengeUserChip from 'modules/challenges/ui/shared/components/ChallengeUserChip';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import ChallengeChip, { ChallengeChipTone } from 'shared/components/challenges/ChallengeChip';
 import BotProgress from './BotProgress';
 
@@ -238,7 +239,11 @@ const ChallengeResultsCard = ({ challenge, compact = false, onInspect }: Results
                     noWrap
                     sx={{ display: 'block', maxWidth: compact ? 84 : 144 }}
                   >
-                    {player.username}
+                    <UserPopover
+                      username={player.username}
+                      avatar={player.avatar}
+                      sx={{ display: 'inline' }}
+                    />
                   </Typography>
                 </th>
                 {Array.from({ length: challenge.questionsCount }, (_, index) => {

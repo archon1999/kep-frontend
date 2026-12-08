@@ -17,6 +17,7 @@ import { LegacyGridContainLabel } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
 import { useChallengeRatingChanges } from 'modules/challenges/application/queries';
 import type { ChallengeRatingChange, ChallengeRatingHistoryEntry } from 'modules/challenges/domain';
+import { usePositionedUserPopover } from 'modules/users/ui/shared/components/UserPopover';
 import ReactEchart from 'shared/components/base/ReactEchart';
 import {
   CHALLENGES_RATING_LEVELS,
@@ -199,6 +200,7 @@ const ChallengeRatingChangesChart = ({
   tooltipTrigger = 'item',
 }: ChallengeRatingChangesChartProps) => {
   const { t, i18n } = useTranslation();
+  const preview = usePositionedUserPopover();
   const theme = useTheme();
   const { mode, systemMode } = useColorScheme();
   const colorScheme = (mode === 'system' ? systemMode : mode) ?? 'light';
@@ -383,7 +385,7 @@ const ChallengeRatingChangesChart = ({
                           defaultValue: 'Opponent',
                         }),
                       )}</span>
-                      <strong>${escapeHtml(point.opponentUsername)}${
+                      <strong><button type="button" data-opponent-profile style="font:inherit;color:inherit;border:0;background:transparent;padding:0;cursor:pointer;text-decoration:underline">${escapeHtml(point.opponentUsername)}</button>${
                         point.opponentRating !== undefined
                           ? ` (${numberFormatter.format(point.opponentRating)})`
                           : ''
@@ -549,15 +551,27 @@ const ChallengeRatingChangesChart = ({
   }
 
   return (
-    <ReactEchart
-      echarts={echarts}
-      option={option}
-      style={{ width: '100%', height, overflow: 'visible' }}
-      sx={{
-        overflow: 'visible',
-        '& > div': { overflow: 'visible !important' },
+    <div
+      onClickCapture={(event) => {
+        if (!(event.target instanceof Element)) return;
+        const button = event.target.closest('button[data-opponent-profile]');
+        if (!button?.textContent) return;
+        event.stopPropagation();
+        const rect = button.getBoundingClientRect();
+        preview.show(button.textContent, rect.left, rect.bottom);
       }}
-    />
+    >
+      {preview.panel}
+      <ReactEchart
+        echarts={echarts}
+        option={option}
+        style={{ width: '100%', height, overflow: 'visible' }}
+        sx={{
+          overflow: 'visible',
+          '& > div': { overflow: 'visible !important' },
+        }}
+      />
+    </div>
   );
 };
 

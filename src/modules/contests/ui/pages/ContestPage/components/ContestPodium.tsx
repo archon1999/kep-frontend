@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Box, Card, CardContent, Skeleton, Stack, Typography } from '@mui/material';
 import { useContestTopContestants } from 'modules/contests/application/queries';
-import UserPopover from 'modules/users/ui/shared/components/UserPopover';
+import UserPopover, { UserPopoverList } from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
 
@@ -88,7 +88,7 @@ const ContestPodium = ({ contestId }: { contestId: number }) => {
                   )}
                   {leader.teamName && leader.teamMembers?.length ? (
                     <Typography variant="caption" color="text.secondary">
-                      {leader.teamMembers.map((member) => member.username).join(', ')}
+                      <UserPopoverList members={leader.teamMembers} />
                     </Typography>
                   ) : null}
                 </Stack>

@@ -10,6 +10,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import type { WorldChatMessage } from '../../../../domain';
 import { chatLength, chatParts, kepChatEmoji } from '../../../../domain/utils/chat';
@@ -123,7 +124,7 @@ const WorldChat = ({ messages, error, connected, hidden, onSend, onFocusChange }
                   fontWeight={600}
                   sx={{ color: 'primary.main', mr: 0.75 }}
                 >
-                  {message.username}
+                  <UserPopover username={message.username} sx={{ display: 'inline' }} />
                 </Typography>
                 {chatParts(message.text).map((part, i) =>
                   part.emoji ? (

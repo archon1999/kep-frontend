@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import { useContestExclusionMutation } from 'modules/contests/application/mutations';
 import type { ContestantEntity } from 'modules/contests/domain/entities/contestant.entity';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import { toast } from 'sonner';
 
 interface Props {
@@ -70,7 +71,13 @@ export default function ContestExclusionDialog({
         <DialogContent>
           <Stack spacing={2}>
             <Stack spacing={0.5}>
-              <Typography fontWeight={700}>{name}</Typography>
+              <Typography fontWeight={700}>
+                {contestant.team?.name || !contestant.username ? (
+                  name
+                ) : (
+                  <UserPopover username={contestant.username} />
+                )}
+              </Typography>
               {!reinstate && (
                 <Typography variant="body2" color="text.secondary">
                   {t('admin.integrity.exclusionEffect')}

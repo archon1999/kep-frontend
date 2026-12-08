@@ -6,7 +6,7 @@ import MixedText from './MixedText';
 
 interface DialogHeaderProps {
   id: string;
-  title: string;
+  title: ReactNode;
   subtitle?: ReactNode;
   icon?: ReactNode;
   actions?: ReactNode;
@@ -42,7 +42,7 @@ const DialogHeader = ({
                 overflowWrap: 'anywhere',
               }}
             >
-              <MixedText>{title}</MixedText>
+              {typeof title === 'string' ? <MixedText>{title}</MixedText> : title}
             </Typography>
           </Stack>
           {subtitle !== undefined && subtitle !== null && subtitle !== false && (

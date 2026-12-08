@@ -82,9 +82,7 @@ const DuelParticipant = ({
       </Stack>
     </Stack>
   );
-  return player.isBot ? (
-    content
-  ) : (
+  return (
     <UserPopover username={player.username} avatar={player.avatar ?? undefined}>
       {content}
     </UserPopover>

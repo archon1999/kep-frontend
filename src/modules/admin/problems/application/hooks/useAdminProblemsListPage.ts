@@ -200,7 +200,12 @@ export const useAdminProblemsListPage = (confirm: (message: string) => Promise<b
   };
 
   const activeFilters = useMemo(() => {
-    const items: Array<{ key: string; label: string; onRemove: () => void }> = [];
+    const items: Array<{
+      key: string;
+      label: string;
+      username?: string | null;
+      onRemove: () => void;
+    }> = [];
 
     if (selectedDifficultyOptions.length > 0) {
       items.push({
@@ -247,6 +252,7 @@ export const useAdminProblemsListPage = (confirm: (message: string) => Promise<b
     if (authorFilter) {
       items.push({
         key: 'author',
+        username: authorFilter.username,
         label: `${t('admin.filters.author')}: ${authorFilter.username}`,
         onRemove: () => setAuthorFilter(null),
       });

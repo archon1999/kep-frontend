@@ -88,7 +88,6 @@ const BoardRow = memo(function BoardRow({
         </Avatar>
         <ContestantView
           contestant={{ username: row.name, userFullName: row.fullName }}
-          disablePopover
           showRating={false}
         />
       </div>

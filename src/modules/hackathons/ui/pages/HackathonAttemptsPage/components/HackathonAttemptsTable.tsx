@@ -26,6 +26,7 @@ import type {
   ProjectAttemptLog,
 } from 'modules/projects/domain/entities/project.entity';
 import { canViewAttemptLog } from 'modules/projects/ui/shared/lib/attemptPermissions';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import DialogHeader from 'shared/components/common/DialogHeader';
 import { createSafeHtml } from 'shared/lib/safeHtml';
@@ -149,7 +150,11 @@ const HackathonAttemptsTable = ({ attempts, onRerun }: HackathonAttemptsTablePro
                       {attempt.username.charAt(0).toUpperCase()}
                     </Avatar>
                     <Typography variant="subtitle2" color="text.primary" fontWeight={600} noWrap>
-                      {attempt.username}
+                      <UserPopover
+                        username={attempt.username}
+                        avatar={attempt.userAvatar}
+                        sx={{ display: 'inline' }}
+                      />
                     </Typography>
                   </Stack>
                 </TableCell>

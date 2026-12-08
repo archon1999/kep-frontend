@@ -7,6 +7,7 @@ import {
   formatDuelDuration,
 } from 'modules/duels/domain/index.ts';
 import DuelParticipant from 'modules/duels/ui/shared/components/DuelParticipant';
+import { UserMention } from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon.tsx';
 import { formatCalendarDateTime, formatRelativeTime } from 'shared/lib/dateTime';
 
@@ -231,7 +232,12 @@ const DuelInvitationCard = ({
               ) : null}
               {waitingFor ? (
                 <Chip
-                  label={t('duels.waitingForUser', { username: waitingFor })}
+                  label={
+                    <UserMention
+                      username={waitingFor}
+                      text={t('duels.waitingForUser', { username: waitingFor })}
+                    />
+                  }
                   size="small"
                   variant="soft"
                   color={invitation.requiresResponse ? 'warning' : 'default'}

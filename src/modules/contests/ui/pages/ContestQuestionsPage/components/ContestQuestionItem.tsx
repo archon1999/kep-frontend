@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Box, Stack, Typography } from '@mui/material';
 import { ContestQuestion } from 'modules/contests/domain/entities/contest-question.entity';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import { createSafeHtml } from 'shared/lib/safeHtml';
 
@@ -20,7 +21,7 @@ const ContestQuestionItem = ({ question }: { question: ContestQuestion }) => {
       >
         <Stack gap={0.5}>
           <Typography variant="body2" fontWeight={600}>
-            {question.username}
+            <UserPopover username={question.username} sx={{ display: 'inline' }} />
           </Typography>
           {question.problemSymbol && (
             <Typography variant="caption" color="primary.main">

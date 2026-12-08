@@ -177,7 +177,6 @@ export const ProblemSolversTab = ({ problemId }: ProblemSolversTabProps) => {
                   imgSize={24}
                   showFullName={false}
                   showRating={false}
-                  disablePopover
                   sx={{ minWidth: 0 }}
                 />
               </Stack>

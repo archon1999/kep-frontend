@@ -1,8 +1,9 @@
-﻿import { UIEvent, useEffect, useMemo, useState } from 'react';
+import { UIEvent, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Autocomplete, Avatar, Stack, Typography } from '@mui/material';
 import type { TextFieldProps } from '@mui/material/TextField';
 import type { AdminAutocompleteOption } from 'modules/admin/shared/domain/autocomplete.types';
+import { usePositionedUserPopover } from 'modules/users/ui/shared/components/UserPopover';
 import { useAdminResourceOptions } from '../application/queries';
 import AdminTextField from './AdminTextField';
 
@@ -64,6 +65,7 @@ const AdminResourceAutocomplete = <
 }: AdminResourceAutocompleteProps<TOption>) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const preview = usePositionedUserPopover();
   const [inputValue, setInputValue] = useState(value ? getOptionLabel(value) : '');
   const [debouncedInputValue, setDebouncedInputValue] = useState(
     value ? getOptionLabel(value) : '',
@@ -157,7 +159,13 @@ const AdminResourceAutocomplete = <
               ) : null}
               <Stack direction="column" spacing={0} sx={{ minWidth: 0 }}>
                 <Typography variant="body2" fontWeight={700} noWrap>
-                  {optionLabel}
+                  {option.username && optionLabel === option.username ? (
+                    <span {...preview.trigger(option.username)} style={{ cursor: 'pointer' }}>
+                      {optionLabel}
+                    </span>
+                  ) : (
+                    optionLabel
+                  )}
                 </Typography>
                 {secondaryLabel ? (
                   <Typography variant="caption" color="text.secondary" noWrap>
@@ -175,13 +183,16 @@ const AdminResourceAutocomplete = <
         },
       }}
       renderInput={(params) => (
-        <AdminTextField
-          {...params}
-          {...textFieldProps}
-          fullWidth
-          label={label}
-          placeholder={placeholder}
-        />
+        <>
+          {preview.panel}
+          <AdminTextField
+            {...params}
+            {...textFieldProps}
+            fullWidth
+            label={label}
+            placeholder={placeholder}
+          />
+        </>
       )}
       blurOnSelect
       clearOnBlur={false}

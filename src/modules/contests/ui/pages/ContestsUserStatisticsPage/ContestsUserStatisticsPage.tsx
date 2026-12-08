@@ -11,6 +11,7 @@ import { LegacyGridContainLabel } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
 import { useContestsUserStatisticsPage } from 'modules/contests/application/hooks/useContestsUserStatisticsPage';
 import { ContestUserStatisticsContestDeltaEntry } from 'modules/contests/domain/entities/contest-user-statistics.entity';
+import { UserMention } from 'modules/users/ui/shared/components/UserPopover';
 import FramedPage from 'shared/components/sections/common/FramedPage';
 import PageHeader from 'shared/components/sections/common/PageHeader';
 import StatisticsBreakdown from 'shared/components/statistics/StatisticsBreakdown';
@@ -442,7 +443,12 @@ const ContestsUserStatisticsPage = () => {
     <FramedPage>
       <PageHeader
         title={t('contests.statistics.title')}
-        subtitle={t('contests.statistics.subtitle', { username })}
+        subtitle={
+          <UserMention
+            username={username ?? ''}
+            text={t('contests.statistics.subtitle', { username })}
+          />
+        }
         backTo={resources.Contests}
       />
       {renderContent()}

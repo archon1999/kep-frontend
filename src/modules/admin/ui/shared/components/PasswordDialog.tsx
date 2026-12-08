@@ -10,6 +10,7 @@ import {
   TextField,
 } from '@mui/material';
 import { changeAdminPassword } from 'modules/admin/application';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import DialogHeader from 'shared/components/common/DialogHeader';
 import { errorText, getFieldErrors } from '../helpers';
 import { ConsoleError } from './ConsoleState';
@@ -66,7 +67,7 @@ export default function PasswordDialog({
       <DialogHeader
         id="admin-password-title"
         title={t('admin.actions.changePassword')}
-        subtitle={username}
+        subtitle={username && <UserPopover username={username} />}
         onClose={close}
         closeDisabled={busy}
       />

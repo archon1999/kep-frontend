@@ -3,6 +3,7 @@ import { Box, IconButton, Skeleton, Stack, Tooltip, Typography } from '@mui/mate
 import { getRankColor } from 'app/theme/colors/medals';
 import { contentGridSx, contentInsetSx } from 'app/theme/styles/content';
 import { UserDetails, UserRatings } from 'modules/users/domain/entities/user.entity';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import KepIcon from 'shared/components/base/KepIcon';
 import StatusAvatar from 'shared/components/base/StatusAvatar';
 import CountryFlagIcon from 'shared/components/common/CountryFlagIcon';
@@ -105,13 +106,21 @@ const ProfileHeader = ({
                   color: 'transparent',
                 }}
               >
-                <MixedText>{fullName || user.username}</MixedText>
+                {fullName ? (
+                  <MixedText>{fullName}</MixedText>
+                ) : (
+                  <UserPopover username={user.username} avatar={user.avatar ?? undefined}>
+                    <MixedText>{user.username}</MixedText>
+                  </UserPopover>
+                )}
               </Typography>
               <ProfileFollowButton username={user.username} isFollowing={user.isFollowing} />
             </Stack>
             <Stack direction="row" gap={1.5} flexWrap="wrap" alignItems="center" sx={{ mt: 1 }}>
               <Typography variant="body2" color="text.secondary">
-                @{user.username}
+                <UserPopover username={user.username} avatar={user.avatar ?? undefined}>
+                  @{user.username}
+                </UserPopover>
               </Typography>
               {user.country && <CountryFlagIcon code={user.country} size={20} />}
               {user.streak ? (

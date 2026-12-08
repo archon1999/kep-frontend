@@ -10,6 +10,7 @@ import type {
   ChallengeStatisticsRatingRecord,
   ChallengeUserStatistics,
 } from 'modules/challenges/domain';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import { formatDateTime } from 'shared/lib/dateTime';
 import { createNumberFormatter } from 'shared/lib/numberFormat';
@@ -71,7 +72,7 @@ const StatisticsRecords = ({ statistics }: { statistics: ChallengeUserStatistics
                         color="text.secondary"
                         sx={{ overflowWrap: 'anywhere' }}
                       >
-                        {entry.opponentUsername}
+                        <UserPopover username={entry.opponentUsername} />
                         {isMatch ? ` (${number.format(entry.opponentRating)})` : ''}
                         {entry.finishedAt
                           ? ` · ${formatDateTime(entry.finishedAt, 'compactDateTimeNoComma')}`

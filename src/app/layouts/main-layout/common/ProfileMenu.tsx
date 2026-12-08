@@ -23,6 +23,7 @@ import { getResourceByUsername, resources } from 'app/routes/resources';
 import { authPaths } from 'app/routes/route-config';
 import { judgeMenuItem } from 'app/routes/sitemap';
 import { useTeams } from 'modules/judge/application/queries';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import StatusAvatar from 'shared/components/base/StatusAvatar';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
@@ -76,56 +77,64 @@ const ProfileMenu = ({ type = 'default' }: ProfileMenuProps) => {
   };
 
   const menuButton = (
-    <Button
-      aria-label={t('common.accountMenu.title', { username })}
-      aria-expanded={open}
-      aria-controls={open ? 'account-menu' : undefined}
-      aria-haspopup="menu"
-      title={username}
-      color="neutral"
-      variant="text"
-      onClick={handleClick}
-      sx={[
-        {
-          height: { xs: 40, sm: 44 },
-          px: { xs: 0.25, sm: 1 },
-          minWidth: 0,
-        },
-        type === 'slim' && {
-          height: 30,
-          minHeight: 30,
-          px: 0.5,
-        },
-      ]}
-    >
-      <Stack direction="row" alignItems="center" spacing={1.25} sx={{ flex: 1 }}>
-        <StatusAvatar
-          festive
-          alt={username}
-          status="online"
-          src={user.avatar ?? undefined}
-          sx={[
-            {
-              width: { xs: 34, sm: 40 },
-              height: { xs: 34, sm: 40 },
-              border: 2,
-              borderColor: 'background.paper',
-            },
-            type === 'slim' && {
-              width: 26,
-              height: 26,
-              border: 1,
-              borderColor: 'background.paper',
-            },
-          ]}
-        />
-        {type !== 'slim' && upXl && (
-          <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>
+    <Stack direction="row" alignItems="center" gap={0.5}>
+      <Button
+        aria-label={t('common.accountMenu.title', { username })}
+        aria-expanded={open}
+        aria-controls={open ? 'account-menu' : undefined}
+        aria-haspopup="menu"
+        title={username}
+        color="neutral"
+        variant="text"
+        onClick={handleClick}
+        sx={[
+          {
+            height: { xs: 40, sm: 44 },
+            px: { xs: 0.25, sm: 1 },
+            minWidth: 0,
+          },
+          type === 'slim' && {
+            height: 30,
+            minHeight: 30,
+            px: 0.5,
+          },
+        ]}
+      >
+        <Stack direction="row" alignItems="center" spacing={1.25} sx={{ flex: 1 }}>
+          <StatusAvatar
+            festive
+            alt={username}
+            status="online"
+            src={user.avatar ?? undefined}
+            sx={[
+              {
+                width: { xs: 34, sm: 40 },
+                height: { xs: 34, sm: 40 },
+                border: 2,
+                borderColor: 'background.paper',
+              },
+              type === 'slim' && {
+                width: 26,
+                height: 26,
+                border: 1,
+                borderColor: 'background.paper',
+              },
+            ]}
+          />
+        </Stack>
+      </Button>
+      {type !== 'slim' && upXl && (
+        <UserPopover username={username} avatar={user.avatar ?? undefined}>
+          <Typography
+            component="span"
+            variant="body2"
+            sx={{ fontWeight: 600, color: 'text.primary' }}
+          >
             {username}
           </Typography>
-        )}
-      </Stack>
-    </Button>
+        </UserPopover>
+      )}
+    </Stack>
   );
   return (
     <>
@@ -172,7 +181,11 @@ const ProfileMenu = ({ type = 'default' }: ProfileMenuProps) => {
                 mb: 0.5,
               }}
             >
-              {username}
+              <UserPopover
+                username={username}
+                avatar={user.avatar ?? undefined}
+                onViewDetails={handleClose}
+              />
             </Typography>
             {combinedName && (
               <Typography

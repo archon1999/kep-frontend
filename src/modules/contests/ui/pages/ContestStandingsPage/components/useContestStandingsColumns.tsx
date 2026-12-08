@@ -103,7 +103,6 @@ export const useContestStandingsColumns = ({
               isOfficial={row.isOfficial}
               showCountry
               showFullName={!isCompactLayout}
-              disablePopover
               sx={{ flex: 1, minWidth: 0 }}
             />
             {contestId && (

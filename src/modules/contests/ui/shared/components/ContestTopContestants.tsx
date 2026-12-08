@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar, Box, Skeleton, Stack, Typography } from '@mui/material';
-import UserPopover from 'modules/users/ui/shared/components/UserPopover';
-import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
 import { ContestTopContestant } from 'modules/contests/domain/entities/contest.entity';
+import UserPopover, { UserPopoverList } from 'modules/users/ui/shared/components/UserPopover';
+import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
 
 interface ContestTopContestantsProps {
   contestants?: ContestTopContestant[];
@@ -16,7 +16,8 @@ const ContestTopContestants = ({ contestants = [], isLoading }: ContestTopContes
   const { t } = useTranslation();
 
   const visibleContestants = useMemo(
-    () => contestants.filter((contestant) => contestant.username || contestant.teamName).slice(0, 3),
+    () =>
+      contestants.filter((contestant) => contestant.username || contestant.teamName).slice(0, 3),
     [contestants],
   );
 
@@ -41,7 +42,7 @@ const ContestTopContestants = ({ contestants = [], isLoading }: ContestTopContes
       </Typography>
       {contestant.teamMembers && contestant.teamMembers.length > 0 ? (
         <Typography variant="body2" color="text.secondary" noWrap>
-          {contestant.teamMembers.map((member) => member.username).join(', ')}
+          <UserPopoverList members={contestant.teamMembers} />
         </Typography>
       ) : null}
     </Stack>
@@ -49,8 +50,14 @@ const ContestTopContestants = ({ contestants = [], isLoading }: ContestTopContes
 
   const renderUser = (contestant: ContestTopContestant) => (
     <Stack direction="row" spacing={1} alignItems="center" minWidth={0}>
-      {contestant.ratingTitle ? <ContestsRatingChip title={contestant.ratingTitle} imgSize={24} /> : null}
-      <UserPopover username={contestant.username} fullName={contestant.fullName} countryCode={contestant.country}>
+      {contestant.ratingTitle ? (
+        <ContestsRatingChip title={contestant.ratingTitle} imgSize={24} />
+      ) : null}
+      <UserPopover
+        username={contestant.username}
+        fullName={contestant.fullName}
+        countryCode={contestant.country}
+      >
         <Typography variant="subtitle2" fontWeight={700} noWrap>
           {contestant.username}
         </Typography>

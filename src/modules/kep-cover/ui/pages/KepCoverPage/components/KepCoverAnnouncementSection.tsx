@@ -1,12 +1,13 @@
-import { Box, Button, Chip, Skeleton, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
+import { Box, Button, Chip, Skeleton, Stack, Typography } from '@mui/material';
 import { useAuth } from 'app/providers/AuthProvider';
 import { resources } from 'app/routes/resources';
+import { useKepCoverSummary } from 'modules/kep-cover/application/queries';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import { formatDateTime } from 'shared/lib/dateTime';
 import { responsivePagePaddingSx } from 'shared/lib/styles';
 import { cssVarRgba } from 'shared/lib/utils';
-import { useKepCoverSummary } from 'modules/kep-cover/application/queries';
 
 const KepCoverAnnouncementSection = () => {
   const { t } = useTranslation();
@@ -75,7 +76,12 @@ const KepCoverAnnouncementSection = () => {
                 {t('kepCover.home.signInToVote')}
               </Typography>
             )}
-            <Button component={RouterLink} to={resources.KepCover} variant="contained" color="warning">
+            <Button
+              component={RouterLink}
+              to={resources.KepCover}
+              variant="contained"
+              color="warning"
+            >
               {t('kepCover.home.cta')}
             </Button>
           </Stack>
@@ -105,7 +111,8 @@ const KepCoverAnnouncementSection = () => {
                 sx={{
                   position: 'absolute',
                   inset: 0,
-                  background: 'linear-gradient(180deg, rgba(15,23,42,0.1) 0%, rgba(15,23,42,0.8) 100%)',
+                  background:
+                    'linear-gradient(180deg, rgba(15,23,42,0.1) 0%, rgba(15,23,42,0.8) 100%)',
                 }}
               />
               <Stack
@@ -119,7 +126,7 @@ const KepCoverAnnouncementSection = () => {
                     #{index + 1}
                   </Typography>
                   <Typography variant="subtitle1" fontWeight={800} noWrap>
-                    {entry.user.username}
+                    <UserPopover username={entry.user.username} sx={{ display: 'inline' }} />
                   </Typography>
                 </Box>
 

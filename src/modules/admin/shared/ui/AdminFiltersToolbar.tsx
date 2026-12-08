@@ -1,6 +1,7 @@
 import { ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Chip, Stack } from '@mui/material';
+import { UserMention } from 'modules/users/ui/shared/components/UserPopover';
 import DebouncedTextField from 'shared/components/common/DebouncedTextField';
 import FilterButton from 'shared/components/common/FilterButton';
 import FilterPopover from 'shared/components/common/FilterPopover';
@@ -9,6 +10,7 @@ import SearchTextField from 'shared/components/common/SearchTextField';
 export interface AdminActiveFilter {
   key: string;
   label: string;
+  username?: string | null;
   onRemove: () => void;
 }
 
@@ -82,7 +84,13 @@ const AdminFiltersToolbar = ({
             <Chip
               key={item.key}
               size="small"
-              label={item.label}
+              label={
+                item.username ? (
+                  <UserMention username={item.username} text={item.label} />
+                ) : (
+                  item.label
+                )
+              }
               onDelete={item.onRemove}
               color="primary"
               variant="outlined"

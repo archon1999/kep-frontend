@@ -10,6 +10,7 @@ import {
   AttemptFilterOption,
   ProblemLanguageOption,
 } from 'modules/problems/domain/entities/problem.entity.ts';
+import { usePositionedUserPopover } from 'modules/users/ui/shared/components/UserPopover';
 import FilterDrawer from 'shared/components/common/FilterDrawer.tsx';
 import VerdictSelect from 'shared/components/problems/VerdictSelect.tsx';
 import StyledTextField from 'shared/components/styled/StyledTextField.tsx';
@@ -62,6 +63,7 @@ const ProblemsAttemptsFilterDrawer = ({
   setUserInput,
 }: ProblemsAttemptsFilterDrawerProps) => {
   const { t } = useTranslation();
+  const preview = usePositionedUserPopover();
 
   return (
     <FilterDrawer
@@ -106,6 +108,7 @@ const ProblemsAttemptsFilterDrawer = ({
           clearOnBlur={false}
         />
 
+        {preview.panel}
         <Autocomplete
           options={userOptions}
           value={selectedUser}
@@ -127,7 +130,9 @@ const ProblemsAttemptsFilterDrawer = ({
                 <Avatar src={option.avatar} alt={option.username} sx={{ width: 28, height: 28 }} />
                 <Stack direction="column" spacing={0}>
                   <Typography variant="body2" fontWeight={700}>
-                    {option.username}
+                    <span {...preview.trigger(option.username)} style={{ cursor: 'pointer' }}>
+                      {option.username}
+                    </span>
                   </Typography>
                   {option.fullName ? (
                     <Typography variant="caption" color="text.secondary">

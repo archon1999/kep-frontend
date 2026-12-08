@@ -4,6 +4,7 @@ import { Link, useLocation, useSearchParams } from 'react-router';
 import { Box, Button, ButtonBase, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { getResourceById, resources } from 'app/routes/resources';
 import { contentHeadingSx, interactiveContentSx } from 'app/theme/styles/content';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepIcon from 'shared/components/base/KepIcon';
 import DebouncedTextField from 'shared/components/common/DebouncedTextField';
@@ -286,7 +287,9 @@ export default function MaterialBoard({ board, user, manage }: Props) {
                       color="text.secondary"
                       sx={{ display: 'block', overflowWrap: 'anywhere' }}
                     >
-                      {l(row.kind)} · {row.author} · v{row.version}
+                      {l(row.kind)} ·{' '}
+                      <UserPopover username={row.author} sx={{ display: 'inline' }} /> · v
+                      {row.version}
                       {row.starts && Number.isFinite(Date.parse(row.starts)) && (
                         <>
                           {' · '}

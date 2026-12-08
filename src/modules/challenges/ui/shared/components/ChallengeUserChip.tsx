@@ -1,5 +1,6 @@
 import { Stack, Typography } from '@mui/material';
 import { ChallengePlayer } from 'modules/challenges/domain';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import ChallengesRatingChip from 'shared/components/rating/ChallengesRatingChip.tsx';
 
 interface ChallengeUserChipProps {
@@ -32,7 +33,7 @@ const ChallengeUserChip = ({ player, align = 'left' }: ChallengeUserChipProps) =
         fontWeight={700}
         sx={{ minWidth: 0, overflowWrap: 'anywhere' }}
       >
-        {player.username}
+        <UserPopover username={player.username} avatar={player.avatar} />
       </Typography>
     </Stack>
   </Stack>

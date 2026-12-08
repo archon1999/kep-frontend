@@ -125,6 +125,7 @@ const AdminContestsListPage = () => {
     if (creatorFilter) {
       items.push({
         key: 'creator',
+        username: creatorFilter.username,
         label: `${t('admin.form.fields.creator')}: ${creatorFilter.username ?? `#${creatorFilter.id}`}`,
         onRemove: () => setCreatorFilter(null),
       });

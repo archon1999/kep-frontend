@@ -8,6 +8,7 @@ import { statisticsHeadingSx } from 'app/theme/styles/statistics';
 import { statisticsInset } from 'app/theme/styles/statistics';
 import type { ChallengeUserStatistics } from 'modules/challenges/domain';
 import ChallengeRatingChangesChart from 'modules/challenges/ui/shared/components/ChallengeRatingChangesChart';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import {
   getChallengesRatingImageSrc,
   getChallengesRatingLevelByRating,
@@ -161,7 +162,7 @@ const StatisticsRatingPanel = ({ statistics }: { statistics: ChallengeUserStatis
         </Typography>
         {latest && (
           <Typography variant="caption" color="text.secondary">
-            {latest.opponentUsername}
+            <UserPopover username={latest.opponentUsername} />
             {' · '}
             <Box
               component="span"

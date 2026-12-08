@@ -31,7 +31,6 @@ interface ContestantViewProps extends Omit<StackProps, 'children'> {
   showCountry?: boolean;
   showFullName?: boolean;
   showRating?: boolean;
-  disablePopover?: boolean;
 }
 
 const normalizeTeam = (
@@ -58,7 +57,6 @@ const ContestantView = ({
   showCountry = false,
   showFullName = true,
   showRating = true,
-  disablePopover = false,
   sx,
   ...stackProps
 }: ContestantViewProps) => {
@@ -148,7 +146,7 @@ const ContestantView = ({
         color={teamNameColor ? undefined : 'text.primary'}
         sx={teamColorSx}
       >
-        {resolvedTeam?.name || username || '—'}
+        {resolvedTeam?.name || (username ? <UserPopover username={username} /> : '—')}
       </Typography>
 
       {resolvedTeam?.members?.length ? (
@@ -179,8 +177,6 @@ const ContestantView = ({
         {memberUsername}
       </Typography>
     );
-
-    if (disablePopover) return memberName;
 
     return <UserPopover username={memberUsername}>{memberName}</UserPopover>;
   };
@@ -229,14 +225,13 @@ const ContestantView = ({
   );
 
   const renderUser = () => {
-    const popoverContent =
-      username && !disablePopover ? (
-        <UserPopover username={username} fullName={fullName} countryCode={countryCode}>
-          {nameContent}
-        </UserPopover>
-      ) : (
-        nameContent
-      );
+    const popoverContent = username ? (
+      <UserPopover username={username} fullName={fullName} countryCode={countryCode}>
+        {nameContent}
+      </UserPopover>
+    ) : (
+      nameContent
+    );
 
     return (
       <Stack direction="row" spacing={0.75} alignItems="center" minWidth={0}>

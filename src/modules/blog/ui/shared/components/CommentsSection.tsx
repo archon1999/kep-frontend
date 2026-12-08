@@ -15,6 +15,7 @@ import {
 } from '@mui/material';
 import { useAuth } from 'app/providers/AuthProvider';
 import { BlogComment } from 'modules/blog/domain/entities/blog.entity';
+import UserPopover, { UserMention } from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepIcon from 'shared/components/base/KepIcon';
 import MixedText from 'shared/components/common/MixedText';
@@ -150,29 +151,34 @@ const CommentsSection = ({
                   alignItems="flex-start"
                   spacing={2}
                 >
-                  <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
-                    <Avatar
-                      src={comment.userAvatar}
-                      alt={comment.username}
-                      sx={{ width: 32, height: 32 }}
-                    />
+                  <UserPopover username={comment.username} avatar={comment.userAvatar}>
+                    <Stack
+                      component="span"
+                      direction="row"
+                      spacing={1.5}
+                      alignItems="center"
+                      sx={{ minWidth: 0 }}
+                    >
+                      <Avatar src={comment.userAvatar} alt="" sx={{ width: 32, height: 32 }} />
 
-                    <Stack spacing={0.25}>
-                      <Typography
-                        variant="subtitle2"
-                        fontWeight={600}
-                        sx={{ overflowWrap: 'anywhere' }}
-                      >
-                        {comment.username}
-                      </Typography>
-
-                      {comment.created ? (
-                        <Typography variant="caption" color="text.secondary">
-                          {comment.created}
+                      <Stack component="span" spacing={0.25}>
+                        <Typography
+                          component="span"
+                          variant="subtitle2"
+                          fontWeight={600}
+                          sx={{ overflowWrap: 'anywhere' }}
+                        >
+                          {comment.username}
                         </Typography>
-                      ) : null}
+
+                        {comment.created ? (
+                          <Typography variant="caption" color="text.secondary">
+                            {comment.created}
+                          </Typography>
+                        ) : null}
+                      </Stack>
                     </Stack>
-                  </Stack>
+                  </UserPopover>
 
                   <Stack
                     direction="row"
@@ -199,16 +205,37 @@ const CommentsSection = ({
                 </Stack>
 
                 {parent && (
-                  <Typography
-                    component={RouterLink}
-                    to={`#comment-${parent.id}`}
-                    variant="body2"
-                    color="primary.main"
-                    noWrap
-                    sx={{ display: 'block', borderLeft: 2, pl: 1.5 }}
+                  <Stack
+                    direction="row"
+                    gap={0.75}
+                    alignItems="baseline"
+                    sx={{
+                      color: 'primary.main',
+                      borderLeft: 2,
+                      pl: 1.5,
+                      typography: 'body2',
+                      minWidth: 0,
+                    }}
                   >
-                    @{parent.username} · {parent.body.slice(0, 120)}
-                  </Typography>
+                    <UserPopover
+                      username={parent.username}
+                      avatar={parent.userAvatar}
+                      sx={{ maxWidth: '50%', flexShrink: 0 }}
+                    >
+                      <Typography component="span" noWrap variant="inherit">
+                        @{parent.username}
+                      </Typography>
+                    </UserPopover>
+                    <Typography
+                      component={RouterLink}
+                      to={`#comment-${parent.id}`}
+                      variant="inherit"
+                      color="inherit"
+                      noWrap
+                    >
+                      {parent.body.slice(0, 120)}
+                    </Typography>
+                  </Stack>
                 )}
 
                 <Typography
@@ -248,9 +275,15 @@ const CommentsSection = ({
           <Stack direction="column" spacing={2}>
             <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
               <Typography variant="subtitle1" fontWeight={700} sx={{ overflowWrap: 'anywhere' }}>
-                {replyTo
-                  ? t('blog.replyTo', { username: replyTo.username })
-                  : t('blog.addCommentTitle')}
+                {replyTo ? (
+                  <UserMention
+                    username={replyTo.username}
+                    avatar={replyTo.userAvatar}
+                    text={t('blog.replyTo', { username: replyTo.username })}
+                  />
+                ) : (
+                  t('blog.addCommentTitle')
+                )}
               </Typography>
               {replyTo && (
                 <Button
