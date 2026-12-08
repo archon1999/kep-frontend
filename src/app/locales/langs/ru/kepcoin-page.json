@@ -132,6 +132,7 @@
       "needMore": "Нужно еще {{value}}"
     },
     "earnTypes": {
+      "birthdayBonus": "Бонус ко дню рождения",
       "wroteBlog": "Написан блог",
       "wroteProblemSolution": "Написано решение задачи",
       "loyaltyBonus": "Бонус лояльности",

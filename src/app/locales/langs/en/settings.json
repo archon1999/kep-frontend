@@ -80,6 +80,7 @@
       "duels": "Duels"
     },
     "telegramNotificationTypes": {
+      "birthday": "Birthday wishes",
       "system": "System messages",
       "contest_rating_changes": "Contest rating changes",
       "kepcoin_earn": "Kepcoin earned",

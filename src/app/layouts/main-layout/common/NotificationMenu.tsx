@@ -37,10 +37,12 @@ import { ListPagination } from 'shared/components/sections/common/FramedListPage
 import OutlinedBadge from 'shared/components/styled/OutlinedBadge';
 import { KepIconName } from 'shared/config/icons';
 import { formatRelativeTime } from 'shared/lib/dateTime';
+import { cssVarRgba } from 'shared/lib/utils';
 import { wsService } from 'shared/services/websocket';
 import ActivityMenuHeader from './ActivityMenuHeader';
 
 const NOTIFICATIONS_PAGE_SIZE = 5;
+const BIRTHDAY_NOTIFICATION_TYPE = 14;
 type NotificationsResponse =
   | Awaited<ReturnType<typeof apiClient.apiNotificationsList>>
   | Awaited<ReturnType<typeof apiClient.apiNotificationsAllList>>;
@@ -123,6 +125,7 @@ const notificationActionLabelKeys: Record<string, string> = {
   duel: 'notifications.openDuel',
   duels: 'notifications.openDuels',
   achievements: 'notifications.viewAchievements',
+  kepcoin_wallet: 'notifications.openKepcoinWallet',
 };
 
 const typeIconMap: Partial<Record<number, KepIconName>> = {
@@ -139,6 +142,7 @@ const typeIconMap: Partial<Record<number, KepIconName>> = {
   11: 'duel',
   12: 'duel',
   13: 'duel',
+  [BIRTHDAY_NOTIFICATION_TYPE]: 'birthday',
 };
 
 const parseContent = (content?: string): NotificationContent => {
@@ -479,6 +483,21 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
           }
           break;
         }
+        case BIRTHDAY_NOTIFICATION_TYPE: {
+          title = t('notifications.birthdayTitle');
+          description = t('notifications.birthdayGift');
+          if (typeof parsedContent.kepcoin === 'number') {
+            chips.push(
+              <KepcoinValue
+                label={`+${parsedContent.kepcoin}`}
+                iconSize={16}
+                textVariant="caption"
+                sx={{ px: 1, py: 0.5, borderRadius: 1, bgcolor: 'background.paper' }}
+              />,
+            );
+          }
+          break;
+        }
         default: {
           // Free-form messages belong in the body, not in a multi-line bold heading.
           description = title;
@@ -597,17 +616,33 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
             notification.id || notification.created || `${notification.type}-${index}`;
           const view = buildNotificationView(notification);
           const description = view.description?.trim();
+          const isBirthday = Number(notification.type) === BIRTHDAY_NOTIFICATION_TYPE;
+          const relativeTime = formatRelativeTime(notification.created, '');
+          const timestamp = isBirthday
+            ? notification.createdNaturaltime || relativeTime
+            : relativeTime || notification.createdNaturaltime;
 
           return (
             <Box
               component="li"
               key={itemKey}
-              sx={{
-                py: 2,
-                borderBottom: 1,
-                borderColor: 'divider',
-                '&:last-child': { borderBottom: 0 },
-              }}
+              sx={[
+                { py: 2 },
+                isBirthday
+                  ? (theme) => ({
+                      my: 1,
+                      px: 1.5,
+                      border: 1,
+                      borderRadius: 1.5,
+                      borderColor: cssVarRgba(theme.vars.palette.warning.mainChannel, 0.32),
+                      backgroundImage: `radial-gradient(ellipse at 0% 0%, ${cssVarRgba(theme.vars.palette.warning.mainChannel, 0.18)}, transparent 80%)`,
+                    })
+                  : {
+                      borderBottom: 1,
+                      borderColor: 'divider',
+                      '&:last-child': { borderBottom: 0 },
+                    },
+              ]}
             >
               <Stack direction="row" spacing={1.5} alignItems="flex-start">
                 <Box
@@ -618,8 +653,9 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
                     display: 'grid',
                     placeItems: 'center',
                     border: 1,
-                    borderColor: 'divider',
-                    color: 'primary.main',
+                    borderColor: isBirthday ? 'warning.main' : 'divider',
+                    borderRadius: isBirthday ? 1 : 0,
+                    color: isBirthday ? 'warning.main' : 'primary.main',
                   }}
                 >
                   <KepIcon name={view.icon} fontSize={19} />
@@ -652,9 +688,7 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
                     color="text.secondary"
                     sx={{ display: 'block', mt: 0.75, fontSize: 11 }}
                   >
-                    {formatRelativeTime(notification.created, '') ||
-                      notification.createdNaturaltime ||
-                      t('notifications.justNow')}
+                    {timestamp || t('notifications.justNow')}
                   </Typography>
                   {view.action && (
                     <Button

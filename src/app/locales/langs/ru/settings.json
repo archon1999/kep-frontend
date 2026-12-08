@@ -117,6 +117,7 @@
       "duels": "Дуэли"
     },
     "telegramNotificationTypes": {
+      "birthday": "Поздравление с днём рождения",
       "system": "Системные сообщения",
       "contest_rating_changes": "Изменение рейтинга контестов",
       "kepcoin_earn": "Начисление Kepcoin",

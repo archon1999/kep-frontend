@@ -80,6 +80,7 @@
       "duels": "Duellar"
     },
     "telegramNotificationTypes": {
+      "birthday": "Tug‘ilgan kun tabrigi",
       "system": "Tizim xabarlari",
       "contest_rating_changes": "Kontest reytingi o‘zgarganda",
       "kepcoin_earn": "Kepcoin olganda",

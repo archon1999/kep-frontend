@@ -36,6 +36,7 @@ const earnTypeKeyMap: Record<KepcoinEarnType, string> = {
   [KepcoinEarnType.MerchRefund]: 'kepcoinPage.earnTypes.merchRefund',
   [KepcoinEarnType.OneTimeTaskCompletion]: 'kepcoinPage.earnTypes.oneTimeTaskCompletion',
   [KepcoinEarnType.Giveaway]: 'giveaways.pageTitle',
+  [KepcoinEarnType.BirthdayBonus]: 'kepcoinPage.earnTypes.birthdayBonus',
 };
 
 const spendTypeKeyMap: Record<KepcoinSpendType, string> = {

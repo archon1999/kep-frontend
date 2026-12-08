@@ -132,6 +132,7 @@
       "needMore": "Need {{value}} more"
     },
     "earnTypes": {
+      "birthdayBonus": "Birthday bonus",
       "wroteBlog": "Wrote a blog",
       "wroteProblemSolution": "Wrote problem solution",
       "loyaltyBonus": "Loyalty bonus",

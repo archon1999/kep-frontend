@@ -132,6 +132,7 @@
       "needMore": "Yana {{value}} kerak"
     },
     "earnTypes": {
+      "birthdayBonus": "Tug‘ilgan kun bonusi",
       "wroteBlog": "Blog yozildi",
       "wroteProblemSolution": "Masala yechimi yozildi",
       "loyaltyBonus": "Sodiqlik bonusi",
