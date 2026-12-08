@@ -21,6 +21,12 @@
   "home": "Home",
   "kepcoin": "Kepcoin",
   "common": {
+    "completion": {
+      "label": "Code completion",
+      "enable": "Enable code completion",
+      "cpp": "Disable code completion. KEP analyzes C++ code on its server for suggestions.",
+      "python": "Disable code completion. Python suggestions run in this browser."
+    },
     "autocomplete": {
       "clear": "Clear",
       "open": "Open",
