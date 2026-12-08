@@ -10,6 +10,13 @@ interface UsersChartStatisticsApiResponse {
   series: number[];
 }
 
+export interface UserDetailApiResponse extends UserDetail {
+  completedAchievementsCount?: number;
+  completed_achievements_count?: number;
+  competitionPrizesCount?: number;
+  competition_prizes_count?: number;
+}
+
 export interface UserRatingsApiResponse {
   skillsRating?: RatingInfoApiResponse;
   activityRating?: RatingInfoApiResponse;
@@ -36,7 +43,8 @@ export const usersApiClient = {
   countries: () => apiClient.apiUsersCountries() as Promise<ApiUsersCountriesResult>,
   chartStatistics: () =>
     apiClient.apiUsersChartStat() as unknown as Promise<UsersChartStatisticsApiResponse>,
-  details: (username: string) => apiClient.apiUsersRead(username) as Promise<UserDetail>,
+  details: (username: string) =>
+    apiClient.apiUsersRead(username) as Promise<UserDetailApiResponse>,
   ratings: (username: string) =>
     apiClient.apiUsersRatings(username) as unknown as Promise<UserRatingsApiResponse>,
   generalInfo: (username: string) => apiClient.apiUsersGeneralInfoRead(username) as Promise<any>,

@@ -38,11 +38,19 @@ export const useUserProfilePage = () => {
 
   const profilePath = getResourceByUsername(resources.UserProfile, username);
 
-  const tabs = [
+  const tabs: { value: string; label: string; count?: number }[] = [
     { value: 'about', label: t('users.profile.tabs.about') },
     { value: 'ratings', label: t('users.profile.tabs.ratings') },
-    { value: 'competition-prizes', label: t('users.profile.prizes.title') },
-    { value: 'achievements', label: t('users.profile.tabs.achievements') },
+    {
+      value: 'competition-prizes',
+      label: t('users.profile.prizes.title'),
+      count: user?.competitionPrizesCount,
+    },
+    {
+      value: 'achievements',
+      label: t('users.profile.tabs.achievements'),
+      count: user?.completedAchievementsCount,
+    },
     ...(isOwner ? [{ value: 'purchases', label: t('users.profile.tabs.purchases') }] : []),
     { value: 'activity-history', label: t('users.profile.tabs.activityHistory') },
   ];

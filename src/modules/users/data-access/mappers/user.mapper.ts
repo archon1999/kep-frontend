@@ -2,7 +2,6 @@ import type {
   ApiUsersCountriesResult,
   ApiUsersListResult,
 } from 'shared/api/orval/generated/endpoints';
-import type { UserDetail } from 'shared/api/orval/generated/endpoints/index.schemas';
 import {
   RatingValue,
   UserDetails,
@@ -11,7 +10,11 @@ import {
   UsersListItem,
   UsersListResponse,
 } from '../../domain/entities/user.entity';
-import { RatingInfoApiResponse, UserRatingsApiResponse } from '../api/users.client';
+import type {
+  RatingInfoApiResponse,
+  UserDetailApiResponse,
+  UserRatingsApiResponse,
+} from '../api/users.client';
 
 const normalizeRating = (rating?: unknown): RatingValue | undefined => {
   if (rating == null) return undefined;
@@ -99,7 +102,7 @@ const normalizeRatingInfo = (rating?: RatingInfoApiResponse): UserRatingInfo | u
   };
 };
 
-export const mapApiUserDetailToDomain = (user: UserDetail): UserDetails => ({
+export const mapApiUserDetailToDomain = (user: UserDetailApiResponse): UserDetails => ({
   id: user.id,
   username: user.username,
   firstName: user.firstName ?? (user as any).first_name,
@@ -113,6 +116,8 @@ export const mapApiUserDetailToDomain = (user: UserDetail): UserDetails => ({
   isOnline: user.isOnline ?? (user as any).is_online,
   country: (user as any).country,
   isFollowing: (user as any).isFollowing ?? (user as any).is_following,
+  completedAchievementsCount: user.completedAchievementsCount ?? user.completed_achievements_count,
+  competitionPrizesCount: user.competitionPrizesCount ?? user.competition_prizes_count,
 });
 
 export const mapApiUserRatingsToDomain = (ratings: UserRatingsApiResponse): UserRatings => ({

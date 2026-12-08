@@ -36,6 +36,8 @@ export interface UserDetails {
   isOnline?: boolean;
   country?: string;
   isFollowing?: boolean;
+  completedAchievementsCount?: number;
+  competitionPrizesCount?: number;
 }
 
 export interface UserRatingInfo {

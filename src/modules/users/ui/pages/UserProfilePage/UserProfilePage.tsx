@@ -16,6 +16,7 @@ import UserProfileActivityHistoryTab from './components/user-profile/UserProfile
 import UserProfilePrizesTab from './components/user-profile/UserProfilePrizesTab';
 import UserProfilePurchasesTab from './components/user-profile/UserProfilePurchasesTab';
 import UserProfileRatingsTab from './components/user-profile/UserProfileRatingsTab';
+import { formatProfileCount } from './components/user-profile/formatProfileCount';
 
 const UserProfilePage = () => {
   const {
@@ -39,7 +40,7 @@ const UserProfilePage = () => {
     activeTab,
   } = useUserProfilePage();
 
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [coverOpen, setCoverOpen] = useState(false);
 
   return (
@@ -88,8 +89,9 @@ const UserProfilePage = () => {
                   preventScrollReset: true,
                 })
               }
-              items={tabs.map((tab) => ({
+              items={tabs.map(({ count, ...tab }) => ({
                 ...tab,
+                label: formatProfileCount(tab.label, count, i18n.language),
                 tabProps: {
                   id: `profile-tab-${tab.value}`,
                   'aria-controls': `profile-panel-${tab.value}`,
