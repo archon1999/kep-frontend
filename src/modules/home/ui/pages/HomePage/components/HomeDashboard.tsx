@@ -63,21 +63,16 @@ const HomeDashboard = ({ user }: { user: AuthUser }) => {
               <span className="kep-dashboard-date-value">{date}</span>
             </time>
             <h1>
-              <MixedText>{t('pageTitles.home')}</MixedText>
+              {name === user.username ? (
+                <UserMention
+                  username={user.username}
+                  text={t('homePage.dashboard.welcome', { name })}
+                />
+              ) : (
+                <MixedText>{t('homePage.dashboard.welcome', { name })}</MixedText>
+              )}
             </h1>
-            <p>
-              <strong>
-                {name === user.username ? (
-                  <UserMention
-                    username={user.username}
-                    text={t('homePage.dashboard.welcome', { name })}
-                  />
-                ) : (
-                  t('homePage.dashboard.welcome', { name })
-                )}
-              </strong>{' '}
-              {t('homePage.dashboard.description')}
-            </p>
+            <p>{t('homePage.dashboard.description')}</p>
           </div>
           <NewYearScene placement="dashboard">
             <PatternArtwork
