@@ -43,6 +43,13 @@
       "kepcoin": "Kepcoin",
       "lastSeen": "Был(а) в сети"
     },
+    "presence": {
+      "online": "В сети",
+      "recently": "Был недавно",
+      "withinDay": "За сутки",
+      "withinMonth": "За месяц",
+      "longAgo": "Был давно"
+    },
     "statistics": {
       "totalUsers": "Всего пользователей",
       "lastDays": "Новые пользователи за последние {{count}} дней",

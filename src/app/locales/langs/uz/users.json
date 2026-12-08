@@ -43,6 +43,13 @@
       "kepcoin": "Kepcoin",
       "lastSeen": "Oxirgi faollik"
     },
+    "presence": {
+      "online": "Onlayn",
+      "recently": "Yaqinda",
+      "withinDay": "Bir sutka ichida",
+      "withinMonth": "Bir oy ichida",
+      "longAgo": "Ancha oldin"
+    },
     "statistics": {
       "totalUsers": "Jami foydalanuvchilar",
       "lastDays": "Soʻnggi {{count}} kunda qoʻshilgan foydalanuvchilar",

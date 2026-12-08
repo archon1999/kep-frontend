@@ -43,6 +43,13 @@
       "kepcoin": "Kepcoin",
       "lastSeen": "Last seen"
     },
+    "presence": {
+      "online": "Online",
+      "recently": "Recently",
+      "withinDay": "Within a day",
+      "withinMonth": "Within a month",
+      "longAgo": "Long ago"
+    },
     "statistics": {
       "totalUsers": "Total users",
       "lastDays": "New users in last {{count}} days",

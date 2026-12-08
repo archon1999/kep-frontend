@@ -2,11 +2,13 @@ import { lazy } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Alert, Button } from '@mui/material';
+import { normalizeSupportedLocale } from 'app/locales/locale';
 import { getResourceByUsername, resources } from 'app/routes/resources';
 import type { AuthUser } from 'modules/authentication/domain';
 import { useHomeFeaturedContest } from 'modules/home/application/hooks/useHomeFeaturedContest';
 import { useUserActivityHistory } from 'modules/home/application/queries';
 import { UserMention } from 'modules/users/ui/shared/components/UserPopover';
+import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepIcon from 'shared/components/base/KepIcon';
 import MixedText from 'shared/components/common/MixedText';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
@@ -14,7 +16,8 @@ import DeferredContent from 'shared/components/loading/DeferredContent';
 import { PointerSpotlight } from 'shared/components/motion/InteractionEffects';
 import NewYearScene from 'shared/components/new-year/NewYearScene';
 import FramedPage from 'shared/components/sections/common/FramedPage';
-import { formatDateTime } from 'shared/lib/dateTime';
+import { createCalendarDateFormatter } from 'shared/lib/calendarDateFormat';
+import { formatMachineDateTime } from 'shared/lib/dateTime';
 import BirthdaysSection from './BirthdaysSection';
 import { CommunitySection, EventsSection, LeadersSection } from './CommunitySection';
 import ContestsSection from './ContestsSection';
@@ -40,32 +43,41 @@ const shortcuts = [
 ] as const;
 
 const HomeDashboard = ({ user }: { user: AuthUser }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const history = useUserActivityHistory(user.username, 20);
   const featured = useHomeFeaturedContest();
   const name = user.firstName?.trim() || user.username;
+  const today = new Date();
+  const locale = normalizeSupportedLocale(i18n.resolvedLanguage ?? i18n.language);
+  const weekday = createCalendarDateFormatter(locale, 'weekday').format(today);
+  const date = createCalendarDateFormatter(locale, 'date').format(today);
+
   return (
     <FramedPage>
       <div className="kep-dashboard">
         <header className="kep-dashboard-header">
           <div className="kep-dashboard-welcome">
-            <span className="kep-eyebrow">
-              <span aria-hidden="true">✣</span>
-              <time dateTime={new Date().toISOString()}>
-                {formatDateTime(new Date(), 'weekdayFullDate')}
-              </time>
-            </span>
+            <time className="kep-dashboard-date" dateTime={formatMachineDateTime(today, 'isoDate')}>
+              <IconifyIcon icon="mdi:calendar-outline" width={18} height={18} aria-hidden />
+              <span className="kep-dashboard-weekday">{weekday}</span>{' '}
+              <span className="kep-dashboard-date-value">{date}</span>
+            </time>
             <h1>
-              {name === user.username ? (
-                <UserMention
-                  username={user.username}
-                  text={t('homePage.dashboard.welcome', { name })}
-                />
-              ) : (
-                <MixedText>{t('homePage.dashboard.welcome', { name })}</MixedText>
-              )}
+              <MixedText>{t('pageTitles.home')}</MixedText>
             </h1>
-            <p>{t('homePage.dashboard.description')}</p>
+            <p>
+              <strong>
+                {name === user.username ? (
+                  <UserMention
+                    username={user.username}
+                    text={t('homePage.dashboard.welcome', { name })}
+                  />
+                ) : (
+                  t('homePage.dashboard.welcome', { name })
+                )}
+              </strong>{' '}
+              {t('homePage.dashboard.description')}
+            </p>
           </div>
           <NewYearScene placement="dashboard">
             <PatternArtwork
@@ -172,7 +184,7 @@ const HomeDashboard = ({ user }: { user: AuthUser }) => {
           </DeferredContent>
         </section>
         <section className="kep-dashboard-totals" aria-label={t('homePage.statistics.title')}>
-          <PlatformStatistics />
+          <PlatformStatistics showIcons />
         </section>
       </div>
     </FramedPage>

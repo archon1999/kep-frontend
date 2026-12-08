@@ -32,6 +32,7 @@ test('Uzbek event dates use the month in the scheduled time zone', () => {
     ['shortMonth', 'dek'],
     ['longMonth', 'dekabr'],
     ['date', '2026-yil 1-dekabr'],
+    ['weekday', 'seshanba'],
     ['weekdayDate', 'seshanba, 1-dekabr'],
     ['longDateTime', '2026-yil 1-dekabr, 00:15'],
   ] as const) {

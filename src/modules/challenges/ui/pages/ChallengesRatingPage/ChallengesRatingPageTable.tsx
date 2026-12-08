@@ -8,10 +8,13 @@ import {
   GridValidRowModel,
 } from '@mui/x-data-grid';
 import { useBreakpoints } from 'app/providers/BreakpointsProvider';
-import { getRankColor } from 'app/theme/colors/medals';
 import ChallengeRecord from 'modules/challenges/ui/shared/components/ChallengeRecord';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover.tsx';
 import ChallengesRatingChip from 'shared/components/rating/ChallengesRatingChip.tsx';
+import LeaderboardRank, {
+  compactLeaderboardRankColumnWidth,
+  leaderboardRankColumnWidth,
+} from 'shared/components/rating/LeaderboardRank';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
 import { rowMatchesUsername } from 'shared/lib/pinnedRows';
 
@@ -58,15 +61,11 @@ const ChallengesRatingPageTable = ({
     {
       field: 'rowIndex',
       headerName: t('challenges.table.place'),
-      width: compact ? 52 : 80,
-      headerAlign: 'center',
-      align: 'center',
+      width: compact ? compactLeaderboardRankColumnWidth : leaderboardRankColumnWidth,
+      headerAlign: 'right',
+      align: 'right',
       sortable: false,
-      renderCell: ({ row }) => (
-        <Typography variant="metric" sx={{ fontSize: 20 }} color={getRankColor(row.rowIndex)}>
-          {String(row.rowIndex).padStart(2, '0')}
-        </Typography>
-      ),
+      renderCell: ({ row }) => <LeaderboardRank rank={row.rowIndex} />,
     },
     {
       field: 'username',

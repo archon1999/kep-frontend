@@ -12,6 +12,7 @@ const formats = {
   dateTime: [{ dateStyle: 'medium', timeStyle: 'short' }, 'D-MMM YYYY, HH:mm'],
   longDateTime: [{ dateStyle: 'long', timeStyle: 'short' }, `${uzDate}, HH:mm`],
   date: [{ day: 'numeric', month: 'long', year: 'numeric' }, uzDate],
+  weekday: [{ weekday: 'long' }, 'dddd'],
   weekdayDate: [{ weekday: 'long', day: 'numeric', month: 'long' }, 'dddd, D-MMMM'],
   shortMonth: [{ month: 'short' }, 'MMM'],
   longMonth: [{ month: 'long' }, 'MMMM'],

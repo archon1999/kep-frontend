@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Stack, Typography } from '@mui/material';
+import { Avatar, Chip, Stack, Tooltip, Typography } from '@mui/material';
 import {
   DataGrid,
   GridColDef,
@@ -7,8 +8,8 @@ import {
   GridSortModel,
   GridValidRowModel,
 } from '@mui/x-data-grid';
-import { getRankColor } from 'app/theme/colors/medals';
 import { UsersListItem } from 'modules/users/domain/entities/user.entity';
+import { getUserPresence } from 'modules/users/domain/utils/userPresence';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import KepIcon from 'shared/components/base/KepIcon';
 import CountryFlagIcon from 'shared/components/common/CountryFlagIcon';
@@ -17,6 +18,7 @@ import KepcoinValue from 'shared/components/common/KepcoinValue';
 import { RouteDataGridListPagination } from 'shared/components/pagination/DataGridListPagination';
 import ChallengesRatingChip from 'shared/components/rating/ChallengesRatingChip';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
+import LeaderboardRank from 'shared/components/rating/LeaderboardRank';
 import Streak from 'shared/components/rating/Streak';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
 import { createNumberFormatter } from 'shared/lib/numberFormat';
@@ -50,6 +52,13 @@ interface UsersDataGridProps {
 }
 
 const centeredColumn = { align: 'center', headerAlign: 'center' } as const;
+const presenceTones = {
+  online: 'success',
+  recently: 'info',
+  withinDay: 'yellow',
+  withinMonth: 'warning',
+  longAgo: 'error',
+} as const;
 
 const UsersDataGrid = ({
   rows,
@@ -66,16 +75,46 @@ const UsersDataGrid = ({
   const { t, i18n } = useTranslation();
   const integer = createNumberFormatter({ maximumFractionDigits: 0 }, i18n.language);
   const stableRowCount = useStableGridRowCount(rowCount, Boolean(loading));
-  const renderRating = (value?: number | string) => (
+  const [now, setNow] = useState(Date.now);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const renderRating = (value?: number | string, color = 'text.primary') => (
     <Typography
       variant="metric"
       fontSize={18}
-      color={value == null ? 'text.secondary' : 'text.primary'}
+      color={value == null ? 'text.secondary' : color}
       noWrap
     >
       {value ?? columnLabels.emptyValue}
     </Typography>
   );
+
+  const renderScaledRating = (value: number | string | undefined, icon: 'rating' | 'todo') => {
+    const numericValue = Number(value);
+    if (value == null || !Number.isFinite(numericValue)) return renderRating(value);
+
+    const score = Math.min(100, Math.max(0, numericValue));
+    return (
+      <Stack
+        direction="row"
+        alignItems="center"
+        spacing={0.75}
+        sx={({ vars: { palette } }) => ({
+          color:
+            score <= 50
+              ? `color-mix(in srgb, ${palette.text.primary} ${2 * score}%, ${palette.text.secondary})`
+              : `color-mix(in srgb, ${palette.primary.main} ${2 * (score - 50)}%, ${palette.text.primary})`,
+        })}
+      >
+        <KepIcon name={icon} width={16} height={16} aria-hidden />
+        {renderRating(value, 'inherit')}
+      </Stack>
+    );
+  };
 
   const columns: GridColDef<GridValidRowModel>[] = [
     {
@@ -96,16 +135,7 @@ const UsersDataGrid = ({
 
         return (
           <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
-            {user.rowIndex !== undefined && (
-              <Typography
-                variant="metric"
-                color={getRankColor(user.rowIndex)}
-                fontSize={15}
-                sx={{ minWidth: 32, flexShrink: 0, textAlign: 'right' }}
-              >
-                {integer.format(user.rowIndex)}
-              </Typography>
-            )}
+            {user.rowIndex !== undefined && <LeaderboardRank rank={user.rowIndex} />}
             <Avatar
               src={user.avatar}
               alt={user.username}
@@ -158,7 +188,8 @@ const UsersDataGrid = ({
       flex: 0.5,
       minWidth: 100,
       sortable: true,
-      renderCell: ({ row }) => renderRating((row as UsersListItem).skillsRating?.value),
+      renderCell: ({ row }) =>
+        renderScaledRating((row as UsersListItem).skillsRating?.value, 'rating'),
     },
     {
       ...centeredColumn,
@@ -167,7 +198,8 @@ const UsersDataGrid = ({
       flex: 0.5,
       minWidth: 100,
       sortable: true,
-      renderCell: ({ row }) => renderRating((row as UsersListItem).activityRating?.value),
+      renderCell: ({ row }) =>
+        renderScaledRating((row as UsersListItem).activityRating?.value, 'todo'),
     },
     {
       ...centeredColumn,
@@ -224,7 +256,7 @@ const UsersDataGrid = ({
 
         return (
           <Stack direction="row" alignItems="center" spacing={0.75} color="primary.main">
-            <KepIcon name="solved" width={16} height={16} aria-hidden />
+            <KepIcon name="problems" width={16} height={16} aria-hidden />
             <Typography variant="metric" fontSize={18} noWrap>
               {integer.format(count)}
             </Typography>
@@ -290,27 +322,35 @@ const UsersDataGrid = ({
       ...centeredColumn,
       field: 'lastSeen',
       headerName: columnLabels.lastSeen,
-      minWidth: 132,
+      minWidth: 152,
       sortable: true,
-      renderCell: ({ row }) => {
-        const { lastSeen } = row as UsersListItem;
+      renderCell: ({ row, tabIndex }) => {
+        const { lastSeen, lastSeenAt } = row as UsersListItem;
+        const presence = getUserPresence(lastSeenAt, now);
+        const tone = presence ? presenceTones[presence] : undefined;
+        const focusIndex = lastSeen ? tabIndex : undefined;
+
         return (
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            lineHeight={1.35}
-            textAlign="center"
-            title={lastSeen}
-            sx={{
-              whiteSpace: 'normal',
-              display: '-webkit-box',
-              WebkitBoxOrient: 'vertical',
-              WebkitLineClamp: 2,
-              overflow: 'hidden',
-            }}
-          >
-            {lastSeen ?? columnLabels.emptyValue}
-          </Typography>
+          <Tooltip title={lastSeen ?? ''} describeChild>
+            {tone ? (
+              <Chip
+                component="span"
+                variant="status"
+                size="small"
+                label={t(`users.presence.${presence}`)}
+                tabIndex={focusIndex}
+                sx={(theme) => ({
+                  '--kep-status-color':
+                    tone === 'yellow' ? 'var(--kep-gold)' : theme.vars.palette[tone].dark,
+                  '& .MuiChip-label': { fontSize: theme.typography.caption.fontSize },
+                })}
+              />
+            ) : (
+              <Typography variant="body2" color="text.secondary" tabIndex={focusIndex}>
+                {columnLabels.emptyValue}
+              </Typography>
+            )}
+          </Tooltip>
         );
       },
     },
