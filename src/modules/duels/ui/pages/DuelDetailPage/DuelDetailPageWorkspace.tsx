@@ -14,6 +14,7 @@ import { useProblemWorkspace } from 'modules/problems/application/hooks/useProbl
 import { useDuelWorkspaceAttempts } from 'modules/problems/application/queries.ts';
 import { AttemptsListParams } from 'modules/problems/domain/contracts/problems.repository';
 import type {
+  CustomRunResult,
   SampleTestResult,
   WorkspaceEditorTab,
 } from 'modules/problems/domain/entities/workspace.types';
@@ -69,7 +70,7 @@ export type DuelDetailPageWorkspaceProps = {
     memoryLimit?: number | null;
   } | null;
   samples: ProblemSamples;
-  output: string;
+  runResult: CustomRunResult | null;
   onRun: () => void;
   onSubmit: () => void;
   onCheckSamples: () => void;
@@ -368,7 +369,7 @@ export const useDuelDetailPageWorkspaceState = ({
     setSelectedLang,
     selectedLanguage,
     samples,
-    output,
+    runResult,
     checkSamplesResult,
     editorTab,
     setEditorTab,
@@ -557,7 +558,7 @@ export const useDuelDetailPageWorkspaceState = ({
       onLangChange: setSelectedLang,
       selectedLanguage,
       samples,
-      output,
+      runResult,
       onRun: handleRun,
       onSubmit: handleSubmit,
       onCheckSamples: handleCheckSamples,
@@ -605,7 +606,7 @@ const DuelDetailPageWorkspace = ({
   onLangChange,
   selectedLanguage,
   samples,
-  output,
+  runResult,
   onRun,
   onSubmit,
   onCheckSamples,
@@ -746,7 +747,7 @@ const DuelDetailPageWorkspace = ({
       selectedLang={selectedLang}
       onLangChange={onLangChange}
       samples={samples}
-      output={output}
+      runResult={runResult}
       onRun={onRun}
       onSubmit={onSubmit}
       onCheckSamples={onCheckSamples}

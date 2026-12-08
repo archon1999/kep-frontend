@@ -764,12 +764,14 @@ const ProblemsAttemptsTable = ({
         open={isDetailOpen}
         attempt={selectedAttempt}
         onClose={handleCloseDetail}
+        onOpenProtocol={handleOpenProtocol}
         onAttemptUpdated={handleAttemptUpdated}
       />
       <AttemptProtocolDialog
         open={isProtocolOpen}
         attempt={protocolAttempt}
         onClose={handleCloseProtocol}
+        onAttemptUpdated={handleAttemptUpdated}
       />
     </>
   );

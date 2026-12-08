@@ -4,10 +4,12 @@ import { useAuth } from 'app/providers/AuthProvider';
 import type { ProblemDetail } from 'modules/problems/domain/entities/problem.entity';
 import type {
   AnswerForInputResult,
+  CustomRunResult,
   CustomTestResult,
   SampleTestResult,
   WorkspaceEditorTab,
 } from 'modules/problems/domain/entities/workspace.types';
+import { getCustomRunResult } from 'modules/problems/domain/utils/custom-run';
 import { useScopedAsyncTask } from 'shared/hooks/useScopedAsyncTask';
 import { getApiErrorMessage } from 'shared/lib/apiError';
 import { useLoginRedirect } from 'shared/lib/authRedirect';
@@ -41,14 +43,14 @@ export const useProblemExecution = ({
   const { currentUser } = useAuth();
   const redirectToLogin = useLoginRedirect();
   const taskScope = `${scope}:${currentUser?.username ?? ''}:${locked}`;
-  const runTask = useScopedAsyncTask(taskScope);
+  const runTask = useScopedAsyncTask(`${taskScope}:${selectedLang}`);
   const samplesTask = useScopedAsyncTask(taskScope);
   const answerTask = useScopedAsyncTask(taskScope);
   const samples = useProblemSamples(problem, currentUser?.username);
   const { selected } = samples;
-  const runSample = useRef<typeof selected | null>(null);
+  const pendingRun = useRef<{ id: number; sample: typeof selected } | null>(null);
   const answerSample = useRef<typeof selected | null>(null);
-  const [output, setOutput] = useState('');
+  const [runResult, setRunResult] = useState<CustomRunResult | null>(null);
   const [checkSamplesResult, setCheckSamplesResult] = useState<SampleTestResult[]>([]);
   const [editorTab, setEditorTab] = useState<WorkspaceEditorTab>('console');
 
@@ -58,22 +60,27 @@ export const useProblemExecution = ({
   }, [taskScope]);
 
   useEffect(() => {
-    setOutput('');
-  }, [taskScope, selected.id, selected.input]);
+    setRunResult(null);
+  }, [taskScope, selectedLang, selected.id, selected.input]);
 
   const matchesInput = (sample: typeof selected | null) =>
     sample?.id === selected.id && sample.input === selected.input;
 
   const onCustomResult = useEffectEvent((result: CustomTestResult) => {
-    if (!runTask.complete() || !matchesInput(runSample.current)) return;
-    const text = `${result.output ?? ''}${result.error ?? ''}`;
-    const meta = [
-      result.time != null ? `Time: ${result.time}ms` : null,
-      result.memory != null ? `Memory: ${result.memory}KB` : null,
-    ]
-      .filter(Boolean)
-      .join(' | ');
-    setOutput([text.trim(), meta].filter(Boolean).join('\n'));
+    const run = pendingRun.current;
+    if (!run || result.id !== run.id || !runTask.complete()) return;
+    pendingRun.current = null;
+    if (!matchesInput(run.sample)) return;
+    const next = getCustomRunResult(result);
+    setRunResult(next);
+    setEditorTab('console');
+    if (next.limit) {
+      const message =
+        next.limit === 'TLE'
+          ? t('problems.attempts.verdictTitles.timeLimitExceeded')
+          : t('problems.attempts.verdictTitles.memoryLimitExceeded');
+      toast.error(`${next.limit} · ${message}`);
+    }
   });
   const onSamplesResult = useEffectEvent((result: SampleTestResult[]) => {
     if (!samplesTask.complete()) return;
@@ -114,8 +121,8 @@ export const useProblemExecution = ({
     if (!requireUser() || !problem?.id || !selectedLang || !codeRef.current || locked) return;
     return runTask.run(
       () => {
-        runSample.current = selected;
-        setOutput('');
+        pendingRun.current = null;
+        setRunResult(null);
         return runProblemCustomTest({
           problemId: problem.id,
           sourceCode: codeRef.current,
@@ -125,8 +132,12 @@ export const useProblemExecution = ({
       },
       {
         onSuccess: (result) => {
-          if (result?.id) wsService.send('custom-test-add', result.id);
-          else runTask.complete();
+          if (!result?.id) {
+            runTask.complete();
+            return;
+          }
+          pendingRun.current = { id: result.id, sample: selected };
+          wsService.send('custom-test-add', result.id);
         },
         onError,
         waitForResultMs: 8000,
@@ -179,7 +190,7 @@ export const useProblemExecution = ({
   return {
     samples,
     input: selected.input,
-    output,
+    runResult,
     checkSamplesResult,
     editorTab,
     setEditorTab,

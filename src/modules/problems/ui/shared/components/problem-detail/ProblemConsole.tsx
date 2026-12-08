@@ -2,7 +2,10 @@ import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, MenuItem, Select, Stack, Tab, Tabs, Typography } from '@mui/material';
 import type { ProblemSamples } from 'modules/problems/application/hooks/useProblemSamples';
-import type { SampleTestResult } from 'modules/problems/domain/entities/workspace.types';
+import type {
+  CustomRunResult,
+  SampleTestResult,
+} from 'modules/problems/domain/entities/workspace.types';
 import { ConsoleTextArea } from 'shared/components/code-workspace/ConsoleTextArea';
 import ClipboardButton from 'shared/components/common/ClipboardButton';
 import AttemptVerdict from 'shared/components/problems/AttemptVerdict';
@@ -12,7 +15,7 @@ type ConsoleView = 'input' | 'output' | 'answer';
 
 interface ProblemConsoleProps {
   samples: ProblemSamples;
-  output: string;
+  runResult: CustomRunResult | null;
   editorTab: 'console' | 'samples';
   onEditorTabChange: (value: 'console' | 'samples') => void;
   showSampleResultsTab: boolean;
@@ -22,7 +25,7 @@ interface ProblemConsoleProps {
 
 const ProblemConsole = ({
   samples,
-  output,
+  runResult,
   editorTab,
   onEditorTabChange,
   showSampleResultsTab,
@@ -33,15 +36,19 @@ const ProblemConsole = ({
   const id = useId();
   const [view, setView] = useState<ConsoleView>('input');
   useEffect(() => {
-    if (output) setView('output');
-  }, [output]);
+    if (runResult) setView('output');
+  }, [runResult]);
   const selected = showSampleResultsTab && editorTab === 'samples' ? 'samples' : view;
   const labels = {
     input: t('problems.detail.customInput'),
     output: t('problems.detail.yourOutput'),
     answer: t('problems.detail.expectedOutput'),
   };
-  const values = { input: samples.selected.input, output, answer: samples.selected.output };
+  const values = {
+    input: samples.selected.input,
+    output: runResult?.output ?? '',
+    answer: samples.selected.output,
+  };
 
   return (
     <WorkspacePane component="section" aria-label={t('problems.detail.console')}>
@@ -131,7 +138,7 @@ const ProblemConsole = ({
               readOnly={selected === 'output'}
               disabled={isDisabled}
               placeholder={
-                selected === 'output'
+                selected === 'output' && !runResult
                   ? t('problems.workspace.outputPlaceholder')
                   : selected === 'input'
                     ? t('problems.workspace.inputPlaceholder')

@@ -9,10 +9,19 @@ export interface SampleTestResult {
 }
 
 export interface CustomTestResult {
+  id: number;
+  verdict: Verdicts;
   output?: string;
   error?: string;
   time?: number;
   memory?: number;
+}
+
+export interface CustomRunResult {
+  output: string;
+  time?: number;
+  memory?: number;
+  limit?: 'TLE' | 'MLE';
 }
 
 export interface AnswerForInputResult {

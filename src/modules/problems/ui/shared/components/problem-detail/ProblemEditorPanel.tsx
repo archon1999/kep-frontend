@@ -15,9 +15,13 @@ import { useAuth } from 'app/providers/AuthProvider';
 import { resources } from 'app/routes/resources';
 import type { ProblemSamples } from 'modules/problems/application/hooks/useProblemSamples';
 import { AttemptLangs, ProblemDetail } from 'modules/problems/domain/entities/problem.entity';
-import type { SampleTestResult } from 'modules/problems/domain/entities/workspace.types';
+import type {
+  CustomRunResult,
+  SampleTestResult,
+} from 'modules/problems/domain/entities/workspace.types';
 import { detectPastedLanguage } from 'modules/problems/domain/utils/detectPastedLanguage';
 import type { editor as MonacoEditor } from 'monaco-editor';
+import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepIcon from 'shared/components/base/KepIcon';
 import { CodeEditor } from 'shared/components/code-workspace/CodeEditor';
 import { WorkspaceSplit } from 'shared/components/code-workspace/WorkspaceSplit';
@@ -34,7 +38,7 @@ interface ProblemEditorPanelProps {
   selectedLang: string;
   onLangChange: (value: string, source?: string) => void;
   samples: ProblemSamples;
-  output: string;
+  runResult: CustomRunResult | null;
   onRun: () => void;
   onSubmit: () => void;
   onCheckSamples: () => void;
@@ -65,7 +69,7 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
     selectedLang,
     onLangChange,
     samples,
-    output,
+    runResult,
     checkSamplesResult,
     editorTab,
     onEditorTabChange,
@@ -286,7 +290,7 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
             <ProblemConsole
               key={problem?.id}
               samples={samples}
-              output={output}
+              runResult={runResult}
               editorTab={editorTab}
               onEditorTabChange={onEditorTabChange}
               showSampleResultsTab={showSampleResultsTab}
@@ -300,25 +304,73 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
         component="footer"
         direction="row"
         alignItems="center"
-        justifyContent="space-between"
-        gap={1}
+        flexWrap="wrap"
+        columnGap={1.5}
+        rowGap={0.5}
         sx={{
           flexShrink: 0,
-          px: 2.5,
+          px: { xs: 1.5, sm: 2.5 },
           py: 0.75,
           borderTop: 1,
           borderColor: 'divider',
-          display: { xs: mobilePlain ? 'none' : 'flex', sm: 'flex' },
+          display: { xs: mobilePlain && !runResult ? 'none' : 'flex', sm: 'flex' },
+          fontVariantNumeric: 'tabular-nums',
         }}
       >
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" color="text.secondary" noWrap>
           {selectedLanguageInfo?.langFull || selectedLang}
         </Typography>
-        <Stack direction="row" gap={2}>
-          <Typography variant="caption" color="text.secondary">
+        <Stack direction="row" gap={1.5} role="status" aria-atomic="true">
+          {[
+            {
+              label: t('problems.detail.time'),
+              value: runResult?.time,
+              unit: t('problems.attempts.ms'),
+              icon: 'mdi:timer-outline',
+            },
+            {
+              label: t('problems.detail.memory'),
+              value: runResult?.memory,
+              unit: t('problems.attempts.kb'),
+              icon: 'mdi:memory',
+            },
+          ].map(({ label, value, unit, icon }) =>
+            value != null ? (
+              <Typography
+                key={icon}
+                variant="caption"
+                title={label}
+                aria-label={`${label} ${value} ${unit}`}
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 0.5,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <IconifyIcon icon={icon} fontSize={15} color="text.secondary" aria-hidden />
+                {value} {unit}
+              </Typography>
+            ) : null,
+          )}
+        </Stack>
+        <Stack
+          direction="row"
+          gap={2}
+          sx={{ ml: 'auto', display: { xs: runResult ? 'none' : 'flex', sm: 'flex' } }}
+        >
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            title={t('problems.detail.timeLimit')}
+          >
             {selectedLanguageInfo?.timeLimit ?? problem?.timeLimit ?? '--'} ms
           </Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            title={t('problems.detail.memoryLimit')}
+          >
             {selectedLanguageInfo?.memoryLimit ?? problem?.memoryLimit ?? '--'} MB
           </Typography>
         </Stack>

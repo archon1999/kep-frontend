@@ -68,6 +68,7 @@ interface AttemptDetailDialogProps {
   open: boolean;
   attempt: AttemptListItem | null;
   onClose: () => void;
+  onOpenProtocol: (attempt: AttemptListItem) => void;
   onAttemptUpdated?: (attemptId: number, changes: Partial<AttemptListItem>) => void;
 }
 
@@ -248,6 +249,7 @@ const AttemptDetailDialog = ({
   open,
   attempt,
   onClose,
+  onOpenProtocol,
   onAttemptUpdated,
 }: AttemptDetailDialogProps) => {
   const { t } = useTranslation();
@@ -270,16 +272,8 @@ const AttemptDetailDialog = ({
       ? detail.errorMessage?.trim()
       : undefined;
   const canViewAttempt = Boolean(baseAttempt?.canView);
-  const canViewTest = Boolean(baseAttempt?.canTestView);
-  const isOwner =
-    Boolean(currentUser?.username) && baseAttempt?.user?.username === currentUser?.username;
   const isContestAttempt = Boolean(baseAttempt?.contestId);
   const isGraderAttempt = ['grader', 'ioi'].includes(baseAttempt?.judgeSummary?.mode ?? '');
-
-  const shouldShowTestSection =
-    !isGraderAttempt &&
-    (baseAttempt?.verdict ?? 0) !== Verdicts.Accepted &&
-    (baseAttempt?.testCaseNumber ?? 0) > 1;
 
   const { up } = useBreakpoints();
   const upMd = up('md');
@@ -296,26 +290,6 @@ const AttemptDetailDialog = ({
       ),
     [attempt, canViewAttempt, currentUser, isContestAttempt],
   );
-
-  const shouldShowTestPurchase = useMemo(
-    () =>
-      Boolean(
-        baseAttempt &&
-        (isOwner || currentUser?.isSuperuser) &&
-        baseAttempt.verdict !== Verdicts.Accepted &&
-        (baseAttempt.testCaseNumber ?? 0) > 1 &&
-        !canViewTest &&
-        !isContestAttempt &&
-        baseAttempt.testCaseKepcoinValue !== undefined &&
-        baseAttempt.testCaseKepcoinValue !== null,
-      ),
-    [baseAttempt, canViewTest, currentUser?.isSuperuser, isContestAttempt, isOwner],
-  );
-
-  const testViewUrl =
-    baseAttempt && baseAttempt.testCaseNumber
-      ? `/api/attempts/${baseAttempt.id}/failed-test/?number=${baseAttempt.testCaseNumber}`
-      : null;
 
   useEffect(() => {
     if (!detailId) {
@@ -336,12 +310,6 @@ const AttemptDetailDialog = ({
   const handleAttemptPurchaseSuccess = () => {
     if (!attempt) return;
     onAttemptUpdated?.(attempt.id, { canView: true });
-  };
-
-  const handleTestPurchaseSuccess = () => {
-    if (!baseAttempt?.id) return;
-    onAttemptUpdated?.(baseAttempt.id, { canTestView: true });
-    setDetail((prev) => (prev?.id === baseAttempt.id ? { ...prev, canTestView: true } : prev));
   };
 
   if (!attempt) {
@@ -418,6 +386,7 @@ const AttemptDetailDialog = ({
 
               <AttemptVerdict
                 variant="filled"
+                onClick={() => onOpenProtocol(attempt)}
                 verdict={verdictValue}
                 title={baseAttempt?.verdictTitle ?? ''}
                 testCaseNumber={baseAttempt?.testCaseNumber}
@@ -554,70 +523,6 @@ const AttemptDetailDialog = ({
                 )
               )}
             </Box>
-
-            {!isContestAttempt &&
-            shouldShowTestSection &&
-            (shouldShowTestPurchase || canViewTest) ? (
-              <Box
-                sx={{
-                  p: 2,
-                  borderRadius: 0,
-                  border: '1px dashed',
-                  borderColor: 'divider',
-                  bgcolor: 'background.default',
-                }}
-              >
-                <Stack
-                  direction={{ xs: 'column', md: 'row' }}
-                  spacing={1.5}
-                  alignItems={{ xs: 'flex-start', md: 'center' }}
-                  justifyContent="space-between"
-                >
-                  <Stack spacing={0.5}>
-                    <Typography variant="subtitle2">
-                      {t('problems.attempts.modal.failedTestTitle', {
-                        number: baseAttempt?.testCaseNumber ?? '--',
-                      })}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {t('problems.attempts.modal.failedTestDescription')}
-                    </Typography>
-                  </Stack>
-
-                  {canViewTest && testViewUrl ? (
-                    <Button
-                      component="a"
-                      href={testViewUrl}
-                      target="_blank"
-                      rel="noopener"
-                      variant="outlined"
-                      color="primary"
-                      startIcon={<IconifyIcon icon="mdi:open-in-new" />}
-                    >
-                      {t('problems.attempts.modal.viewTest')}
-                    </Button>
-                  ) : shouldShowTestPurchase ? (
-                    <KepcoinSpendConfirm
-                      value={baseAttempt?.testCaseKepcoinValue ?? 0}
-                      purchaseUrl={`/api/attempts/${baseAttempt?.id}/purchase-test/`}
-                      onSuccess={handleTestPurchaseSuccess}
-                    >
-                      <Button
-                        variant="contained"
-                        color="secondary"
-                        startIcon={<IconifyIcon icon="mdi:shield-key" />}
-                      >
-                        {t('problems.attempts.modal.purchaseTest')}
-                      </Button>
-                    </KepcoinSpendConfirm>
-                  ) : (
-                    <Typography variant="body2" color="text.secondary">
-                      {t('problems.attempts.modal.testUnavailable')}
-                    </Typography>
-                  )}
-                </Stack>
-              </Box>
-            ) : null}
           </Stack>
         </DialogContent>
       </Dialog>
