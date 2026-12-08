@@ -9,6 +9,7 @@ import {
 import { useUserSuggestions } from 'modules/users/application/queries';
 import useDebouncedInput from 'shared/hooks/useDebouncedInput';
 import usePaginatedRouteState from 'shared/hooks/usePaginatedRouteState';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import { useLoginRedirect } from 'shared/lib/authRedirect';
 import { enumParam, stringParam } from 'shared/lib/queryParams';
 import {
@@ -87,6 +88,7 @@ export const useProblemsAttemptsPage = () => {
     error,
     mutate,
   } = useAttemptsList(requestParams);
+  useResolvedRoutePage(isLoading || error ? undefined : attemptsPage?.page);
   const { data: languages } = useProblemLanguages();
   const { data: verdictOptions } = useAttemptVerdicts();
 

@@ -26,11 +26,5 @@ export const useArenaStandingsPage = (arena?: Arena) => {
   return {
     playersPage: state.playersPage,
     setPlayersPage: (value: number) => setField('playersPage', value),
-    resetPlayersPage: () => {
-      if (shouldAutoJumpToSelf) {
-        setField('playersPage', undefined);
-      }
-    },
-    shouldAutoJumpToSelf,
   };
 };

@@ -12,6 +12,7 @@ import {
 import type { ContestDetail } from 'modules/contests/domain/entities/contest-detail.entity';
 import { ContestStatus } from 'modules/contests/domain/entities/contest-status';
 import usePaginatedRouteState from 'shared/hooks/usePaginatedRouteState';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import { mergePinnedRows } from 'shared/lib/pinnedRows';
 import { booleanFlagParam, stringParam } from 'shared/lib/queryParams';
 import {
@@ -196,7 +197,7 @@ export const useContestStandingsPage = () => {
     };
   }, [contestants, normalizedParticipantUsername, search]);
 
-  const rowCountRef = useRef(0);
+  const rowCountRef = useRef(-1);
   const total = useMemo(() => {
     if (standings?.total !== undefined) {
       rowCountRef.current = standings.total;
@@ -212,6 +213,10 @@ export const useContestStandingsPage = () => {
 
     setPage(standings.page);
   }, [pageParams.page, setPage, shouldAutoLocateParticipant, standings?.page]);
+
+  useResolvedRoutePage(
+    isLoading || sectionError || shouldAutoLocateParticipant ? undefined : standings?.page,
+  );
 
   const keepContest = Boolean(contest && isTransientContestError(contestError));
   const keepStandings = Boolean(standings && isTransientContestError(sectionError));

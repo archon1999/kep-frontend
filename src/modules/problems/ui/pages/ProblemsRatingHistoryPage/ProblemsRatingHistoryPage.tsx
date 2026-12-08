@@ -26,7 +26,7 @@ import {
 import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import KepIcon from 'shared/components/base/KepIcon';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
-import { ListPagination } from 'shared/components/sections/common/FramedListPage';
+import { RouteListPagination } from 'shared/components/sections/common/FramedListPage';
 import FramedPage from 'shared/components/sections/common/FramedPage';
 import PageHeader from 'shared/components/sections/common/PageHeader';
 import { formatDateTime, formatMachineDateTime } from 'shared/lib/dateTime';
@@ -100,6 +100,7 @@ const ProblemsRatingHistoryPage = () => {
                 rows={history.data?.data ?? []}
                 pagesCount={history.data?.pagesCount ?? 0}
                 page={page}
+                pageKey={`${config.periodKey}Page`}
                 onPageChange={(value) => handlePageChange(config.type, value)}
                 currentUsername={currentUser?.username}
                 isHistoryLoading={history.isLoading || history.isValidating}
@@ -120,6 +121,7 @@ interface RatingHistoryCardProps {
   rows: ProblemsRatingHistoryEntry[];
   pagesCount: number;
   page: number;
+  pageKey: string;
   onPageChange: (page: number) => void;
   currentUsername?: string;
   isHistoryLoading?: boolean;
@@ -133,6 +135,7 @@ const RatingHistoryCard = ({
   rows,
   pagesCount,
   page,
+  pageKey,
   onPageChange,
   currentUsername,
   isHistoryLoading,
@@ -190,13 +193,13 @@ const RatingHistoryCard = ({
           highlightColor={highlightColor}
         />
 
-        {pagesCount > 1 ? (
-          <ListPagination
-            page={page}
-            count={pagesCount}
-            onChange={(value) => onPageChange(value)}
-          />
-        ) : null}
+        <RouteListPagination
+          page={page}
+          pageKey={pageKey}
+          count={pagesCount}
+          onChange={onPageChange}
+          disabled={isHistoryLoading}
+        />
       </CardContent>
     </Card>
   );

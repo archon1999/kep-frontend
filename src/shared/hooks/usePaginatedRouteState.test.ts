@@ -43,6 +43,7 @@ test('paginated filters preserve route state through filtering and navigation', 
     return {
       model: () => model,
       params: () => new URLSearchParams(location.search),
+      hash: () => location.hash,
       navigate: (to: number | string) =>
         act(() => {
           if (typeof to === 'number') void navigate(to);
@@ -71,12 +72,12 @@ test('paginated filters preserve route state through filtering and navigation', 
       },
     );
     await t.test('clear resets all filters and page but preserves the selected page size', () => {
-      const view = mount('/standings?page=3&pageSize=100&lang=cpp&following=true&extra=kept');
+      const view = mount('/standings?page=3&pageSize=50&lang=cpp&following=true&extra=kept');
       try {
         act(() => view.model().resetFilters());
         assert.equal(view.model().state.lang, '');
         assert.equal(view.model().state.following, false);
-        assert.deepEqual(view.model().pageParams, { page: 1, pageSize: 100 });
+        assert.deepEqual(view.model().pageParams, { page: 1, pageSize: 50 });
         assert.equal(view.params().get('extra'), 'kept');
       } finally {
         view.unmount();
@@ -122,6 +123,20 @@ test('paginated filters preserve route state through filtering and navigation', 
         assert.equal(view.model().state.lang, 'cpp');
         assert.equal(view.model().state.following, true);
         assert.deepEqual(view.model().pageParams, { page: 1, pageSize: 20 });
+      } finally {
+        view.unmount();
+      }
+    });
+    await t.test('oversized page sizes are safe and resizing starts at the first page', () => {
+      const view = mount('/attempts?page=4&pageSize=999&lang=cpp#submissions');
+      try {
+        assert.deepEqual(view.model().pageParams, { page: 4, pageSize: 50 });
+        act(() => view.model().onPaginationModelChange({ page: 3, pageSize: 10 }));
+        assert.deepEqual(view.model().pageParams, { page: 1, pageSize: 10 });
+        assert.equal(view.params().get('lang'), 'cpp');
+        assert.equal(view.hash(), '#submissions');
+        view.navigate(-1);
+        assert.deepEqual(view.model().pageParams, { page: 4, pageSize: 50 });
       } finally {
         view.unmount();
       }

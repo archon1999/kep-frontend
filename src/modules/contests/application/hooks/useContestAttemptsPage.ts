@@ -8,6 +8,7 @@ import { ContestStatus } from 'modules/contests/domain/entities/contest-status';
 import { useAttemptVerdicts, useAttemptsList } from 'modules/problems/application/queries';
 import { AttemptsListParams } from 'modules/problems/domain/contracts/problems.repository';
 import usePaginatedRouteState from 'shared/hooks/usePaginatedRouteState';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import { booleanFlagParam, stringParam } from 'shared/lib/queryParams';
 
 interface AttemptsFilterState {
@@ -102,6 +103,7 @@ export const useContestAttemptsPage = () => {
     mutate,
     error: sectionError,
   } = useAttemptsList(requestParams);
+  useResolvedRoutePage(isLoading || sectionError ? undefined : attemptsPage?.page);
 
   const handleFilterChange = <K extends keyof AttemptsFilterState>(
     key: K,

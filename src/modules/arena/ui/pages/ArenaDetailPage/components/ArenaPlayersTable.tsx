@@ -331,7 +331,12 @@ const ArenaPlayersTable = ({
         </Table>
       </TableContainer>
 
-      <ListPagination count={data?.pagesCount ?? 0} page={page} onChange={onPageChange} />
+      <ListPagination
+        count={data?.pagesCount ?? 0}
+        disabled={loading}
+        page={page}
+        onChange={onPageChange}
+      />
 
       <ArenaPlayerStatisticsDialog
         open={isStatsModalOpen}

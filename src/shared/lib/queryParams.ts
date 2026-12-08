@@ -45,7 +45,7 @@ export const numberParam = ({
       return undefined;
     }
 
-    if (integer && !Number.isInteger(parsed)) {
+    if (integer && !Number.isSafeInteger(parsed)) {
       return undefined;
     }
 
@@ -64,7 +64,7 @@ export const numberParam = ({
       return null;
     }
 
-    if (integer && !Number.isInteger(value)) {
+    if (integer && !Number.isSafeInteger(value)) {
       return null;
     }
 
@@ -80,7 +80,9 @@ export const numberParam = ({
   },
 });
 
-export const enumParam = <const TValue extends string>(values: readonly TValue[]): QueryParamCodec<TValue> => ({
+export const enumParam = <const TValue extends string>(
+  values: readonly TValue[],
+): QueryParamCodec<TValue> => ({
   parse: (raw) => {
     if (raw === null) {
       return undefined;
@@ -110,9 +112,7 @@ export const booleanFlagParam = (): QueryParamCodec<boolean> => ({
   serialize: (value) => (value ? '1' : null),
 });
 
-const csvParam = <TItem>(
-  itemCodec: QueryParamCodec<TItem>,
-): QueryParamCodec<TItem[]> => ({
+const csvParam = <TItem>(itemCodec: QueryParamCodec<TItem>): QueryParamCodec<TItem[]> => ({
   parse: (raw) => {
     if (raw === null || raw.trim() === '') {
       return undefined;

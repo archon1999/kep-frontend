@@ -18,6 +18,7 @@ import {
   useArenaTopPlayers,
 } from 'modules/arena/application/queries.ts';
 import { ArenaStatus } from 'modules/arena/domain/entities/arena.entity.ts';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import { useLoginHref } from 'shared/lib/authRedirect';
 import { numberParam } from 'shared/lib/queryParams';
@@ -72,7 +73,7 @@ export const useArenaDetailPage = () => {
 
   const stateContent = useArenaStateContent(arena);
 
-  const { playersPage, setPlayersPage, resetPlayersPage } = useArenaStandingsPage(arena);
+  const { playersPage, setPlayersPage } = useArenaStandingsPage(arena);
 
   const playersFilters = useMemo(
     () => ({
@@ -116,17 +117,26 @@ export const useArenaDetailPage = () => {
   const {
     data: players,
     isLoading: isPlayersLoading,
+    error: playersError,
     mutate: mutatePlayers,
   } = useArenaPlayers(id, playersFilters, liveRefreshOptions);
 
   const {
     data: challenges,
     isLoading: isChallengesLoading,
+    error: challengesError,
     mutate: mutateChallenges,
   } = useArenaChallenges(
     stateContent.isUpcoming ? undefined : id,
     challengesFilters,
     liveRefreshOptions,
+  );
+  useResolvedRoutePage(isPlayersLoading || playersError ? undefined : players?.page, 'playersPage');
+  useResolvedRoutePage(
+    stateContent.isUpcoming || isChallengesLoading || challengesError
+      ? undefined
+      : challenges?.page,
+    'challengesPage',
   );
 
   const {
@@ -213,9 +223,6 @@ export const useArenaDetailPage = () => {
         toast.info(message);
       }
       void revalidateArenaSections();
-    },
-    onRefreshTick: () => {
-      resetPlayersPage();
     },
   });
   return {

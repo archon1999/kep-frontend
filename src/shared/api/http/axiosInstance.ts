@@ -46,6 +46,9 @@ instance.interceptors.request.use(
     headers['Accept-Language'] = locale;
     headers['Django-Language'] = djangoLanguage;
     params.django_language = djangoLanguage;
+    if (config.method === 'get' && Number(params.page) > 1) {
+      params.page_fallback = 'last';
+    }
 
     if (isFormData) {
       delete headers['Content-Type'];

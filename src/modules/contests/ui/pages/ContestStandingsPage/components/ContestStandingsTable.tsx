@@ -14,7 +14,7 @@ import {
 import { formatContestPoints, isAcmStyle } from 'modules/contests/ui/shared/utils/contestType';
 import { getDataGridNoRowsOverlaySlotProps } from 'shared/components/common/DataGridNoRowsOverlay';
 import { useNewYear } from 'shared/components/new-year/newYearPreferences';
-import DataGridListPagination from 'shared/components/pagination/DataGridListPagination';
+import { RouteDataGridListPagination } from 'shared/components/pagination/DataGridListPagination';
 import { compactRankColumnWidth, useContestStandingsColumns } from './useContestStandingsColumns';
 import { useStandingsRankRise } from './useStandingsRankRise';
 
@@ -154,7 +154,7 @@ const ContestStandingsTable = ({
   return (
     <DataGrid
       className="kep-data-grid-section"
-      slots={{ pagination: DataGridListPagination }}
+      slots={{ pagination: RouteDataGridListPagination }}
       apiRef={dataGridApiRef}
       autoHeight
       rowHeight={isCompactLayout ? 42 : 72}
@@ -181,7 +181,7 @@ const ContestStandingsTable = ({
       paginationMode="server"
       paginationModel={paginationModel}
       onPaginationModelChange={onPaginationModelChange}
-      pageSizeOptions={[10, 20, 50, 100]}
+      pageSizeOptions={[10, 20, 50]}
       onRowClick={({ row }) => {
         if (row.rowType === 'upsolve' || !row.id) {
           return;

@@ -10,7 +10,7 @@ import {
 import EmptyState from 'shared/components/common/EmptyState';
 import KepcoinValue from 'shared/components/common/KepcoinValue';
 import ResponsiveTabs from 'shared/components/common/ResponsiveTabs';
-import { ListPagination } from 'shared/components/sections/common/FramedListPage';
+import { RouteListPagination } from 'shared/components/sections/common/FramedListPage';
 import SectionHeader from 'shared/components/sections/common/SectionHeader';
 import { formatDateTime } from 'shared/lib/dateTime';
 import { createSafeHtml } from 'shared/lib/safeHtml';
@@ -253,7 +253,8 @@ const KepcoinActivityWidget = ({
             ))}
           </Box>
         )}
-        <ListPagination
+        <RouteListPagination
+          disabled={isLoading || Boolean(error)}
           count={pagesCount}
           page={page}
           onChange={(next) => onPageChange(null, next)}

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useAuth } from 'app/providers/AuthProvider';
 import { useContestsRating } from 'modules/contests/application/queries';
 import usePaginatedRouteState from 'shared/hooks/usePaginatedRouteState';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import type { SortModel as GridSortModel } from 'shared/lib/grid-state';
 import { mergePinnedRows } from 'shared/lib/pinnedRows';
 import { stringParam } from 'shared/lib/queryParams';
@@ -54,6 +55,7 @@ export const useContestsRatingPage = () => {
     pinCurrentUser: Boolean(currentUser?.username),
   });
 
+  useResolvedRoutePage(isLoading ? undefined : ratingPage?.page);
   const rows = useMemo(
     () => mergePinnedRows(ratingPage?.data ?? [], ratingPage?.pinnedRows, (row) => row.username),
     [ratingPage?.data, ratingPage?.pinnedRows],

@@ -12,6 +12,7 @@ import {
 } from '@mui/material';
 import EmptyState from 'shared/components/common/EmptyState';
 import type { PatternArtworkKind } from 'shared/components/common/PatternArtwork';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import { getPageHref } from 'shared/lib/paginationLinks';
 import FramedPage from './FramedPage';
 
@@ -75,7 +76,7 @@ export const ListPagination = ({
       <Pagination
         aria-label={t('common.pagination.label')}
         count={count}
-        page={page}
+        page={Math.min(Math.max(page, 1), count)}
         disabled={disabled}
         onChange={(_, value) => onChange(value)}
         siblingCount={width < 460 ? 0 : 1}
@@ -121,9 +122,18 @@ export const ListPagination = ({
 };
 
 /** For lists whose page is stored in the URL. Dialog/local pagination stays a button. */
-export const RouteListPagination = (props: Parameters<typeof ListPagination>[0]) => {
-  const { pathname, search } = useLocation();
-  return <ListPagination {...props} pageHref={(page) => getPageHref(pathname, search, page)} />;
+export const RouteListPagination = ({
+  pageKey = 'page',
+  ...props
+}: Parameters<typeof ListPagination>[0] & { pageKey?: string }) => {
+  const { pathname, search, hash } = useLocation();
+  useResolvedRoutePage(!props.disabled && props.count > 0 ? props.count : undefined, pageKey);
+  return (
+    <ListPagination
+      {...props}
+      pageHref={(page) => getPageHref(pathname, search, page, pageKey, hash)}
+    />
+  );
 };
 
 export const ListFeedback = ({

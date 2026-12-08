@@ -6,7 +6,7 @@ import { ArenaChallenge } from 'modules/arena/domain/entities/arena-challenge.en
 import ChallengeCard from 'modules/challenges/ui/shared/components/ChallengeCard';
 import EmptyState from 'shared/components/common/EmptyState';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
-import { ListPagination } from 'shared/components/sections/common/FramedListPage';
+import { RouteListPagination } from 'shared/components/sections/common/FramedListPage';
 import SectionHeader from 'shared/components/sections/common/SectionHeader';
 
 interface ChallengesListProps {
@@ -72,7 +72,13 @@ const ArenaChallengesList = ({
         )}
       </Box>
       {showPagination && Boolean(data?.pagesCount && data.pagesCount > 1) && (
-        <ListPagination count={data!.pagesCount} page={page} onChange={onPageChange} />
+        <RouteListPagination
+          pageKey="challengesPage"
+          count={data!.pagesCount}
+          disabled={loading}
+          page={page}
+          onChange={onPageChange}
+        />
       )}
     </Paper>
   );

@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 
 const useStableGridRowCount = (rowCount: number | undefined, loading = false) => {
-  const rowCountRef = useRef(rowCount ?? 0);
+  const rowCountRef = useRef(loading && !rowCount ? -1 : (rowCount ?? 0));
 
   return useMemo(() => {
     if (rowCount !== undefined && (!loading || rowCount > 0)) {

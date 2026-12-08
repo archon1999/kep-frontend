@@ -36,6 +36,7 @@ export const useContestRatingChangesPage = () => {
 
   const { paginationModel, onPaginationModelChange } = useGridPagination({
     initialPageSize: 20,
+    maxPageSize: 100,
     querySync: {
       pageKey: 'page',
       pageSizeKey: 'pageSize',

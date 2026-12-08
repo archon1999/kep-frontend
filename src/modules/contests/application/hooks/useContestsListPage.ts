@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from 'app/providers/AuthProvider';
 import { useContestCategories, useContestsList } from 'modules/contests/application/queries';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import { enumParam, numberParam, stringParam } from 'shared/lib/queryParams';
 
@@ -74,6 +75,7 @@ export const useContestsListPage = () => {
   const { data: pageResult, isLoading, error, mutate } = useContestsList(queryParams);
 
   const contests = pageResult?.data ?? [];
+  useResolvedRoutePage(isLoading || error || contests.length ? undefined : pageResult?.page);
 
   const totalContestsCount = useMemo(
     () => categories?.reduce((sum, category) => sum + (category.contestsCount ?? 0), 0),

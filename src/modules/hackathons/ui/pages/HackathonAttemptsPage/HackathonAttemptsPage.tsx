@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Box, Typography } from '@mui/material';
 import { useHackathonAttemptsPage } from 'modules/hackathons/application/hooks/useHackathonAttemptsPage';
 import { HackathonAsyncState, HackathonDetailLayout } from 'modules/hackathons/ui/shared';
-import { ListPagination } from 'shared/components/sections/common/FramedListPage';
+import { RouteListPagination } from 'shared/components/sections/common/FramedListPage';
 import SectionHeader from 'shared/components/sections/common/SectionHeader';
 import HackathonAttemptsTable from './components/HackathonAttemptsTable';
 
@@ -53,7 +53,8 @@ const HackathonAttemptsPage = () => {
             }}
           />
         )}
-        <ListPagination
+        <RouteListPagination
+          disabled={isLoading || Boolean(error)}
           count={data?.pagesCount ?? 0}
           page={state.page}
           onChange={(page) => setField('page', page)}

@@ -144,7 +144,7 @@ const BlogListPage = () => {
         page={state.page}
         count={Math.ceil(total / PAGE_SIZE)}
         onChange={(page) => setField('page', page)}
-        disabled={isLoading}
+        disabled={isLoading || Boolean(error)}
       />
     </FramedPage>
   );

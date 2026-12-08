@@ -1,3 +1,4 @@
+import { mergeLoadedPages } from 'shared/lib/pagination';
 import useSWR from 'swr';
 import useSWRInfinite from 'swr/infinite';
 import { HttpKepCoverRepository } from '../data-access/repository/http.kep-cover.repository';
@@ -30,20 +31,15 @@ export const useKepCoverEntries = (pageSize = 12) => {
   );
 
   const pages = data ?? [];
-  const mergedPage = pages.length
-    ? {
-        ...pages[pages.length - 1],
-        data: pages.flatMap((pageItem) => pageItem.data),
-      }
-    : null;
+  const mergedPage = mergeLoadedPages(pages);
 
   const lastPage = pages[pages.length - 1];
   const hasMore = Boolean(lastPage && lastPage.page < lastPage.pagesCount);
   const isLoadingMore = isValidating && pages.length < size;
 
   const loadMore = () => {
-    if (hasMore) {
-      setSize((current) => current + 1);
+    if (lastPage && hasMore && !isValidating) {
+      void setSize(lastPage.page + 1);
     }
   };
 

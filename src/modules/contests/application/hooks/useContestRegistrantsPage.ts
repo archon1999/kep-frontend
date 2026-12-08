@@ -4,6 +4,7 @@ import { useDocumentTitle } from 'app/providers/DocumentTitleProvider';
 import { useContest, useContestRegistrants } from 'modules/contests/application/queries';
 import { ContestRegistrantsOrdering } from 'modules/contests/domain/enums/contest.enums';
 import usePaginatedRouteState from 'shared/hooks/usePaginatedRouteState';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
 import type { SortModel as GridSortModel } from 'shared/lib/grid-state';
 import { enumParam } from 'shared/lib/queryParams';
@@ -84,6 +85,7 @@ export const useContestRegistrantsPage = () => {
     ordering,
   });
 
+  useResolvedRoutePage(isLoading || sectionError ? undefined : registrantsPage?.page);
   const total = registrantsPage?.total ?? 0;
 
   const stableRowCount = useStableGridRowCount(total, isLoading);

@@ -3,6 +3,7 @@ import { getResourceById, resources } from 'app/routes/resources';
 import { HttpProblemsRepository } from 'modules/problems/data-access/repository/http.problems.repository';
 import { createKeyFactory } from 'shared/api';
 import { formatDateTime } from 'shared/lib/dateTime';
+import { mergeLoadedPages } from 'shared/lib/pagination';
 import useSWR from 'swr';
 import useSWRInfinite from 'swr/infinite';
 import { HttpHomeRepository } from '../data-access/repository/http.home.repository';
@@ -90,20 +91,15 @@ export const useSystemUpdates = (pageSize = 10) => {
     );
 
   const pages = data ?? [];
-  const mergedPage = pages.length
-    ? {
-        ...pages[pages.length - 1],
-        data: pages.flatMap((pageItem) => pageItem.data),
-      }
-    : null;
+  const mergedPage = mergeLoadedPages(pages);
 
   const lastPage = pages[pages.length - 1];
   const hasMore = Boolean(lastPage && lastPage.page < lastPage.pagesCount);
   const isLoadingMore = isValidating && pages.length < size;
 
   const loadMore = () => {
-    if (hasMore) {
-      setSize((current: number) => current + 1);
+    if (lastPage && hasMore && !isValidating) {
+      void setSize(lastPage.page + 1);
     }
   };
 
@@ -174,20 +170,15 @@ export const useUserActivityHistory = (username?: string | null, pageSize = 4) =
     );
 
   const pages: HomeUserActivityHistory[] = data ?? [];
-  const mergedHistory = pages.length
-    ? {
-        ...pages[pages.length - 1],
-        data: pages.flatMap((pageItem: HomeUserActivityHistory) => pageItem.data),
-      }
-    : null;
+  const mergedHistory = mergeLoadedPages(pages);
 
   const lastPage = pages[pages.length - 1];
   const hasMore = Boolean(lastPage && lastPage.page < lastPage.pagesCount);
   const isLoadingMore = isValidating && pages.length < size;
 
   const loadMore = () => {
-    if (hasMore) {
-      setSize((current: number) => current + 1);
+    if (lastPage && hasMore && !isValidating) {
+      void setSize(lastPage.page + 1);
     }
   };
 

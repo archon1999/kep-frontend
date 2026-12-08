@@ -140,6 +140,7 @@ const ProblemsAttemptsPage = () => {
             <ProblemsAttemptsTable
               surface="section"
               paginationStyle="list"
+              paginationPageKey="page"
               attempts={attempts}
               total={total}
               paginationModel={paginationModel}

@@ -3,6 +3,7 @@ import { useAuth } from 'app/providers/AuthProvider';
 import { useUsersCountries, useUsersList } from 'modules/users/application/queries';
 import useDebouncedValue from 'shared/hooks/useDebouncedValue';
 import useGridPagination from 'shared/hooks/useGridPagination';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import type { SortModel as GridSortModel } from 'shared/lib/grid-state';
 import { mergePinnedRows } from 'shared/lib/pinnedRows';
@@ -210,6 +211,7 @@ export const useUsersListPage = () => {
   );
 
   const { data, isLoading, isValidating, error, mutate } = useUsersList(queryParams);
+  useResolvedRoutePage(isLoading || error ? undefined : data?.page);
 
   const hasActiveFilters = useMemo(
     () =>

@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GridPaginationModel } from '@mui/x-data-grid';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
-import { gridPaginationToPageParams } from 'shared/lib/pagination';
-import { numberParam, QueryHistoryMode } from 'shared/lib/queryParams';
+import { apiPageSizeLimit, gridPaginationToPageParams, pageSizeParam } from 'shared/lib/pagination';
+import { QueryHistoryMode, numberParam } from 'shared/lib/queryParams';
 
 type UseGridPaginationOptions = {
   initialPage?: number;
   initialPageSize?: number;
+  maxPageSize?: number;
   querySync?: {
     pageKey?: string;
     pageSizeKey?: string;
@@ -20,6 +21,7 @@ type UseGridPaginationOptions = {
 const useGridPagination = ({
   initialPage = 0,
   initialPageSize = 10,
+  maxPageSize = apiPageSizeLimit,
   querySync,
 }: UseGridPaginationOptions = {}) => {
   const querySyncEnabled = Boolean(querySync);
@@ -45,11 +47,11 @@ const useGridPagination = ({
         param: pageKey,
       },
       pageSize: {
-        ...numberParam({ min: 1 }),
+        ...pageSizeParam(maxPageSize),
         param: pageSizeKey,
       },
     }),
-    [pageKey, pageSizeKey],
+    [maxPageSize, pageKey, pageSizeKey],
   );
   const queryHistoryByKey = useMemo(
     () => ({
@@ -92,34 +94,31 @@ const useGridPagination = ({
     patchUrlPaginationStateRef.current = patchUrlPaginationState;
   }, [patchUrlPaginationState]);
 
-  const pageParams = useMemo(
-    () => gridPaginationToPageParams(paginationModel),
-    [paginationModel],
-  );
+  const pageParams = useMemo(() => gridPaginationToPageParams(paginationModel), [paginationModel]);
 
   const handlePaginationModelChange = useCallback(
     (model: GridPaginationModel) => {
       if (querySyncEnabled) {
         patchUrlPaginationStateRef.current(
-          {
-            page: model.page + 1,
+          (previous) => ({
+            page: model.pageSize === previous.pageSize ? model.page + 1 : 1,
             pageSize: model.pageSize,
-          },
+          }),
           { resetPages: false },
         );
         return;
       }
 
-      setLocalPaginationModel(model);
+      setLocalPaginationModel((previous) =>
+        model.pageSize === previous.pageSize ? model : { ...model, page: 0 },
+      );
     },
     [querySyncEnabled],
   );
 
   const setPaginationModel = useCallback(
     (
-      nextModel:
-        | GridPaginationModel
-        | ((prevModel: GridPaginationModel) => GridPaginationModel),
+      nextModel: GridPaginationModel | ((prevModel: GridPaginationModel) => GridPaginationModel),
     ) => {
       if (querySyncEnabled) {
         const resolvedModel =

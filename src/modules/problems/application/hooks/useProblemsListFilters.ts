@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { ProblemsListParams } from 'modules/problems/domain/contracts/problems.repository.ts';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
+import { pageSizeParam } from 'shared/lib/pagination';
 import {
   booleanFlagParam,
   enumParam,
@@ -41,7 +42,7 @@ export const useProblemsListFilters = () => {
         param: 'page',
       },
       pageSize: {
-        ...numberParam({ min: 1 }),
+        ...pageSizeParam(),
         param: 'pageSize',
       },
       tags: {

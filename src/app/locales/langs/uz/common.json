@@ -93,6 +93,7 @@
       }
     },
     "pagination": {
+      "pageSize": "Sahifadagi qatorlar",
       "label": "Sahifalar",
       "previous": "Oldingi",
       "next": "Keyingi",

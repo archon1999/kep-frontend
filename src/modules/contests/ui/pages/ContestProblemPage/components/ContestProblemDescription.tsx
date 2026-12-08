@@ -120,6 +120,7 @@ export const ContestProblemDescription = ({ model, isNarrowLayout }: Props) => {
               <ProblemsAttemptsTable
                 surface="section"
                 paginationStyle="list"
+                paginationPageKey="attemptsPage"
                 mobileCards={isNarrowLayout}
                 attempts={attemptsPage?.data ?? []}
                 total={attemptsPage?.total ?? 0}

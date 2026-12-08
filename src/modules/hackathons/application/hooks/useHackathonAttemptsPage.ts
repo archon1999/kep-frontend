@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom';
 import { useDocumentTitle } from 'app/providers/DocumentTitleProvider';
 import { useHackathon } from 'modules/hackathons/application';
 import { useProjectAttempts } from 'modules/projects/application/queries';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import { numberParam } from 'shared/lib/queryParams';
 
@@ -26,6 +27,7 @@ export const useHackathonAttemptsPage = () => {
     page: state.page,
     hackathonId,
   });
+  useResolvedRoutePage(isLoading || error ? undefined : data?.page);
 
   useDocumentTitle(
     hackathon?.title ? 'pageTitles.hackathonAttempts' : undefined,

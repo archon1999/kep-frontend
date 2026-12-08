@@ -26,11 +26,16 @@ import UserPopover from 'modules/users/ui/shared/components/UserPopover.tsx';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import { getDataGridNoRowsOverlaySlotProps } from 'shared/components/common/DataGridNoRowsOverlay';
 import EmptyState from 'shared/components/common/EmptyState';
-import DataGridListPagination from 'shared/components/pagination/DataGridListPagination';
+import DataGridListPagination, {
+  RouteDataGridListPagination,
+} from 'shared/components/pagination/DataGridListPagination';
 import AttemptLanguage from 'shared/components/problems/AttemptLanguage';
 import AttemptVerdict from 'shared/components/problems/AttemptVerdict';
 import { VerdictKey } from 'shared/components/problems/attemptVerdict.utils';
-import { ListPagination } from 'shared/components/sections/common/FramedListPage';
+import {
+  ListPagination,
+  RouteListPagination,
+} from 'shared/components/sections/common/FramedListPage';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
 import { formatCalendarDateTime, formatDateTime as formatUserDateTime } from 'shared/lib/dateTime';
 import { createNumberFormatter } from 'shared/lib/numberFormat';
@@ -53,6 +58,7 @@ interface ProblemsAttemptsTableProps {
   mobileCards?: boolean;
   surface?: 'standalone' | 'section';
   paginationStyle?: 'table' | 'list';
+  paginationPageKey?: string;
 }
 
 const getDefaultProblemLink = ({ contestId, contestProblemSymbol, problemId }: AttemptListItem) =>
@@ -122,6 +128,7 @@ const ProblemsAttemptsTable = ({
   mobileCards = false,
   surface = 'standalone',
   paginationStyle = 'table',
+  paginationPageKey,
 }: ProblemsAttemptsTableProps) => {
   const { t, i18n } = useTranslation();
   const { format: formatMetric } = useMemo(
@@ -133,6 +140,8 @@ const ProblemsAttemptsTable = ({
   const { currentUser } = useAuth();
   const currentUsername = currentUser?.username;
   const stableRowCount = useStableGridRowCount(total, Boolean(isLoading));
+  const paginationSlot = paginationPageKey ? RouteDataGridListPagination : DataGridListPagination;
+  const MobilePagination = paginationPageKey ? RouteListPagination : ListPagination;
   const [rows, setRows] = useState<AttemptListItem[]>(attempts ?? []);
   const [lastUpdatedAttempt, setLastUpdatedAttempt] = useState<AttemptListItem | null>(null);
   const [selectedAttempt, setSelectedAttempt] = useState<AttemptListItem | null>(null);
@@ -674,8 +683,10 @@ const ProblemsAttemptsTable = ({
             ))
           )}
           {stableRowCount > paginationModel.pageSize ? (
-            <ListPagination
+            <MobilePagination
+              {...(paginationPageKey ? { pageKey: paginationPageKey } : {})}
               count={Math.ceil(stableRowCount / paginationModel.pageSize)}
+              disabled={isLoading}
               page={paginationModel.page + 1}
               onChange={(page) => onPaginationChange({ ...paginationModel, page: page - 1 })}
             />
@@ -684,7 +695,7 @@ const ProblemsAttemptsTable = ({
       ) : (
         <DataGrid
           className={surface === 'section' ? 'kep-data-grid-section' : undefined}
-          slots={paginationStyle === 'list' ? { pagination: DataGridListPagination } : undefined}
+          slots={paginationStyle === 'list' ? { pagination: paginationSlot } : undefined}
           autoHeight
           disableColumnMenu
           disableColumnSelector
@@ -692,7 +703,10 @@ const ProblemsAttemptsTable = ({
           rows={rows}
           columns={columns}
           localeText={{ noRowsLabel: t('common.dataGrid.noRows.problemAttempts') }}
-          slotProps={getDataGridNoRowsOverlaySlotProps({ filtered: isFiltered })}
+          slotProps={{
+            ...getDataGridNoRowsOverlaySlotProps({ filtered: isFiltered }),
+            ...(paginationPageKey ? { pagination: { pageKey: paginationPageKey } } : {}),
+          }}
           loading={isLoading}
           rowCount={stableRowCount}
           pageSizeOptions={[10, 20, 50]}

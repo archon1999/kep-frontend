@@ -10,6 +10,7 @@ import {
   filterAndSortProjects,
 } from 'modules/projects/application/project-listing';
 import { useProjectsList, useUserProjectAttempts } from 'modules/projects/application/queries';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import { enumParam, numberParam, stringParam } from 'shared/lib/queryParams';
 
@@ -73,6 +74,10 @@ export const useProjectsListPage = () => {
   const page = showAll
     ? 1
     : Math.min(state.page, Math.max(1, Math.ceil(filteredProjects.length / PROJECT_PAGE_SIZE)));
+
+  useResolvedRoutePage(
+    projects && !error && !isLoadingResults && !waitingForProgress ? page : undefined,
+  );
 
   const pagedProjects = showAll
     ? filteredProjects

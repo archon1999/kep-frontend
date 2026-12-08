@@ -7,8 +7,13 @@ import { contentGridSx } from 'app/theme/styles/content';
 import { useDuelsList } from 'modules/duels/application/queries';
 import { Duel } from 'modules/duels/domain';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
-import { ListFeedback, ListPagination } from 'shared/components/sections/common/FramedListPage';
+import {
+  ListFeedback,
+  ListPagination,
+  RouteListPagination,
+} from 'shared/components/sections/common/FramedListPage';
 import SectionHeader from 'shared/components/sections/common/SectionHeader';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import { numberParam } from 'shared/lib/queryParams';
 import DuelListCard, { DuelListCardSkeleton } from './DuelListCard';
@@ -43,10 +48,11 @@ const DuelListSection = ({
 }: Props) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const pageKey = scope === 'my' ? 'myPage' : 'recentPage';
   const { state, setField } = useRouteQueryState<{ page: number }>({
     defaults: { page: 1 },
     schema: {
-      page: { ...numberParam({ min: 1 }), param: scope === 'my' ? 'myPage' : 'recentPage' },
+      page: { ...numberParam({ min: 1 }), param: pageKey },
     },
     historyByKey: { page: 'push' },
   });
@@ -61,6 +67,8 @@ const DuelListSection = ({
   const items = duels ?? fetchedPage?.data ?? [];
   const count = total ?? fetchedPage?.total ?? 0;
   const busy = loading ?? (isLoading && !fetchedPage);
+  const Pagination = onPageChange ? ListPagination : RouteListPagination;
+  useResolvedRoutePage(onPageChange || isLoading || error ? undefined : fetchedPage?.page, pageKey);
   return (
     <Box component="section" className="kep-duel-list-section" sx={{ minWidth: 0 }}>
       <SectionHeader
@@ -97,10 +105,11 @@ const DuelListSection = ({
         </Box>
       )}
       <Box sx={{ borderBottom: '1px solid var(--kep-line)' }}>
-        <ListPagination
+        <Pagination
+          {...(onPageChange ? {} : { pageKey })}
           page={resolvedPage}
           count={Math.ceil(count / pageSize)}
-          disabled={busy}
+          disabled={busy || Boolean(error)}
           onChange={(value) => (onPageChange ? onPageChange(value) : setField('page', value))}
         />
       </Box>

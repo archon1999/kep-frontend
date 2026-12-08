@@ -93,6 +93,7 @@
       }
     },
     "pagination": {
+      "pageSize": "Rows per page",
       "label": "Pagination",
       "previous": "Previous",
       "next": "Next",

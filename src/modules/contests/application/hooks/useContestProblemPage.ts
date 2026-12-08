@@ -9,6 +9,7 @@ import { useAttemptsList } from 'modules/problems/application/queries';
 import { rememberSubmittedAttempt } from 'modules/problems/application/recent-submissions';
 import { getWorkspaceErrorMessage } from 'modules/problems/application/workspace-error';
 import useGridPagination from 'shared/hooks/useGridPagination';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import { useScopedAsyncTask } from 'shared/hooks/useScopedAsyncTask';
 import { useLoginRedirect } from 'shared/lib/authRedirect';
@@ -110,6 +111,7 @@ export const useContestProblemPage = () => {
     pageSize: pageParams.pageSize,
     ordering: '-id',
   });
+  useResolvedRoutePage(isAttemptsLoading ? undefined : attemptsPage?.page, 'attemptsPage');
   const sortedProblems = useMemo(
     () => sortContestProblems(contestProblems ?? []),
     [contestProblems],

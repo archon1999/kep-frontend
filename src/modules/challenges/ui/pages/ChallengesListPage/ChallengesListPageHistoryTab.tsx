@@ -4,7 +4,7 @@ import { Challenge } from 'modules/challenges/domain';
 import { PageResult } from 'modules/challenges/domain/contracts/challenges.repository.ts';
 import ChallengeCard from 'modules/challenges/ui/shared/components/ChallengeCard.tsx';
 import EmptyState from 'shared/components/common/EmptyState';
-import { ListPagination } from 'shared/components/sections/common/FramedListPage';
+import { RouteListPagination } from 'shared/components/sections/common/FramedListPage';
 
 type ChallengesListPageHistoryTabProps = {
   challengesPage?: PageResult<Challenge>;
@@ -87,8 +87,9 @@ const ChallengesListPageHistoryTab = ({
       </Stack>
 
       {(challengesPage?.pagesCount ?? 0) > 1 && (
-        <ListPagination
+        <RouteListPagination
           page={page}
+          disabled={isLoading || Boolean(error)}
           count={challengesPage?.pagesCount ?? 0}
           onChange={(value) => onPageChange(value)}
         />

@@ -17,6 +17,7 @@ import {
   useChallengesRating,
 } from 'modules/challenges/application/queries.ts';
 import { ChallengeCall } from 'modules/challenges/domain';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import { useLoginRedirect } from 'shared/lib/authRedirect';
 import { booleanFlagParam, enumParam, numberParam } from 'shared/lib/queryParams';
@@ -89,6 +90,11 @@ export const useChallengesListPage = () => {
     pageSize,
     username: state.onlyMine && currentUser ? currentUser.username : undefined,
   });
+  useResolvedRoutePage(
+    state.activeTab !== 'history' || isChallengesLoading || challengesError
+      ? undefined
+      : challengesPage?.page,
+  );
 
   const { data: ratingPreview, isLoading: isRatingLoading } = useChallengesRating({
     page: 1,

@@ -24,6 +24,7 @@ import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
 import useGridPagination from 'shared/hooks/useGridPagination';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
 import { formatMachineDateTime } from 'shared/lib/dateTime';
@@ -108,11 +109,12 @@ export const ProblemSolversTab = ({ problemId }: ProblemSolversTabProps) => {
       },
     });
 
-  const { data, isLoading } = useProblemSolvers(problemId, {
+  const { data, isLoading, error } = useProblemSolvers(problemId, {
     ordering,
     page: pageParams.page,
     pageSize: pageParams.pageSize,
   });
+  useResolvedRoutePage(isLoading || error ? undefined : data?.page, 'solversPage');
   const stableRowCount = useStableGridRowCount(data?.total, isLoading);
   const { data: latestSolvers } = useProblemSolvers(problemId, {
     ordering: '-latest_solved_at',

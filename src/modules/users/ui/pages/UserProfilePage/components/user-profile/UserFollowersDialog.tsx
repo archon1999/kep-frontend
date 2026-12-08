@@ -37,10 +37,17 @@ const UserFollowersDialog = ({ open, onClose, username }: UserFollowersDialogPro
     setPage(1);
   }, [open, username]);
 
-  const { data, error, isLoading, isValidating, mutate } = useUserFollowers(open ? username : null, {
-    page,
-    pageSize: DIALOG_PAGE_SIZE,
-  });
+  const { data, error, isLoading, isValidating, mutate } = useUserFollowers(
+    open ? username : null,
+    {
+      page,
+      pageSize: DIALOG_PAGE_SIZE,
+    },
+  );
+
+  useEffect(() => {
+    if (open && !isLoading && !error && data && data.page < page) setPage(data.page);
+  }, [data, error, isLoading, open, page]);
 
   const followers = data?.data ?? [];
   const pagesCount = data?.pagesCount ?? 1;
@@ -59,7 +66,12 @@ const UserFollowersDialog = ({ open, onClose, username }: UserFollowersDialogPro
         subtitle={error ? undefined : data?.total}
         onClose={onClose}
       />
-      <DialogContent ref={contentRef} tabIndex={-1} aria-busy={isValidating} sx={{ pt: 2.5, pb: 3 }}>
+      <DialogContent
+        ref={contentRef}
+        tabIndex={-1}
+        aria-busy={isValidating}
+        sx={{ pt: 2.5, pb: 3 }}
+      >
         {error ? (
           <Alert
             severity="error"
@@ -127,7 +139,7 @@ const UserFollowersDialog = ({ open, onClose, username }: UserFollowersDialogPro
           <Stack alignItems="center" sx={{ pt: 2.5 }}>
             <ListPagination
               count={pagesCount}
-              page={page}
+              page={data?.page ?? page}
               onChange={(value) => setPage(value)}
               disabled={isLoading || isValidating}
             />

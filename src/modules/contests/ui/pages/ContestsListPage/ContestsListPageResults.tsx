@@ -85,7 +85,12 @@ const ContestsListPageResults = ({
             ))}
       </Grid>
 
-      <RouteListPagination count={pagesCount} page={page} onChange={onPageChange} />
+      <RouteListPagination
+        count={pagesCount}
+        page={page}
+        disabled={isLoading}
+        onChange={onPageChange}
+      />
     </Stack>
   );
 };

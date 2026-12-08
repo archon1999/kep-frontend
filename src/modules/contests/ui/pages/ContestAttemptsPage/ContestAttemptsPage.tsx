@@ -59,6 +59,7 @@ const ContestAttemptsPage = () => {
           <ProblemsAttemptsTable
             surface="section"
             paginationStyle="list"
+            paginationPageKey="page"
             attempts={attemptsPage?.data ?? []}
             total={attemptsPage?.total ?? 0}
             paginationModel={paginationModel}

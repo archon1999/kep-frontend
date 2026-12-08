@@ -8,7 +8,7 @@ import ContestCountdownCard from 'modules/contests/ui/shared/components/ContestC
 import ContestPageHeader from 'modules/contests/ui/shared/components/ContestPageHeader';
 import ContestPageLayout from 'modules/contests/ui/shared/components/ContestPageLayout';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover.tsx';
-import DataGridListPagination from 'shared/components/pagination/DataGridListPagination';
+import { RouteDataGridListPagination } from 'shared/components/pagination/DataGridListPagination';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
 
 const ContestRegistrantsPage = () => {
@@ -103,7 +103,7 @@ const ContestRegistrantsPage = () => {
         <Grid size={{ xs: 12, md: 8 }} sx={{ minWidth: 0 }}>
           <DataGrid
             className="kep-data-grid-section"
-            slots={{ pagination: DataGridListPagination }}
+            slots={{ pagination: RouteDataGridListPagination }}
             autoHeight
             disableColumnMenu
             disableColumnFilter
@@ -119,7 +119,7 @@ const ContestRegistrantsPage = () => {
             sortModel={sortModel}
             paginationModel={paginationModel}
             onPaginationModelChange={onPaginationModelChange}
-            pageSizeOptions={[20, 50, 100]}
+            pageSizeOptions={[20, 50]}
             getRowId={(row) => row.username}
           />
         </Grid>

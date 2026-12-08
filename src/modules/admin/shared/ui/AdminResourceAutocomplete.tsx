@@ -106,7 +106,7 @@ const AdminResourceAutocomplete = <
   const loading = awaitingSearch || isLoading;
 
   const handleListboxScroll = (event: UIEvent<HTMLUListElement>) => {
-    if (!hasMore || loading || isValidating || error) {
+    if (!lastPage || !hasMore || loading || isValidating || error) {
       return;
     }
 
@@ -115,7 +115,7 @@ const AdminResourceAutocomplete = <
       listboxNode.scrollHeight - listboxNode.scrollTop - listboxNode.clientHeight;
 
     if (distanceToBottom <= AUTOCOMPLETE_SCROLL_THRESHOLD) {
-      setSize((size) => size + 1);
+      void setSize(lastPage.page + 1);
     }
   };
 

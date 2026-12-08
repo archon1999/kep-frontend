@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
-import { useLocation, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import type { QueryHistoryMode, QueryParamConfig } from '../lib/queryParams.ts';
 
 type QueryStateRecord = object;
@@ -64,8 +64,9 @@ const useRouteQueryState = <TState extends QueryStateRecord>({
   pageKeys,
   enabled = true,
 }: UseRouteQueryStateOptions<TState>) => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { key: locationKey } = useLocation();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { key: locationKey, pathname, hash } = useLocation();
   const pendingParams = useRef<{ locationKey: string; params: URLSearchParams }>(undefined);
   useLayoutEffect(() => {
     if (pendingParams.current?.locationKey !== locationKey) pendingParams.current = undefined;
@@ -159,7 +160,10 @@ const useRouteQueryState = <TState extends QueryStateRecord>({
           finalChangedKeys.every((key) => historyByKey?.[key] !== 'push'));
 
       pendingParams.current = { locationKey, params: nextSearchParams };
-      setSearchParams(nextSearchParams, { replace: shouldReplace });
+      void navigate(
+        { pathname, search: nextSearchParams.toString(), hash },
+        { replace: shouldReplace },
+      );
     },
     [
       defaults,
@@ -168,9 +172,11 @@ const useRouteQueryState = <TState extends QueryStateRecord>({
       locationKey,
       pageResetKeys,
       resolvedPageKeys,
+      pathname,
+      hash,
       schema,
       searchParams,
-      setSearchParams,
+      navigate,
       state,
     ],
   );

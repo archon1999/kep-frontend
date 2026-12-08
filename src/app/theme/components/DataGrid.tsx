@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { Theme, inputBaseClasses, tablePaginationClasses } from '@mui/material';
 import { Components } from '@mui/material/styles';
 import { overlayPaperStyles } from 'app/theme/styles/overlays';
@@ -5,8 +6,11 @@ import IconifyIcon from 'shared/components/base/IconifyIcon';
 import DataGridNoRowsOverlay, {
   DataGridNoResultsOverlay,
 } from 'shared/components/common/DataGridNoRowsOverlay';
-import DataGridListPagination from 'shared/components/pagination/DataGridListPagination';
 import { cssVarRgba } from 'shared/lib/utils';
+
+const DataGridListPagination = lazy(
+  () => import('shared/components/pagination/DataGridListPagination'),
+);
 
 const DataGrid: Components<Omit<Theme, 'components'>>['MuiDataGrid'] = {
   defaultProps: {
@@ -24,7 +28,11 @@ const DataGrid: Components<Omit<Theme, 'components'>>['MuiDataGrid'] = {
           sx={{ transform: 'rotateX(180deg)' }}
         />
       ),
-      pagination: DataGridListPagination,
+      pagination: (props) => (
+        <Suspense fallback={null}>
+          <DataGridListPagination {...props} />
+        </Suspense>
+      ),
       noRowsOverlay: DataGridNoRowsOverlay,
       noResultsOverlay: DataGridNoResultsOverlay,
     },

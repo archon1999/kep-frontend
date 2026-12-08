@@ -4,6 +4,7 @@ import {
   useKepcoinSummary,
 } from 'modules/kepcoin/application/queries';
 import { HistoryView } from 'modules/kepcoin/domain/entities/history.types';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import { enumParam, numberParam } from 'shared/lib/queryParams';
 
@@ -61,6 +62,7 @@ export const useKepcoinPage = () => {
   const isHistoryLoading = state.view === 'earns' ? isEarnHistoryLoading : isSpendHistoryLoading;
 
   const historyError = state.view === 'earns' ? earnError : spendError;
+  useResolvedRoutePage(isHistoryLoading || historyError ? undefined : activeHistory?.page);
 
   const retryHistory = state.view === 'earns' ? reloadEarn : reloadSpend;
 

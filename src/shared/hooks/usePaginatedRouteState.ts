@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { GridPaginationModel } from '@mui/x-data-grid';
+import { pageSizeParam } from '../lib/pagination.ts';
 import type { QueryParamConfig } from '../lib/queryParams.ts';
 import { numberParam } from '../lib/queryParams.ts';
 import useRouteQueryState from './useRouteQueryState.ts';
@@ -24,7 +25,7 @@ const usePaginatedRouteState = <TFilters extends object>({
     schema: {
       ...schema,
       page: numberParam({ min: 1 }),
-      pageSize: numberParam({ min: 1 }),
+      pageSize: pageSizeParam(),
     } as { [Key in keyof RouteState]: QueryParamConfig<RouteState[Key]> },
   });
 
@@ -45,9 +46,14 @@ const usePaginatedRouteState = <TFilters extends object>({
       patchState((previous) => ({ ...previous, ...patch, page: 1 }), { history: 'replace' }),
     resetFilters: () => patchState({ ...defaults, page: 1 }, { history: 'replace' }),
     onPaginationModelChange: (model: GridPaginationModel) =>
-      patchState((previous) => ({ ...previous, page: model.page + 1, pageSize: model.pageSize }), {
-        history: 'push',
-      }),
+      patchState(
+        (previous) => ({
+          ...previous,
+          page: model.pageSize === previous.pageSize ? model.page + 1 : 1,
+          pageSize: model.pageSize,
+        }),
+        { history: 'push' },
+      ),
     setPage: (page: number) =>
       patchState((previous) => ({ ...previous, page: Math.max(page, 1) }), { history: 'push' }),
   };

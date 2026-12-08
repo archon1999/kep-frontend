@@ -73,6 +73,7 @@ const HackathonsListPage = () => {
       {!error && (
         <RouteListPagination
           page={state.page}
+          disabled={isLoading}
           count={pageResult?.pagesCount ?? 0}
           onChange={(page) => setField('page', page)}
         />

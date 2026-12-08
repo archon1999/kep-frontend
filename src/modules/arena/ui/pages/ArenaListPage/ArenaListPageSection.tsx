@@ -59,6 +59,7 @@ const ArenaListPageSection = () => {
       {!error && (
         <RouteListPagination
           page={state.page}
+          disabled={isLoading}
           count={data?.pagesCount ?? 0}
           onChange={(page) => setField('page', page)}
         />

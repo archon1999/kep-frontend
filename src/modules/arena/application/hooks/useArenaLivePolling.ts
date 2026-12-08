@@ -6,7 +6,6 @@ interface UseArenaLivePollingProps {
   nextChallengeId?: number;
   onAutoOpenChallenge: (challengeId: number) => void;
   onStatusTransition: (status: ArenaStatus) => void;
-  onRefreshTick?: () => void;
 }
 
 export const useArenaLivePolling = ({
@@ -14,7 +13,6 @@ export const useArenaLivePolling = ({
   nextChallengeId,
   onAutoOpenChallenge,
   onStatusTransition,
-  onRefreshTick,
 }: UseArenaLivePollingProps) => {
   const previousStatusRef = useRef<ArenaStatus | undefined>(arena?.status);
   const openedChallengeRef = useRef<number | undefined>(undefined);
@@ -36,14 +34,4 @@ export const useArenaLivePolling = ({
     openedChallengeRef.current = nextChallengeId;
     onAutoOpenChallenge(nextChallengeId);
   }, [arena?.status, nextChallengeId, onAutoOpenChallenge]);
-
-  useEffect(() => {
-    if (!onRefreshTick || arena?.status === ArenaStatus.NotStarted) return;
-
-    const timer = window.setInterval(() => {
-      onRefreshTick();
-    }, 30000);
-
-    return () => window.clearInterval(timer);
-  }, [arena?.status, onRefreshTick]);
 };

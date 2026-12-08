@@ -1,5 +1,6 @@
 import { useAuth } from 'app/providers/AuthProvider';
 import usePaginatedRouteState from 'shared/hooks/usePaginatedRouteState';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import { stringParam } from 'shared/lib/queryParams';
 import { useProjectsRating } from '../queries';
 
@@ -12,6 +13,7 @@ export const useProjectsRatingPage = () => {
   });
   const search = route.state.search;
   const query = useProjectsRating({ ...route.pageParams, search: route.state.search });
+  useResolvedRoutePage(query.isLoading || query.error ? undefined : query.data?.page);
 
   return {
     search,

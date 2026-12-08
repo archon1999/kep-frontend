@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useBlogAuthors, useBlogPosts, useBlogTopics } from 'modules/blog/application/queries';
 import type { BlogFilterState } from 'modules/blog/domain/entities/blog-filter.types';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import { numberParam, stringParam } from 'shared/lib/queryParams';
 
@@ -70,6 +71,7 @@ export const useBlogListPage = () => {
   );
 
   const { data: postsPage, isLoading, error, mutate } = useBlogPosts(listParams);
+  useResolvedRoutePage(isLoading || error || postsPage?.data.length ? undefined : postsPage?.page);
 
   const { data: authors = [] } = useBlogAuthors();
 

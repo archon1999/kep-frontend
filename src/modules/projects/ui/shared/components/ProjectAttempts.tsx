@@ -7,6 +7,7 @@ import { useProjectAttempts } from 'modules/projects/application/queries';
 import { Project } from 'modules/projects/domain/entities/project.entity';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import OnlyMeSwitch from 'shared/components/common/OnlyMeSwitch';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import { booleanFlagParam, numberParam } from 'shared/lib/queryParams';
 import { wsService } from 'shared/services/websocket';
@@ -57,6 +58,8 @@ const ProjectAttempts = ({ project, hackathonId }: ProjectAttemptsProps) => {
     username: showMine ? currentUser?.username : undefined,
     hackathonId,
   });
+
+  useResolvedRoutePage(isLoading || error ? undefined : data?.page, 'attemptsPage');
 
   const attemptIds = useMemo(() => (data?.data ?? []).map((attempt) => attempt.id), [data?.data]);
 

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useAuth } from 'app/providers/AuthProvider';
 import { useChallengesRating } from 'modules/challenges/application/queries.ts';
 import usePaginatedRouteState from 'shared/hooks/usePaginatedRouteState';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import type { SortModel as GridSortModel } from 'shared/lib/grid-state';
 import { stringParam } from 'shared/lib/queryParams';
 
@@ -51,6 +52,7 @@ export const useChallengesRatingPage = () => {
     ordering,
     pinCurrentUser: Boolean(currentUser?.username),
   });
+  useResolvedRoutePage(isLoading || error ? undefined : ratingPage?.page);
   return {
     currentUser,
     paginationModel,

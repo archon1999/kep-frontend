@@ -10,6 +10,7 @@ import {
   useUserProblemsAttempts,
   useUserProblemsRating,
 } from 'modules/problems/application/queries.ts';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import { useProblemsListFilters } from './useProblemsListFilters';
 
 export const useProblemsListPage = () => {
@@ -22,6 +23,11 @@ export const useProblemsListPage = () => {
     error: problemsError,
     mutate: retryProblems,
   } = useProblemsList(filter);
+  useResolvedRoutePage(
+    isProblemsLoading || problemsError || problemsPage?.data.length
+      ? undefined
+      : problemsPage?.page,
+  );
   const { data: languages } = useProblemLanguages();
   const { data: categories } = useProblemCategories();
   const { data: groups } = useProblemGroups();

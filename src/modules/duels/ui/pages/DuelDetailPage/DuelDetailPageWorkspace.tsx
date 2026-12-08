@@ -31,6 +31,7 @@ import MixedText from 'shared/components/common/MixedText';
 import NewYearSubmitButton from 'shared/components/new-year/NewYearSubmitButton';
 import { WorkspacePane, WorkspaceToolbar } from 'shared/components/sections/common/Workspace';
 import useGridPagination from 'shared/hooks/useGridPagination';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import { useThemeMode } from 'shared/hooks/useThemeMode.tsx';
 import { useLoginRedirect } from 'shared/lib/authRedirect';
@@ -354,6 +355,11 @@ export const useDuelDetailPageWorkspaceState = ({
     mutate: mutateAttempts,
     isLoading: isAttemptsLoading,
   } = useDuelWorkspaceAttempts(attemptsParams);
+
+  useResolvedRoutePage(
+    isAttemptsLoading || !showDuelAttempts ? undefined : attemptsPage?.page,
+    'attemptsPage',
+  );
 
   const storageKey =
     duel?.id && activeProblem?.problem?.id
@@ -708,6 +714,7 @@ const DuelDetailPageWorkspace = ({
               <ProblemsAttemptsTable
                 surface="section"
                 paginationStyle="list"
+                paginationPageKey="attemptsPage"
                 attempts={attempts}
                 total={attemptsTotal}
                 paginationModel={attemptsPagination}

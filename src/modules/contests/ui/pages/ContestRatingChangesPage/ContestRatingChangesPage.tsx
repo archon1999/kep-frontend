@@ -9,7 +9,7 @@ import ContestPageHeader from 'modules/contests/ui/shared/components/ContestPage
 import ContestPageLayout from 'modules/contests/ui/shared/components/ContestPageLayout';
 import ContestantView from 'modules/contests/ui/shared/components/ContestantView';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
-import DataGridListPagination from 'shared/components/pagination/DataGridListPagination';
+import { RouteDataGridListPagination } from 'shared/components/pagination/DataGridListPagination';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
 
 const ContestRatingChangesPage = () => {
@@ -167,7 +167,7 @@ const ContestRatingChangesPage = () => {
     >
       <DataGrid
         className="kep-data-grid-section"
-        slots={{ pagination: DataGridListPagination }}
+        slots={{ pagination: RouteDataGridListPagination }}
         autoHeight
         disableColumnMenu
         disableColumnFilter
