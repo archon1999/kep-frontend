@@ -310,6 +310,13 @@
     "customDescription": "Выберите количество вопросов, время и темы для вызова.",
     "allChapters": "Все темы",
     "ratingSubtitle": "Рейтинги и результаты челленджей.",
+    "inspection": {
+      "title": "Вопрос {{current}} / {{total}}",
+      "view": "Посмотреть вопрос №{{number}}",
+      "viewAll": "Посмотреть вопросы",
+      "unavailable": "Вопрос под этим номером не сохранился.",
+      "boardUnavailable": "Не удалось показать шахматную позицию."
+    },
     "questionProgress": "Вопрос {{current}} из {{total}}",
     "recordLabels": {
       "win": "В",

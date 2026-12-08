@@ -19,6 +19,7 @@ type StartDialogProps = {
   challenge: Challenge;
   timerModeLabel: string;
   starting: boolean;
+  onInspect?: (number: number) => void;
   onStart: () => void | Promise<void>;
 };
 
@@ -28,6 +29,7 @@ const ChallengeStartDialog = ({
   timerModeLabel,
   starting,
   onStart,
+  onInspect,
 }: StartDialogProps) => {
   const { t } = useTranslation();
 
@@ -87,6 +89,11 @@ const ChallengeStartDialog = ({
         </Stack>
       </DialogContent>
       <DialogActions>
+        {onInspect && (
+          <Button onClick={() => onInspect(1)} disabled={starting}>
+            {t('challenges.inspection.viewAll')}
+          </Button>
+        )}
         <Button variant="contained" onClick={() => void onStart()} disabled={starting}>
           {t('challenges.start')}
         </Button>

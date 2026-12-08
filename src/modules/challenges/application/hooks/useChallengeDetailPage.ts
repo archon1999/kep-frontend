@@ -61,7 +61,19 @@ export const useChallengeDetailPage = () => {
 
   const redirectToLogin = useLoginRedirect();
 
-  const { data: challenge, error, isLoading, mutate } = useChallengeDetail(id);
+  const {
+    data: challenge,
+    error,
+    isLoading,
+    mutate,
+  } = useChallengeDetail(id, currentUser?.username);
+  const inspector = currentUser?.isSuperuser && !sessionExpired ? currentUser.username : undefined;
+  const observing = Boolean(
+    challenge &&
+    inspector &&
+    inspector !== challenge.playerFirst.username &&
+    inspector !== challenge.playerSecond.username,
+  );
 
   const { trigger: startChallenge, isMutating: starting } = useStartChallenge();
 
@@ -234,17 +246,17 @@ export const useChallengeDetailPage = () => {
   useEffect(() => {
     if (!challenge) return;
 
-    if (challenge.status === ChallengeStatus.NotStarted) {
+    if (!observing && challenge.status === ChallengeStatus.NotStarted) {
       setStartDialogOpen(true);
       finishHandledRef.current = false;
       return;
     }
 
     setStartDialogOpen(false);
-  }, [challenge?.id, challenge?.status]);
+  }, [challenge?.id, challenge?.status, observing]);
 
   useEffect(() => {
-    if (!challenge || challenge.status !== ChallengeStatus.Finished) {
+    if (!challenge || observing || challenge.status !== ChallengeStatus.Finished) {
       finishHandledRef.current = false;
       return;
     }
@@ -258,10 +270,10 @@ export const useChallengeDetailPage = () => {
     }
 
     setFinishDialogOpen(true);
-  }, [arenaId, challenge, navigate]);
+  }, [arenaId, challenge, navigate, observing]);
 
   useEffect(() => {
-    if (!challenge) return;
+    if (!challenge || observing) return;
 
     const pending = getPendingAntiCheatPenalty();
     if (!pending || pending.challengeId !== challenge.id) return;
@@ -278,7 +290,7 @@ export const useChallengeDetailPage = () => {
         reason: 'reconcile',
       },
     });
-  }, [challenge, runAntiCheatPenalty]);
+  }, [challenge, observing, runAntiCheatPenalty]);
 
   useEffect(() => {
     if (routeBlocker.state !== 'blocked') return;
@@ -412,7 +424,7 @@ export const useChallengeDetailPage = () => {
 
   const showQuestion = challenge?.status === ChallengeStatus.Already && question;
 
-  const hideBackgroundContent = challenge?.status === ChallengeStatus.NotStarted;
+  const hideBackgroundContent = !observing && challenge?.status === ChallengeStatus.NotStarted;
 
   const timerModeLabel =
     challenge?.questionTimeType === ChallengeQuestionTimeType.TimeToOne
@@ -445,8 +457,10 @@ export const useChallengeDetailPage = () => {
     timerRunning: timerRunning && timerScope === questionScope,
     setTimerRunning,
     secondsLeft,
-    startDialogOpen,
-    finishDialogOpen,
+    inspector,
+    observing,
+    startDialogOpen: startDialogOpen && !observing,
+    finishDialogOpen: finishDialogOpen && !observing,
     handleStayOnPage,
   };
 };

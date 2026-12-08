@@ -24,7 +24,7 @@ test('challenge submission and recovery use the same question-scoped lock', asyn
     sessionStorage: dom.window.sessionStorage,
     IS_REACT_ACT_ENVIRONMENT: true,
   });
-  const mount = () => {
+  const mount = (currentUser = { username: 'user_s', isSuperuser: false }) => {
     const request = deferred();
     const sync = deferred();
     const calls: any[] = [];
@@ -63,7 +63,7 @@ test('challenge submission and recovery use the same question-scoped lock', asyn
         },
         'react-i18next': { useTranslation: () => ({ t: (key: string) => key }) },
         'app/providers/AuthProvider': {
-          useAuth: () => ({ currentUser: { username: 'user_s' }, sessionExpired }),
+          useAuth: () => ({ currentUser, sessionExpired }),
         },
         'app/providers/DocumentTitleProvider': { useDocumentTitle: () => {} },
         'app/routes/resources': { resources: { Challenges: '/challenges' } },
@@ -95,7 +95,7 @@ test('challenge submission and recovery use the same question-scoped lock', asyn
     const View = () => {
       hook = useChallengeDetailPage();
       renders.push({
-        number: data.nextQuestion.number,
+        number: data.nextQuestion?.number ?? 0,
         running: hook.timerRunning,
         seconds: hook.secondsLeft,
       });
@@ -125,6 +125,37 @@ test('challenge submission and recovery use the same question-scoped lock', asyn
     };
   };
   try {
+    await t.test('superuser observers can inspect without joining a live or finished match', () => {
+      const view = mount({ username: 'observer', isSuperuser: true });
+      view.data.status = -1;
+      view.data.nextQuestion = undefined;
+      view.render();
+      assert.equal(view.hook().inspector, 'observer');
+      assert.equal(view.hook().observing, true);
+      assert.equal(view.hook().hideBackgroundContent, false);
+      assert.equal(view.hook().startDialogOpen, false);
+      assert.equal(view.hook().timerRunning, false);
+      assert.equal(view.hook().blurProtectionActive, false);
+      view.data.status = 1;
+      view.render();
+      assert.equal(view.hook().finishDialogOpen, false);
+      view.expireSession();
+      assert.equal(view.hook().inspector, undefined);
+      assert.equal(view.calls.length, 0);
+      view.unmount();
+    });
+    await t.test('only a superuser can inspect and both players keep the start flow', () => {
+      for (const isSuperuser of [false, true]) {
+        const view = mount({ username: 'user_s', isSuperuser });
+        view.data.status = -1;
+        view.data.nextQuestion = { number: 0 };
+        view.render();
+        assert.equal(view.hook().inspector, isSuperuser ? 'user_s' : undefined);
+        assert.equal(view.hook().observing, false);
+        assert.equal(view.hook().startDialogOpen, true);
+        view.unmount();
+      }
+    });
     await t.test('manual answer and zero timer issue one request and one verdict', async () => {
       const view = mount();
       act(() => {

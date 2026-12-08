@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Box, Button } from '@mui/material';
 import { useChallengeDetailPage } from 'modules/challenges/application/hooks/useChallengeDetailPage';
@@ -11,6 +11,7 @@ import ChallengeDetailPageContent from './ChallengeDetailPageContent.tsx';
 import { QuestionCardHandle } from './components/ChallengeQuestionCard.tsx';
 import ChallengeBlurDialog from './dialogs/ChallengeBlurDialog.tsx';
 import ChallengeFinishDialog from './dialogs/ChallengeFinishDialog.tsx';
+import ChallengeInspectionDialog from './dialogs/ChallengeInspectionDialog';
 import ChallengeStartDialog from './dialogs/ChallengeStartDialog.tsx';
 import { clearChallengeChessProgress } from './lib/chessPuzzleProgress.ts';
 
@@ -36,6 +37,8 @@ const ChallengeDetailPage = () => {
     handleBlurDialogClose,
     showQuestion,
     hideBackgroundContent,
+    inspector,
+    observing,
     timerModeLabel,
     blurDialogOpen,
     setBlurDialogOpen,
@@ -48,6 +51,16 @@ const ChallengeDetailPage = () => {
   } = useChallengeDetailPage();
 
   const { t } = useTranslation();
+
+  const [inspection, setInspection] = useState<{
+    challengeId: number;
+    viewer: string;
+    number: number;
+  }>();
+  const inspect =
+    inspector && challenge
+      ? (number: number) => setInspection({ challengeId: challenge.id, viewer: inspector, number })
+      : undefined;
 
   const questionCardRef = useRef<QuestionCardHandle>(null);
   const blurCheckTimeoutRef = useRef<number | null>(null);
@@ -102,14 +115,19 @@ const ChallengeDetailPage = () => {
   ]);
 
   useEffect(() => {
-    if (!challenge || challenge.status !== ChallengeStatus.Already) return;
+    if (
+      !challenge ||
+      challenge.status === ChallengeStatus.Finished ||
+      (!observing && challenge.status !== ChallengeStatus.Already)
+    )
+      return;
 
     const interval = window.setInterval(() => {
       void mutate();
     }, 5000);
 
     return () => window.clearInterval(interval);
-  }, [challenge?.id, challenge?.status, mutate]);
+  }, [challenge?.id, challenge?.status, mutate, observing]);
 
   useEffect(() => {
     const markTransientBlur = () => {
@@ -239,6 +257,8 @@ const ChallengeDetailPage = () => {
         <ChallengeDetailPageContent
           challenge={challenge}
           hideBackgroundContent={hideBackgroundContent}
+          onInspect={inspect}
+          observing={observing}
           showQuestion={Boolean(showQuestion)}
           question={question}
           questionCardRef={questionCardRef}
@@ -254,6 +274,7 @@ const ChallengeDetailPage = () => {
           timerModeLabel={timerModeLabel}
           starting={starting}
           onStart={handleStart}
+          onInspect={inspect}
         />
 
         <ChallengeFinishDialog
@@ -262,6 +283,18 @@ const ChallengeDetailPage = () => {
           onClose={handleStayOnPage}
           onBackToList={handleFinishClose}
         />
+
+        {inspector &&
+          inspection?.challengeId === challenge.id &&
+          inspection.viewer === inspector && (
+            <ChallengeInspectionDialog
+              challenge={challenge}
+              viewer={inspector}
+              number={inspection.number}
+              onChange={(number) => setInspection({ ...inspection, number })}
+              onClose={() => setInspection(undefined)}
+            />
+          )}
 
         <ChallengeBlurDialog open={blurDialogOpen} onClose={handleBlurDialogClose} />
       </Box>

@@ -10,11 +10,12 @@ import {
 import { Chessboard } from 'react-chessboard';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, DialogActions, DialogContent, Stack, Typography } from '@mui/material';
-import { Chess, Move, Square } from 'chess.js';
+import { Move, Square } from 'chess.js';
 import { ChessChallengeResult } from 'modules/challenges/domain/contracts/challenges.repository.ts';
 import { ChessPuzzlePayload, Question, QuestionType } from 'modules/testing/domain';
 import DialogHeader from 'shared/components/common/DialogHeader';
 import { createSafeHtml } from 'shared/lib/safeHtml';
+import { buildPuzzleGame } from '../lib/buildPuzzleGame';
 import {
   clearChessPuzzleProgress,
   getChessPuzzleProgressKey,
@@ -50,22 +51,6 @@ export interface ChessPuzzleQuestionHandle {
 }
 
 const buildUciMove = (move: Move) => `${move.from}${move.to}${move.promotion ?? ''}`;
-
-const applyUciMove = (chess: Chess, move: string) =>
-  chess.move({
-    from: move.slice(0, 2),
-    to: move.slice(2, 4),
-    promotion: move.slice(4, 5) || undefined,
-  });
-
-const buildPuzzleGame = (payload: ChessPuzzlePayload, playedLine: string[]) => {
-  const chess = new Chess(payload.fen);
-  if (payload.initialMove) {
-    applyUciMove(chess, payload.initialMove);
-  }
-  playedLine.forEach((move) => applyUciMove(chess, move));
-  return chess;
-};
 
 const getMatchingSolutionLines = (solutionLines: string[][], playedLine: string[]) =>
   solutionLines.filter(

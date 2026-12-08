@@ -298,6 +298,13 @@
     "customDescription": "Chaqiruv uchun savollar soni, vaqt va mavzularni tanlang.",
     "allChapters": "Barcha mavzular",
     "ratingSubtitle": "Bellashuv reytinglari va natijalari.",
+    "inspection": {
+      "title": "Savol {{current}} / {{total}}",
+      "view": "{{number}}-savolni ko‘rish",
+      "viewAll": "Savollarni ko‘rish",
+      "unavailable": "Bu o‘rindagi savol saqlanmagan.",
+      "boardUnavailable": "Shaxmat taxtasini ko‘rsatib bo‘lmadi."
+    },
     "questionProgress": "{{total}} ta savoldan {{current}}-savol",
     "recordLabels": {
       "win": "G‘",
