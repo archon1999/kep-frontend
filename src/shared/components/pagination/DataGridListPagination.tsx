@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormControl, InputLabel, MenuItem, Select, Stack } from '@mui/material';
+import { Box, FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import {
   gridPageCountSelector,
   gridPaginationModelSelector,
@@ -46,19 +46,35 @@ const DataGridListPagination = ({ routePagination = false, pageKey }: GridPagina
   };
 
   return (
-    <Stack
-      direction={{ xs: 'column', sm: 'row' }}
-      alignItems="center"
-      spacing={1}
-      sx={{ width: '100%' }}
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        alignItems: 'center',
+        width: '100%',
+        containerType: 'inline-size',
+      }}
     >
-      {routePagination ? (
-        <RouteListPagination {...paginationProps} pageKey={pageKey} />
-      ) : (
-        <ListPagination {...paginationProps} />
-      )}
+      <Box sx={{ gridArea: '1 / 1', minWidth: 0 }}>
+        {routePagination ? (
+          <RouteListPagination {...paginationProps} pageKey={pageKey} />
+        ) : (
+          <ListPagination {...paginationProps} />
+        )}
+      </Box>
       {sizes.length > 1 && (
-        <FormControl size="small" sx={{ minWidth: 132, mx: 2, my: 1 }}>
+        <FormControl
+          size="small"
+          sx={{
+            gridArea: '1 / 1',
+            justifySelf: 'end',
+            minWidth: 132,
+            mx: 2,
+            my: 1,
+            display: 'none',
+            '@container (min-width: 768px)': { display: 'inline-flex' },
+          }}
+        >
           <InputLabel id={labelId}>{t('common.pagination.pageSize')}</InputLabel>
           <Select
             labelId={labelId}
@@ -77,7 +93,7 @@ const DataGridListPagination = ({ routePagination = false, pageKey }: GridPagina
           </Select>
         </FormControl>
       )}
-    </Stack>
+    </Box>
   );
 };
 
