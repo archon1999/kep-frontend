@@ -18,7 +18,7 @@ import { normalizeSupportedLocale } from 'app/locales/locale';
 import { statisticsHeadingSx, statisticsTableSx } from 'app/theme/styles/statistics';
 import { statisticsInset, statisticsPanelSx } from 'app/theme/styles/statistics';
 import { ChallengeQuestionTimeType, type ChallengeUserStatistics } from 'modules/challenges/domain';
-import { QuestionType } from 'modules/testing/domain/enums/question-type.enum';
+import { questionTypeKeys } from 'modules/challenges/ui/shared/questionTypeKeys';
 import { createNumberFormatter } from 'shared/lib/numberFormat';
 
 interface StatisticsKnowledgeProps {
@@ -34,18 +34,6 @@ interface KnowledgeRow {
 
 const percent = (solved: number, seen: number) =>
   seen > 0 ? Math.min(100, Math.max(0, (solved / seen) * 100)) : 0;
-
-const questionTypeKeys: Record<number, string> = {
-  [QuestionType.SingleChoice]: 'singleChoice',
-  [QuestionType.MultipleChoice]: 'multipleChoice',
-  [QuestionType.TextInput]: 'textInput',
-  [QuestionType.Conformity]: 'conformity',
-  [QuestionType.Ordering]: 'ordering',
-  [QuestionType.Classification]: 'classification',
-  [QuestionType.CodeInput]: 'codeInput',
-  [QuestionType.Problem]: 'problem',
-  [QuestionType.ChessPuzzle]: 'chessPuzzle',
-} satisfies Record<QuestionType, string>;
 
 const tableSx = statisticsTableSx;
 

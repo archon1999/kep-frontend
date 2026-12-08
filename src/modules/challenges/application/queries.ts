@@ -26,13 +26,21 @@ export const useChallengesList = (params?: {
     () => challengesRepository.listChallenges(params),
   );
 
-export const useChallengeDetail = (challengeId?: string) =>
+export const useChallengeInspection = (challengeId: number, viewer: string, language: string) =>
+  useSWR(
+    ['challenge-inspection', challengeId, viewer, language],
+    () => challengesRepository.inspectQuestions(challengeId),
+    { keepPreviousData: false, revalidateOnFocus: false, shouldRetryOnError: false },
+  );
+
+export const useChallengeDetail = (challengeId?: string, viewer?: string) =>
   useSWR<Challenge>(
-    challengeId ? ['challenge-detail', challengeId] : null,
+    challengeId ? ['challenge-detail', challengeId, viewer] : null,
     () => challengesRepository.getChallenge(challengeId!),
     {
       revalidateOnFocus: false,
       revalidateOnReconnect: false,
+      keepPreviousData: false,
     },
   );
 

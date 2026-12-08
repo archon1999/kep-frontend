@@ -298,6 +298,13 @@
     "customDescription": "Set the question count, time limit, and topics for your call.",
     "allChapters": "All topics",
     "ratingSubtitle": "Challenge ratings and match records.",
+    "inspection": {
+      "title": "Question {{current}} / {{total}}",
+      "view": "View question {{number}}",
+      "viewAll": "View questions",
+      "unavailable": "No question was saved for this position.",
+      "boardUnavailable": "Could not display the chess position."
+    },
     "questionProgress": "Question {{current}} of {{total}}",
     "recordLabels": {
       "win": "W",

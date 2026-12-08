@@ -15,6 +15,8 @@ import ChallengeResultsCard from './components/ChallengeResultsCard';
 type ChallengeDetailPageContentProps = {
   challenge: Challenge;
   hideBackgroundContent: boolean;
+  observing: boolean;
+  onInspect?: (number: number) => void;
   showQuestion: boolean;
   question?: Question;
   questionCardRef: RefObject<QuestionCardHandle | null>;
@@ -31,6 +33,8 @@ type ChallengeDetailPageContentProps = {
 const ChallengeDetailPageContent = ({
   challenge,
   hideBackgroundContent,
+  observing,
+  onInspect,
   showQuestion,
   question,
   questionCardRef,
@@ -42,15 +46,15 @@ const ChallengeDetailPageContent = ({
   const { t } = useTranslation();
   if (hideBackgroundContent) return null;
   const finished = challenge.status === ChallengeStatus.Finished;
-  const active = challenge.status === ChallengeStatus.Already;
+  const active = !observing && challenge.status === ChallengeStatus.Already;
   const status = t(
     finished
       ? 'challenges.statusFinished'
-      : active
+      : active || observing
         ? 'challenges.statusInProgress'
         : 'challenges.statusNotStarted',
   );
-  const results = <ChallengeResultsCard challenge={challenge} compact />;
+  const results = <ChallengeResultsCard onInspect={onInspect} challenge={challenge} compact />;
   const questionToolbar = (
     <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
       <Typography component="h2" variant="subtitle1" fontWeight={600}>
@@ -166,27 +170,29 @@ const ChallengeDetailPageContent = ({
       ) : (
         <>
           <Box sx={{ p: 'var(--kep-content-inset)', borderBottom: 1, borderColor: 'divider' }}>
-            <ChallengeResultsCard challenge={challenge} />
+            <ChallengeResultsCard onInspect={onInspect} challenge={challenge} />
           </Box>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            gap={3}
-            alignItems="center"
-            sx={{ p: 'var(--kep-content-inset)' }}
-          >
-            <PatternArtwork
-              kind={finished ? 'competitions' : 'battles'}
-              sx={{ width: 140, flexShrink: 0 }}
-            />
-            <Stack gap={0.75}>
-              <Typography component="h2" variant="h6">
-                {t(finished ? 'challenges.finishDialogTitle' : 'challenges.statusNotStarted')}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {t(finished ? 'challenges.finishedDescription' : 'challenges.waitingForStart')}
-              </Typography>
+          {(!observing || finished) && (
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              gap={3}
+              alignItems="center"
+              sx={{ p: 'var(--kep-content-inset)' }}
+            >
+              <PatternArtwork
+                kind={finished ? 'competitions' : 'battles'}
+                sx={{ width: 140, flexShrink: 0 }}
+              />
+              <Stack gap={0.75}>
+                <Typography component="h2" variant="h6">
+                  {t(finished ? 'challenges.finishDialogTitle' : 'challenges.statusNotStarted')}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {t(finished ? 'challenges.finishedDescription' : 'challenges.waitingForStart')}
+                </Typography>
+              </Stack>
             </Stack>
-          </Stack>
+          )}
         </>
       )}
     </>

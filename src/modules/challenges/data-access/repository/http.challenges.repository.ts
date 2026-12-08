@@ -26,6 +26,7 @@ import {
   challengesApiClient,
   sendChallengeAntiCheatPenaltyKeepalive,
 } from '../api/challenges.client.ts';
+import { mapChallengeInspection } from '../mappers/challenge-inspection.mapper';
 import { mapChallengeUserStatistics } from '../mappers/challenge-statistics.mapper.ts';
 import {
   extractList,
@@ -89,6 +90,10 @@ export class HttpChallengesRepository implements ChallengesRepository {
   async listChallenges(params?: ChallengeListParams): Promise<PageResult<Challenge>> {
     const response = await challengesApiClient.listChallenges(params);
     return mapPageResult<Challenge>(response, mapChallenge);
+  }
+
+  async inspectQuestions(challengeId: number) {
+    return mapChallengeInspection(await challengesApiClient.inspectQuestions(challengeId));
   }
 
   async getChallenge(challengeId: number | string): Promise<Challenge> {

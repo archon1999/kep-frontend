@@ -117,6 +117,10 @@ export const challengesApiClient = {
     });
     return response.data;
   },
+  inspectQuestions: async (challengeId: number) => {
+    const response = await instance.get(`/api/challenges/${challengeId}/questions/`);
+    return response.data;
+  },
   getChallenge: async (challengeId: number | string) => {
     const response = await instance.get(`/api/challenges/${challengeId}/`);
     return response.data;

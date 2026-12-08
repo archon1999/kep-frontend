@@ -1,5 +1,6 @@
 import { Chapter } from 'modules/testing/domain/entities/chapter.entity.ts';
 import { Question } from 'modules/testing/domain/entities/question.entity.ts';
+import type { InspectionRow } from '../entities/challenge-inspection';
 import {
   Challenge,
   ChallengeCall,
@@ -104,6 +105,7 @@ export interface ChallengesRepository {
     username?: string;
     arenaId?: number;
   }) => Promise<PageResult<Challenge>>;
+  inspectQuestions: (challengeId: number) => Promise<InspectionRow[]>;
   getChallenge: (challengeId: number | string) => Promise<Challenge>;
   startChallenge: (challengeId: number) => Promise<void>;
   submitAnswer: (
