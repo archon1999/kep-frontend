@@ -104,8 +104,10 @@ export function attachCompletion(
       if (cancelled()) return;
       const results = items.length ? items : local;
       return {
+        // Monaco must filter local results synchronously. A refetch leaves the old
+        // first item selected if Enter is pressed right after the next letter.
         incomplete:
-          !items.length || (language === 'cpp' && (items.length >= 60 || before.endsWith('::'))),
+          language === 'cpp' && items.length > 0 && (items.length >= 60 || before.endsWith('::')),
         suggestions: results.map(({ label, detail, kind }, i) => ({
           label,
           insertText: label,
