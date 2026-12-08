@@ -448,6 +448,7 @@
         "description": "Katalogni ochib mavzu yoki qiyinlikni tanlang."
       },
       "footer": {
+        "feedback": "Bog‘lanish",
         "description": "KEP.uz — dasturlash mashqlari, bilim testlari va musobaqalar.",
         "practice": "Mashq qilish",
         "compete": "Bellashish",

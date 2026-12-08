@@ -93,6 +93,7 @@
       "duel_invitation_countered": "Duel vaqti o‘zgartirilganda",
       "duel_invitation_accepted": "Duel taklifi qabul qilinganda",
       "duel_invitation_rejected": "Duel taklifi rad etilganda",
+      "blog_comment": "Blogdagi izohlar va javoblar",
       "duel_reminder": "Duel eslatmasi"
     },
     "successSound": "Muvaffaqiyat tovushi",

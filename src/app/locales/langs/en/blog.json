@@ -33,6 +33,8 @@
     "commentsWithCount": "Comments ({{count}})",
     "likes": "Likes",
     "views": "Views",
+    "reply": "Reply",
+    "replyTo": "Replying to @{{username}}",
     "addCommentTitle": "Leave a comment",
     "addCommentPlaceholder": "Share your thoughts with the community",
     "emptyComments": {

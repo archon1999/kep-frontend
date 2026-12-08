@@ -97,8 +97,8 @@ export class HttpBlogRepository implements BlogRepository {
     return Array.isArray(response) ? response.map(mapBlogComment) : [];
   }
 
-  async createComment(id: number | string, body: string) {
-    await blogApiClient.createComment(String(id), { body });
+  async createComment(id: number | string, body: string, reply?: number) {
+    await blogApiClient.createComment(String(id), { body, reply });
   }
 
   async likePost(id: number | string) {

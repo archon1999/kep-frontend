@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 import { useAuth } from 'app/providers/AuthProvider';
 import { useDocumentTitle } from 'app/providers/DocumentTitleProvider';
 import { resources } from 'app/routes/resources';
@@ -43,6 +43,15 @@ export const useBlogPostPage = () => {
     isLoading: commentsLoading,
     mutate: mutateComments,
   } = useBlogComments(blogId);
+
+  const { hash } = useLocation();
+  const targetId = Number(/^#comment-(\d+)$/.exec(hash)?.[1]);
+  const missingTarget =
+    targetId && comments && !comments.some((comment) => comment.id === targetId);
+  useEffect(() => {
+    // A notification can point to a new reply while this post is already open.
+    if (missingTarget) void mutateComments();
+  }, [missingTarget, targetId, mutateComments]);
 
   const { trigger: likePost, isMutating: likingPost } = useBlogPostLike(blogId);
 
@@ -144,13 +153,11 @@ export const useBlogPostPage = () => {
 
   const handleDeleteComment = async (commentId: number) => {
     await deleteComment(commentId);
-    await mutateComments((prev) => prev?.filter((comment) => comment.id !== commentId), {
-      revalidate: false,
-    });
+    await mutateComments();
   };
 
-  const handleCreateComment = async (body: string) => {
-    await createComment(body);
+  const handleCreateComment = async (body: string, reply?: number) => {
+    await createComment({ body, reply });
     await mutateComments();
   };
   return {

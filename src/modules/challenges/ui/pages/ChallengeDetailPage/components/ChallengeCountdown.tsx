@@ -72,6 +72,21 @@ const ChallengeCountdown = ({
         value={progress}
         color={urgent ? 'error' : 'primary'}
       />
+      {compact && (
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          display="block"
+          textAlign="right"
+          mt={0.5}
+        >
+          {t(
+            mode === ChallengeQuestionTimeType.TimeToOne
+              ? 'challenges.timer.perQuestionShort'
+              : 'challenges.timer.wholeChallengeShort',
+          )}
+        </Typography>
+      )}
     </Box>
   );
 };

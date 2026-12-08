@@ -33,6 +33,8 @@
     "commentsWithCount": "Комментарии ({{count}})",
     "likes": "Лайки",
     "views": "Просмотры",
+    "reply": "Ответить",
+    "replyTo": "Ответ для @{{username}}",
     "addCommentTitle": "Оставьте комментарий",
     "addCommentPlaceholder": "Поделитесь своими мыслями с сообществом",
     "emptyComments": {

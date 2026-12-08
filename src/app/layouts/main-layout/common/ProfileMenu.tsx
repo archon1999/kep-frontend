@@ -27,6 +27,7 @@ import IconifyIcon from 'shared/components/base/IconifyIcon';
 import StatusAvatar from 'shared/components/base/StatusAvatar';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
 import { useLoginHref } from 'shared/lib/authRedirect';
+import { communityLinks } from '../community';
 
 interface ProfileMenuProps {
   type?: 'default' | 'slim';
@@ -223,6 +224,13 @@ const ProfileMenu = ({ type = 'default' }: ProfileMenuProps) => {
           >
             {t('common.accountMenu.settings')}
           </ProfileMenuItem>
+          <ProfileMenuItem
+            href={communityLinks.discussion}
+            icon="simple-icons:telegram"
+            onClick={handleClose}
+          >
+            {t('homePage.landing.footer.feedback')}
+          </ProfileMenuItem>
         </Box>
         <Divider />
         <Box sx={{ py: 1 }}>
@@ -248,7 +256,11 @@ const ProfileMenuItem = ({
   href,
   sx,
 }: PropsWithChildren<ProfileMenuItemProps>) => {
-  const linkProps = href ? { component: Link, href, underline: 'none' } : {};
+  const linkProps = href?.startsWith('https://')
+    ? { component: 'a', href, target: '_blank', rel: 'noopener noreferrer' }
+    : href
+      ? { component: Link, href, underline: 'none' }
+      : {};
   return (
     <MenuItem onClick={onClick} {...linkProps} sx={{ gap: 1, ...sx }}>
       <ListItemIcon

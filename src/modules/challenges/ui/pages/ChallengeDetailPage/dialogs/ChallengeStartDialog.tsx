@@ -9,7 +9,7 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import { Challenge } from 'modules/challenges/domain';
+import { Challenge, ChallengeQuestionTimeType } from 'modules/challenges/domain';
 import ChallengeUserChip from 'modules/challenges/ui/shared/components/ChallengeUserChip.tsx';
 import DialogHeader from 'shared/components/common/DialogHeader';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
@@ -62,6 +62,14 @@ const ChallengeStartDialog = ({
             <Chip label={t('challenges.questionsCount', { count: challenge.questionsCount })} />
             <Chip label={timerModeLabel} />
           </Stack>
+          <Typography variant="body2" textAlign="center">
+            {t(
+              challenge.questionTimeType === ChallengeQuestionTimeType.TimeToAll
+                ? 'challenges.sharedTimeHint'
+                : 'challenges.perQuestionHint',
+              { seconds: challenge.timeSeconds },
+            )}
+          </Typography>
 
           <Box
             sx={{

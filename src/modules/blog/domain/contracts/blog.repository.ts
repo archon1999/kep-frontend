@@ -20,7 +20,7 @@ export interface BlogRepository {
   update: (id: number | string, payload: BlogUpsertPayload) => Promise<BlogPost>;
   submitForReview: (id: number | string) => Promise<BlogPost>;
   getComments: (id: number | string) => Promise<BlogComment[]>;
-  createComment: (id: number | string, body: string) => Promise<void>;
+  createComment: (id: number | string, body: string, reply?: number) => Promise<void>;
   likePost: (id: number | string) => Promise<number>;
   likeComment: (id: number | string) => Promise<number>;
   deleteComment: (id: number | string) => Promise<void>;

@@ -130,6 +130,7 @@
       "duel_invitation_countered": "Предложение нового времени дуэли",
       "duel_invitation_accepted": "Принятие приглашения на дуэль",
       "duel_invitation_rejected": "Отклонение приглашения на дуэль",
+      "blog_comment": "Комментарии и ответы в блоге",
       "duel_reminder": "Напоминание о дуэли"
     },
     "sound": {

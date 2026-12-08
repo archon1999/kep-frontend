@@ -42,6 +42,7 @@ import ActivityMenuHeader from './ActivityMenuHeader';
 
 const NOTIFICATIONS_PAGE_SIZE = 5;
 const BIRTHDAY_NOTIFICATION_TYPE = 14;
+const BLOG_COMMENT_NOTIFICATION_TYPE = 15;
 type NotificationsResponse =
   | Awaited<ReturnType<typeof apiClient.apiNotificationsList>>
   | Awaited<ReturnType<typeof apiClient.apiNotificationsAllList>>;
@@ -119,6 +120,7 @@ type ApiNotificationWithAction = ApiNotification & {
 const notificationActionLabelKeys: Record<string, string> = {
   contest_results: 'notifications.viewContestStandings',
   blog: 'notifications.openBlog',
+  blog_comment: 'notifications.openComment',
   challenge: 'notifications.goToChallenge',
   arena_results: 'notifications.viewArenaResults',
   duel: 'notifications.openDuel',
@@ -142,6 +144,7 @@ const typeIconMap: Partial<Record<number, KepIconName>> = {
   12: 'duel',
   13: 'duel',
   [BIRTHDAY_NOTIFICATION_TYPE]: 'birthday',
+  [BLOG_COMMENT_NOTIFICATION_TYPE]: 'comment',
 };
 
 const parseContent = (content?: string): NotificationContent => {
@@ -482,6 +485,10 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
               to: getResourceByUsername(resources.UserProfileAchievements, currentUsername),
             };
           }
+          break;
+        }
+        case BLOG_COMMENT_NOTIFICATION_TYPE: {
+          description = parsedContent.blogTitle;
           break;
         }
         case BIRTHDAY_NOTIFICATION_TYPE: {
@@ -886,7 +893,9 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
           onClose={() => setIsSystemDialogOpen(false)}
         />
         <DialogContent>
-          <DialogContentText>{systemNotificationMessage}</DialogContentText>
+          <DialogContentText sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
+            {systemNotificationMessage}
+          </DialogContentText>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
           {systemNotificationAction ? (
