@@ -21,7 +21,7 @@
     "appliedFilters": "Выбрано фильтров: {{count}}",
     "clear": "Очистить",
     "clearFilters": "Сбросить фильтры",
-    "searchPlaceholder": "Поиск задач",
+    "searchPlaceholder": "Номер или название",
     "orderBy": "Сортировка",
     "orderNewest": "Новые",
     "orderOldest": "Старые",
@@ -306,6 +306,11 @@
     "pickOne": "Выбрать одну",
     "solvedCount": "{{count}} решено",
     "unsolvedCount": "{{count}} нерешено",
+    "listCounts": {
+      "solved": "Решили {{value}}",
+      "unsolved": "Пробовали, но не решили {{value}}",
+      "attempts": "Попыток {{value}}"
+    },
     "rating": {
       "title": "Рейтинг задач",
       "ordering": {

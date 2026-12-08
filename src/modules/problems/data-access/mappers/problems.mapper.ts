@@ -192,8 +192,10 @@ export const mapProblem = (problem: ProblemList): ProblemListItem => ({
   ),
   difficultyTitle: problem.difficultyTitle,
   solved: toNumber(problem.solved),
-  notSolved: toNumber((problem as any).notSolved ?? (problem as any).not_solved),
-  attemptsCount: toNumber((problem as any).attemptsCount),
+  notSolved: toNullableNumber((problem as any).notSolved ?? (problem as any).not_solved),
+  attemptsCount: toNullableNumber(
+    (problem as any).attemptsCount ?? (problem as any).attempts_count,
+  ),
   tags: (problem.tags ?? []).map((tag) => mapProblemTag(tag)),
   likesCount: toNumber((problem as any).likesCount),
   dislikesCount: toNumber((problem as any).dislikesCount),

@@ -94,6 +94,13 @@
         "adminResources": "{{resource}} не найдены."
       }
     },
+    "leaderboard": {
+      "sortBy": "Сортировка",
+      "defaultOrder": "По умолчанию",
+      "ascending": "По возрастанию",
+      "descending": "По убыванию",
+      "detailsFor": "Подробнее о пользователе {{username}}"
+    },
     "pagination": {
       "pageSize": "Строк на странице",
       "label": "Навигация по страницам",

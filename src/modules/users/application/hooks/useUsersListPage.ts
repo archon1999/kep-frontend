@@ -2,10 +2,10 @@ import { useMemo } from 'react';
 import { useAuth } from 'app/providers/AuthProvider';
 import { useUsersCountries, useUsersList } from 'modules/users/application/queries';
 import useDebouncedValue from 'shared/hooks/useDebouncedValue';
-import useGridPagination from 'shared/hooks/useGridPagination';
 import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import type { SortModel as GridSortModel } from 'shared/lib/grid-state';
+import { gridPaginationToPageParams, pageSizeParam } from 'shared/lib/pagination';
 import { mergePinnedRows } from 'shared/lib/pinnedRows';
 import { booleanFlagParam, enumParam, numberParam, stringParam } from 'shared/lib/queryParams';
 
@@ -49,6 +49,7 @@ const orderingFieldMap = Object.fromEntries(
 
 type UsersListQueryState = FiltersState & {
   page: number;
+  pageSize: number;
   tabValue: TabValue;
   ordering: string;
 };
@@ -59,6 +60,7 @@ export const useUsersListPage = () => {
   const { state, setField, patchState, resetState } = useRouteQueryState<UsersListQueryState>({
     defaults: {
       page: 1,
+      pageSize: 10,
       tabValue: 'skills',
       search: '',
       country: '',
@@ -71,6 +73,7 @@ export const useUsersListPage = () => {
     },
     schema: {
       page: numberParam({ min: 1 }),
+      pageSize: pageSizeParam(),
       tabValue: {
         ...enumParam(['all', 'skills', 'activity', 'contests', 'challenges'] as const),
         param: 'tab',
@@ -152,13 +155,20 @@ export const useUsersListPage = () => {
 
   const debouncedAgeFilters = useDebouncedValue(ageFilters);
 
-  const { paginationModel, onPaginationModelChange, pageParams } = useGridPagination({
-    initialPageSize: 10,
-    querySync: {
-      pageKey: 'page',
-      pageSizeKey: 'pageSize',
-    },
-  });
+  const paginationModel = useMemo(
+    () => ({ page: state.page - 1, pageSize: state.pageSize }),
+    [state.page, state.pageSize],
+  );
+  const pageParams = useMemo(() => gridPaginationToPageParams(paginationModel), [paginationModel]);
+
+  const onPaginationModelChange = (model: typeof paginationModel) =>
+    patchState(
+      (previous) => ({
+        page: model.pageSize === previous.pageSize ? model.page + 1 : 1,
+        pageSize: model.pageSize,
+      }),
+      { history: 'push', resetPages: false },
+    );
 
   const sortModel = useMemo<GridSortModel>(() => {
     if (!state.ordering) {

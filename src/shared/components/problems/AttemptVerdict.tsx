@@ -17,6 +17,7 @@ interface AttemptVerdictProps extends Omit<ChipProps, 'label' | 'color'> {
   testCaseNumber?: number | null;
   balls?: number | null;
   showBalls?: boolean;
+  showVerdictWithScore?: boolean;
   summary?: AttemptJudgeSummary;
 }
 
@@ -26,6 +27,7 @@ const AttemptVerdict = ({
   testCaseNumber,
   balls,
   showBalls = false,
+  showVerdictWithScore = false,
   summary,
   ...rest
 }: AttemptVerdictProps) => {
@@ -54,10 +56,21 @@ const AttemptVerdict = ({
     !(hideTestCaseFor as number[]).includes((verdict ?? 0) as number);
 
   const label = useMemo(() => {
-    const parts = [shortTitle];
+    const parts =
+      showVerdictWithScore && scoreTitle
+        ? [shortTitle, '·', shortTitleRaw || fallbackTitle]
+        : [shortTitle];
     if (showTestCase) parts.push(`#${testCaseNumber}`);
     return parts.join(' ').trim() || fallbackTitle;
-  }, [shortTitle, fallbackTitle, showTestCase, testCaseNumber]);
+  }, [
+    shortTitle,
+    fallbackTitle,
+    showTestCase,
+    showVerdictWithScore,
+    scoreTitle,
+    shortTitleRaw,
+    testCaseNumber,
+  ]);
 
   return (
     <Tooltip title={title}>

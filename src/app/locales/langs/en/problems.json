@@ -21,7 +21,7 @@
     "appliedFilters": "{{count}} filters applied",
     "clear": "Clear",
     "clearFilters": "Clear filters",
-    "searchPlaceholder": "Search problems",
+    "searchPlaceholder": "Number or title",
     "resultsCount": "Problems: {{count}}",
     "orderBy": "Order by",
     "orderNewest": "Newest",
@@ -307,6 +307,11 @@
     "pickOne": "Pick one",
     "solvedCount": "{{count}} solved",
     "unsolvedCount": "{{count}} unsolved",
+    "listCounts": {
+      "solved": "{{value}} solved",
+      "unsolved": "{{value}} tried without solving",
+      "attempts": "Attempts {{value}}"
+    },
     "rating": {
       "title": "Problems rating",
       "ordering": {

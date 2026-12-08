@@ -19,6 +19,14 @@ import UsersListFilterDrawer, { CountryOption } from './UsersListFilterDrawer';
 
 const filterDrawerWidth = DEFAULT_FILTER_DRAWER_WIDTH;
 
+const mobilePrimaryByTab = {
+  all: 'lastSeen',
+  skills: 'skillsRating',
+  activity: 'activityRating',
+  contests: 'contestsRating',
+  challenges: 'challengesRating',
+};
+
 const UsersListContainer = () => {
   const {
     currentUser,
@@ -286,6 +294,7 @@ const UsersListContainer = () => {
                 sortModel={sortModel}
                 onSortModelChange={handleSortModelChange}
                 columnLabels={columnLabels}
+                mobilePrimaryField={mobilePrimaryByTab[state.tabValue]}
                 isFiltered={Boolean(filters.search || hasActiveFilters)}
                 currentUsername={currentUser?.username}
               />
