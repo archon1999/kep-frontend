@@ -1,13 +1,12 @@
-import { ChangeEvent, MouseEvent, useMemo, useState } from 'react';
+import { ChangeEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Button, InputAdornment, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, MenuItem, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import type { BlogFilterState } from 'modules/blog/domain/entities/blog-filter.types';
 import { BlogTopic } from 'modules/blog/domain/entities/blog.entity';
 import KepIcon from 'shared/components/base/KepIcon';
 import DebouncedTextField from 'shared/components/common/DebouncedTextField';
 import FilterButton from 'shared/components/common/FilterButton';
 import FilterPopover from 'shared/components/common/FilterPopover';
-import ResponsiveTabs from 'shared/components/common/ResponsiveTabs';
 
 export type { BlogFilterState } from 'modules/blog/domain/entities/blog-filter.types';
 
@@ -34,23 +33,7 @@ const BlogFilters = ({
   const [filtersAnchorEl, setFiltersAnchorEl] = useState<null | HTMLElement>(null);
   const filtersOpen = Boolean(filtersAnchorEl);
 
-  const advancedFiltersCount = useMemo(
-    () => [filters.author, filters.orderBy].filter(Boolean).length,
-    [filters.author, filters.orderBy],
-  );
-
-  const handleSearchChange = (title: string) => onChange({ ...filters, title });
-
-  const handleTopicChange = (topic: string) => onChange({ ...filters, topic });
-
-  const handleFiltersToggle = (event: MouseEvent<HTMLButtonElement>) => {
-    if (filtersOpen) {
-      setFiltersAnchorEl(null);
-    } else {
-      setFiltersAnchorEl(event.currentTarget);
-    }
-  };
-
+  const advancedFiltersCount = [filters.author, filters.orderBy].filter(Boolean).length;
   const handleFiltersClose = () => setFiltersAnchorEl(null);
 
   const handleSelectChange =
@@ -59,72 +42,122 @@ const BlogFilters = ({
 
   return (
     <Box>
-      <Stack
-        direction="row"
-        alignItems="center"
-        flexWrap="wrap"
-        gap={1.5}
-        sx={{ px: 'var(--kep-content-inset)', py: 2, borderBottom: 1, borderColor: 'divider' }}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) auto' },
+          alignItems: 'center',
+          columnGap: 3,
+          px: 'var(--kep-content-inset)',
+          borderBottom: 1,
+          borderColor: 'divider',
+        }}
       >
-        <DebouncedTextField
-          type="search"
-          size="small"
-          variant="outlined"
-          value={filters.title}
-          onValueChange={handleSearchChange}
-          placeholder={t('blog.searchPlaceholder')}
-          slotProps={{
-            htmlInput: { 'aria-label': t('blog.searchPlaceholder') },
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <KepIcon name="search" fontSize={18} />
-                </InputAdornment>
-              ),
+        <Tabs
+          aria-label={t('blog.topics.title')}
+          value={
+            filters.topic && !topics.some((topic) => String(topic.id) === filters.topic)
+              ? false
+              : filters.topic
+          }
+          onChange={(_, topic: string) => onChange({ ...filters, topic })}
+          variant="scrollable"
+          scrollButtons="auto"
+          allowScrollButtonsMobile
+          sx={{
+            minHeight: 0,
+            '& .MuiTabs-scrollButtons': { width: 30 },
+            '& .MuiTabs-scrollButtons.Mui-disabled': { width: 0 },
+            '& .MuiTabs-list': { gap: { xs: 2.5, lg: 3 } },
+            '& .MuiTab-root': {
+              minHeight: { xs: 48, md: 72 },
+              minWidth: 'auto',
+              p: 0,
+              fontSize: '0.875rem',
+              whiteSpace: 'nowrap',
+              textTransform: 'none',
             },
           }}
-          sx={{ width: { xs: '100%', sm: 280 } }}
-        />
-        <FilterButton
-          id="blog-filters-button"
-          onClick={handleFiltersToggle}
-          aria-haspopup="dialog"
-          aria-expanded={filtersOpen}
-          aria-controls={filtersOpen ? 'blog-filters-menu' : undefined}
-          label={t('blog.filtersTitle')}
-          badgeContent={advancedFiltersCount}
-        />
-        {hasActiveFilters && (
-          <Button variant="text" size="small" onClick={onReset}>
+        >
+          <Tab
+            value=""
+            label={
+              <Stack component="span" direction="row" alignItems="center" gap={1}>
+                {t('blog.topics.all')}
+                {!hasActiveFilters && totalPosts !== undefined && (
+                  <Box
+                    component="span"
+                    sx={{
+                      fontSize: 12,
+                      fontVariantNumeric: 'tabular-nums',
+                      color: 'text.secondary',
+                    }}
+                  >
+                    {totalPosts}
+                  </Box>
+                )}
+              </Stack>
+            }
+          />
+          {topics.map((topic) => (
+            <Tab key={topic.id} value={String(topic.id)} label={topic.title} />
+          ))}
+        </Tabs>
+        <Stack
+          direction="row"
+          alignItems="center"
+          gap={1.5}
+          sx={{ gridRow: 1, gridColumn: { md: 2 }, pt: { xs: 1.5, md: 0 }, minWidth: 0 }}
+        >
+          <DebouncedTextField
+            value={filters.title}
+            onValueChange={(title) => onChange({ ...filters, title })}
+            placeholder={t('blog.searchPlaceholder')}
+            sx={{ flex: 1, width: { md: 216, lg: 260 } }}
+          />
+          <FilterButton
+            id="blog-filters-button"
+            onClick={(event) => setFiltersAnchorEl(event.currentTarget)}
+            aria-label={t('blog.filtersTitle')}
+            aria-haspopup="dialog"
+            aria-expanded={filtersOpen}
+            aria-controls={filtersOpen ? 'blog-filters-menu' : undefined}
+            label={t('blog.filtersTitle')}
+            badgeContent={advancedFiltersCount}
+            sx={{
+              height: 42,
+              '@media (max-width: 479px)': {
+                width: 42,
+                p: 0,
+                '& > span:not(.MuiButton-startIcon):not(.MuiTouchRipple-root)': { display: 'none' },
+                '& .MuiButton-startIcon': { m: 0 },
+              },
+            }}
+          />
+        </Stack>
+      </Box>
+      {hasActiveFilters && totalPosts !== 0 && (
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          gap={1}
+          flexWrap="wrap"
+          sx={{ px: 'var(--kep-content-inset)', py: 1, borderBottom: 1, borderColor: 'divider' }}
+        >
+          <Typography variant="body2" color="text.secondary" role="status">
+            {totalPosts !== undefined && t('blog.resultsCount', { count: totalPosts })}
+          </Typography>
+          <Button
+            variant="text"
+            size="small"
+            onClick={onReset}
+            startIcon={<KepIcon name="close" fontSize={16} />}
+          >
             {t('blog.clearFilters')}
           </Button>
-        )}
-        {typeof totalPosts === 'number' && (
-          <Typography variant="caption" color="text.secondary" sx={{ ml: 'auto' }}>
-            {t('blog.resultsCount', { count: totalPosts })}
-          </Typography>
-        )}
-      </Stack>
-      <Box sx={{ px: 'var(--kep-content-inset)', borderBottom: 1, borderColor: 'divider' }}>
-        <ResponsiveTabs
-          value={filters.topic}
-          onChange={handleTopicChange}
-          ariaLabel={t('blog.topics.title')}
-          items={[
-            { value: '', label: t('blog.topics.all') },
-            ...topics.map((topic) => ({ value: String(topic.id), label: topic.title })),
-          ]}
-          tabsProps={{
-            variant: 'scrollable',
-            scrollButtons: 'auto',
-            allowScrollButtonsMobile: true,
-            sx: {
-              minHeight: 52,
-              '& .MuiTab-root': { minHeight: 52, px: 2, fontSize: 13, whiteSpace: 'nowrap' },
-            },
-          }}
-        />
-      </Box>
+        </Stack>
+      )}
       <FilterPopover
         id="blog-filters-menu"
         title={t('blog.filtersTitle')}
@@ -134,7 +167,7 @@ const BlogFilters = ({
         hasActiveFilters={hasActiveFilters}
         resetLabel={t('blog.clearFilters')}
         doneLabel={t('contests.filters.done')}
-        align="left"
+        align="right"
       >
         <Stack direction="column" spacing={2}>
           <TextField
