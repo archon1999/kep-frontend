@@ -10,6 +10,7 @@ import {
 import { getRankColor } from 'app/theme/colors/medals';
 import { UsersListItem } from 'modules/users/domain/entities/user.entity';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover';
+import KepIcon from 'shared/components/base/KepIcon';
 import CountryFlagIcon from 'shared/components/common/CountryFlagIcon';
 import { getDataGridNoRowsOverlaySlotProps } from 'shared/components/common/DataGridNoRowsOverlay';
 import KepcoinValue from 'shared/components/common/KepcoinValue';
@@ -208,19 +209,27 @@ const UsersDataGrid = ({
       headerName: columnLabels.solvedProblems,
       description: t('users.profile.ratings.solved'),
       type: 'number',
+      align: 'center',
+      headerAlign: 'center',
       minWidth: 112,
       sortable: true,
       renderCell: ({ row }) => {
         const count = (row as UsersListItem).solvedProblems;
+        if (count == null) {
+          return (
+            <Typography variant="body2" color="text.secondary">
+              {columnLabels.emptyValue}
+            </Typography>
+          );
+        }
+
         return (
-          <Typography
-            variant="body2"
-            fontWeight={650}
-            color={count == null ? 'text.secondary' : 'text.primary'}
-            sx={{ fontVariantNumeric: 'tabular-nums' }}
-          >
-            {count == null ? columnLabels.emptyValue : solvedNumber.format(count)}
-          </Typography>
+          <Stack direction="row" alignItems="center" spacing={0.75} color="primary.main">
+            <KepIcon name="solved" width={16} height={16} aria-hidden />
+            <Typography variant="metric" fontSize={18} noWrap>
+              {solvedNumber.format(count)}
+            </Typography>
+          </Stack>
         );
       },
     },
