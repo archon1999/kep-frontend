@@ -50,6 +50,7 @@ export const useProblemDetailPage = () => {
     problem,
     scope,
     storageKey: problem ? `problem-${problem.id}-code` : null,
+    locked: problem?.hasChecker === false,
     allowAnswer: true,
   });
   const submission = useScopedAsyncTask(scope);
@@ -99,7 +100,14 @@ export const useProblemDetailPage = () => {
     );
   };
   const handleSubmit = () => {
-    if (!requireUser() || !problem || !workspace.selectedLang || !workspace.codeRef.current) return;
+    if (
+      !requireUser() ||
+      !problem ||
+      problem.hasChecker === false ||
+      !workspace.selectedLang ||
+      !workspace.codeRef.current
+    )
+      return;
     return submission.run(
       async () => {
         const attemptId = await submitProblemSolution(problem.id, {
@@ -149,6 +157,7 @@ export const useProblemDetailPage = () => {
   return {
     ...route,
     ...workspace,
+    hasCode: workspace.hasCode && problem?.hasChecker !== false,
     problem,
     problemId,
     currentUser,
@@ -165,7 +174,9 @@ export const useProblemDetailPage = () => {
     handleRetry: () => {
       void Promise.allSettled([detail.mutate()]);
     },
-    showAnswerForInputAction: Boolean(problem?.hasSolution && problem?.hasCheckInput),
+    showAnswerForInputAction: Boolean(
+      problem?.hasSolution && problem?.hasCheckInput && problem?.hasChecker !== false,
+    ),
     canGoPrevious: Boolean(problem && (!studyPlanId || neighbors.previous)),
     canGoNext: Boolean(problem && (!studyPlanId || neighbors.next)),
     handlePrev: () => navigateProblem('previous'),

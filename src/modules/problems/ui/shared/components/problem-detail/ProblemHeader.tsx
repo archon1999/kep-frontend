@@ -184,96 +184,108 @@ export const ProblemHeader = ({
         justifyContent="center"
         sx={{ gridArea: 'actions', minWidth: 0, display: { xs: 'none', md: 'flex' } }}
       >
-        <Tooltip title={isRunning ? t('problems.detail.running') : t('problems.detail.runHotkey')}>
-          <span>
-            <Button
-              variant="outlined"
-              onClick={requireAuth(onRun)}
-              aria-label={t('problems.detail.runHotkey')}
-              disabled={isRunning || !hasCode}
-              loading={isRunning}
-              startIcon={<IconifyIcon icon="mdi:play-outline" />}
-            >
-              {t('problems.detail.run')}
-            </Button>
-          </span>
-        </Tooltip>
-
-        {canUseCheckSamples ? (
-          <Tooltip title={t('problems.detail.checkSamplesHotkey')}>
-            <span>
-              <IconButton
-                color="secondary"
-                onClick={requireAuth(onCheckSamples)}
-                aria-label={t('problems.detail.checkSamplesHotkey')}
-                disabled={isCheckingSamples || !hasCode}
-                size="large"
-              >
-                <IconifyIcon icon="mdi:check-all" width={22} height={22} />
-              </IconButton>
-            </span>
-          </Tooltip>
+        {problem?.hasChecker === false ? (
+          <Typography role="status" color="warning.main" variant="body2">
+            {t('problems.detail.checkerUnavailable')}
+          </Typography>
         ) : (
-          <Tooltip title={t('problems.detail.checkSamplesHotkey')}>
-            <span>
-              <KepcoinSpendConfirm
-                value={100}
-                purchaseUrl={`/api/problems/${problemId}/purchase-check-samples/`}
-                onSuccess={onRefreshProblem}
-              >
-                <IconButton
-                  color="secondary"
-                  size="large"
-                  aria-label={t('problems.detail.checkSamplesHotkey')}
-                >
-                  <IconifyIcon icon="mdi:check-all" width={22} height={22} />
-                </IconButton>
-              </KepcoinSpendConfirm>
-            </span>
-          </Tooltip>
-        )}
-
-        {showAnswerForInput && problem?.hasCheckInput ? (
-          <Tooltip
-            title={
-              isAnswering ? t('problems.detail.waiting') : t('problems.detail.answerForInputHotkey')
-            }
-          >
-            <span>
-              <KepcoinSpendConfirm
-                value={1}
-                purchaseUrl={`/api/problems/${problem?.id}/answer-for-input/`}
-                requestBody={{ input_data: inputValue }}
-                onSuccess={onAnswerForInput}
-              >
-                <IconButton
-                  color="info"
-                  disabled={isAnswering}
-                  size="large"
-                  aria-label={t('problems.detail.answerForInputHotkey')}
-                >
-                  <IconifyIcon icon="mdi:chat-question-outline" width={22} height={22} />
-                </IconButton>
-              </KepcoinSpendConfirm>
-            </span>
-          </Tooltip>
-        ) : null}
-
-        <Tooltip title={t('problems.detail.submitHotkey')}>
-          <span>
-            <NewYearSubmitButton
-              variant="contained"
-              color="primary"
-              onClick={requireAuth(onSubmit)}
-              aria-label={t('problems.detail.submitHotkey')}
-              disabled={isSubmitting || !hasCode}
-              loading={isSubmitting}
-              endIcon={<IconifyIcon icon="mdi:arrow-top-right" />}
+          <>
+            <Tooltip
+              title={isRunning ? t('problems.detail.running') : t('problems.detail.runHotkey')}
             >
-              <ScrambleText>{t('problems.detail.submit')}</ScrambleText>
-            </NewYearSubmitButton>
-          </span>
-        </Tooltip>
+              <span>
+                <Button
+                  variant="outlined"
+                  onClick={requireAuth(onRun)}
+                  aria-label={t('problems.detail.runHotkey')}
+                  disabled={isRunning || !hasCode}
+                  loading={isRunning}
+                  startIcon={<IconifyIcon icon="mdi:play-outline" />}
+                >
+                  {t('problems.detail.run')}
+                </Button>
+              </span>
+            </Tooltip>
+
+            {canUseCheckSamples ? (
+              <Tooltip title={t('problems.detail.checkSamplesHotkey')}>
+                <span>
+                  <IconButton
+                    color="secondary"
+                    onClick={requireAuth(onCheckSamples)}
+                    aria-label={t('problems.detail.checkSamplesHotkey')}
+                    disabled={isCheckingSamples || !hasCode}
+                    size="large"
+                  >
+                    <IconifyIcon icon="mdi:check-all" width={22} height={22} />
+                  </IconButton>
+                </span>
+              </Tooltip>
+            ) : (
+              <Tooltip title={t('problems.detail.checkSamplesHotkey')}>
+                <span>
+                  <KepcoinSpendConfirm
+                    value={100}
+                    purchaseUrl={`/api/problems/${problemId}/purchase-check-samples/`}
+                    onSuccess={onRefreshProblem}
+                  >
+                    <IconButton
+                      color="secondary"
+                      size="large"
+                      aria-label={t('problems.detail.checkSamplesHotkey')}
+                    >
+                      <IconifyIcon icon="mdi:check-all" width={22} height={22} />
+                    </IconButton>
+                  </KepcoinSpendConfirm>
+                </span>
+              </Tooltip>
+            )}
+
+            {showAnswerForInput && problem?.hasCheckInput ? (
+              <Tooltip
+                title={
+                  isAnswering
+                    ? t('problems.detail.waiting')
+                    : t('problems.detail.answerForInputHotkey')
+                }
+              >
+                <span>
+                  <KepcoinSpendConfirm
+                    value={1}
+                    purchaseUrl={`/api/problems/${problem?.id}/answer-for-input/`}
+                    requestBody={{ input_data: inputValue }}
+                    onSuccess={onAnswerForInput}
+                  >
+                    <IconButton
+                      color="info"
+                      disabled={isAnswering}
+                      size="large"
+                      aria-label={t('problems.detail.answerForInputHotkey')}
+                    >
+                      <IconifyIcon icon="mdi:chat-question-outline" width={22} height={22} />
+                    </IconButton>
+                  </KepcoinSpendConfirm>
+                </span>
+              </Tooltip>
+            ) : null}
+
+            <Tooltip title={t('problems.detail.submitHotkey')}>
+              <span>
+                <NewYearSubmitButton
+                  variant="contained"
+                  color="primary"
+                  onClick={requireAuth(onSubmit)}
+                  aria-label={t('problems.detail.submitHotkey')}
+                  disabled={isSubmitting || !hasCode}
+                  loading={isSubmitting}
+                  endIcon={<IconifyIcon icon="mdi:arrow-top-right" />}
+                >
+                  <ScrambleText>{t('problems.detail.submit')}</ScrambleText>
+                </NewYearSubmitButton>
+              </span>
+            </Tooltip>
+          </>
+        )}
       </Stack>
 
       <Box

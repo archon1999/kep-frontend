@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Button, IconButton, Stack, Tooltip } from '@mui/material';
+import { Button, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import type { useProblemDetailPage } from 'modules/problems/application/hooks/useProblemDetailPage';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepcoinSpendConfirm from 'shared/components/common/KepcoinSpendConfirm';
@@ -48,6 +48,18 @@ export const ProblemMobileActions = ({ model }: Props) => {
   const { t } = useTranslation();
 
   if (!problem || activeTab !== 'code') return null;
+  if (problem.hasChecker === false) {
+    return (
+      <Typography
+        role="status"
+        color="warning.main"
+        variant="body2"
+        sx={{ p: 1.5, textAlign: 'center' }}
+      >
+        {t('problems.detail.checkerUnavailable')}
+      </Typography>
+    );
+  }
   return (
     <Stack
       component="footer"

@@ -32,6 +32,7 @@ import {
   ProblemAvailableLanguage,
   ProblemDetail,
 } from 'modules/problems/domain/entities/problem.entity';
+import { groupPractice } from 'modules/problems/domain/utils/practice-guidance';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import MathJaxView from 'shared/components/base/MathJaxView.tsx';
 import OnlyMeSwitch from 'shared/components/common/OnlyMeSwitch';
@@ -281,73 +282,84 @@ export const ProblemDescription = ({
                 </AccordionSummary>
                 <AccordionDetails sx={{ p: 2, py: 1 }}>
                   <Stack spacing={1.25}>
-                    {problem.similarProblems.map((similarProblem) => (
-                      <Card
-                        key={similarProblem.id}
-                        component={RouterLink}
-                        to={getResourceById(resources.Problem, similarProblem.id)}
-                        variant="outlined"
-                        sx={{
-                          textDecoration: 'none',
-                          color: 'inherit',
-                          transition: 'transform 120ms ease, border-color 120ms ease',
-                          '&:hover': {
-                            transform: 'translateY(-1px)',
-                            borderColor: 'primary.main',
-                          },
-                        }}
-                      >
-                        <CardContent sx={{ '&:last-child': { pb: 2 } }}>
-                          <Stack spacing={1}>
-                            <Stack
-                              direction="row"
-                              spacing={2}
-                              alignItems="flex-start"
-                              justifyContent="space-between"
+                    {groupPractice(problem.problemRating, problem.similarProblems).map(
+                      ({ key, items }) => (
+                        <Stack key={key} direction="column" spacing={1}>
+                          {key !== 'other' && (
+                            <Typography variant="subtitle2" color="text.secondary">
+                              {t(`problems.detail.practiceLevel.${key}`)}
+                            </Typography>
+                          )}
+                          {items.map((similarProblem) => (
+                            <Card
+                              key={similarProblem.id}
+                              component={RouterLink}
+                              to={getResourceById(resources.Problem, similarProblem.id)}
+                              variant="outlined"
+                              sx={{
+                                textDecoration: 'none',
+                                color: 'inherit',
+                                transition: 'transform 120ms ease, border-color 120ms ease',
+                                '&:hover': {
+                                  transform: 'translateY(-1px)',
+                                  borderColor: 'primary.main',
+                                },
+                              }}
                             >
-                              <Box>
-                                <Typography fontWeight={600}>
-                                  {similarProblem.id}. {similarProblem.title}
-                                </Typography>
-                              </Box>
-                              <IconifyIcon icon="mdi:arrow-top-right" />
-                            </Stack>
+                              <CardContent sx={{ '&:last-child': { pb: 2 } }}>
+                                <Stack spacing={1}>
+                                  <Stack
+                                    direction="row"
+                                    spacing={2}
+                                    alignItems="flex-start"
+                                    justifyContent="space-between"
+                                  >
+                                    <Box>
+                                      <Typography fontWeight={600}>
+                                        {similarProblem.id}. {similarProblem.title}
+                                      </Typography>
+                                    </Box>
+                                    <IconifyIcon icon="mdi:arrow-top-right" />
+                                  </Stack>
 
-                            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                              <Chip
-                                label={similarProblem.difficultyTitle}
-                                color={getDifficultyColor(similarProblem.difficulty) as any}
-                                size="small"
-                              />
-                              {similarProblem.problemRating !== undefined ? (
-                                <Chip
-                                  label={similarProblem.problemRating}
-                                  color="default"
-                                  variant="outlined"
-                                  size="small"
-                                  icon={<IconifyIcon icon="mdi:speedometer" />}
-                                />
-                              ) : null}
-                              {(similarProblem.tags ?? []).slice(0, 3).map((tag) => (
-                                <Chip
-                                  key={`tag-${similarProblem.id}-${tag.id}`}
-                                  label={tag.name}
-                                  size="small"
-                                />
-                              ))}
-                              {(similarProblem.topics ?? []).slice(0, 2).map((topic) => (
-                                <Chip
-                                  key={`topic-${similarProblem.id}-${topic.id}`}
-                                  label={topic.name}
-                                  color="info"
-                                  size="small"
-                                />
-                              ))}
-                            </Stack>
-                          </Stack>
-                        </CardContent>
-                      </Card>
-                    ))}
+                                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                                    <Chip
+                                      label={similarProblem.difficultyTitle}
+                                      color={getDifficultyColor(similarProblem.difficulty) as any}
+                                      size="small"
+                                    />
+                                    {similarProblem.problemRating !== undefined ? (
+                                      <Chip
+                                        label={similarProblem.problemRating}
+                                        color="default"
+                                        variant="outlined"
+                                        size="small"
+                                        icon={<IconifyIcon icon="mdi:speedometer" />}
+                                      />
+                                    ) : null}
+                                    {(similarProblem.tags ?? []).slice(0, 3).map((tag) => (
+                                      <Chip
+                                        key={`tag-${similarProblem.id}-${tag.id}`}
+                                        label={tag.name}
+                                        size="small"
+                                      />
+                                    ))}
+                                    {(similarProblem.topics ?? []).slice(0, 2).map((topic) => (
+                                      <Chip
+                                        key={`topic-${similarProblem.id}-${topic.id}`}
+                                        label={topic.name}
+                                        color="info"
+                                        size="small"
+                                      />
+                                    ))}
+                                  </Stack>
+                                </Stack>
+                              </CardContent>
+                            </Card>
+                          ))}
+                        </Stack>
+                      ),
+                    )}
                   </Stack>
                 </AccordionDetails>
               </Accordion>
