@@ -42,7 +42,11 @@ export const useCounterDuelCall = () =>
       duelsRepository.counterDuelCall(arg.id, arg.payload),
   );
 
-export const submitDuelSolution = async (...args: Parameters<DuelsRepository['submitToDuel']>) => {
-  const attemptId = await duelsRepository.submitToDuel(...args);
-  rememberSubmittedAttempt(attemptId);
+export const submitDuelSolution = async (
+  id: Parameters<DuelsRepository['submitToDuel']>[0],
+  payload: Parameters<DuelsRepository['submitToDuel']>[1],
+  username: string | undefined,
+) => {
+  const attemptId = await duelsRepository.submitToDuel(id, payload);
+  rememberSubmittedAttempt(attemptId, username);
 };

@@ -20,14 +20,12 @@ import { useAuth } from 'app/providers/AuthProvider';
 import { getResourceById, getResourceByParams, resources } from 'app/routes/resources';
 import { rerunProblemAttempt } from 'modules/problems/application/mutations';
 import { subscribeToAttemptUpdates } from 'modules/problems/application/queries';
-import { claimRecentAcceptance } from 'modules/problems/application/recent-submissions';
-import { AttemptListItem, Verdicts } from 'modules/problems/domain/entities/problem.entity';
+import { reportAttemptVerdict } from 'modules/problems/application/recent-submissions';
+import { AttemptListItem } from 'modules/problems/domain/entities/problem.entity';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover.tsx';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import { getDataGridNoRowsOverlaySlotProps } from 'shared/components/common/DataGridNoRowsOverlay';
 import EmptyState from 'shared/components/common/EmptyState';
-import NewYearAcceptedBurst from 'shared/components/new-year/NewYearAcceptedBurst';
-import { getNewYear } from 'shared/components/new-year/newYearPreferences';
 import DataGridListPagination from 'shared/components/pagination/DataGridListPagination';
 import AttemptLanguage from 'shared/components/problems/AttemptLanguage';
 import AttemptVerdict from 'shared/components/problems/AttemptVerdict';
@@ -36,7 +34,6 @@ import { ListPagination } from 'shared/components/sections/common/FramedListPage
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
 import { formatCalendarDateTime, formatDateTime as formatUserDateTime } from 'shared/lib/dateTime';
 import { createNumberFormatter } from 'shared/lib/numberFormat';
-import { playSuccessSound } from 'shared/lib/soundSettings';
 import { wsService } from 'shared/services/websocket';
 import AttemptDetailDialog from './AttemptDetailDialog.tsx';
 import AttemptProtocolDialog from './AttemptProtocolDialog.tsx';
@@ -138,21 +135,12 @@ const ProblemsAttemptsTable = ({
   const stableRowCount = useStableGridRowCount(total, Boolean(isLoading));
   const [rows, setRows] = useState<AttemptListItem[]>(attempts ?? []);
   const [lastUpdatedAttempt, setLastUpdatedAttempt] = useState<AttemptListItem | null>(null);
-  const [celebratedAttempt, setCelebratedAttempt] = useState<AttemptListItem | null>(null);
   const [selectedAttempt, setSelectedAttempt] = useState<AttemptListItem | null>(null);
   const [protocolAttempt, setProtocolAttempt] = useState<AttemptListItem | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isProtocolOpen, setIsProtocolOpen] = useState(false);
   const trackedIdsRef = useRef<number[]>([]);
   const rowsRef = useRef<AttemptListItem[]>(attempts ?? []);
-
-  const announceAcceptance = useCallback((attempt: AttemptListItem) => {
-    playSuccessSound();
-    if (!getNewYear().effect || document.hidden) return;
-    setLastUpdatedAttempt(attempt);
-    setCelebratedAttempt(attempt);
-  }, []);
-  const clearCelebration = useCallback(() => setCelebratedAttempt(null), []);
 
   useEffect(() => {
     const nextRows = attempts ?? [];
@@ -164,11 +152,11 @@ const ProblemsAttemptsTable = ({
 
     let firstAcceptance: AttemptListItem | undefined;
     for (const attempt of nextRows) {
-      if (claimRecentAcceptance(attempt, currentUsername, previousVerdicts.get(attempt.id))) {
+      if (reportAttemptVerdict(attempt, currentUsername, previousVerdicts.get(attempt.id))) {
         firstAcceptance ??= attempt;
       }
     }
-    if (firstAcceptance) announceAcceptance(firstAcceptance);
+    if (firstAcceptance) setLastUpdatedAttempt(firstAcceptance);
 
     if (selectedAttempt) {
       const freshAttempt = (attempts ?? []).find((item) => item.id === selectedAttempt.id);
@@ -183,7 +171,7 @@ const ProblemsAttemptsTable = ({
         setProtocolAttempt((prev) => (prev ? { ...prev, ...freshProtocolAttempt } : prev));
       }
     }
-  }, [attempts, selectedAttempt?.id, protocolAttempt?.id, currentUsername, announceAcceptance]);
+  }, [attempts, selectedAttempt?.id, protocolAttempt?.id, currentUsername]);
 
   useEffect(() => {
     if (!currentUser?.username) {
@@ -236,14 +224,7 @@ const ProblemsAttemptsTable = ({
 
       if (updatedAttempt.user.username === currentUsername) {
         setLastUpdatedAttempt(updatedAttempt);
-        if (updatedAttempt.verdict !== Verdicts.Accepted) {
-          setCelebratedAttempt((previous) =>
-            previous?.id === updatedAttempt.id ? null : previous,
-          );
-        }
-        if (claimRecentAcceptance(updatedAttempt, currentUsername, currentAttempt.verdict)) {
-          announceAcceptance(updatedAttempt);
-        }
+        reportAttemptVerdict(updatedAttempt, currentUsername, currentAttempt.verdict);
       }
 
       setSelectedAttempt((prev) =>
@@ -253,12 +234,11 @@ const ProblemsAttemptsTable = ({
     });
 
     return unsubscribe;
-  }, [currentUsername, announceAcceptance]);
+  }, [currentUsername]);
 
-  const activeCelebration =
-    celebratedAttempt?.user.username === currentUser?.username ? celebratedAttempt : null;
-  // Keep the accepted result in place while older subscriptions replay their latest state.
-  const feedbackAttempt = activeCelebration ?? lastUpdatedAttempt;
+  const feedbackAttempt = lastUpdatedAttempt?.user.username === currentUsername
+    ? lastUpdatedAttempt
+    : null;
 
   const handleOpenDetail = useCallback((attempt: AttemptListItem) => {
     setSelectedAttempt(attempt);
@@ -742,9 +722,6 @@ const ProblemsAttemptsTable = ({
             borderRadius: 2,
           }}
         >
-          {activeCelebration && (
-            <NewYearAcceptedBurst key={activeCelebration.id} onComplete={clearCelebration} />
-          )}
           <AttemptVerdict
             verdict={feedbackAttempt.verdict as VerdictKey | undefined}
             title={feedbackAttempt.verdictTitle || t('problems.attempts.unknownVerdict')}

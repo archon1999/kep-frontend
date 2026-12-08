@@ -412,11 +412,11 @@ export const useDuelDetailPageWorkspaceState = ({
 
     setIsSubmitting(true);
     try {
-      await submitDuelSolution(duel.id, {
-        duelProblem: activeProblem.symbol,
-        sourceCode: codeRef.current,
-        lang: selectedLang,
-      });
+      await submitDuelSolution(
+        duel.id,
+        { duelProblem: activeProblem.symbol, sourceCode: codeRef.current, lang: selectedLang },
+        currentUser.username,
+      );
 
       toast.success(t('problems.detail.submitSuccess'));
       updateSearch({ tab: 'attempts' });

@@ -134,14 +134,11 @@
   );
 }
 
-.kep-new-year-submit-trail,
-.kep-new-year-accepted-burst {
+.kep-new-year-submit-trail {
   position: absolute;
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-}
-.kep-new-year-submit-trail {
   overflow: hidden;
 }
 .kep-new-year-submit-trail::before {
@@ -171,42 +168,88 @@
 }
 
 .kep-new-year-accepted-burst {
-  --kep-winter-ac-gold: var(--kep-logo-sand);
-  --kep-winter-ac-ice: var(--kep-logo-ice);
-  animation: kep-new-year-accepted-burst 920ms ease-out both;
+  --kep-ac-check: var(--aurora-palette-success-main, var(--kep-logo-ice));
+  position: fixed;
+  z-index: 1600;
+  inset-block-start: clamp(76px, 15vh, 144px);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-inline-size: calc(100vw - 64px);
+  padding: 12px 24px 12px 16px;
+  pointer-events: none;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background:
+    linear-gradient(var(--kep-panel), var(--kep-panel)) padding-box,
+    linear-gradient(125deg, var(--kep-logo-sand), var(--kep-logo-ice)) border-box;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.23);
+  color: var(--kep-text);
+  font: 650 1.25rem / 1.25 var(--kep-font-family);
+  animation: kep-new-year-accepted-burst ease-out both;
 }
-.kep-new-year-accepted-burst::before,
+
+.kep-new-year-accepted-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  color: var(--kep-ac-check);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.kep-new-year-accepted-check::before {
+  content: '';
+  inline-size: 8px;
+  block-size: 15px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
 .kep-new-year-accepted-burst::after {
   content: '';
   position: absolute;
-}
-.kep-new-year-accepted-burst::before {
-  inset: -3px;
-  border: 1px solid var(--kep-winter-ac-ice);
-  border-radius: inherit;
-}
-.kep-new-year-accepted-burst::after {
-  inset: -10px;
+  inset: -24px;
   background:
-    linear-gradient(var(--kep-winter-ac-ice), var(--kep-winter-ac-ice)) 7% 6% / 4px 4px no-repeat,
-    linear-gradient(var(--kep-winter-ac-gold), var(--kep-winter-ac-gold)) 42% 1% / 2px 2px no-repeat,
-    linear-gradient(var(--kep-winter-ac-gold), var(--kep-winter-ac-gold)) 96% 0% / 4px 4px no-repeat,
-    linear-gradient(var(--kep-winter-ac-ice), var(--kep-winter-ac-ice)) 99% 36% / 2px 2px no-repeat,
-    linear-gradient(var(--kep-winter-ac-ice), var(--kep-winter-ac-ice)) 77% 98% / 3px 3px no-repeat,
-    linear-gradient(var(--kep-winter-ac-gold), var(--kep-winter-ac-gold)) 28% 94% / 3px 3px
-      no-repeat,
-    linear-gradient(var(--kep-winter-ac-gold), var(--kep-winter-ac-gold)) 0 63% / 3px 3px no-repeat;
+    linear-gradient(var(--kep-logo-ice), var(--kep-logo-ice)) 3% 14% / 5px 5px no-repeat,
+    linear-gradient(var(--kep-logo-ice), var(--kep-logo-ice)) 32% 0% / 4px 4px no-repeat,
+    linear-gradient(var(--kep-logo-sand), var(--kep-logo-sand)) 71% 10% / 6px 6px no-repeat,
+    linear-gradient(var(--kep-logo-sand), var(--kep-logo-sand)) 97% 0% / 4px 4px no-repeat,
+    linear-gradient(var(--kep-logo-ice), var(--kep-logo-ice)) 100% 55% / 5px 5px no-repeat,
+    linear-gradient(var(--kep-logo-ice), var(--kep-logo-ice)) 82% 100% / 5px 5px no-repeat,
+    linear-gradient(var(--kep-logo-sand), var(--kep-logo-sand)) 21% 92% / 6px 6px no-repeat,
+    linear-gradient(var(--kep-logo-ice), var(--kep-logo-ice)) 0% 75% / 4px 4px no-repeat;
+  animation: kep-new-year-accepted-pixels 1.55s ease-out both;
 }
+
 @keyframes kep-new-year-accepted-burst {
   0% {
-    transform: scale(0.82);
+    transform: translateY(-8px) scale(0.92);
     opacity: 0;
   }
-  20% {
-    opacity: 0.9;
+  12%, 87% {
+    transform: none;
+    opacity: 1;
   }
   100% {
-    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+@keyframes kep-new-year-accepted-pixels {
+  0% {
+    transform: scale(0.88);
+    opacity: 0;
+  }
+  20%, 43% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.12);
     opacity: 0;
   }
 }
@@ -220,9 +263,15 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kep-new-year-submit-trail::before,
-  .kep-new-year-accepted-burst {
+  .kep-new-year-submit-trail::before {
     animation-name: kep-new-year-feedback-fade;
+  }
+  .kep-new-year-accepted-burst,
+  .kep-new-year-accepted-burst::after {
+    animation: none;
+  }
+  .kep-new-year-accepted-burst::after {
+    content: none;
   }
 }
 .kep-new-year-podium-rank {

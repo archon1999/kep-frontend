@@ -23,6 +23,19 @@ const SPLASH_FADE_MS = 420;
 const FirstPasswordDialog = lazy(
   () => import('modules/authentication/ui/shared/components/FirstPasswordDialog'),
 );
+const SubmissionAcceptanceFeedback = lazy(
+  () => import('modules/problems/ui/shared/components/SubmissionAcceptanceFeedback'),
+);
+
+const SignedInSubmissionFeedback = () => {
+  const { currentUser, sessionExpired } = useAuth();
+  if (!currentUser?.username || sessionExpired) return null;
+  return (
+    <Suspense fallback={null}>
+      <SubmissionAcceptanceFeedback key={currentUser.username} username={currentUser.username} />
+    </Suspense>
+  );
+};
 
 const AccountSetupDialog = () => {
   const { currentUser, sessionExpired } = useAuth();
@@ -92,6 +105,7 @@ const App = () => {
         <NewYearMusicProvider>
           <Outlet />
           <NewYearScene placement="viewport" />
+          <SignedInSubmissionFeedback />
         </NewYearMusicProvider>
         <AccountSetupDialog />
         {!isGameDetail && <SettingsPanel />}

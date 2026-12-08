@@ -136,15 +136,16 @@ export const useContestProblemPage = () => {
     )
       return;
     return submission.run(
-      () =>
-        submitContestSolution(contest.id, {
+      async () => {
+        const attemptId = await submitContestSolution(contest.id, {
           contestProblem: problemSymbol,
           sourceCode: workspace.codeRef.current,
           lang: workspace.selectedLang,
-        }),
+        });
+        rememberSubmittedAttempt(attemptId, currentUser.username);
+      },
       {
-        onSuccess: async (attemptId) => {
-          rememberSubmittedAttempt(attemptId);
+        onSuccess: async () => {
           toast.success(t('problems.detail.submitSuccess'));
           setField('activeTab', 'attempts');
           await Promise.allSettled([mutateAttempts(), mutateContestProblems(), mutateContestant()]);

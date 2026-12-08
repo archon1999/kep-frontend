@@ -101,14 +101,15 @@ export const useProblemDetailPage = () => {
   const handleSubmit = () => {
     if (!requireUser() || !problem || !workspace.selectedLang || !workspace.codeRef.current) return;
     return submission.run(
-      () =>
-        submitProblemSolution(problem.id, {
+      async () => {
+        const attemptId = await submitProblemSolution(problem.id, {
           sourceCode: workspace.codeRef.current,
           lang: workspace.selectedLang,
-        }),
+        });
+        rememberSubmittedAttempt(attemptId, currentUser?.username);
+      },
       {
-        onSuccess: async (attemptId) => {
-          rememberSubmittedAttempt(attemptId);
+        onSuccess: async () => {
           toast.success(t('problems.detail.submitSuccess'));
           route.handleTabChange('attempts');
           await Promise.allSettled([mutateAttempts()]);
