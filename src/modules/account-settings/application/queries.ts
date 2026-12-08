@@ -9,6 +9,7 @@ import type {
   SkillCatalogItem,
   AccountTechnology,
   AccountWorkExperience,
+  TelegramNotificationPreference,
 } from '../domain';
 import { accountSettingsRepository } from '../data-access';
 import { accountSettingsKeys } from './keys';
@@ -17,6 +18,13 @@ export const useAccountGeneralInfo = (username?: string | null) =>
   useSWR<AccountGeneralInfo>(
     username ? accountSettingsKeys.detail(`general-info-${username}`) : null,
     () => accountSettingsRepository.getGeneralInfo(username!),
+    { revalidateOnFocus: false },
+  );
+
+export const useTelegramNotificationPreferences = (username?: string | null) =>
+  useSWR<TelegramNotificationPreference[]>(
+    username ? accountSettingsKeys.detail(`telegram-notification-preferences-${username}`) : null,
+    () => accountSettingsRepository.getTelegramNotificationPreferences(),
     { revalidateOnFocus: false },
   );
 

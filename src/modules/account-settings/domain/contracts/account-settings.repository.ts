@@ -9,11 +9,17 @@ import {
   AccountTechnology,
   AccountWorkExperience,
   ChangePasswordPayload,
+  TelegramNotificationPreference,
 } from '../entities';
 
 export interface AccountSettingsRepository {
   getGeneralInfo(username: string): Promise<AccountGeneralInfo>;
   updateGeneralInfo(username: string, payload: AccountGeneralInfo): Promise<AccountGeneralInfo>;
+
+  getTelegramNotificationPreferences(): Promise<TelegramNotificationPreference[]>;
+  updateTelegramNotificationPreference(
+    preference: TelegramNotificationPreference,
+  ): Promise<TelegramNotificationPreference>;
 
   getProfileInfo(username: string): Promise<AccountProfileInfo>;
   updateProfileInfo(username: string, payload: AccountProfileInfo): Promise<AccountProfileInfo>;

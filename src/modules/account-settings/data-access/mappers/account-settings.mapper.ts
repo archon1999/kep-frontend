@@ -11,6 +11,7 @@ import type {
   SkillCatalogItem,
   SkillLabels,
   TeamMember,
+  TelegramNotificationPreference,
   UserSkillItem,
 } from '../../domain';
 
@@ -31,6 +32,27 @@ const cloneTeamMember = (item: TeamMember): TeamMember => ({ ...item });
 
 export const mapAccountGeneralInfoFromApi = (payload: AccountGeneralInfo): AccountGeneralInfo => ({
   ...payload,
+});
+
+export interface TelegramNotificationPreferenceDto {
+  type: string;
+  enabled: boolean;
+}
+
+export const mapTelegramNotificationPreferenceFromApi = ({
+  type,
+  enabled,
+}: TelegramNotificationPreferenceDto): TelegramNotificationPreference => ({
+  notificationType: type,
+  enabled,
+});
+
+export const mapTelegramNotificationPreferenceToApi = ({
+  notificationType,
+  enabled,
+}: TelegramNotificationPreference): TelegramNotificationPreferenceDto => ({
+  type: notificationType,
+  enabled,
 });
 
 export const mapAccountGeneralInfoToApiFormData = (payload: AccountGeneralInfo): FormData => {

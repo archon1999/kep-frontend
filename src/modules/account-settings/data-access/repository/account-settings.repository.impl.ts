@@ -10,6 +10,7 @@ import {
   type AccountWorkExperience,
   type ChangePasswordPayload,
   type SkillCatalogItem,
+  type TelegramNotificationPreference,
 } from '../../domain';
 import { instance } from 'shared/api/http/axiosInstance';
 import {
@@ -31,10 +32,15 @@ import {
   mapAccountWorkExperienceListFromApi,
   mapAccountWorkExperienceListToApi,
   mapChangePasswordPayloadToApi,
+  mapTelegramNotificationPreferenceFromApi,
+  mapTelegramNotificationPreferenceToApi,
+  type TelegramNotificationPreferenceDto,
 } from '../mappers';
 
 const resolveListResponse = <T>(data: T[] | Record<string, never>, fallback: T[]): T[] =>
   Array.isArray(data) ? data : fallback;
+
+const telegramNotificationPreferencesUrl = '/api/notifications/telegram-preferences/';
 
 export class AccountSettingsRepositoryImpl implements AccountSettingsRepository {
   async getGeneralInfo(username: string): Promise<AccountGeneralInfo> {
@@ -53,6 +59,23 @@ export class AccountSettingsRepositoryImpl implements AccountSettingsRepository 
     );
 
     return mapAccountGeneralInfoFromApi(data);
+  }
+
+  async getTelegramNotificationPreferences(): Promise<TelegramNotificationPreference[]> {
+    const { data } = await instance.get<TelegramNotificationPreferenceDto[]>(
+      telegramNotificationPreferencesUrl,
+    );
+    return data.map(mapTelegramNotificationPreferenceFromApi);
+  }
+
+  async updateTelegramNotificationPreference(
+    preference: TelegramNotificationPreference,
+  ): Promise<TelegramNotificationPreference> {
+    const { data } = await instance.patch<TelegramNotificationPreferenceDto>(
+      telegramNotificationPreferencesUrl,
+      mapTelegramNotificationPreferenceToApi(preference),
+    );
+    return mapTelegramNotificationPreferenceFromApi(data);
   }
 
   async getProfileInfo(username: string): Promise<AccountProfileInfo> {

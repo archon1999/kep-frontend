@@ -73,8 +73,27 @@
     "refreshLink": "Havolani yangilash",
     "teamCode": "Jamoa kodi: {{code}}",
     "sounds": "Tovushlar",
-    "botNotifications": "Bot bildirishnomalari",
     "botNotificationsSubtitle": "Telegram bot qaysi bildirishnomalarni yuborishini tanlang.",
+    "telegramNotificationGroups": {
+      "general": "Umumiy",
+      "competitions": "Musobaqalar",
+      "duels": "Duellar"
+    },
+    "telegramNotificationTypes": {
+      "system": "Tizim xabarlari",
+      "contest_rating_changes": "Kontest reytingi o‘zgarganda",
+      "kepcoin_earn": "Kepcoin olganda",
+      "challenge_call_accept": "Bellashuv taklifi qabul qilinganda",
+      "challenge_finished": "Bellashuv yakunlanganda",
+      "arena_finished": "Arena yakunlanganda",
+      "duel_starts": "Duel boshlanganda",
+      "new_achievement": "Yangi yutuq olganda",
+      "duel_invitation_created": "Duel taklifi kelganda",
+      "duel_invitation_countered": "Duel vaqti o‘zgartirilganda",
+      "duel_invitation_accepted": "Duel taklifi qabul qilinganda",
+      "duel_invitation_rejected": "Duel taklifi rad etilganda",
+      "duel_reminder": "Duel eslatmasi"
+    },
     "successSound": "Muvaffaqiyat tovushi",
     "homeSound": "Bosh sahifa tovushi",
     "themeToggleEffect": "Tema almashish effekti",

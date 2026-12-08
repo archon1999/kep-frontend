@@ -73,8 +73,27 @@
     "refreshLink": "Refresh link",
     "teamCode": "Team code: {{code}}",
     "sounds": "Sounds",
-    "botNotifications": "Bot notifications",
     "botNotificationsSubtitle": "Choose which notifications the Telegram bot sends you.",
+    "telegramNotificationGroups": {
+      "general": "General",
+      "competitions": "Competitions",
+      "duels": "Duels"
+    },
+    "telegramNotificationTypes": {
+      "system": "System messages",
+      "contest_rating_changes": "Contest rating changes",
+      "kepcoin_earn": "Kepcoin earned",
+      "challenge_call_accept": "Challenge accepted",
+      "challenge_finished": "Challenge completed",
+      "arena_finished": "Arena completed",
+      "duel_starts": "Duel started",
+      "new_achievement": "New achievement",
+      "duel_invitation_created": "Duel invitation received",
+      "duel_invitation_countered": "New duel time proposed",
+      "duel_invitation_accepted": "Duel invitation accepted",
+      "duel_invitation_rejected": "Duel invitation declined",
+      "duel_reminder": "Duel reminder"
+    },
     "successSound": "Success",
     "homeSound": "Home",
     "themeToggleEffect": "Theme Toggle Effect",

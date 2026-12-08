@@ -9,6 +9,7 @@ import type {
   AccountTechnology,
   AccountWorkExperience,
   ChangePasswordPayload,
+  TelegramNotificationPreference,
 } from '../domain';
 import { accountSettingsRepository } from '../data-access';
 import { accountSettingsKeys } from './keys';
@@ -20,6 +21,14 @@ type Mutator<Res, Payload> = ReturnType<typeof useSWRMutation<Res, Error, readon
 export const useUpdateGeneralInfo = (): Mutator<AccountGeneralInfo, UpdatePayload<AccountGeneralInfo>> =>
   useSWRMutation(accountSettingsKeys.detail('general-info-update'), (_, { arg }) =>
     accountSettingsRepository.updateGeneralInfo(arg.username, arg.payload),
+  );
+
+export const useUpdateTelegramNotificationPreference = (): Mutator<
+  TelegramNotificationPreference,
+  TelegramNotificationPreference
+> =>
+  useSWRMutation(accountSettingsKeys.detail('telegram-notification-preference-update'), (_, { arg }) =>
+    accountSettingsRepository.updateTelegramNotificationPreference(arg),
   );
 
 export const useUpdateProfileInfo = (): Mutator<AccountProfileInfo, UpdatePayload<AccountProfileInfo>> =>

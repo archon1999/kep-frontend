@@ -8,6 +8,11 @@ export interface AccountGeneralInfo {
   telegramNotificationsEnabled?: boolean;
 }
 
+export interface TelegramNotificationPreference {
+  notificationType: string;
+  enabled: boolean;
+}
+
 export interface AccountProfileInfo {
   country?: string;
   region?: string;

@@ -110,8 +110,27 @@
     },
     "enabled": "Включено",
     "disabled": "Выключено",
-    "botNotifications": "Уведомления в боте",
     "botNotificationsSubtitle": "Выберите, какие уведомления присылает Telegram-бот.",
+    "telegramNotificationGroups": {
+      "general": "Общие",
+      "competitions": "Соревнования",
+      "duels": "Дуэли"
+    },
+    "telegramNotificationTypes": {
+      "system": "Системные сообщения",
+      "contest_rating_changes": "Изменение рейтинга контестов",
+      "kepcoin_earn": "Начисление Kepcoin",
+      "challenge_call_accept": "Принятие вызова",
+      "challenge_finished": "Завершение вызова",
+      "arena_finished": "Завершение арены",
+      "duel_starts": "Начало дуэли",
+      "new_achievement": "Новое достижение",
+      "duel_invitation_created": "Приглашение на дуэль",
+      "duel_invitation_countered": "Предложение нового времени дуэли",
+      "duel_invitation_accepted": "Принятие приглашения на дуэль",
+      "duel_invitation_rejected": "Отклонение приглашения на дуэль",
+      "duel_reminder": "Напоминание о дуэли"
+    },
     "sound": {
       "none": "Без звука",
       "soft": "Мягкий звон",
