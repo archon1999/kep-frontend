@@ -1,6 +1,12 @@
 import type { Monaco, OnMount } from '@monaco-editor/react';
 import type { CancellationToken, editor as Editor, Position, languages } from 'monaco-editor';
-import { type Language, type Scope, fallback, headerSuggestions, sameWord } from './completion';
+import {
+  type Language,
+  type Scope,
+  headerSuggestions,
+  localCompletions,
+  sameWord,
+} from './completion';
 import { CompletionSession } from './session';
 
 const cppKinds = (monaco: Monaco) => {
@@ -84,30 +90,46 @@ export function attachCompletion(
         model !== editor.getModel() ||
         (model.getVersionId() !== version && !sameWord(source, model.getValue(), offset)) ||
         model.getLanguageId() !== language;
-      // Typing rapidly should not generate a chain of full-document requests.
-      if (!context.triggerCharacter) await new Promise((resolve) => window.setTimeout(resolve, 75));
-      if (cancelled()) return;
+      const local = localCompletions(
+        language,
+        scope,
+        source.slice(Math.max(0, offset - 65536), offset),
+        before,
+        word.word,
+        !!context.triggerCharacter,
+      );
       const range = new monaco.Range(line, word.startColumn, line, column);
-      const inBudget = source.length <= 65536 && new TextEncoder().encode(source).length <= 65536;
-      const local = fallback(language, scope, source.slice(0, 65536), before);
-      const semantic = inBudget
-        ? session.complete({ source, line, column }, cancelled)
-        : Promise.resolve([]);
-      // Don't block common STL and built-in names on a cold preamble or WASM download.
-      const canSuggest = local.some((item) => item.label.startsWith(word.word));
-      const items = canSuggest
-        ? await Promise.race([
-            semantic,
-            new Promise<never[]>((resolve) => window.setTimeout(() => resolve([]), 220)),
-          ])
-        : await semantic;
+      const analyze = async () => {
+        if (
+          local.immediate ||
+          source.length > 65536 ||
+          new TextEncoder().encode(source).length > 65536
+        )
+          return [];
+        // Coalesce edits that need semantic analysis. Local STL matches never
+        // acquire a socket, even if the previous request is still running.
+        if (!context.triggerCharacter)
+          await new Promise((resolve) => window.setTimeout(resolve, 75));
+        if (cancelled()) return [];
+        const semantic = session.complete({ source, line, column }, cancelled);
+        if (!local.matches || (!context.triggerCharacter && !word.word)) return semantic;
+        // Leave the worker warming up without delaying an ordinary list.append.
+        return Promise.race([
+          semantic,
+          new Promise<never[]>((resolve) =>
+            window.setTimeout(() => resolve([]), language === 'python' ? 45 : 220),
+          ),
+        ]);
+      };
+      const items = await analyze();
       if (cancelled()) return;
-      const results = items.length ? items : local;
+      const results = items.length ? items : local.items;
       return {
-        // Monaco must filter local results synchronously. A refetch leaves the old
-        // first item selected if Enter is pressed right after the next letter.
+        // A namespace or keyword prefix can grow beyond the built-in list.
+        // Keep complete member lists stable so Enter selects the latest match.
         incomplete:
-          language === 'cpp' && items.length > 0 && (items.length >= 60 || before.endsWith('::')),
+          local.incomplete ||
+          (language === 'cpp' && items.length > 0 && (items.length >= 60 || before.endsWith('::'))),
         suggestions: results.map(({ label, detail, kind }, i) => ({
           label,
           insertText: label,

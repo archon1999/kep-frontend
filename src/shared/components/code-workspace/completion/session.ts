@@ -4,6 +4,7 @@ type Request = {
   data: Query;
   finish: (result: Suggestion[]) => void;
   cancelled: () => boolean;
+  retried?: boolean;
 };
 
 // One editor owns one channel. Keep at most one request in flight and only
@@ -15,6 +16,7 @@ export class CompletionSession {
   private active?: Request;
   private queued?: Request;
   private deadline?: number;
+  private cooldown?: number;
   private retryAfter = 0;
   private language: Language;
   private scope: Scope;
@@ -32,16 +34,32 @@ export class CompletionSession {
     });
   }
 
-  private receive({ id, items }: Reply) {
+  private receive({ id, items, busy }: Reply) {
     if (!this.active || id !== this.active.data.id) return;
     window.clearTimeout(this.deadline);
+    if (busy) {
+      // Keep the connection and retry the latest edit once. Jitter avoids a
+      // synchronized burst when several students hit the same busy workers.
+      this.cooldown = window.setTimeout(
+        () => {
+          this.cooldown = undefined;
+          this.flush();
+        },
+        1550 + Math.floor(Math.random() * 450),
+      );
+      if (!this.queued && !this.active.retried && !this.active.cancelled()) {
+        this.queued = { ...this.active, retried: true };
+        this.active = undefined;
+        return;
+      }
+    }
     this.active.finish(items);
     this.active = undefined;
     this.flush();
   }
 
   private flush() {
-    if (this.active || !this.queued) return;
+    if (this.active || !this.queued || this.cooldown !== undefined) return;
     const request = this.queued;
     this.queued = undefined;
     if (Date.now() < this.retryAfter || request.cancelled()) {
@@ -103,6 +121,8 @@ export class CompletionSession {
 
   dispose() {
     window.clearTimeout(this.deadline);
+    window.clearTimeout(this.cooldown);
+    this.cooldown = undefined;
     this.worker?.terminate();
     this.worker = undefined;
     this.socket?.close();

@@ -1,8 +1,10 @@
+import { cppMembers, pythonMembers } from './catalog.ts';
+
 export type Language = 'python' | 'cpp';
 export type Scope = number | 'playground';
 export type Suggestion = { label: string; detail?: string; kind?: number };
 export type Query = { id: number; source: string; line: number; column: number };
-export type Reply = { id: number; items: Suggestion[] };
+export type Reply = { id: number; items: Suggestion[]; busy?: boolean };
 
 export const completionLanguage = (language: string): Language | undefined => {
   if (language === 'python' || language === 'py') return 'python';
@@ -26,57 +28,49 @@ const python =
 const cpp =
   'auto bool break case char class const constexpr continue default do double else enum false float for if int long namespace nullptr private public return short signed static struct switch template true typename unsigned using void while';
 const stl =
-  'accumulate array begin binary_search bitset ceil cin cout deque end endl fill find fixed floor gcd greater iota ios ios_base lcm lower_bound make_pair map max min multiset next_permutation pair partial_sum pow priority_queue queue reverse set setprecision size sort sqrt stack string swap tie to_string tuple unique unordered_map unordered_set upper_bound vector';
+  'accumulate array begin binary_search bitset ceil cin cout deque end endl fill find fixed floor gcd greater iota ios ios_base lcm list lower_bound make_pair map max min multimap multiset next_permutation pair partial_sum pow priority_queue queue reverse set setprecision size sort sqrt stack string swap tie to_string tuple unique unordered_map unordered_multimap unordered_multiset unordered_set upper_bound vector';
 const headers =
-  'algorithm array bits/stdc++.h bitset cmath deque functional iomanip iostream limits map numeric queue set stack string tuple unordered_map unordered_set utility vector';
-const sequence =
-  'at back begin clear empty end erase front insert pop_back push_back emplace_back resize size';
-const associative = 'begin clear count empty end erase find insert size';
-const methods: Record<string, string> = {
-  vector: sequence + ' capacity data reserve',
-  deque: sequence + ' pop_front push_front emplace_front',
-  string:
-    'at back begin clear empty end erase front insert pop_back push_back resize size append compare data find length replace substr',
-  set: associative + ' lower_bound upper_bound',
-  map: associative + ' at lower_bound upper_bound',
-  unordered_set: associative,
-  unordered_map: associative + ' at',
-  stack: 'empty pop push size top',
-  priority_queue: 'empty pop push size top',
-  queue: 'back empty front pop push size',
-};
+  'algorithm array bits/stdc++.h bitset cmath deque functional iomanip iostream limits list map numeric queue set stack string tuple unordered_map unordered_set utility vector';
+const labels = (names: string): Suggestion[] => names.split(' ').map((label) => ({ label }));
 
-// Used while offline, on unsupported devices or when all remote slots are busy.
-export const fallback = (
+export function localCompletions(
   language: Language,
   scope: Scope,
   source: string,
-  beforeWord: string,
-): Suggestion[] => {
-  let names = python;
-  if (language === 'cpp') {
-    if (/std::$/.test(beforeWord)) names = stl;
-    else if (/(?:\.|->)$/.test(beforeWord)) {
-      const variable = beforeWord.match(/\b([A-Za-z_]\w{0,99})\s*(?:\.|->)$/)?.[1];
-      if (!variable) return [];
-      const pattern = new RegExp(
-        '\\b(\\w{1,40})(?:\\s*<[^;\\n]{1,160}>)?\\s+(?:[*&]\\s*)?' + variable + '\\b',
-        'g',
-      );
-      const type = Array.from(source.matchAll(pattern))
-        .reverse()
-        .find((m) => Object.prototype.hasOwnProperty.call(methods, m[1]))?.[1];
-      if (!type) return [];
-      names = methods[type];
-      if (scope === 'playground' && /^(unordered_)?(map|set)$/.test(type)) names += ' contains';
-    } else names = cpp + ' std ' + stl;
-  } else if (beforeWord.endsWith('.')) {
-    if (/\bmath\.$/.test(beforeWord))
-      names = 'ceil comb cos factorial floor gcd inf isqrt lcm log log2 pi pow sin sqrt';
-    else return [];
+  before: string,
+  word: string,
+  triggered: boolean,
+) {
+  const member = /(?:\.|->)$/.test(before);
+  // A member chain such as obj.x. must not reuse an unrelated local x.
+  const variable = before.match(/(?:^|[^\w.:>])([A-Za-z_]\w{0,99})\s*(?:\.|->)$/)?.[1];
+  let items: Suggestion[] = [];
+  let trusted = false;
+  if (language === 'python') {
+    const names = member ? variable && pythonMembers(source, variable) : python;
+    if (names) items = labels(names);
+  } else if (member) {
+    const result = variable && cppMembers(source, variable, scope === 'playground');
+    if (result) {
+      trusted = result.standard;
+      items = labels(result.names).map(({ label }) => ({
+        label,
+        kind: label === 'first' || label === 'second' ? 5 : 2,
+        detail: 'std::' + result.type,
+      }));
+    }
+  } else if (/\bstd::$/.test(before)) {
+    items = labels(stl);
+    trusted = true;
+  } else if (!before.endsWith('::')) {
+    items = labels(cpp + ' main std ' + stl);
+    trusted = true;
   }
-  return names.split(' ').map((label) => ({ label }));
-};
+  const matches = items.some(({ label }) => label.startsWith(word));
+  // Ctrl+Space at an empty position can still request the full semantic list.
+  const immediate = trusted && matches && (triggered || word.length > 0);
+  return { items, matches, immediate, incomplete: immediate && !member };
+}
 
 export const headerSuggestions = (line: string) => {
   const name = line.match(/^\s*#\s*include\s*<([a-zA-Z_./+]*)$/)?.[1];
