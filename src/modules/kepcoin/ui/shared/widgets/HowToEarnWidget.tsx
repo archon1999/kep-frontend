@@ -20,18 +20,19 @@ const HowToEarnWidget = () => {
   const items = useMemo(
     () => [
       {
-        value: '1',
-        label: t('kepcoinPage.howToEarn.items.dailyActivity'),
+        rewards: [{ value: '1', label: t('kepcoinPage.howToEarn.items.dailyActivity') }],
         actions: null,
       },
       {
-        value: '1-10',
-        label: t('kepcoinPage.howToEarn.items.dailyTasks'),
+        rewards: [
+          { value: '1–2', label: t('kepcoinPage.howToEarn.items.dailyTasks.easy') },
+          { value: '3–4', label: t('kepcoinPage.howToEarn.items.dailyTasks.medium') },
+          { value: '6–7', label: t('kepcoinPage.howToEarn.items.dailyTasks.hard') },
+        ],
         actions: <DailyTasksMenu type="action" label={t('kepcoinPage.actions.openDailyTasks')} />,
       },
       {
-        value: '3, 10, 50',
-        label: t('kepcoinPage.howToEarn.items.ratingWinner'),
+        rewards: [{ value: '3, 10, 50', label: t('kepcoinPage.howToEarn.items.ratingWinner') }],
         actions: (
           <Button
             component={RouterLink}
@@ -45,8 +46,7 @@ const HowToEarnWidget = () => {
         ),
       },
       {
-        value: '5+',
-        label: t('kepcoinPage.howToEarn.items.competitions'),
+        rewards: [{ value: '5+', label: t('kepcoinPage.howToEarn.items.competitions') }],
         actions: (
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
             <Button
@@ -71,8 +71,7 @@ const HowToEarnWidget = () => {
         ),
       },
       {
-        value: '10-100',
-        label: t('kepcoinPage.howToEarn.items.blog'),
+        rewards: [{ value: '10-100', label: t('kepcoinPage.howToEarn.items.blog') }],
         actions: (
           <Button
             component={RouterLink}
@@ -86,8 +85,7 @@ const HowToEarnWidget = () => {
         ),
       },
       {
-        value: '5-15',
-        label: t('kepcoinPage.howToEarn.items.oneTimeTasks'),
+        rewards: [{ value: '5-15', label: t('kepcoinPage.howToEarn.items.oneTimeTasks') }],
         actions: (
           <Button
             component={RouterLink}
@@ -116,29 +114,33 @@ const HowToEarnWidget = () => {
           >
             {items.map((item) => (
               <Stack
-                key={`${item.value}-${item.label}`}
+                key={item.rewards[0].label}
                 direction="column"
                 spacing={2}
                 alignItems="flex-start"
                 justifyContent="space-between"
               >
-                <Stack direction="row" spacing={2} alignItems="baseline" sx={{ width: 1 }}>
-                  <KepcoinValue
-                    label={item.value}
-                    iconSize={18}
-                    spacing={0.75}
-                    textVariant="metric"
-                    fontWeight={700}
-                    color="text.primary"
-                    sx={{
-                      minWidth: 110,
-                      whiteSpace: 'nowrap',
-                      '& .MuiTypography-root': { fontSize: 18 },
-                    }}
-                  />
-                  <Typography variant="body2" color="text.secondary">
-                    {item.label}
-                  </Typography>
+                <Stack direction="column" spacing={1.25} sx={{ width: 1 }}>
+                  {item.rewards.map(({ value, label }) => (
+                    <Stack key={label} direction="row" spacing={2} alignItems="baseline">
+                      <KepcoinValue
+                        label={value}
+                        iconSize={18}
+                        spacing={0.75}
+                        textVariant="metric"
+                        fontWeight={700}
+                        color="text.primary"
+                        sx={{
+                          minWidth: 110,
+                          whiteSpace: 'nowrap',
+                          '& .MuiTypography-root': { fontSize: 18 },
+                        }}
+                      />
+                      <Typography variant="body2" color="text.secondary">
+                        {label}
+                      </Typography>
+                    </Stack>
+                  ))}
                 </Stack>
 
                 {item.actions}

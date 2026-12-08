@@ -103,7 +103,11 @@
       "title": "How to Earn Kepcoin",
       "items": {
         "dailyActivity": "For daily activity",
-        "dailyTasks": "For completing daily tasks",
+        "dailyTasks": {
+          "easy": "Easy daily task",
+          "medium": "Medium daily task",
+          "hard": "Hard daily task"
+        },
         "ratingWinner": "Daily, weekly, and monthly problem-rating rewards.",
         "competitions": "For participating in competitions",
         "blog": "For writing a blog",

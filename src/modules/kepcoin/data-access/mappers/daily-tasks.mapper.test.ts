@@ -56,11 +56,13 @@ test('completing the whole board keeps the server streak and record', () => {
 
 test('personal tasks are ordered by effort and one completion secures only the streak', () => {
   const tiers = ['hard', 'easy', 'medium'] as const;
+  const rewards = [7, 1, 3];
   const board = mapDailyTasks({
     ...today,
     dailyTasks: today.dailyTasks.map((task, index) => ({
       ...task,
       tier: tiers[index],
+      kepcoin: rewards[index],
       completed: task.type === 2,
     })),
     setBonus: { kepcoin: 5, awarded: false },
@@ -68,6 +70,10 @@ test('personal tasks are ordered by effort and one completion secures only the s
   assert.deepEqual(
     board.tasks.map((task) => task.kind),
     ['test', 'challenge', 'problem'],
+  );
+  assert.deepEqual(
+    board.tasks.map((task) => task.reward),
+    [1, 3, 7],
   );
   assert.equal(board.completedCount, 1);
   assert.equal(board.streakSecured, true);

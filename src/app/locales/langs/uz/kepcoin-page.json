@@ -103,7 +103,11 @@
       "title": "Kepcoin qanday topiladi",
       "items": {
         "dailyActivity": "Kunlik faollik uchun",
-        "dailyTasks": "Kunlik topshiriqlarni bajarganligi uchun",
+        "dailyTasks": {
+          "easy": "Oson kunlik vazifa",
+          "medium": "O‘rtacha kunlik vazifa",
+          "hard": "Qiyin kunlik vazifa"
+        },
         "ratingWinner": "Kunlik, haftalik va oylik masala reytingi uchun mukofotlar.",
         "competitions": "Kontestda qatnashganingiz uchun",
         "blog": "Blog yozish uchun",
