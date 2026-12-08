@@ -1,93 +1,108 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
-import { Avatar, Box, Stack, SxProps, Theme, Typography } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import { getResourceById, resources } from 'app/routes/resources';
-import { contentEntranceStyles, motion } from 'app/theme/styles/transitions';
-import { estimateBlogReadTime } from 'modules/blog/application/blog-content';
-import { stripBlogHtml } from 'modules/blog/application/blog-content';
-import { BlogPost } from 'modules/blog/domain/entities/blog.entity';
-import UserPopover from 'modules/users/ui/shared/components/UserPopover';
+import { motion } from 'app/theme/styles/transitions';
+import { blogExcerpt } from 'modules/blog/application/blog-content';
+import type { BlogPost } from 'modules/blog/domain/entities/blog.entity';
+import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepIcon from 'shared/components/base/KepIcon';
 import MixedText from 'shared/components/common/MixedText';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
-import { formatDateTimeOrOriginal } from 'shared/lib/dateTime';
 import { formatNumber } from 'shared/lib/utils';
+import BlogByline from './BlogByline';
+
+export type BlogCardVariant = 'lead' | 'compact' | 'standard';
 
 interface BlogCardProps {
   post: BlogPost;
-  featured?: boolean;
-  variant?: 'default' | 'horizontal' | 'home';
-  emphasis?: 'regular' | 'highlight' | 'featured';
-  sx?: SxProps<Theme>;
+  variant?: BlogCardVariant;
 }
 
-const BlogCard = ({ post, featured = false, variant = 'default', emphasis, sx }: BlogCardProps) => {
+const stacked = '"cover" "author" "copy" "footer"';
+const compact = '"author cover" "copy cover" "footer cover"';
+const mobile = '"author author" "copy cover" "footer cover"';
+
+const clampLines = (lines: number) => ({
+  display: '-webkit-box',
+  WebkitBoxOrient: 'vertical',
+  WebkitLineClamp: lines,
+  overflow: 'hidden',
+  overflowWrap: 'anywhere',
+});
+
+const BlogCard = ({ post, variant = 'standard' }: BlogCardProps) => {
   const { t } = useTranslation();
-  const isFeatured = featured || emphasis === 'featured';
-  const horizontal = isFeatured || variant === 'horizontal';
+  const [failedImage, setFailedImage] = useState<string>();
+  const lead = variant === 'lead';
+  const row = variant === 'compact';
   const url = getResourceById(resources.BlogPost, post.id);
-  const excerpt = post.subtitle || stripBlogHtml(post.bodyShort ?? post.body);
-  const date = formatDateTimeOrOriginal(
-    post.publishedAt ?? post.created ?? post.updatedAt ?? '',
-    'compactDate',
-  );
+  const excerpt = !row && (post.subtitle?.trim() || blogExcerpt(post.bodyShort ?? post.body));
   const topic = post.topics[0]?.title || post.tags[0];
 
   return (
     <Box
       component="article"
-      sx={[
-        {
-          ...contentEntranceStyles,
-          height: '100%',
-          minWidth: 0,
-          display: 'grid',
-          gridTemplateColumns: horizontal
-            ? { xs: '1fr', md: isFeatured ? '1fr 1fr' : '220px 1fr' }
-            : '1fr',
-          bgcolor: 'background.default',
-          position: 'relative',
-          '&:hover .blog-card-title, &:focus-within .blog-card-title': { color: 'primary.main' },
-          '@media (hover: hover) and (pointer: fine)': {
-            '&:hover .blog-card-image': { transform: 'scale(1.025)' },
-          },
-          '@media (prefers-reduced-motion: reduce)': {
-            animation: 'none',
-            '& .blog-card-image, &:hover .blog-card-image': {
-              transition: 'none',
-              transform: 'none',
-            },
-          },
+      sx={{
+        position: 'relative',
+        minWidth: 0,
+        display: 'grid',
+        gridTemplateAreas: lead ? stacked : { xs: mobile, sm: row ? compact : stacked },
+        gridTemplateColumns: lead
+          ? 'minmax(0, 1fr)'
+          : { xs: 'minmax(0, 1fr) 35%', sm: row ? 'minmax(0, 1fr) 36%' : 'minmax(0, 1fr)' },
+        gridTemplateRows: lead
+          ? 'auto auto 1fr auto'
+          : { xs: 'auto 1fr auto', sm: row ? 'auto auto auto' : 'auto auto 1fr auto' },
+        alignContent: row ? 'center' : undefined,
+        columnGap: { xs: 1.5, sm: 2.5, lg: 3 },
+        rowGap: lead ? { xs: 1.5, md: 2 } : { xs: 1.25, sm: 1.5 },
+        p: { xs: 2, sm: 2.5, lg: lead ? 4 : 3 },
+        ...(row && { px: { lg: 4 } }),
+        ...(lead && {
+          backgroundImage:
+            'linear-gradient(135deg, color-mix(in srgb, var(--kep-logo-ice) 7%, transparent), transparent 75%)',
+        }),
+        transition: motion.interaction,
+        '&:hover, &:focus-within': { bgcolor: 'action.hover' },
+        '&:hover h2, &:focus-within h2': { color: 'primary.main' },
+        '@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)': {
+          '&:hover .blog-cover': { transform: 'scale(1.035)' },
         },
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
+        [motion.reduced]: { transition: 'none', '& h2, & .blog-cover': { transition: 'none' } },
+      }}
     >
       <Box
-        component={RouterLink}
-        to={url}
-        tabIndex={-1}
-        aria-hidden="true"
+        aria-hidden
         sx={{
+          gridArea: 'cover',
           display: 'grid',
           placeItems: 'center',
-          overflow: 'hidden',
           position: 'relative',
-          minWidth: 0,
-          aspectRatio: horizontal ? { xs: '16 / 9', md: 'auto' } : '16 / 9',
-          minHeight: isFeatured ? { md: 310 } : undefined,
+          overflow: 'hidden',
+          width: '100%',
+          alignSelf: lead ? 'start' : { xs: 'start', sm: row ? 'center' : 'start' },
+          aspectRatio: lead ? '2 / 1' : { xs: '3 / 2', sm: row ? '1.6 / 1' : '16 / 9' },
           bgcolor: 'background.level1',
-          borderBottom: { xs: 1, md: horizontal ? 0 : 1 },
-          borderRight: { md: horizontal ? 1 : 0 },
-          borderColor: 'divider',
+          mb: lead ? 0.75 : { sm: row ? 0 : 0.75 },
+          '&::after': {
+            content: '""',
+            position: 'absolute',
+            inset: 0,
+            border: 1,
+            borderColor: 'divider',
+          },
         }}
       >
-        {post.image ? (
+        {post.image && post.image !== failedImage ? (
           <Box
-            className="blog-card-image"
+            className="blog-cover"
             component="img"
             src={post.image}
             alt=""
-            loading={isFeatured ? 'eager' : 'lazy'}
+            loading={lead ? 'eager' : 'lazy'}
+            onError={() => setFailedImage(post.image ?? undefined)}
             sx={{
               position: 'absolute',
               inset: 0,
@@ -98,143 +113,117 @@ const BlogCard = ({ post, featured = false, variant = 'default', emphasis, sx }:
             }}
           />
         ) : (
-          <PatternArtwork kind="blog" sx={{ width: isFeatured ? 280 : 220 }} />
+          <PatternArtwork kind="blog" sx={{ width: '70%', maxWidth: 280, position: 'absolute' }} />
         )}
       </Box>
-      <Stack
-        direction="column"
-        gap={2}
-        sx={{ p: isFeatured ? { xs: 2.5, md: 4 } : 2.5, minWidth: 0, justifyContent: 'center' }}
-      >
-        <Stack direction="row" gap={1.5} flexWrap="wrap" alignItems="center">
-          {topic && (
-            <Typography
-              variant="overline"
-              color="primary.main"
-              sx={{
-                fontSize: 10,
-                lineHeight: 1.5,
-                letterSpacing: '.1em',
-                overflowWrap: 'anywhere',
-              }}
-            >
-              {topic}
-            </Typography>
-          )}
-          <Typography variant="caption" color="text.secondary">
-            {t('blog.minRead', { count: estimateBlogReadTime(post.body ?? post.bodyShort) })}
-          </Typography>
-        </Stack>
+      <BlogByline post={post} />
+      <Box sx={{ gridArea: 'copy', minWidth: 0 }}>
         <Typography
           component="h2"
           sx={{
             fontFamily: 'var(--kep-reading-font)',
-            fontSize: isFeatured ? { xs: 27, md: 36 } : 23,
-            fontWeight: 500,
-            lineHeight: 1.25,
-            letterSpacing: '-.025em',
-            overflowWrap: 'anywhere',
+            fontSize: lead
+              ? { xs: '1.65rem', sm: '2rem', lg: 'clamp(2rem, 2.7vw, 2.625rem)' }
+              : { xs: '1.125rem', sm: '1.25rem', lg: row ? '1.4rem' : '1.5rem' },
+            lineHeight: 1.23,
+            fontWeight: 600,
+            letterSpacing: lead ? '-.035em' : '-.02em',
+            transition: 'color 160ms ease',
           }}
         >
           <Box
             component={RouterLink}
             to={url}
-            className="blog-card-title"
             sx={{
-              color: 'text.primary',
+              color: 'inherit',
               textDecoration: 'none',
-              transition: 'color .2s',
-              display: '-webkit-box',
-              WebkitBoxOrient: 'vertical',
-              WebkitLineClamp: isFeatured ? 4 : 3,
-              overflow: 'hidden',
+              display: 'block',
+              '&::after': { content: '""', position: 'absolute', inset: 0 },
+              '&:focus-visible': { outline: 0 },
+              '&:focus-visible::after': {
+                outline: '2px solid',
+                outlineColor: 'primary.main',
+                outlineOffset: -2,
+              },
             }}
           >
-            <MixedText>{post.title}</MixedText>
+            <Box component="span" sx={clampLines(lead ? 4 : 3)}>
+              {lead ? <MixedText>{post.title}</MixedText> : post.title}
+            </Box>
           </Box>
         </Typography>
         {excerpt && (
           <Typography
-            variant="body2"
+            variant={lead ? 'body1' : 'body2'}
             color="text.secondary"
             sx={{
-              lineHeight: 1.7,
-              display: '-webkit-box',
-              WebkitBoxOrient: 'vertical',
-              WebkitLineClamp: isFeatured ? 3 : 2,
-              overflow: 'hidden',
-              overflowWrap: 'anywhere',
+              ...clampLines(lead ? 3 : 2),
+              mt: 1,
+              lineHeight: 1.6,
+              display: lead ? '-webkit-box' : { xs: 'none', sm: '-webkit-box' },
             }}
           >
             {excerpt}
           </Typography>
         )}
-        <Stack direction="row" gap={1} alignItems="center" sx={{ mt: 'auto', pt: 0.5 }}>
-          <Avatar src={post.author.avatar ?? undefined} alt="" sx={{ width: 24, height: 24 }} />
-          <Box sx={{ minWidth: 0 }}>
-            <UserPopover username={post.author.username} avatar={post.author.avatar ?? undefined}>
-              <Typography
-                variant="caption"
-                sx={{ color: 'text.primary', textDecoration: 'none', overflowWrap: 'anywhere' }}
-              >
-                {post.author.username}
+      </Box>
+      <Stack
+        direction="row"
+        gap={1.5}
+        alignItems="center"
+        justifyContent="space-between"
+        flexWrap="wrap"
+        sx={{ gridArea: 'footer', minWidth: 0, pt: lead ? 0.5 : 0 }}
+      >
+        <Stack direction="row" columnGap={1.5} rowGap={0.5} flexWrap="wrap" color="text.secondary">
+          {(
+            [
+              ['view', post.views, 'blog.views'],
+              ['like', post.likesCount, 'blog.likes'],
+              ['comment', post.commentsCount, 'blog.comments'],
+            ] as const
+          ).map(([icon, value, label]) => (
+            <Stack
+              key={icon}
+              direction="row"
+              gap={0.5}
+              alignItems="center"
+              role="img"
+              aria-label={`${t(label)}: ${value}`}
+              title={t(label)}
+            >
+              <KepIcon name={icon} fontSize={16} />
+              <Typography variant="caption" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                {formatNumber(value)}
               </Typography>
-            </UserPopover>
-            {date && (
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ display: 'block', fontSize: 11 }}
-              >
-                {date}
-              </Typography>
-            )}
-          </Box>
+            </Stack>
+          ))}
         </Stack>
-        <Stack
-          direction="row"
-          justifyContent="space-between"
-          gap={2}
-          alignItems="center"
-          sx={{ pt: 1.5, borderTop: 1, borderColor: 'divider' }}
-        >
+        {lead ? (
           <Typography
-            component={RouterLink}
-            to={url}
-            variant="caption"
+            component="span"
+            variant="body2"
+            fontWeight={600}
             color="primary.main"
-            sx={{
-              textDecoration: 'none',
-              display: 'inline-flex',
-              gap: 1,
-              alignItems: 'center',
-              fontWeight: 600,
-            }}
+            sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}
           >
-            {t('blog.readMore')} <span aria-hidden="true">↗</span>
+            {t('blog.readMore')} <IconifyIcon icon="mdi:arrow-top-right" fontSize={18} />
           </Typography>
-          <Stack direction="row" spacing={1.5} color="text.secondary">
-            {(
-              [
-                { icon: 'view', value: post.views, label: 'blog.views' },
-                { icon: 'like', value: post.likesCount, label: 'blog.likes' },
-              ] as const
-            ).map((stat) => (
-              <Stack
-                key={stat.icon}
-                direction="row"
-                gap={0.5}
-                alignItems="center"
-                aria-label={`${t(stat.label)}: ${stat.value}`}
-              >
-                <KepIcon name={stat.icon} fontSize={14} />
-                <Typography variant="caption">{formatNumber(stat.value)}</Typography>
-              </Stack>
-            ))}
-          </Stack>
-        </Stack>
+        ) : (
+          topic && (
+            <Typography
+              variant="caption"
+              color="primary.main"
+              noWrap
+              sx={{ display: { xs: 'none', sm: 'block' }, maxWidth: '48%' }}
+            >
+              {topic}
+            </Typography>
+          )
+        )}
       </Stack>
     </Box>
   );
 };
+
 export default BlogCard;

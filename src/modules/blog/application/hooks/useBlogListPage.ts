@@ -89,9 +89,6 @@ export const useBlogListPage = () => {
     filters.title || filters.author || filters.orderBy || filters.topic,
   );
 
-  const featuredPost = state.page === 1 && !hasActiveFilters ? posts[0] : undefined;
-
-  const remainingPosts = featuredPost ? posts.slice(1) : posts;
   return {
     state,
     setField,
@@ -106,7 +103,6 @@ export const useBlogListPage = () => {
     handleFilterChange,
     handleResetFilters,
     hasActiveFilters,
-    featuredPost,
-    remainingPosts,
+    showLead: state.page === 1 && !hasActiveFilters,
   };
 };

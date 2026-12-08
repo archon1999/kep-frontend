@@ -20,6 +20,10 @@ export const stripBlogHtml = (html?: string | null) => {
   return decoded.replace(/\s+/g, ' ').trim();
 };
 
+// The API truncates legacy HTML at a character limit, sometimes mid-entity.
+export const blogExcerpt = (text?: string | null) =>
+  stripBlogHtml(text?.replace(/&(?:#(?:x[\da-f]*|\d*)|nb(?:sp?)?|[lr]squo|amp|quot)\.{3}$/i, '…'));
+
 export const estimateBlogReadTime = (html?: string | null) => {
   const wordCount = stripBlogHtml(html).split(' ').filter(Boolean).length;
 

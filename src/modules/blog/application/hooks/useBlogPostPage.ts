@@ -16,14 +16,7 @@ import {
   useBlogPosts,
 } from 'modules/blog/application/queries';
 import { useLoginRedirect } from 'shared/lib/authRedirect';
-import { formatDateTimeOrOriginal } from 'shared/lib/dateTime';
 import { toast } from 'sonner';
-
-const formatMetaDate = (value?: string) => {
-  if (!value) return '';
-
-  return formatDateTimeOrOriginal(value, 'compactDate');
-};
 
 export const useBlogPostPage = () => {
   const { id } = useParams();
@@ -102,8 +95,6 @@ export const useBlogPostPage = () => {
     ? `${resources.Blog}?author=${encodeURIComponent(post.author.username)}`
     : resources.Blog;
 
-  const metaDate = formatMetaDate(post?.publishedAt ?? post?.updatedAt ?? post?.created ?? '');
-
   const authorBio =
     stripBlogHtml(post?.author.bio?.trim() || '') || t('blog.authorSectionSubtitle');
 
@@ -176,7 +167,6 @@ export const useBlogPostPage = () => {
     authorBio,
     articleSource,
     authorBlogUrl,
-    metaDate,
     authorPosts,
     recommendedPosts,
     handleLikePost,
