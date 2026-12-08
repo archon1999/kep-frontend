@@ -270,7 +270,7 @@
     "lastChallenges": "Soʻngi bellashuvlar",
     "timer": {
       "perQuestion": "Savol taymeri",
-      "perQuestionShort": "Savol",
+      "perQuestionShort": "Har savolga",
       "wholeChallenge": "Bellashuv taymeri",
       "wholeChallengeShort": "Umumiy"
     },
@@ -290,6 +290,8 @@
         "n": "Ot"
       }
     },
+    "sharedTimeHint": "Barcha savollarga jami {{seconds}} soniya beriladi. Vaqt tugashi bilan bellashuv yakunlanadi.",
+    "perQuestionHint": "Har bir savolga {{seconds}} soniya beriladi. Vaqt tugasa, shu savolga 0 ball beriladi va keyingi savol ochiladi.",
     "startDialogSubtitle": "Raqib va bellashuv sozlamalarini tekshirib, Boshlash tugmasini bosing.",
     "startDialogTitle": "Bellashuvni boshlaymizmi?",
     "finishDialogTitle": "Bellashuv yakunlandi",

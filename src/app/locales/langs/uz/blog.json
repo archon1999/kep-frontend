@@ -33,6 +33,8 @@
     "commentsWithCount": "Izohlar ({{count}})",
     "likes": "Like",
     "views": "Ko'rishlar",
+    "reply": "Javob berish",
+    "replyTo": "@{{username}} ga javob",
     "addCommentTitle": "Izoh qoldiring",
     "addCommentPlaceholder": "Fikrlaringizni hamjamiyat bilan ulashing",
     "emptyComments": {

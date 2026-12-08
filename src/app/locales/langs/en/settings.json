@@ -93,6 +93,7 @@
       "duel_invitation_countered": "New duel time proposed",
       "duel_invitation_accepted": "Duel invitation accepted",
       "duel_invitation_rejected": "Duel invitation declined",
+      "blog_comment": "Blog comments and replies",
       "duel_reminder": "Duel reminder"
     },
     "successSound": "Success",

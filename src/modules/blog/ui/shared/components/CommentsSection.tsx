@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink } from 'react-router';
+import { Link as RouterLink, useLocation } from 'react-router';
 import {
   Avatar,
   Box,
@@ -27,7 +27,7 @@ interface CommentsSectionProps {
   isSubmitting?: boolean;
   onLike: (commentId: number) => Promise<void>;
   onDelete: (commentId: number) => Promise<void>;
-  onSubmit: (body: string) => Promise<void>;
+  onSubmit: (body: string, reply?: number) => Promise<void>;
   isDrawer?: boolean;
   open?: boolean;
   onClose?: () => void;
@@ -52,7 +52,26 @@ const CommentsSection = ({
 
   const showEmptyState = !isLoading && (!comments || comments.length === 0);
 
-  const sortedComments = useMemo(() => comments ?? [], [comments]);
+  const { hash } = useLocation();
+  const editor = useRef<HTMLTextAreaElement>(null);
+  const [replyTo, setReplyTo] = useState<BlogComment | null>(null);
+  const commentsById = useMemo(() => new Map(comments?.map((item) => [item.id, item])), [comments]);
+  const target = /^#comment-(\d+)$/.exec(hash);
+  const targetId = target ? commentsById.get(Number(target[1]))?.id : undefined;
+
+  useEffect(() => {
+    if (targetId == null) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(`comment-${targetId}`)?.scrollIntoView({ block: 'center' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [targetId]);
+
+  const selectReply = (comment: BlogComment | null) => {
+    setReplyTo(comment);
+    editor.current?.focus({ preventScroll: true });
+    editor.current?.scrollIntoView({ block: 'center' });
+  };
 
   const handleSubmit = async () => {
     if (!currentUser) {
@@ -60,9 +79,10 @@ const CommentsSection = ({
       return;
     }
 
-    if (!body.trim()) return;
+    if (!body.trim() || isSubmitting) return;
     try {
-      await onSubmit(body.trim());
+      await onSubmit(body.trim(), replyTo?.id);
+      setReplyTo(null);
       setBody('');
     } catch {
       toast.error(t('common.loadFailed'));
@@ -110,91 +130,149 @@ const CommentsSection = ({
       ) : null}
 
       <Stack direction="column" divider={<Divider />}>
-        {sortedComments.map((comment) => (
-          <Box key={comment.id} sx={{ py: 2.5 }}>
-            <Stack spacing={1.5}>
-              <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="flex-start"
-                spacing={2}
-              >
-                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
-                  <Avatar
-                    src={comment.userAvatar}
-                    alt={comment.username}
-                    sx={{ width: 32, height: 32 }}
-                  />
+        {comments?.map((comment) => {
+          const parent = comment.reply ? commentsById.get(comment.reply) : undefined;
+          return (
+            <Box
+              key={comment.id}
+              id={`comment-${comment.id}`}
+              sx={{
+                py: 2.5,
+                pl: parent ? { xs: 1.5, md: 3 } : 0,
+                scrollMarginTop: 100,
+                ...(targetId === comment.id && { bgcolor: 'action.hover', borderRadius: 1, px: 2 }),
+              }}
+            >
+              <Stack spacing={1.5}>
+                <Stack
+                  direction="row"
+                  justifyContent="space-between"
+                  alignItems="flex-start"
+                  spacing={2}
+                >
+                  <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
+                    <Avatar
+                      src={comment.userAvatar}
+                      alt={comment.username}
+                      sx={{ width: 32, height: 32 }}
+                    />
 
-                  <Stack spacing={0.25}>
-                    <Typography
-                      variant="subtitle2"
-                      fontWeight={600}
-                      sx={{ overflowWrap: 'anywhere' }}
-                    >
-                      {comment.username}
-                    </Typography>
-
-                    {comment.created ? (
-                      <Typography variant="caption" color="text.secondary">
-                        {comment.created}
+                    <Stack spacing={0.25}>
+                      <Typography
+                        variant="subtitle2"
+                        fontWeight={600}
+                        sx={{ overflowWrap: 'anywhere' }}
+                      >
+                        {comment.username}
                       </Typography>
+
+                      {comment.created ? (
+                        <Typography variant="caption" color="text.secondary">
+                          {comment.created}
+                        </Typography>
+                      ) : null}
+                    </Stack>
+                  </Stack>
+
+                  <Stack
+                    direction="row"
+                    spacing={0.5}
+                    alignItems="center"
+                    flexWrap="wrap"
+                    useFlexGap
+                  >
+                    <Button
+                      size="small"
+                      color="neutral"
+                      onClick={() => handleLike(comment.id)}
+                      startIcon={<KepIcon name="like" fontSize={16} />}
+                    >
+                      {comment.likes || t('blog.actions.like')}
+                    </Button>
+
+                    {currentUser?.isSuperuser ? (
+                      <Button size="small" color="error" onClick={() => onDelete(comment.id)}>
+                        {t('blog.actions.delete')}
+                      </Button>
                     ) : null}
                   </Stack>
                 </Stack>
 
-                <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                {parent && (
+                  <Typography
+                    component={RouterLink}
+                    to={`#comment-${parent.id}`}
+                    variant="body2"
+                    color="primary.main"
+                    noWrap
+                    sx={{ display: 'block', borderLeft: 2, pl: 1.5 }}
+                  >
+                    @{parent.username} · {parent.body.slice(0, 120)}
+                  </Typography>
+                )}
+
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: 'text.secondary',
+                    lineHeight: 1.8,
+                    whiteSpace: 'pre-wrap',
+                    overflowWrap: 'anywhere',
+                    '& p': {
+                      my: 0,
+                    },
+                  }}
+                >
+                  {comment.body}
+                </Typography>
+                {currentUser && (
                   <Button
                     size="small"
                     color="neutral"
-                    onClick={() => handleLike(comment.id)}
-                    startIcon={<KepIcon name="like" fontSize={16} />}
+                    sx={{ alignSelf: 'flex-start' }}
+                    startIcon={<IconifyIcon icon="material-symbols:reply-rounded" />}
+                    disabled={isSubmitting}
+                    onClick={() => selectReply(comment)}
                   >
-                    {comment.likes || t('blog.actions.like')}
+                    {t('blog.reply')}
                   </Button>
-
-                  {currentUser?.isSuperuser ? (
-                    <Button size="small" color="error" onClick={() => onDelete(comment.id)}>
-                      {t('blog.actions.delete')}
-                    </Button>
-                  ) : null}
-                </Stack>
+                )}
               </Stack>
-
-              <Typography
-                variant="body2"
-                sx={{
-                  color: 'text.secondary',
-                  lineHeight: 1.8,
-                  whiteSpace: 'pre-wrap',
-                  overflowWrap: 'anywhere',
-                  '& p': {
-                    my: 0,
-                  },
-                }}
-              >
-                {comment.body}
-              </Typography>
-            </Stack>
-          </Box>
-        ))}
+            </Box>
+          );
+        })}
       </Stack>
 
       {currentUser ? (
         <Box sx={{ pt: 2, borderTop: 1, borderColor: 'divider' }}>
           <Stack direction="column" spacing={2}>
-            <Typography variant="subtitle1" fontWeight={700}>
-              {t('blog.addCommentTitle')}
-            </Typography>
+            <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
+              <Typography variant="subtitle1" fontWeight={700} sx={{ overflowWrap: 'anywhere' }}>
+                {replyTo
+                  ? t('blog.replyTo', { username: replyTo.username })
+                  : t('blog.addCommentTitle')}
+              </Typography>
+              {replyTo && (
+                <Button
+                  size="small"
+                  color="neutral"
+                  disabled={isSubmitting}
+                  onClick={() => selectReply(null)}
+                >
+                  {t('common.cancel')}
+                </Button>
+              )}
+            </Stack>
 
             <TextField
               multiline
-              label={t('blog.addCommentTitle')}
+              inputRef={editor}
+              label={replyTo ? t('blog.reply') : t('blog.addCommentTitle')}
               minRows={3}
               disabled={isSubmitting}
               value={body}
               onChange={(event) => setBody(event.target.value)}
-              placeholder={t('blog.addCommentPlaceholder')}
+              placeholder={replyTo ? undefined : t('blog.addCommentPlaceholder')}
             />
 
             <Stack direction="row" justifyContent="flex-end">
@@ -203,7 +281,7 @@ const CommentsSection = ({
                 onClick={handleSubmit}
                 disabled={!body.trim() || isSubmitting}
               >
-                {t('blog.actions.submit')}
+                {replyTo ? t('blog.reply') : t('blog.actions.submit')}
               </Button>
             </Stack>
           </Stack>

@@ -42,6 +42,8 @@
     "answerPending": "Pending",
     "answerNotPlayed": "Not played / ended early",
     "startDialogTitle": "Ready to start?",
+    "sharedTimeHint": "You have {{seconds}} seconds for all questions together. When time runs out, the round ends.",
+    "perQuestionHint": "You have {{seconds}} seconds per question. When time runs out, you score no points for that question and move on.",
     "startDialogSubtitle": "Review the opponent and challenge settings, then press Start.",
     "finishDialogTitle": "Challenge finished",
     "statusFinished": "Finished",
@@ -274,7 +276,7 @@
     "lastChallenges": "Latest challenges",
     "timer": {
       "perQuestion": "Per-question timer",
-      "perQuestionShort": "Per Q",
+      "perQuestionShort": "Per question",
       "wholeChallenge": "Challenge timer",
       "wholeChallengeShort": "Total"
     },

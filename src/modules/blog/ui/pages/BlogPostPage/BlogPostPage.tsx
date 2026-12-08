@@ -319,6 +319,7 @@ const BlogPostPage = () => {
             }}
           >
             <CommentsSection
+              key={post.id}
               comments={comments}
               isLoading={commentsLoading}
               isSubmitting={creatingComment}

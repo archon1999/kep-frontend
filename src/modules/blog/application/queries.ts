@@ -71,7 +71,8 @@ export const useBlogComments = (id?: string) =>
 export const useBlogCommentCreate = (id?: string) =>
   useSWRMutation(
     id ? blogKeys.detail(`create-comment-${id}`) : null,
-    (_, { arg }: { arg: string }) => blogRepository.createComment(id!, arg),
+    (_, { arg }: { arg: { body: string; reply?: number } }) =>
+      blogRepository.createComment(id!, arg.body, arg.reply),
   );
 
 export const useBlogPostLike = (id?: string) =>

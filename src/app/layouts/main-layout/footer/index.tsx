@@ -6,6 +6,7 @@ import { resources } from 'app/routes/resources';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import Logo from 'shared/components/common/Logo';
 import { ScrambleText } from 'shared/components/motion/InteractionEffects';
+import { communityLinks } from '../community';
 
 const Footer = () => {
   const gradientId = `footer-gradient-${useId().replace(/:/g, '')}`;
@@ -13,6 +14,12 @@ const Footer = () => {
   const { pathname } = useLocation();
   const { currentUser, isAuthLoading } = useAuth();
   const home = pathname === resources.Home && !currentUser && !isAuthLoading;
+  const feedback = (
+    <a href={communityLinks.discussion} target="_blank" rel="noopener noreferrer">
+      {home && <span className="kep-footer-link-star kep-pixel-cross" aria-hidden="true" />}
+      {t('homePage.landing.footer.feedback')}
+    </a>
+  );
   const columns = [
     {
       key: 'practice',
@@ -60,7 +67,7 @@ const Footer = () => {
                     <IconifyIcon icon="simple-icons:github" />
                   </a>
                   <a
-                    href="https://t.me/KEPuzChannel"
+                    href={communityLinks.channel}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Telegram"
@@ -82,6 +89,7 @@ const Footer = () => {
                     <ScrambleText>{t(`homePage.landing.${link.key}`)}</ScrambleText>
                   </Link>
                 ))}
+                {column.key === 'community' && feedback}
               </nav>
             ))
           ) : (
@@ -89,6 +97,7 @@ const Footer = () => {
               <Link to={resources.Problems}>{t('homePage.landing.catalog')}</Link>
               <Link to={resources.Contests}>{t('homePage.landing.platform.contests.title')}</Link>
               <Link to={resources.Blog}>{t('homePage.landing.footer.blog')}</Link>
+              {feedback}
             </div>
           )}
         </div>

@@ -282,7 +282,7 @@
     "lastChallenges": "Последние вызовы",
     "timer": {
       "perQuestion": "Таймер вопроса",
-      "perQuestionShort": "По вопр.",
+      "perQuestionShort": "На вопрос",
       "wholeChallenge": "Таймер вызова",
       "wholeChallengeShort": "Общий"
     },
@@ -302,6 +302,8 @@
         "n": "Конь"
       }
     },
+    "sharedTimeHint": "На все вопросы даётся {{seconds}} с. Когда время истечёт, раунд завершится.",
+    "perQuestionHint": "На каждый вопрос даётся {{seconds}} с. Если время истечёт, вы получите 0 баллов за этот вопрос и перейдёте к следующему.",
     "startDialogSubtitle": "Проверьте соперника и настройки поединка, затем нажмите «Начать».",
     "startDialogTitle": "Готовы начать?",
     "finishDialogTitle": "Вызов завершён",
