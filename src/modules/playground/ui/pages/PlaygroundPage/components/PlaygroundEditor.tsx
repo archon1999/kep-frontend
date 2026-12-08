@@ -5,6 +5,10 @@ import { Box, Button, Typography, useMediaQuery } from '@mui/material';
 import type { RunnerLanguage } from 'modules/playground/domain';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import { CodeEditor } from 'shared/components/code-workspace/CodeEditor';
+import {
+  CompletionToggle,
+  useCompletionPreference,
+} from 'shared/components/code-workspace/completion/CompletionToggle';
 import { useMonacoTheme } from 'shared/hooks/useMonacoTheme';
 import { CodePlayback, useCodePlayback } from './CodePlayback';
 
@@ -35,6 +39,7 @@ export const PlaygroundEditor = ({
 }: Props) => {
   const { t } = useTranslation();
   const editorTheme = useMonacoTheme();
+  const completion = useCompletionPreference();
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const playback = useCodePlayback(code, reduced);
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
@@ -91,6 +96,7 @@ export const PlaygroundEditor = ({
           <span>{fileName}</span>
           <small>{language.label}</small>
         </Box>
+        <CompletionToggle {...completion} language={language.editorLanguage} />
         {language.id === 'kep' && (
           <Button
             size="small"
@@ -113,6 +119,7 @@ export const PlaygroundEditor = ({
       >
         <CodeEditor
           language={language.editorLanguage}
+          completionScope={completion.enabled && 'playground'}
           onRun={onRun}
           onMount={mount}
           value={code}

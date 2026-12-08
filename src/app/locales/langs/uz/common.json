@@ -21,6 +21,12 @@
   "home": "Bosh sahifa",
   "kepcoin": "Kepcoin",
   "common": {
+    "completion": {
+      "label": "Kodni avtomatik to‘ldirish",
+      "enable": "Avtomatik to‘ldirishni yoqish",
+      "cpp": "Avtomatik to‘ldirishni o‘chirish. C++ takliflari uchun kod KEP serverida tahlil qilinadi.",
+      "python": "Avtomatik to‘ldirishni o‘chirish. Python kodi brauzerda tahlil qilinadi."
+    },
     "autocomplete": {
       "clear": "Tozalash",
       "open": "Ochish",

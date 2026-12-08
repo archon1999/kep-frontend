@@ -25,6 +25,10 @@ import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepIcon from 'shared/components/base/KepIcon';
 import { CodeEditor } from 'shared/components/code-workspace/CodeEditor';
 import { WorkspaceSplit } from 'shared/components/code-workspace/WorkspaceSplit';
+import {
+  CompletionToggle,
+  useCompletionPreference,
+} from 'shared/components/code-workspace/completion/CompletionToggle';
 import { WorkspacePane, WorkspaceToolbar } from 'shared/components/sections/common/Workspace';
 import { useLoginHref } from 'shared/lib/authRedirect';
 import { toast } from 'sonner';
@@ -82,6 +86,7 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
   const { currentUser } = useAuth();
   const { t } = useTranslation();
   const loginHref = useLoginHref();
+  const completion = useCompletionPreference();
   const selectedLanguageInfo = problem?.availableLanguages?.find(
     (lang) => lang.lang === selectedLang,
   );
@@ -207,6 +212,7 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
             {t('problems.workspace.editor')}
           </Typography>
         </Stack>
+        <CompletionToggle {...completion} language={selectedLang} disabled={isDisabled} />
         <TextField
           select
           size="small"
@@ -260,6 +266,7 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
             <Box sx={{ height: '100%', overflow: 'hidden', bgcolor: 'background.paper' }}>
               <CodeEditor
                 language={selectedLang}
+                completionScope={completion.enabled && problem?.id}
                 fallbackTheme={editorTheme}
                 onRun={props.onRun}
                 defaultValue={initialCode}
