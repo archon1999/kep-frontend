@@ -1,38 +1,46 @@
+import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 import { gamesRepository } from '../data-access';
-import { type GameId, type GamesLeaderboard, type LeaderboardId, gameIds } from '../domain';
+import type { GamesLeaderboard, LeaderboardId } from '../domain';
+import {
+  type GamesOverview,
+  emptyOverview,
+  guestOverview,
+  loadGamesOverview,
+} from './gamesOverview';
 import { gamesKeys } from './keys';
 import { useGuestScoreClaim } from './useGuestScoreClaim';
 
-export type GamesOverview = {
-  playedCount: number;
-  bestByGame: Partial<Record<GameId, number>>;
-};
+export type { GamesOverview } from './gamesOverview';
 
-const emptyOverview = (): GamesOverview => ({ playedCount: 0, bestByGame: {} });
-
-const fetchGamesOverview = async (): Promise<GamesOverview> => {
-  const leaderboards = await Promise.all(gameIds.map((id) => gamesRepository.leaderboard(id)));
-  return leaderboards.reduce<GamesOverview>((overview, leaderboard, index) => {
-    if (leaderboard.currentUser) {
-      overview.playedCount += 1;
-      overview.bestByGame[gameIds[index]] = leaderboard.currentUser.score;
-    }
-    return overview;
-  }, emptyOverview());
+const readGuestOverview = () => {
+  try {
+    return guestOverview(window.localStorage);
+  } catch {
+    return emptyOverview();
+  }
 };
 
 export const useGamesOverview = (username?: string) => {
   useGuestScoreClaim(username);
+  const [local, setLocal] = useState(() => (username ? emptyOverview() : readGuestOverview()));
+  useEffect(() => {
+    if (username) return;
+    const refresh = () => setLocal(readGuestOverview());
+    const onStorage = (event: StorageEvent) => {
+      if (!event.key || event.key.startsWith('kep-games:best:')) refresh();
+    };
+    refresh();
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [username]);
+
   const result = useSWR<GamesOverview>(
     username ? gamesKeys.overview(username) : null,
-    fetchGamesOverview,
-    {
-      revalidateOnFocus: false,
-      refreshInterval: 60_000,
-    },
+    () => loadGamesOverview(username ?? '', (id) => gamesRepository.leaderboard(id)),
+    { revalidateOnFocus: false, refreshInterval: 60_000 },
   );
-  return { ...result, data: result.data ?? emptyOverview() };
+  return { ...result, data: username ? (result.data ?? emptyOverview()) : local };
 };
 
 export const useGamesLeaderboard = (id: LeaderboardId) =>

@@ -32,6 +32,7 @@ const OverallRankingPanel = ({
 }: Props) => {
   const { t } = useTranslation();
   const player = leaderboard?.currentUser;
+  const partial = overview.unavailable.length > 0;
   const top = leaderboard?.top.slice(0, 10) ?? [];
   const scoreParts = gamesCatalog.map(({ id }) => ({
     id,
@@ -43,12 +44,29 @@ const OverallRankingPanel = ({
       aria-labelledby="overall-ranking-heading"
       id="overall-ranking"
       tabIndex={-1}
-      sx={{ scrollMarginTop: 8, outline: 0 }}
+      sx={{
+        scrollMarginTop: 8,
+        outline: 0,
+        [`@media (min-width: 1200px) and (min-height: ${isAuthenticated ? 1200 : 940}px)`]: {
+          alignSelf: 'start',
+          position: 'sticky',
+          top: 0,
+        },
+      }}
     >
       <SectionHeader id="overall-ranking-heading" title={t('games.overall')} />
       <Typography variant="body2" color="text.secondary" sx={{ ...contentInsetSx, pb: 0 }}>
         {t('games.rankDescription')}
       </Typography>
+      {!isAuthenticated && overview.playedCount > 0 && (
+        <Typography
+          variant="body2"
+          color="primary.main"
+          sx={{ px: 'var(--kep-content-inset)', pt: 1.5 }}
+        >
+          {t('games.localScores')}
+        </Typography>
+      )}
       {isAuthenticated && (
         <Box sx={{ ...contentInsetSx, borderBottom: 1, borderColor: 'divider' }}>
           <Stack direction="row" gap={2} justifyContent="space-between" alignItems="baseline">
@@ -62,7 +80,7 @@ const OverallRankingPanel = ({
             </Box>
             <Box sx={{ textAlign: 'right' }}>
               <Typography variant="metric" fontSize={28}>
-                #{player?.rank ?? '—'}
+                {player ? `#${player.rank}` : '—'}
               </Typography>
               <Typography display="block" variant="label" color="text.secondary" sx={{ mt: 1 }}>
                 {t('games.yourPosition')}
@@ -74,7 +92,7 @@ const OverallRankingPanel = ({
               {t('games.played')}
             </Typography>
             <Typography variant="caption">
-              {overviewLoading || overviewError
+              {overviewLoading || overviewError || partial
                 ? '—'
                 : `${overview.playedCount}/${gamesCatalog.length}`}
             </Typography>
@@ -92,10 +110,10 @@ const OverallRankingPanel = ({
               />
             ))}
           </Stack>
-          {Boolean(overviewError) && (
+          {(Boolean(overviewError) || partial) && (
             <Stack gap={1} sx={{ mt: 2 }}>
               <Typography variant="caption" color="error.main">
-                {t('games.overviewError')}
+                {t(partial ? 'games.partial' : 'games.overviewError')}
               </Typography>
               <Button size="small" onClick={onRetryOverview}>
                 {t('games.retry')}

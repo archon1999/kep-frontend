@@ -27,6 +27,20 @@
     "featured": "Explore in 3D",
     "multiplayer": "Online multiplayer",
     "progress": "Game progress",
+    "categories": {
+      "label": "Game category",
+      "all": "All",
+      "adventure": "Adventure",
+      "logic": "Logic",
+      "math": "Math",
+      "memory": "Memory & focus"
+    },
+    "randomShort": "Random",
+    "random": "Random game",
+    "localScores": "Your personal bests are saved on this device.",
+    "localBest": "Best on this device",
+    "another": "Try another game",
+    "partial": "Some game scores could not be loaded.",
     "quickGames": "Quick games",
     "rankDescription": "Your overall score is the sum of your best score in each ranked game.",
     "catalog": {

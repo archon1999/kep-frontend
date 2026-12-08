@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Box, Button, Stack, Typography } from '@mui/material';
+import { useAuth } from 'app/providers/AuthProvider';
 import { contentHeadingSx } from 'app/theme/styles/content';
 import type { GameId } from 'modules/games/domain';
 import { gamePreviewSrc, gamesCatalog } from 'modules/games/ui/shared/catalog';
@@ -7,14 +8,16 @@ import IconifyIcon from 'shared/components/base/IconifyIcon';
 
 type Props = {
   id: GameId;
+  best: number;
   title: string;
   description: string;
   action: string;
   onStart: () => void;
 };
 
-const MiniGameIntro = ({ id, title, description, action, onStart }: Props) => {
+const MiniGameIntro = ({ id, best, title, description, action, onStart }: Props) => {
   const { t } = useTranslation();
+  const { currentUser } = useAuth();
   const game = gamesCatalog.find((entry) => entry.id === id);
 
   return (
@@ -57,6 +60,17 @@ const MiniGameIntro = ({ id, title, description, action, onStart }: Props) => {
         >
           {description}
         </Typography>
+        {best > 0 && (
+          <Stack direction="row" alignItems="center" gap={0.75} flexWrap="wrap">
+            <IconifyIcon icon="mdi:trophy-outline" width={18} sx={{ color: 'var(--kep-gold)' }} />
+            <Typography variant="body2" color="text.secondary">
+              {t(currentUser ? 'games.personalBest' : 'games.localBest')}
+            </Typography>
+            <Typography variant="body2" fontWeight={600}>
+              {best.toLocaleString()} {t('games.points')}
+            </Typography>
+          </Stack>
+        )}
         <Button
           variant="contained"
           size="large"

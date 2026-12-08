@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Box, Button, Skeleton, Stack, Typography } from '@mui/material';
-import { contentGridSx, contentInsetSx } from 'app/theme/styles/content';
+import { contentInsetSx } from 'app/theme/styles/content';
 import { useGamesLeaderboard } from 'modules/games/application';
 import type { LeaderboardId } from 'modules/games/domain';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
@@ -12,7 +12,9 @@ const LeaderboardCard = ({ id }: { id: LeaderboardId }) => {
   const { data, error, isLoading, mutate } = useGamesLeaderboard(id);
   const top = data?.top.slice(0, 10) ?? [];
   const current = data?.currentUser;
-  const split = top.length > 5;
+  const split = top.length >= 7;
+  const leaders = split ? top.slice(0, 3) : top;
+  const listSx = { listStyle: 'none', m: 0, p: 0, minWidth: 0 };
 
   return (
     <Box
@@ -49,23 +51,33 @@ const LeaderboardCard = ({ id }: { id: LeaderboardId }) => {
         </Stack>
       ) : top.length ? (
         <Box
-          component="ol"
           sx={{
-            ...contentGridSx,
-            listStyle: 'none',
-            m: 0,
-            p: 0,
-            borderBottom: 0,
-            ...(split && {
-              gridTemplateColumns: { md: 'repeat(2, minmax(0, 1fr))' },
-              gridTemplateRows: { md: `repeat(${Math.ceil(top.length / 2)}, auto)` },
-              gridAutoFlow: { md: 'column' },
-            }),
+            display: 'grid',
+            gridTemplateColumns: split ? { md: 'repeat(2, minmax(0, 1fr))' } : 'minmax(0, 1fr)',
           }}
         >
-          {top.map((player) => (
-            <LeaderboardPlayerRow key={player.userId} player={player} />
-          ))}
+          <Box
+            component="ol"
+            sx={{
+              ...listSx,
+              display: 'grid',
+              ...(split && {
+                gridTemplateRows: 'repeat(3, 1fr)',
+                borderRight: { md: '1px solid var(--kep-line)' },
+              }),
+            }}
+          >
+            {leaders.map((player) => (
+              <LeaderboardPlayerRow key={player.userId} player={player} featured />
+            ))}
+          </Box>
+          {split && (
+            <Box component="ol" start={4} sx={{ ...listSx, display: 'grid', gridAutoRows: '1fr' }}>
+              {top.slice(3).map((player) => (
+                <LeaderboardPlayerRow key={player.userId} player={player} />
+              ))}
+            </Box>
+          )}
         </Box>
       ) : (
         <Typography variant="body2" color="text.secondary" sx={contentInsetSx}>
@@ -73,7 +85,7 @@ const LeaderboardCard = ({ id }: { id: LeaderboardId }) => {
         </Typography>
       )}
       {current && !top.some((player) => player.isCurrentUser) && (
-        <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none' }}>
+        <Box component="ol" sx={listSx}>
           <LeaderboardPlayerRow player={current} />
         </Box>
       )}

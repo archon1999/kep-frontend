@@ -10,7 +10,7 @@ const GamePlayPage = () => {
   if (gameId === 'kepper-world') return <Navigate to={`${resources.Games}/keppy-world`} replace />;
   if (!gameId || !gameIds.includes(gameId as GameId))
     return <Navigate to={resources.NotFound} replace />;
-  return <GameContent id={gameId as GameId} />;
+  return <GameContent key={gameId} id={gameId as GameId} />;
 };
 
 export default GamePlayPage;

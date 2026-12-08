@@ -195,6 +195,7 @@ const BugHuntGame = ({ best, onScore, audio }: MiniGameProps) => {
     >
       {phase === 'intro' ? (
         <MiniGameIntro
+          best={best}
           id="bug-hunt"
           title={t('gamesMinis.bugHunt.readyTitle')}
           description={t('gamesMinis.bugHunt.instructions')}
@@ -203,6 +204,7 @@ const BugHuntGame = ({ best, onScore, audio }: MiniGameProps) => {
         />
       ) : phase === 'done' ? (
         <MiniGameCompletion
+          id="bug-hunt"
           score={bugHuntScore(correct)}
           best={best}
           title={t('gamesMinis.bugHunt.doneTitle')}

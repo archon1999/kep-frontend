@@ -166,6 +166,7 @@ const LogicCircuitGame = ({ best, onScore, audio }: MiniGameProps) => {
     >
       {!started ? (
         <MiniGameIntro
+          best={best}
           id="logic-circuit"
           title={t('gamesMinis.logicCircuit.readyTitle')}
           description={t('gamesMinis.logicCircuit.description')}
@@ -177,6 +178,7 @@ const LogicCircuitGame = ({ best, onScore, audio }: MiniGameProps) => {
         />
       ) : done ? (
         <MiniGameCompletion
+          id="logic-circuit"
           score={score}
           best={best}
           title={t('gamesMinis.logicCircuit.doneTitle')}

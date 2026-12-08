@@ -2,32 +2,43 @@ import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 import { Box, Stack, Typography } from '@mui/material';
 import { contentHeadingSx, interactiveContentSx } from 'app/theme/styles/content';
-import type { GameId } from 'modules/games/domain';
-import { gamePath, gamePreviewSrc } from 'modules/games/ui/shared/catalog';
+import {
+  type CatalogGameId,
+  type GameCategory,
+  gamePath,
+  gamePreviewSrc,
+} from 'modules/games/ui/shared/catalog';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import MixedText from 'shared/components/common/MixedText';
 import GameCardProgress from './GameCardProgress';
 
-type Props = { id: GameId; best?: number; featured?: boolean };
+type Props = { id: CatalogGameId; best?: number; featured?: boolean; category?: GameCategory };
 
-const GameTile = ({ id, best, featured = false }: Props) => {
+const GameTile = ({ id, best, featured = false, category = 'all' }: Props) => {
   const { t } = useTranslation();
-  const title = t(`games.catalog.${id}.title`);
+  const horizontal = featured || category !== 'all';
+  const title = id === 'world' ? t('keppyWorld.welcome') : t(`games.catalog.${id}.title`);
   return (
     <Box
       component={RouterLink}
       to={gamePath(id)}
-      aria-label={`${t('games.play')} ${title}`}
+      state={{ gamesCategory: category }}
+      aria-label={[
+        `${t('games.play')} ${title}`,
+        best ? `${t('games.personalBest')} ${best} ${t('games.points')}` : null,
+      ]
+        .filter(Boolean)
+        .join(', ')}
       sx={{
         ...interactiveContentSx,
         display: 'grid',
         gridTemplateColumns: {
           xs: 'minmax(0, 34%) minmax(0, 1fr)',
-          sm: featured ? 'minmax(0, 42%) minmax(0, 1fr)' : 'minmax(0, 1fr)',
+          sm: horizontal ? 'minmax(0, 42%) minmax(0, 1fr)' : 'minmax(0, 1fr)',
         },
-        gridTemplateRows: featured ? '1fr' : { sm: 'auto 1fr' },
-        gap: { xs: 1.75, sm: 2.25, lg: featured ? 3 : 2.5 },
-        p: { xs: 2, sm: 2.5, lg: featured ? 3.5 : 3 },
+        gridTemplateRows: horizontal ? '1fr' : { sm: 'auto 1fr' },
+        gap: { xs: 1.75, sm: 2.25, lg: horizontal ? 3 : 2.5 },
+        p: { xs: 2, sm: 2.5, lg: horizontal ? 3.5 : 3 },
         minWidth: 0,
         color: 'text.primary',
         textDecoration: 'none',
@@ -45,7 +56,7 @@ const GameTile = ({ id, best, featured = false }: Props) => {
         component="img"
         src={gamePreviewSrc(id)}
         alt=""
-        loading={featured ? 'eager' : 'lazy'}
+        loading={horizontal ? 'eager' : 'lazy'}
         sx={{
           width: 1,
           alignSelf: 'center',
@@ -59,7 +70,7 @@ const GameTile = ({ id, best, featured = false }: Props) => {
           <Typography
             className="game-title"
             component={featured ? 'h2' : 'h3'}
-            sx={{ ...contentHeadingSx, fontSize: { xs: 18, sm: 21, lg: featured ? 26 : 23 } }}
+            sx={{ ...contentHeadingSx, fontSize: { xs: 18, sm: 21, lg: horizontal ? 26 : 23 } }}
           >
             <MixedText>{title}</MixedText>
           </Typography>
@@ -75,14 +86,23 @@ const GameTile = ({ id, best, featured = false }: Props) => {
           color="text.secondary"
           sx={{
             lineHeight: 1.55,
-            display: { xs: featured ? 'block' : 'none', sm: 'block' },
+            display: { xs: horizontal ? 'block' : 'none', sm: 'block' },
             '@media (max-width: 359.95px)': { display: 'none' },
           }}
         >
-          {t(`games.catalog.${id}.description`)}
+          {id === 'world' ? t('keppyWorld.intro') : t(`games.catalog.${id}.description`)}
         </Typography>
-        <Box sx={{ mt: featured ? 0 : { sm: 'auto' }, pt: { sm: 0.75 } }}>
-          <GameCardProgress id={id} best={best} />
+        <Box sx={{ mt: horizontal ? 0 : { sm: 'auto' }, pt: { sm: 0.75 } }}>
+          {id === 'world' ? (
+            <Stack direction="row" alignItems="center" gap={0.75} color="primary.main">
+              <IconifyIcon icon="mdi:account-group-outline" width={17} />
+              <Typography variant="caption" fontWeight={500}>
+                {t('games.multiplayer')}
+              </Typography>
+            </Stack>
+          ) : (
+            <GameCardProgress id={id} best={best} />
+          )}
         </Box>
       </Stack>
     </Box>
