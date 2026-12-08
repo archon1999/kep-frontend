@@ -215,9 +215,11 @@ test('challenge submission and recovery use the same question-scoped lock', asyn
       assert.equal(view.hook().timerRunning, false);
       view.unmount();
     });
-    await t.test('refreshes on bot answers while idle and stops when finished', (context) => {
+    await t.test('fetches one pending reply without progressing the next turn', (context) => {
       context.mock.timers.enable({ apis: ['Date', 'setTimeout', 'setInterval'], now: 1000000 });
       const view = mount();
+      view.data.nextQuestion = { number: 2, question: { id: 2, type: 1 } };
+      view.data.playerFirst.results = [1, -1, -1];
       view.data.playerSecond = { username: 'Legat', isBot: true, nextAnswerInMs: 1200 };
       view.render();
       act(() => context.mock.timers.tick(1199));
@@ -228,13 +230,14 @@ test('challenge submission and recovery use the same question-scoped lock', asyn
       assert.equal(view.hook().secondsLeft, 9);
       view.data.serverTime = new Date().toISOString();
       view.data.playerSecond.results = [0, -1, -1];
+      view.data.playerSecond.nextAnswerInMs = null;
       view.render();
       act(() => context.mock.timers.tick(1300));
-      assert.equal(view.syncCalls(), 2);
+      assert.equal(view.syncCalls(), 1);
       view.data.status = 1;
       view.render();
       act(() => context.mock.timers.tick(10000));
-      assert.equal(view.syncCalls(), 2);
+      assert.equal(view.syncCalls(), 1);
       view.unmount();
       context.mock.timers.reset();
     });
