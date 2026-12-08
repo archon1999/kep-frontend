@@ -233,15 +233,19 @@ const UsersDataGrid = ({
         const user = row as UsersListItem;
 
         return (
-          <Stack direction="row" spacing={0.5} alignItems="center" width="100%">
+          <Stack spacing={0.5} alignItems="flex-start">
             <Streak
               streak={user.streak}
               maxStreak={user.maxStreak}
               fallback={columnLabels.emptyValue}
             />
-            <Typography variant="caption" color="text.secondary" noWrap>
-              {t('users.columns.maxStreak')} {user.maxStreak ?? columnLabels.emptyValue}
-            </Typography>
+            <Streak
+              streak={user.maxStreak}
+              fallback={columnLabels.emptyValue}
+              iconAlt={t('users.columns.maxStreak')}
+              color="text.secondary"
+              fontWeight={600}
+            />
           </Stack>
         );
       },

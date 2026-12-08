@@ -23,6 +23,7 @@ interface StreakProps extends StackProps {
   streak?: number | null;
   maxStreak?: number | null;
   iconSize?: number;
+  iconAlt?: string;
   fallback?: string;
   textVariant?: TypographyProps['variant'];
   fontWeight?: TypographyProps['fontWeight'];
@@ -35,6 +36,7 @@ const Streak = ({
   streak,
   maxStreak,
   iconSize = 20,
+  iconAlt,
   fallback = '--',
   textVariant = 'body2',
   fontWeight = 700,
@@ -55,7 +57,7 @@ const Streak = ({
     <Box
       component="img"
       src={streakIcon}
-      alt={t('users.columns.streak')}
+      alt={iconAlt ?? t('users.columns.streak')}
       sx={{ width: iconSize, height: iconSize }}
     />
   );
