@@ -189,6 +189,12 @@ export interface ProblemCategory {
   tags: ProblemTag[];
 }
 
+export interface ProblemCharacter {
+  name: string;
+  aliases: string[];
+  count: number;
+}
+
 export interface ProblemGroup {
   id: number;
   name: string;

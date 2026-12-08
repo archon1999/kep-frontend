@@ -5,8 +5,30 @@ import {
   buildAdvisorPreviewParams,
   buildProblemsListFilter,
   buildProblemsListPatch,
+  characterCountFilters,
+  clearedProblemsListFilters,
   problemsListQueryDefaults,
 } from './problems-list-filters.ts';
+
+test('character selection is shareable, clearable and excluded from its own counts', () => {
+  const selected = buildProblemsListFilter({
+    ...problemsListQueryDefaults,
+    character: 'Humoyun',
+    page: 3,
+    tags: [18],
+    difficulty: '2',
+  });
+  assert.equal(selected.character, 'Humoyun');
+  const counts = characterCountFilters(selected);
+  assert.deepEqual(counts.tags, [18]);
+  assert.equal(counts.difficulty, '2');
+  assert.equal(counts.character, undefined);
+  assert.equal(counts.page, undefined);
+  assert.equal(counts.ordering, undefined);
+  assert.equal(counts.pageSize, undefined);
+  assert.equal(buildProblemsListPatch(clearedProblemsListFilters).character, '');
+  assert.equal(buildAdvisorFilterPatch({}).character, '');
+});
 
 test('cleared catalog filters become absent API values while zero status stays valid', () => {
   const patch = buildProblemsListPatch({

@@ -16,6 +16,7 @@ export type ProblemsListQueryState = {
   pageSize: number;
   tags: number[];
   groups: number[];
+  character: string;
   favorites: boolean;
   category: string;
   lang: string;
@@ -38,6 +39,7 @@ export const problemsListQueryDefaults: ProblemsListQueryState = {
   pageSize: initialFilter.pageSize ?? 20,
   tags: [],
   groups: [],
+  character: '',
   favorites: false,
   category: '',
   lang: '',
@@ -58,6 +60,7 @@ export const buildProblemsListFilter = (state: ProblemsListQueryState): Problems
   pageSize: state.pageSize,
   tags: state.tags,
   groups: state.groups,
+  character: state.character || undefined,
   search: state.search || undefined,
   favorites: state.favorites || undefined,
   category: state.category || undefined,
@@ -95,6 +98,7 @@ const normalizeProblemsListValue = <K extends keyof ProblemsListParams>(
 
   if (
     key === 'search' ||
+    key === 'character' ||
     key === 'ordering' ||
     key === 'category' ||
     key === 'lang' ||
@@ -114,6 +118,7 @@ const normalizeProblemsListValue = <K extends keyof ProblemsListParams>(
 };
 
 export const clearedProblemsListFilters: Partial<ProblemsListParams> = {
+  character: undefined,
   lang: undefined,
   exclusive_lang: undefined,
   competitive_langs_only: undefined,
@@ -131,6 +136,7 @@ export const clearedProblemsListFilters: Partial<ProblemsListParams> = {
 };
 
 const advisorManagedFilterKeys = [
+  'character',
   'category',
   'tags',
   'groups',
@@ -146,6 +152,11 @@ const advisorManagedFilterKeys = [
   'has_checker',
   'partial_solvable',
 ] as const;
+
+export const characterCountFilters = (filters: ProblemsListParams): ProblemsListParams => {
+  const { character, page, pageSize, ordering, ...criteria } = filters;
+  return criteria;
+};
 
 export const buildProblemsListPatch = (
   patch: Partial<ProblemsListParams>,

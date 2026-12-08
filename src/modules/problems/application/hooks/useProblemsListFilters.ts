@@ -52,6 +52,7 @@ export const useProblemsListFilters = () => {
         ...numberArrayParam({ min: 1 }),
         param: 'groups',
       },
+      character: stringParam(),
       favorites: {
         ...booleanFlagParam(),
         param: 'favorites',
@@ -111,6 +112,7 @@ export const useProblemsListFilters = () => {
       'ordering',
       'tags',
       'groups',
+      'character',
       'favorites',
       'category',
       'lang',

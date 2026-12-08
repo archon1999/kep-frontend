@@ -3,6 +3,7 @@ import { useAuth } from 'app/providers/AuthProvider';
 import useSWR from 'swr';
 import { wsService } from 'shared/services/websocket';
 import { problemsRepository } from '../data-access';
+import { characterCountFilters } from './problems-list-filters';
 import { mapJudgeSummary } from '../data-access/mappers/problems.mapper';
 import type { AttemptListItem } from '../domain/entities/problem.entity';
 import type { ProblemsRepository } from '../domain/contracts/problems.repository';
@@ -34,6 +35,17 @@ export const useProblemLanguages = () =>
 
 export const useProblemCategories = () =>
   useSWR(['problems-categories'], () => problemsRepository.listCategories());
+
+export const useProblemCharacters = (filters: ProblemsListParams, enabled: boolean) => {
+  const { currentUser } = useAuth();
+  const { i18n } = useTranslation();
+  const criteria = characterCountFilters(filters);
+  return useSWR(
+    enabled ? ['problem-characters', currentUser?.username, i18n.language, criteria] : null,
+    () => problemsRepository.listCharacters(criteria),
+    { revalidateOnFocus: false, keepPreviousData: false, dedupingInterval: 30_000 },
+  );
+};
 
 export const useProblemGroups = () =>
   useSWR(['problems-groups'], () => problemsRepository.listGroups());

@@ -7,6 +7,7 @@ import {
   PeriodRatingEntry,
   ProblemAttemptSummary,
   ProblemCategory,
+  ProblemCharacter,
   ProblemContestPreview,
   ProblemDetail,
   ProblemGroup,
@@ -43,6 +44,7 @@ export type ProblemsListParams = Omit<ApiProblemsListParams, 'tags' | 'favorites
   status?: number;
   tags?: number[];
   groups?: number[];
+  character?: string;
   search?: string;
   favorites?: boolean;
   exclusive_lang?: string;
@@ -155,6 +157,7 @@ export interface ProblemsRepository {
   listLanguages(): Promise<ProblemLanguageOption[]>;
   listCategories(): Promise<ProblemCategory[]>;
   listGroups(): Promise<ProblemGroup[]>;
+  listCharacters(params: ProblemsListParams): Promise<ProblemCharacter[]>;
   listMostViewed(): Promise<ProblemListItem[]>;
   getLastContest(): Promise<ProblemContestPreview | null>;
   listUserAttempts(username: string, pageSize?: number): Promise<ProblemAttemptSummary[]>;

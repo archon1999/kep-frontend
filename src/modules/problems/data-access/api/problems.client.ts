@@ -26,6 +26,12 @@ export const problemsApiClient = {
   getProblemPrev: (id: number | string) => apiClient.apiProblemsPrev(String(id)),
   listLanguages: () => apiClient.apiProblemsLangs(),
   listCategories: () => apiClient.apiCategoriesList() as Promise<ProblemsCategory[]>,
+  listCharacters: (params: ApiProblemsListParams) =>
+    axiosMutator<Array<{ name: string; aliases: string[]; count: number }>>({
+      url: '/api/problems/characters/',
+      method: 'GET',
+      params,
+    }),
   listGroups: () =>
     axiosMutator<any>({
       url: '/api/problem-groups/',

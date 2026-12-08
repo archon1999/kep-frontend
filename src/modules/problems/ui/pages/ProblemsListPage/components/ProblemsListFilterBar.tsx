@@ -94,6 +94,14 @@ const ProblemsListFilterBar = ({
   const activeFilters = useMemo(() => {
     const items: Array<{ key: string; label: string; onRemove: () => void }> = [];
 
+    if (filter.character) {
+      items.push({
+        key: 'character',
+        label: `${t('problems.character')}: ${filter.character}`,
+        onRemove: () => onChange('character', undefined),
+      });
+    }
+
     if (filter.lang) {
       const langTitle =
         languages.find((item) => item.lang === filter.lang)?.langFull ?? filter.lang.toUpperCase();

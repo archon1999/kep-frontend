@@ -277,6 +277,10 @@ export class HttpProblemsRepository implements ProblemsRepository {
     return mapProblemGroups(response);
   }
 
+  async listCharacters(params: ProblemsListParams) {
+    return problemsApiClient.listCharacters(mapFilterToApiParams(params));
+  }
+
   async listMostViewed() {
     const response = await problemsApiClient.listMostViewed();
     return mapProblemsPage(response).data;

@@ -32,6 +32,7 @@ import FilterDrawer, {
 } from 'shared/components/common/FilterDrawer.tsx';
 import StyledTextField from 'shared/components/styled/StyledTextField.tsx';
 import { cssVarRgba } from 'shared/lib/utils';
+import ProblemCharacterFilter from './ProblemCharacterFilter';
 
 export const problemStatusOptions = [
   { label: 'problems.statusUnknown', value: 3, icon: 'mdi:minus', color: 'warning.main' },
@@ -166,6 +167,7 @@ const ProblemsFilterDrawerContent = ({
   }, [filter.tags, groupedTags.length, t, tags]);
 
   const hasActiveFilters = Boolean(
+    filter.character ||
     filter.lang ||
     filter.exclusive_lang ||
     filter.competitive_langs_only === 'true' ||
@@ -243,6 +245,8 @@ const ProblemsFilterDrawerContent = ({
           value={filter.groups}
           onChange={(value) => onChange('groups', value)}
         />
+
+        <ProblemCharacterFilter filter={filter} onChange={(name) => onChange('character', name)} />
 
         <StyledTextField
           select
