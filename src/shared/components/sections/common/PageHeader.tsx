@@ -4,8 +4,8 @@ import { useBreakpoints } from 'app/providers/BreakpointsProvider';
 import { pageHeaderStyles } from 'app/theme/styles/pageHeader';
 import { coreSurfacePaperClassName } from 'app/theme/styles/surfaceTreatments';
 import MixedText from 'shared/components/common/MixedText';
-import NewYearScene from 'shared/components/new-year/NewYearScene';
 import { PointerSpotlight } from 'shared/components/motion/InteractionEffects';
+import NewYearScene from 'shared/components/new-year/NewYearScene';
 import BackToListButton from './BackToListButton';
 
 const HeroRoot = styled('div')(() => [{ display: 'contents' }, pageHeaderStyles]);
@@ -40,7 +40,7 @@ export const PageHeroSurface = ({
 interface PageHeaderProps {
   title: string;
   variant?: 'standard' | 'hero' | 'detail';
-  subtitle?: string;
+  subtitle?: ReactNode;
   badge?: string;
   titleId?: string;
   backTo?: string;

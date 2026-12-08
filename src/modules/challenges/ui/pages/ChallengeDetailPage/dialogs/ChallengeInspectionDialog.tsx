@@ -17,6 +17,7 @@ import type { Challenge } from 'modules/challenges/domain';
 import type { InspectionQuestion } from 'modules/challenges/domain/entities/challenge-inspection';
 import { questionTypeKeys } from 'modules/challenges/ui/shared/questionTypeKeys';
 import QuestionHeader from 'modules/testing/ui/shared/components/QuestionHeader';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import MathJaxView from 'shared/components/base/MathJaxView';
 import DialogHeader from 'shared/components/common/DialogHeader';
 import { decodeHtmlEntities } from 'shared/lib/html';
@@ -66,7 +67,11 @@ const QuestionPreview = ({
   return (
     <Stack component="article" gap={2} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
       <Stack direction="row" useFlexGap flexWrap="wrap" alignItems="center" gap={1}>
-        {item.player && <Typography variant="subtitle2">{player.username}</Typography>}
+        {item.player && (
+          <Typography variant="subtitle2">
+            <UserPopover username={player.username} avatar={player.avatar} />
+          </Typography>
+        )}
         <Typography variant="body2" color="text.secondary">
           {[
             `#${item.id}`,

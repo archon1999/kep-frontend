@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Challenge } from 'modules/challenges/domain';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 
 interface BotProgressProps {
   challenge: Challenge;
@@ -15,7 +16,12 @@ const BotProgress = ({ challenge, showName = false }: BotProgressProps) => {
   return (
     <span role="status" aria-label={`${opponent.username} · ${t('challenges.questions')}`}>
       {' · '}
-      {showName && `${opponent.username} · `}
+      {showName && (
+        <>
+          <UserPopover username={opponent.username} avatar={opponent.avatar} />
+          {' · '}
+        </>
+      )}
       {answered}/{challenge.questionsCount}
     </span>
   );

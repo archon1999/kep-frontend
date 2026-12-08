@@ -15,6 +15,7 @@ import { useContestContestants } from 'modules/contests/application/queries';
 import { ContestantEntity } from 'modules/contests/domain/entities/contestant.entity';
 import ContestantView from 'modules/contests/ui/shared/components/ContestantView';
 import { formatContestPoints } from 'modules/contests/ui/shared/utils/contestType';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 
 interface ContestantAutocompleteProps {
   contestId?: number | string;
@@ -76,7 +77,12 @@ const ContestantOptionContent = ({
     <Box minWidth={0} flex={1}>
       {compact ? (
         <Typography variant="body2" fontWeight={700} noWrap>
-          {contestant.team?.name || contestant.username || `#${contestant.id}`}
+          {contestant.team?.name ||
+            (contestant.username ? (
+              <UserPopover username={contestant.username} />
+            ) : (
+              `#${contestant.id}`
+            ))}
         </Typography>
       ) : (
         <ContestantView

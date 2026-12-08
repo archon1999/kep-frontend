@@ -23,6 +23,7 @@ import {
 } from '@mui/material';
 import { useAuth } from 'app/providers/AuthProvider';
 import { getResourceById, getResourceByUsername, resources } from 'app/routes/resources';
+import { UserMention } from 'modules/users/ui/shared/components/UserPopover';
 import { apiClient } from 'shared/api/http/apiClient';
 import {
   Notification as ApiNotification,
@@ -89,6 +90,7 @@ interface NotificationContent {
   };
   blogId?: number;
   blogTitle?: string;
+  username?: string;
   blog?: {
     id?: number;
     title?: string;
@@ -616,6 +618,7 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
             notification.id || notification.created || `${notification.type}-${index}`;
           const view = buildNotificationView(notification);
           const description = view.description?.trim();
+          const sender = parseContent(notification.content).username;
           const isBirthday = Number(notification.type) === BIRTHDAY_NOTIFICATION_TYPE;
           const timestamp =
             notification.createdNaturaltime ||
@@ -654,7 +657,15 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
                     variant="body2"
                     sx={{ fontWeight: 600, lineHeight: 1.55, overflowWrap: 'anywhere' }}
                   >
-                    {view.title}
+                    {sender ? (
+                      <UserMention
+                        text={view.title}
+                        username={sender}
+                        onViewDetails={handleClose}
+                      />
+                    ) : (
+                      view.title
+                    )}
                   </Typography>
                   {description && description !== view.title.trim() && (
                     <Typography

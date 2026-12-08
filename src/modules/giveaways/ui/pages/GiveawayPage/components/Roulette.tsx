@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Typography, useMediaQuery } from '@mui/material';
 import gsap from 'gsap';
+import { usePositionedUserPopover } from 'modules/users/ui/shared/components/UserPopover';
 import type { Giveaway } from '../../../../domain/entities/giveaway.types';
 import { buildWheel } from '../../../../domain/utils/roulette';
 
@@ -32,6 +33,7 @@ export default function Roulette({
 }) {
   const { t } = useTranslation();
   const rotor = useRef<HTMLDivElement>(null);
+  const preview = usePositionedUserPopover();
   const complete = useRef(onComplete);
   complete.current = onComplete;
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -62,6 +64,7 @@ export default function Roulette({
       className="giveaway-wheel-stage"
       aria-label={t(playing ? 'giveaways.spinning' : 'giveaways.waiting')}
     >
+      {preview.panel}
       <Box className="giveaway-wheel">
         <svg className="giveaway-wheel-rim" viewBox="0 0 500 500" aria-hidden="true">
           <circle cx="250" cy="250" r="239" fill="none" stroke="var(--kep-line)" />
@@ -78,13 +81,13 @@ export default function Roulette({
         <Box className="giveaway-wheel-pointer" aria-hidden="true" />
         {segments.length ? (
           <>
-            <Box ref={rotor} className="giveaway-wheel-rotor" aria-hidden="true">
+            <Box ref={rotor} className="giveaway-wheel-rotor">
               <svg viewBox="0 0 500 500">
                 {segments.map(({ person, angle, startAngle, endAngle }, index) => {
                   const flipped = angle > 90 && angle < 270;
                   const label = `@${person.username}`;
                   return (
-                    <g key={person.id}>
+                    <g key={person.id} cursor="pointer" {...preview.trigger(person.username)}>
                       <title>{label}</title>
                       {segments.length === 1 ? (
                         <circle cx="250" cy="250" r={RADIUS} fill={COLORS[0]} />

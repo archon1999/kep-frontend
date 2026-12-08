@@ -18,6 +18,7 @@ import {
 import { resources } from 'app/routes/resources';
 import { contentEntranceStyles } from 'app/theme/styles/transitions';
 import { useKeppyWorldPage } from 'modules/keppy-world/application/hooks/useKeppyWorldPage';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import DialogHeader from 'shared/components/common/DialogHeader';
 import FramedPage from 'shared/components/sections/common/FramedPage';
@@ -272,7 +273,7 @@ const KeppyWorldPage = () => {
                   />
                   <Box sx={{ minWidth: 0, flex: 1, display: profileCollapsed ? 'none' : 'block' }}>
                     <Typography noWrap fontSize={14} fontWeight={700}>
-                      {profile.username}
+                      <UserPopover username={profile.username} sx={{ display: 'inline' }} />
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
                       {t('keppyWorld.level', { count: profile.level })} ·{' '}

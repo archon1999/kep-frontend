@@ -23,6 +23,7 @@ type Props = {
   selfPosition: React.RefObject<THREE.Vector3>;
   reducedMotion: boolean;
   preview?: boolean;
+  onPreviewPlayer?: (username: string, x: number, y: number) => void;
   peers?: readonly WorldScenePlayer[];
   kiosks?: readonly WorldPoint[];
 };
@@ -98,6 +99,7 @@ export const WorldAvatar = memo(
     selfPosition,
     reducedMotion,
     preview = false,
+    onPreviewPlayer,
     peers = [],
     kiosks = [],
   }: Props) => {
@@ -372,7 +374,20 @@ export const WorldAvatar = memo(
             )}
           </group>
           {label && !preview && (
-            <sprite ref={name} position={[0, 2.72, 0]} scale={[label.width / 165, 0.35, 1]}>
+            <sprite
+              ref={name}
+              position={[0, 2.72, 0]}
+              scale={[label.width / 165, 0.35, 1]}
+              onClick={(event) => {
+                if (!onPreviewPlayer || event.delta > 5) return;
+                event.stopPropagation();
+                onPreviewPlayer(
+                  player.username,
+                  event.nativeEvent.clientX,
+                  event.nativeEvent.clientY,
+                );
+              }}
+            >
               <spriteMaterial
                 map={label.texture}
                 transparent
@@ -390,6 +405,8 @@ export const WorldAvatar = memo(
         frames,
         player.equippedCosmetic,
         player.mascotId,
+        player.username,
+        onPreviewPlayer,
         label,
         emote,
         preview,

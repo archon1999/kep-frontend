@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button, Stack, Typography } from '@mui/material';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import { grant, revoke, setting, useMembers } from '../../../../application';
 import { type Role, type Row, type Team, roles } from '../../../../domain';
 import { Columns, Field, Remove, SelectField, Toggle, useLabels } from './FormParts';
@@ -93,7 +94,7 @@ export default function Members({
           alignItems="center"
         >
           <Typography>
-            {m.username} · {l(m.role)}
+            <UserPopover username={m.username} sx={{ display: 'inline' }} /> · {l(m.role)}
             <br />
             <small>
               {m.material === null

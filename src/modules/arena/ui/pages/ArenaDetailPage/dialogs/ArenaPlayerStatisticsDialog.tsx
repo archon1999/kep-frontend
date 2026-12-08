@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent } from '@mui/material';
 import { ArenaPlayerStatistics } from 'modules/arena/domain/entities/arena-player-statistics.entity.ts';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import DialogHeader from 'shared/components/common/DialogHeader';
 import ArenaPlayerStatisticsCard from '../components/ArenaPlayerStatisticsCard.tsx';
 
@@ -32,7 +33,7 @@ const ArenaPlayerStatisticsDialog = ({
       <DialogHeader
         id="arena-player-stats-title"
         title={t('arena.playerStatistics')}
-        subtitle={username}
+        subtitle={username && <UserPopover username={username} />}
         onClose={onClose}
       />
       <DialogContent>

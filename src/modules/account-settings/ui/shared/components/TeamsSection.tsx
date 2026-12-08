@@ -27,6 +27,7 @@ import {
   useRefreshTeamCode,
 } from 'modules/account-settings/application';
 import type { AccountTeam } from 'modules/account-settings/domain';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon.tsx';
 import DialogHeader from 'shared/components/common/DialogHeader';
 import { useScopedAsyncTask } from 'shared/hooks/useScopedAsyncTask';
@@ -107,20 +108,28 @@ const TeamsSection = () => {
     event.preventDefault();
     const name = teamName.trim();
     if (!name) return;
-    runTeamAction('create', () => createTeam(name), async (team) => {
-      await updateTeam(team);
-      setTeamName((current) => (current.trim() === name ? '' : current));
-    });
+    runTeamAction(
+      'create',
+      () => createTeam(name),
+      async (team) => {
+        await updateTeam(team);
+        setTeamName((current) => (current.trim() === name ? '' : current));
+      },
+    );
   };
 
   const handleJoinTeam = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const code = joinCode.trim();
     if (!code) return;
-    runTeamAction('join', () => joinTeam(code), async (team) => {
-      await updateTeam(team);
-      setJoinCode((current) => (current.trim() === code ? '' : current));
-    });
+    runTeamAction(
+      'join',
+      () => joinTeam(code),
+      async (team) => {
+        await updateTeam(team);
+        setJoinCode((current) => (current.trim() === code ? '' : current));
+      },
+    );
   };
 
   const closeDeleteDialog = () => {
@@ -135,11 +144,15 @@ const TeamsSection = () => {
     }
 
     const { id, code } = pendingDeleteTeam;
-    runTeamAction('delete', () => deleteTeam(code), async () => {
-      await mutate((current = []) => current.filter((team) => team.id !== id));
-      toast.success(t('settings.teamDeleted'));
-      setPendingDeleteTeam(null);
-    });
+    runTeamAction(
+      'delete',
+      () => deleteTeam(code),
+      async () => {
+        await mutate((current = []) => current.filter((team) => team.id !== id));
+        toast.success(t('settings.teamDeleted'));
+        setPendingDeleteTeam(null);
+      },
+    );
   };
 
   const handleRefreshCode = (team: AccountTeam) => {
@@ -175,9 +188,15 @@ const TeamsSection = () => {
         </Box>
         <AvatarGroup component="div" max={6}>
           {team.members?.map((member) => (
-            <Tooltip key={member.username} title={member.username}>
-              <Avatar src={member.avatar} alt={member.username} />
-            </Tooltip>
+            <UserPopover
+              key={member.username}
+              username={member.username}
+              avatar={member.avatar ?? undefined}
+            >
+              <Tooltip title={member.username}>
+                <Avatar src={member.avatar} alt={member.username} />
+              </Tooltip>
+            </UserPopover>
           ))}
         </AvatarGroup>
       </Stack>
@@ -221,7 +240,9 @@ const TeamsSection = () => {
   return (
     <>
       <SettingsSection title={t('settings.teams')}>
-        {(isLoading || isBusy) && <LinearProgress sx={{ mb: 3 }} aria-label={t('common.loading')} />}
+        {(isLoading || isBusy) && (
+          <LinearProgress sx={{ mb: 3 }} aria-label={t('common.loading')} />
+        )}
         {loadError && (
           <Alert
             severity="error"
@@ -230,13 +251,10 @@ const TeamsSection = () => {
             {t('common.loadFailed')}
           </Alert>
         )}
-        {data?.length ? (
-          data.map(renderTeamCard)
-        ) : (
-          !isLoading && !loadError && (
-            <Typography color="text.secondary">{t('settings.noTeams')}</Typography>
-          )
-        )}
+        {data?.length
+          ? data.map(renderTeamCard)
+          : !isLoading &&
+            !loadError && <Typography color="text.secondary">{t('settings.noTeams')}</Typography>}
       </SettingsSection>
       <Box
         sx={{
@@ -246,7 +264,9 @@ const TeamsSection = () => {
       >
         <SettingsSection title={t('settings.createTeam')}>
           <Stack component="form" onSubmit={handleCreateTeam} direction="column" gap={2}>
-            {actionError?.action === 'create' && <Alert severity="error">{actionError.message}</Alert>}
+            {actionError?.action === 'create' && (
+              <Alert severity="error">{actionError.message}</Alert>
+            )}
             <TextField
               label={t('settings.teamName')}
               value={teamName}
@@ -264,7 +284,9 @@ const TeamsSection = () => {
         </SettingsSection>
         <SettingsSection title={t('settings.joinTeam')}>
           <Stack component="form" onSubmit={handleJoinTeam} direction="column" gap={2}>
-            {actionError?.action === 'join' && <Alert severity="error">{actionError.message}</Alert>}
+            {actionError?.action === 'join' && (
+              <Alert severity="error">{actionError.message}</Alert>
+            )}
             <TextField
               label={t('settings.teamCodeLabel')}
               value={joinCode}

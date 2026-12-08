@@ -148,7 +148,6 @@ const AnimatedRow = memo(
             imgSize={compact ? 22 : 28}
             showCountry
             showFullName={!compact}
-            disablePopover
           />
         </Box>
         <Stack

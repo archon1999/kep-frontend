@@ -22,6 +22,7 @@ import {
   DuelReadyPlayer,
   getDuelPresetCategoryTitle,
 } from 'modules/duels/domain/index.ts';
+import { UserMention } from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon.tsx';
 import DialogHeader from 'shared/components/common/DialogHeader';
 
@@ -180,7 +181,12 @@ const DuelPresetDialog = ({
       <DialogHeader
         id="duel-preset-title"
         title={t('duels.selectPreset')}
-        subtitle={t('duels.selectPresetDescription', { username: opponent?.username ?? '' })}
+        subtitle={
+          <UserMention
+            username={opponent?.username ?? ''}
+            text={t('duels.selectPresetDescription', { username: opponent?.username ?? '' })}
+          />
+        }
         onClose={onClose}
       />
       {loading ? <LinearProgress /> : null}

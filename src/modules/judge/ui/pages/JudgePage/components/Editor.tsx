@@ -11,6 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 import { getResourceById, resources } from 'app/routes/resources';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepIcon from 'shared/components/base/KepIcon';
 import PageHeader from 'shared/components/sections/common/PageHeader';
@@ -149,7 +150,7 @@ export default function Editor({
               variant="caption"
               sx={{ borderInlineStart: '1px solid var(--kep-line)', pl: 1.25 }}
             >
-              {item.author} · v{item.version}
+              <UserPopover username={item.author} sx={{ display: 'inline' }} /> · v{item.version}
             </Typography>
           </Stack>
         }

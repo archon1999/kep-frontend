@@ -13,6 +13,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { WORLD_INTERACT_DISTANCE } from 'modules/keppy-world/domain/utils/terrain';
 import { mascotVisuals as defaultVisuals } from 'modules/keppy-world/ui/shared/helpers/mascot-visuals';
 import { questPresentation } from 'modules/keppy-world/ui/shared/helpers/quest-presentation';
+import { usePositionedUserPopover } from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
@@ -339,10 +340,12 @@ export const WorldScene = ({
   world,
   onMove,
   onQuestSelect,
-  disabled = false,
+  disabled: inputDisabled = false,
   mascotVisuals = defaultVisuals,
 }: WorldSceneProps) => {
   const { t } = useTranslation();
+  const preview = usePositionedUserPopover();
+  const disabled = inputDisabled || preview.open;
   const touch = useMediaQuery('(pointer: coarse)');
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const container = useRef<HTMLDivElement>(null);
@@ -483,6 +486,7 @@ export const WorldScene = ({
           <Suspense key={player.sessionId} fallback={null}>
             <WorldAvatar
               player={player}
+              onPreviewPlayer={disabled ? undefined : preview.show}
               peers={players}
               kiosks={kiosks}
               self={player.sessionId === selfSessionId}
@@ -495,6 +499,7 @@ export const WorldScene = ({
           </Suspense>
         ))}
       </Canvas>
+      {preview.panel}
       {!loaded && (
         <Box
           sx={{

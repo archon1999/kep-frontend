@@ -4,6 +4,7 @@ import { Box, Stack, Typography } from '@mui/material';
 import type { CommunityWorld, WorldPlayer, WorldQuest } from 'modules/keppy-world/domain';
 import { worldBridges, worldLandPolygons } from 'modules/keppy-world/domain/utils/terrain';
 import { questPresentation } from 'modules/keppy-world/ui/shared/helpers/quest-presentation';
+import { usePositionedUserPopover } from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 
 const landColors: Record<string, string> = {
@@ -24,6 +25,7 @@ export default function WorldMap({
   selfId: string | null;
 }) {
   const { t } = useTranslation();
+  const preview = usePositionedUserPopover();
   const lands = useMemo(() => worldLandPolygons(world.zones), [world.zones]);
   const bounds = useMemo(() => {
     const points = lands.flatMap((land) => land.points);
@@ -39,7 +41,7 @@ export default function WorldMap({
       <Box sx={{ bgcolor: '#c8e1e5', borderRadius: 0, overflow: 'hidden' }}>
         <svg
           viewBox={`${bounds.left} ${bounds.top} ${bounds.width} ${bounds.height}`}
-          role="img"
+          role="group"
           aria-label={t('keppyWorld.map')}
           style={{ width: '100%', height: 390, display: 'block' }}
         >
@@ -100,6 +102,8 @@ export default function WorldMap({
                 cy={player.z}
                 r={bounds.unit * 0.72}
                 fill="#5688ae"
+                cursor="pointer"
+                {...preview.trigger(player.username)}
                 stroke="#fff"
                 strokeWidth={bounds.unit * 0.25}
               >
@@ -129,6 +133,7 @@ export default function WorldMap({
               </g>
             ))}
         </svg>
+        {preview.panel}
       </Box>
       <Stack direction="row" gap={2} flexWrap="wrap" alignItems="center">
         {(['you', 'players', 'missions'] as const).map((name, index) => (

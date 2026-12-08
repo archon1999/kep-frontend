@@ -25,7 +25,7 @@ import AdminRowActions from 'modules/admin/shared/ui/AdminRowActions';
 import TextField from 'modules/admin/shared/ui/AdminTextField';
 import { useAdminUsersListPage } from 'modules/admin/users/application/hooks/useAdminUsersListPage';
 import { AdminUser } from 'modules/admin/users/domain/types';
-import UserPopover from 'modules/users/ui/shared/components/UserPopover';
+import UserPopover, { UserMention } from 'modules/users/ui/shared/components/UserPopover';
 import DataGridNoRowsOverlay, {
   getDataGridNoRowsOverlaySlotProps,
 } from 'shared/components/common/DataGridNoRowsOverlay';
@@ -391,9 +391,14 @@ const AdminUsersListPage = () => {
           >
             <DialogHeader
               id="admin-password-title"
-              title={t('admin.users.changePasswordTitle', {
-                username: passwordDialogUser?.username ?? '',
-              })}
+              title={
+                <UserMention
+                  username={passwordDialogUser?.username ?? ''}
+                  text={t('admin.users.changePasswordTitle', {
+                    username: passwordDialogUser?.username ?? '',
+                  })}
+                />
+              }
               onClose={closePasswordDialog}
               closeDisabled={isChangingPassword}
             />

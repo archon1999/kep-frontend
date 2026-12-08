@@ -14,6 +14,7 @@ import {
 import { useAuth } from 'app/providers/AuthProvider';
 import { useSetFirstPassword } from 'modules/authentication/application';
 import type { AuthUser } from 'modules/authentication/domain';
+import { UserMention } from 'modules/users/ui/shared/components/UserPopover';
 import PasswordTextField from 'shared/components/common/PasswordTextField';
 import { toast } from 'sonner';
 
@@ -70,7 +71,10 @@ const FirstPasswordDialog = ({ user }: { user: AuthUser }) => {
         <DialogContent>
           <Stack spacing={2}>
             <DialogContentText id="first-password-description">
-              {t('auth.firstPassword.description', { username: user.username })}
+              <UserMention
+                username={user.username}
+                text={t('auth.firstPassword.description', { username: user.username })}
+              />
             </DialogContentText>
             {error && <Alert severity="error">{t(`auth.firstPassword.${error}`)}</Alert>}
             <input

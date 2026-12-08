@@ -6,12 +6,13 @@ import { getResourceByUsername, resources } from 'app/routes/resources';
 import type { AuthUser } from 'modules/authentication/domain';
 import { useHomeFeaturedContest } from 'modules/home/application/hooks/useHomeFeaturedContest';
 import { useUserActivityHistory } from 'modules/home/application/queries';
+import { UserMention } from 'modules/users/ui/shared/components/UserPopover';
 import KepIcon from 'shared/components/base/KepIcon';
 import MixedText from 'shared/components/common/MixedText';
-import NewYearScene from 'shared/components/new-year/NewYearScene';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
 import DeferredContent from 'shared/components/loading/DeferredContent';
 import { PointerSpotlight } from 'shared/components/motion/InteractionEffects';
+import NewYearScene from 'shared/components/new-year/NewYearScene';
 import FramedPage from 'shared/components/sections/common/FramedPage';
 import { formatDateTime } from 'shared/lib/dateTime';
 import BirthdaysSection from './BirthdaysSection';
@@ -55,7 +56,14 @@ const HomeDashboard = ({ user }: { user: AuthUser }) => {
               </time>
             </span>
             <h1>
-              <MixedText>{t('homePage.dashboard.welcome', { name })}</MixedText>
+              {name === user.username ? (
+                <UserMention
+                  username={user.username}
+                  text={t('homePage.dashboard.welcome', { name })}
+                />
+              ) : (
+                <MixedText>{t('homePage.dashboard.welcome', { name })}</MixedText>
+              )}
             </h1>
             <p>{t('homePage.dashboard.description')}</p>
           </div>

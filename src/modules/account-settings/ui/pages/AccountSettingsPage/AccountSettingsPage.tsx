@@ -10,6 +10,7 @@ import {
   accountSettingsTabRoutes,
   getAccountSettingsTabValue,
 } from 'modules/account-settings/ui/shared';
+import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import ResponsiveTabs from 'shared/components/common/ResponsiveTabs';
 import FramedPage from 'shared/components/sections/common/FramedPage';
 import PageHeader from 'shared/components/sections/common/PageHeader';
@@ -174,7 +175,14 @@ const AccountSettingsPage = () => {
                   {t('settings.account')}
                 </Typography>
                 <Typography variant="body2" sx={{ mt: 0.5, overflowWrap: 'anywhere' }}>
-                  @{currentUser?.username}
+                  {currentUser && (
+                    <UserPopover
+                      username={currentUser.username}
+                      avatar={currentUser.avatar ?? undefined}
+                    >
+                      @{currentUser.username}
+                    </UserPopover>
+                  )}
                 </Typography>
               </Box>
             </Stack>
