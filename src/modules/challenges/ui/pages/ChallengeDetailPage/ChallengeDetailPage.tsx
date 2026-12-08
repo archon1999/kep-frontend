@@ -115,21 +115,6 @@ const ChallengeDetailPage = () => {
   ]);
 
   useEffect(() => {
-    if (
-      !challenge ||
-      challenge.status === ChallengeStatus.Finished ||
-      (!observing && challenge.status !== ChallengeStatus.Already)
-    )
-      return;
-
-    const interval = window.setInterval(() => {
-      void mutate();
-    }, 5000);
-
-    return () => window.clearInterval(interval);
-  }, [challenge?.id, challenge?.status, mutate, observing]);
-
-  useEffect(() => {
     const markTransientBlur = () => {
       suppressBlurUntilRef.current = Date.now() + 800;
     };

@@ -3,6 +3,7 @@ import { Box, ButtonBase, Stack, Typography } from '@mui/material';
 import { Challenge, ChallengeStatus } from 'modules/challenges/domain';
 import ChallengeUserChip from 'modules/challenges/ui/shared/components/ChallengeUserChip';
 import ChallengeChip, { ChallengeChipTone } from 'shared/components/challenges/ChallengeChip';
+import BotProgress from './BotProgress';
 
 interface ResultsCardProps {
   challenge: Challenge;
@@ -56,6 +57,7 @@ const ChallengeResultsCard = ({ challenge, compact = false, onInspect }: Results
                 <ChallengeUserChip player={player} />
                 <Typography variant="caption" color="text.secondary">
                   {player.rating.toLocaleString(i18n.language, { maximumFractionDigits: 1 })}
+                  {player.isBot && <BotProgress challenge={challenge} />}
                 </Typography>
               </Stack>
               <Typography variant="metric" sx={{ fontSize: 32 }}>
@@ -101,6 +103,7 @@ const ChallengeResultsCard = ({ challenge, compact = false, onInspect }: Results
                   {(finished ? player.newRating : player.rating).toLocaleString(i18n.language, {
                     maximumFractionDigits: 1,
                   })}
+                  {player.isBot && <BotProgress challenge={challenge} />}
                 </Typography>
                 {finished && (
                   <Typography

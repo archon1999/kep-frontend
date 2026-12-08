@@ -311,6 +311,7 @@
       "draw": "D",
       "loss": "L"
     },
+    "botProgress": "Bot answered {{answered}}/{{total}}",
     "matchScore": "Match score",
     "waitingForOpponent": "Waiting for your opponent",
     "waitingForOpponentDescription": "Your answers are in. The result will appear when the challenge ends.",

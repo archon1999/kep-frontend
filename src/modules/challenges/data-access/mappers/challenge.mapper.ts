@@ -24,6 +24,8 @@ export const extractList = <T = any>(payload: unknown): T[] => {
 const normalizePlayer = (payload: any): ChallengePlayer => ({
   username: payload?.username ?? '',
   avatar: payload?.avatar ?? undefined,
+  isBot: Boolean(payload?.isBot ?? payload?.is_bot),
+  nextAnswerInMs: payload?.nextAnswerInMs ?? payload?.next_answer_in_ms ?? null,
   result: Number(payload?.result ?? 0),
   results: [...(payload?.results ?? [])],
   rating: Number(payload?.rating ?? 0),
@@ -86,15 +88,13 @@ export const mapChallenge = (payload: any): Challenge => {
   }
 
   if (!challenge.finished && challenge.nextQuestion?.number && challenge.nextQuestion.number > 0) {
-    for (let i = challenge.nextQuestion.number - 1; i < challenge.questionsCount; i += 1) {
-      if (challenge.playerFirst.results[i] === 1) {
-        challenge.playerFirst.result -= 1;
+    for (const player of [challenge.playerFirst, challenge.playerSecond]) {
+      // The server already limits the bot to answers due on its own clock.
+      if (player.isBot) continue;
+      for (let i = challenge.nextQuestion.number - 1; i < challenge.questionsCount; i += 1) {
+        if (player.results[i] === 1) player.result -= 1;
+        player.results[i] = -1;
       }
-      if (challenge.playerSecond.results[i] === 1) {
-        challenge.playerSecond.result -= 1;
-      }
-      challenge.playerFirst.results[i] = -1;
-      challenge.playerSecond.results[i] = -1;
     }
   }
 
