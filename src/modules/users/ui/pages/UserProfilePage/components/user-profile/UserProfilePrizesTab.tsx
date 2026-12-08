@@ -12,6 +12,7 @@ import kepcoinImage from 'shared/assets/images/icons/kepcoin.webp';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import SectionHeader from 'shared/components/sections/common/SectionHeader';
 import { formatLocalizedNumber } from 'shared/lib/numberFormat';
+import { formatProfileCount } from './formatProfileCount';
 
 type PrizePresentation = {
   color: 'primary' | 'secondary' | 'warning' | 'success' | 'info';
@@ -159,12 +160,18 @@ const getPrizeRoute = (prize: UserCompetitionPrize) => {
 };
 
 const UserProfilePrizesTab = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { username = '' } = useParams();
   const prizesQuery = useUserCompetitionPrizes(username);
   return (
     <Box>
-      <SectionHeader title={t('users.profile.prizes.title')} />
+      <SectionHeader
+        title={formatProfileCount(
+          t('users.profile.prizes.title'),
+          prizesQuery.data?.length,
+          i18n.language,
+        )}
+      />
       {prizesQuery.isLoading ? (
         <Box sx={contentInsetSx}>
           <Skeleton height={160} />

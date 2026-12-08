@@ -10,21 +10,12 @@ import MixedText from 'shared/components/common/MixedText';
 import ResponsiveTabs from 'shared/components/common/ResponsiveTabs';
 import SectionHeader from 'shared/components/sections/common/SectionHeader';
 import { KepIconName } from 'shared/config/icons';
+import { formatProfileCount } from './formatProfileCount';
 
 type FilterKey = 'completed' | 'notCompleted' | 'all';
 type AchievementTone = {
   color: 'primary' | 'secondary' | 'warning' | 'success' | 'info';
   icon: KepIconName;
-};
-
-const filterAchievements = (achievements: UserAchievement[], filter: FilterKey) => {
-  if (filter === 'completed') {
-    return achievements.filter((item) => item.userResult?.done);
-  }
-  if (filter === 'notCompleted') {
-    return achievements.filter((item) => !item.userResult?.done);
-  }
-  return achievements;
 };
 
 const getAchievementProgress = (item: UserAchievement) => {
@@ -48,14 +39,24 @@ const getAchievementTone = (item: UserAchievement): AchievementTone => {
 };
 
 const UserProfileAchievementsTab = ({ showTitle = true }: { showTitle?: boolean }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { username = '' } = useParams();
   const [filter, setFilter] = useState<FilterKey>('completed');
   const achievementsQuery = useUserAchievements(username);
-  const filtered = filterAchievements(achievementsQuery.data ?? [], filter);
+  const achievements = achievementsQuery.data;
+  const groups = achievements && {
+    completed: achievements.filter((item) => item.userResult.done),
+    notCompleted: achievements.filter((item) => !item.userResult.done),
+    all: achievements,
+  };
+  const filtered = groups?.[filter] ?? [];
+  const title = t('users.profile.achievements.title');
+
   return (
     <Box>
-      {showTitle && <SectionHeader title={t('users.profile.achievements.title')} />}
+      {showTitle && (
+        <SectionHeader title={formatProfileCount(title, groups?.[filter].length, i18n.language)} />
+      )}
       <Box
         sx={{ ...contentInsetSx, py: { xs: 1.5, md: 0 }, borderBottom: 1, borderColor: 'divider' }}
       >
@@ -64,9 +65,13 @@ const UserProfileAchievementsTab = ({ showTitle = true }: { showTitle?: boolean 
           onChange={(value) => setFilter(value as FilterKey)}
           items={(['completed', 'notCompleted', 'all'] as const).map((value) => ({
             value,
-            label: t(`users.profile.achievements.${value}`),
+            label: formatProfileCount(
+              t(`users.profile.achievements.${value}`),
+              groups?.[value].length,
+              i18n.language,
+            ),
           }))}
-          ariaLabel={t('users.profile.achievements.title')}
+          ariaLabel={title}
         />
       </Box>
       {achievementsQuery.isLoading ? (

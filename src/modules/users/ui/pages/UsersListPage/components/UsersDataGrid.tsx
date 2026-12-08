@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Avatar, Box, Chip, Stack, Typography } from '@mui/material';
+import { Avatar, Stack, Typography } from '@mui/material';
 import {
   DataGrid,
   GridColDef,
@@ -10,6 +10,7 @@ import {
 import { getRankColor } from 'app/theme/colors/medals';
 import { UsersListItem } from 'modules/users/domain/entities/user.entity';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover';
+import KepIcon from 'shared/components/base/KepIcon';
 import CountryFlagIcon from 'shared/components/common/CountryFlagIcon';
 import { getDataGridNoRowsOverlaySlotProps } from 'shared/components/common/DataGridNoRowsOverlay';
 import KepcoinValue from 'shared/components/common/KepcoinValue';
@@ -48,6 +49,8 @@ interface UsersDataGridProps {
   currentUsername?: string;
 }
 
+const centeredColumn = { align: 'center', headerAlign: 'center' } as const;
+
 const UsersDataGrid = ({
   rows,
   rowCount,
@@ -61,8 +64,19 @@ const UsersDataGrid = ({
   currentUsername,
 }: UsersDataGridProps) => {
   const { t, i18n } = useTranslation();
-  const solvedNumber = createNumberFormatter({ maximumFractionDigits: 0 }, i18n.language);
+  const integer = createNumberFormatter({ maximumFractionDigits: 0 }, i18n.language);
   const stableRowCount = useStableGridRowCount(rowCount, Boolean(loading));
+  const renderRating = (value?: number | string) => (
+    <Typography
+      variant="metric"
+      fontSize={18}
+      color={value == null ? 'text.secondary' : 'text.primary'}
+      noWrap
+    >
+      {value ?? columnLabels.emptyValue}
+    </Typography>
+  );
+
   const columns: GridColDef<GridValidRowModel>[] = [
     {
       field: 'username',
@@ -71,9 +85,9 @@ const UsersDataGrid = ({
       minWidth: 220,
       sortable: true,
       renderHeader: (params) => (
-        <Box sx={{ ml: 2, display: 'flex', fontWeight: 500, alignItems: 'center' }}>
+        <Typography variant="label" sx={{ ml: 2 }}>
           {params.colDef.headerName}
-        </Box>
+        </Typography>
       ),
       renderCell: ({ row }) => {
         const user = row as UsersListItem;
@@ -81,24 +95,33 @@ const UsersDataGrid = ({
         const countryCode = user.country?.toUpperCase();
 
         return (
-          <Stack direction="row" spacing={2} alignItems="center" sx={{ minWidth: 0 }}>
+          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
             {user.rowIndex !== undefined && (
               <Typography
+                variant="metric"
                 color={getRankColor(user.rowIndex)}
-                fontWeight={800}
-                sx={{
-                  minWidth: 34,
-                  flexShrink: 0,
-                  fontSize: 18,
-                  textAlign: 'right',
-                  overflow: 'visible',
-                  textOverflow: 'clip',
-                }}
+                fontSize={15}
+                sx={{ minWidth: 32, flexShrink: 0, textAlign: 'right' }}
               >
-                {user.rowIndex}.
+                {integer.format(user.rowIndex)}
               </Typography>
             )}
-            <Avatar src={user.avatar} alt={user.username} sx={{ width: 42, height: 42 }} />
+            <Avatar
+              src={user.avatar}
+              alt={user.username}
+              sx={{
+                width: 38,
+                height: 38,
+                flexShrink: 0,
+                border: 1,
+                borderColor: 'divider',
+                color: 'primary.contrastText',
+                fontSize: 14,
+                fontWeight: 700,
+              }}
+            >
+              {user.username.slice(0, 1).toUpperCase()}
+            </Avatar>
             <Stack direction="column" spacing={0.25} minWidth={0}>
               <UserPopover
                 username={user.username}
@@ -108,7 +131,7 @@ const UsersDataGrid = ({
                 streak={user.streak}
               >
                 <Stack direction="row" spacing={1} alignItems="center" minWidth={0}>
-                  <Typography color="primary" fontWeight={600} variant="subtitle2" noWrap>
+                  <Typography color="primary" fontWeight={700} variant="subtitle2" noWrap>
                     {user.username}
                   </Typography>
                   {countryCode && (
@@ -119,7 +142,7 @@ const UsersDataGrid = ({
                 </Stack>
               </UserPopover>
               {name && (
-                <Typography variant="body2" color="text.secondary" noWrap>
+                <Typography variant="body2" color="text.secondary" lineHeight={1.3} noWrap>
                   {name}
                 </Typography>
               )}
@@ -129,44 +152,25 @@ const UsersDataGrid = ({
       },
     },
     {
+      ...centeredColumn,
       field: 'skillsRating',
       headerName: columnLabels.skills,
       flex: 0.5,
-      minWidth: 80,
+      minWidth: 100,
       sortable: true,
-      renderCell: ({ row }) => {
-        const user = row as UsersListItem;
-
-        return (
-          <Chip
-            size="small"
-            label={user.skillsRating?.value ?? columnLabels.emptyValue}
-            variant="soft"
-            color="primary"
-          />
-        );
-      },
+      renderCell: ({ row }) => renderRating((row as UsersListItem).skillsRating?.value),
     },
     {
+      ...centeredColumn,
       field: 'activityRating',
       headerName: columnLabels.activity,
       flex: 0.5,
-      minWidth: 80,
+      minWidth: 100,
       sortable: true,
-      renderCell: ({ row }) => {
-        const user = row as UsersListItem;
-
-        return (
-          <Chip
-            size="small"
-            label={user.activityRating?.value ?? columnLabels.emptyValue}
-            variant="soft"
-            color="info"
-          />
-        );
-      },
+      renderCell: ({ row }) => renderRating((row as UsersListItem).activityRating?.value),
     },
     {
+      ...centeredColumn,
       field: 'contestsRating',
       headerName: columnLabels.contests,
       minWidth: 120,
@@ -176,16 +180,15 @@ const UsersDataGrid = ({
         const user = row as UsersListItem;
 
         return (
-          <Stack direction="row" alignItems="center" spacing={1} width="100%">
-            <ContestsRatingChip title={user.contestsRating?.title} imgSize={28} />
-            <Typography variant="body2" fontWeight={600} noWrap>
-              {user.contestsRating?.value ?? columnLabels.emptyValue}
-            </Typography>
+          <Stack direction="row" alignItems="center" spacing={0.75}>
+            <ContestsRatingChip title={user.contestsRating?.title} imgSize={26} />
+            {renderRating(user.contestsRating?.value)}
           </Stack>
         );
       },
     },
     {
+      ...centeredColumn,
       field: 'challengesRating',
       headerName: columnLabels.challenges,
       minWidth: 130,
@@ -194,16 +197,15 @@ const UsersDataGrid = ({
         const user = row as UsersListItem;
 
         return (
-          <Stack direction="row" spacing={1} alignItems="center" width="100%">
+          <Stack direction="row" alignItems="center" spacing={0.75}>
             <ChallengesRatingChip title={user.challengesRating?.title} />
-            <Typography variant="body2" fontWeight={600} noWrap>
-              {user.challengesRating?.value ?? columnLabels.emptyValue}
-            </Typography>
+            {renderRating(user.challengesRating?.value)}
           </Stack>
         );
       },
     },
     {
+      ...centeredColumn,
       field: 'solvedProblems',
       headerName: columnLabels.solvedProblems,
       description: t('users.profile.ratings.solved'),
@@ -212,19 +214,26 @@ const UsersDataGrid = ({
       sortable: true,
       renderCell: ({ row }) => {
         const count = (row as UsersListItem).solvedProblems;
+        if (count == null) {
+          return (
+            <Typography variant="body2" color="text.secondary">
+              {columnLabels.emptyValue}
+            </Typography>
+          );
+        }
+
         return (
-          <Typography
-            variant="body2"
-            fontWeight={650}
-            color={count == null ? 'text.secondary' : 'text.primary'}
-            sx={{ fontVariantNumeric: 'tabular-nums' }}
-          >
-            {count == null ? columnLabels.emptyValue : solvedNumber.format(count)}
-          </Typography>
+          <Stack direction="row" alignItems="center" spacing={0.75} color="primary.main">
+            <KepIcon name="solved" width={16} height={16} aria-hidden />
+            <Typography variant="metric" fontSize={18} noWrap>
+              {integer.format(count)}
+            </Typography>
+          </Stack>
         );
       },
     },
     {
+      ...centeredColumn,
       field: 'streak',
       headerName: columnLabels.streak,
       minWidth: 110,
@@ -238,19 +247,27 @@ const UsersDataGrid = ({
               streak={user.streak}
               maxStreak={user.maxStreak}
               fallback={columnLabels.emptyValue}
+              iconSize={18}
+              textVariant="metric"
+              fontWeight={500}
+              sx={{ '& .MuiTypography-metric': { fontSize: 18 } }}
             />
             <Streak
               streak={user.maxStreak}
               fallback={columnLabels.emptyValue}
               iconAlt={t('users.columns.maxStreak')}
+              iconSize={18}
+              textVariant="metric"
               color="text.secondary"
-              fontWeight={600}
+              fontWeight={500}
+              sx={{ '& .MuiTypography-metric': { fontSize: 15 } }}
             />
           </Stack>
         );
       },
     },
     {
+      ...centeredColumn,
       field: 'kepcoin',
       headerName: columnLabels.kepcoin,
       minWidth: 108,
@@ -259,18 +276,42 @@ const UsersDataGrid = ({
         const user = row as UsersListItem;
 
         return (
-          <KepcoinValue value={user.kepcoin ?? 0} iconSize={20} width="100%" fontWeight={600} />
+          <KepcoinValue
+            value={integer.format(user.kepcoin ?? 0)}
+            iconSize={18}
+            textVariant="metric"
+            fontWeight={500}
+            sx={{ '& .MuiTypography-metric': { fontSize: 18 } }}
+          />
         );
       },
     },
     {
+      ...centeredColumn,
       field: 'lastSeen',
       headerName: columnLabels.lastSeen,
       minWidth: 132,
       sortable: true,
       renderCell: ({ row }) => {
-        const user = row as UsersListItem;
-        return <Chip color="neutral" label={user.lastSeen} sx={{ maxWidth: 1 }} />;
+        const { lastSeen } = row as UsersListItem;
+        return (
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            lineHeight={1.35}
+            textAlign="center"
+            title={lastSeen}
+            sx={{
+              whiteSpace: 'normal',
+              display: '-webkit-box',
+              WebkitBoxOrient: 'vertical',
+              WebkitLineClamp: 2,
+              overflow: 'hidden',
+            }}
+          >
+            {lastSeen ?? columnLabels.emptyValue}
+          </Typography>
+        );
       },
     },
   ];
