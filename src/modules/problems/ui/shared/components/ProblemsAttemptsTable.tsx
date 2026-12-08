@@ -447,6 +447,7 @@ const ProblemsAttemptsTable = ({
         flex,
         sortable: false,
         align: 'right',
+        headerAlign: 'right',
         renderCell: ({ row }) => (
           <AttemptMetricValue
             value={row[field]}
