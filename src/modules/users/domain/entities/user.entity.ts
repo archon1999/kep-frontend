@@ -15,6 +15,7 @@ export interface UsersListItem {
   maxStreak?: number;
   kepcoin?: number;
   lastSeen?: string;
+  lastSeenAt?: string;
   skillsRating?: RatingValue;
   activityRating?: RatingValue;
   contestsRating?: RatingValue;

@@ -47,6 +47,7 @@ export const mapApiUserToDomain = (user: any): UsersListItem => ({
   maxStreak: user.maxStreak ?? user.max_streak,
   kepcoin: user.kepcoin,
   lastSeen: user.lastSeen ?? user.last_seen,
+  lastSeenAt: user.lastSeenAt ?? user.last_seen_at,
   skillsRating: normalizeRating(user.skillsRating ?? user.skills_rating),
   activityRating: normalizeRating(user.activityRating ?? user.activity_rating),
   contestsRating: normalizeRating(user.contestsRating ?? user.contests_rating),
