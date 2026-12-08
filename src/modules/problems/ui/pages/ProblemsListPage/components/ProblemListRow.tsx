@@ -101,18 +101,19 @@ const ProblemListRow = ({
           </Stack>
         </Stack>
 
-        <Box
+        <Stack
+          spacing={0.5}
+          alignItems="flex-end"
           sx={{
             display: { xs: 'flex', sm: 'none' },
-            alignItems: 'center',
-            gridColumn: { xs: 2, sm: 'auto' },
-            gridRow: { xs: 1, sm: 'auto' },
+            gridColumn: 2,
+            gridRow: 1,
             justifySelf: 'end',
-            alignSelf: 'start',
           }}
         >
           {difficulty}
-        </Box>
+          {rating}
+        </Stack>
 
         <Stack
           direction="row"
@@ -130,7 +131,7 @@ const ProblemListRow = ({
           sx={{
             display: { xs: 'flex', sm: 'none' },
             alignItems: 'center',
-            gridColumn: 1,
+            gridColumn: '1 / -1',
             gridRow: 2,
             pl: 4,
             minWidth: 0,
@@ -139,20 +140,6 @@ const ProblemListRow = ({
           }}
         >
           {counts}
-        </Box>
-
-        <Box
-          sx={{
-            display: { xs: 'flex', sm: 'none' },
-            alignItems: 'center',
-            minHeight: 24,
-            gridColumn: { xs: 2, sm: 'auto' },
-            gridRow: { xs: 2, sm: 'auto' },
-            justifySelf: 'end',
-            alignSelf: 'end',
-          }}
-        >
-          {rating}
         </Box>
       </Box>
     </Card>
@@ -171,11 +158,8 @@ export const ProblemListCardSkeleton = () => (
     }
     counts={
       <Stack direction="row" alignItems="center" gap={1} sx={{ height: 24 }}>
-        <Skeleton variant="rectangular" width={18} height={18} />
-        <Skeleton width={24} height={21} />
-        <Box sx={{ height: 18, width: '1px', bgcolor: 'divider' }} />
-        <Skeleton variant="rectangular" width={18} height={18} />
-        <Skeleton width={24} height={21} />
+        <Skeleton width={74} height={18} />
+        <Skeleton width={104} height={18} />
       </Stack>
     }
     difficulty={<Skeleton variant="rectangular" width={76} height={24} />}

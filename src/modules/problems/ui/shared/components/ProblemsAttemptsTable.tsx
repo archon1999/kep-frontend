@@ -395,8 +395,8 @@ const ProblemsAttemptsTable = ({
       {
         field: 'verdictTitle',
         headerName: t('problems.attempts.columns.verdict'),
-        minWidth: 100,
-        flex: 0.6,
+        minWidth: 128,
+        flex: 0.7,
         sortable: false,
         renderCell: ({ row }) => (
           <Button
@@ -415,6 +415,7 @@ const ProblemsAttemptsTable = ({
               summary={row.judgeSummary}
               balls={row.balls}
               showBalls={['grader', 'ioi'].includes(row.judgeSummary?.mode ?? '')}
+              showVerdictWithScore
             />
           </Button>
         ),

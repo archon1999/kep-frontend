@@ -21,7 +21,7 @@
     "appliedFilters": "{{count}} ta filtr tanlandi",
     "clear": "Tozalash",
     "clearFilters": "Filtrlarni tozalash",
-    "searchPlaceholder": "Masala raqami yoki nomi boʻyicha qidirish",
+    "searchPlaceholder": "Raqam yoki nom",
     "orderBy": "Saralash",
     "orderNewest": "Yangilar",
     "orderOldest": "Eskilar",
@@ -306,6 +306,11 @@
     "pickOne": "Bittasini tanlash",
     "solvedCount": "{{count}} yechildi",
     "unsolvedCount": "{{count}} yechilmagan",
+    "listCounts": {
+      "solved": "{{value}} yechgan",
+      "unsolved": "{{value}} urinib yechmagan",
+      "attempts": "{{value}} urinish"
+    },
     "rating": {
       "title": "Masalalar reytingi",
       "ordering": {

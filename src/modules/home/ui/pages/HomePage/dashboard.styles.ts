@@ -112,7 +112,6 @@ export const dashboardStyles: CSSObject = {
         fontSize: 'clamp(1rem, .875rem + .3vw, 1.125rem)',
         maxInlineSize: '64ch',
         textWrap: 'pretty',
-        '& strong': { color: 'var(--kep-text)', fontWeight: 600 },
       },
       '& .kep-dashboard-date': {
         display: 'flex',
@@ -491,33 +490,37 @@ export const dashboardStyles: CSSObject = {
     },
     '& .kep-dashboard-totals': {
       borderTop: '1px solid var(--kep-line)',
-      background: 'var(--aurora-palette-background-elevation1)',
+      background: 'var(--kep-bg)',
       '& > .MuiAlert-root': { margin: '20px var(--kep-content-inset)' },
       '& .kep-statistics': {
         gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
         gap: 0,
         textAlign: 'start',
         '& > div': {
+          position: 'relative',
           display: 'grid',
           gridTemplateColumns: 'auto minmax(0, 1fr)',
-          gridTemplateAreas: '"icon label" "icon value"',
-          gap: '6px 12px',
+          gridTemplateAreas: '"value value" "icon label"',
+          gap: '8px 8px',
           alignItems: 'center',
-          alignContent: 'center',
+          alignContent: 'start',
           minWidth: 0,
-          padding: '22px clamp(12px, 2vw, 26px)',
+          padding: '20px var(--kep-content-inset)',
         },
-        '& > div + div': { borderInlineStart: '1px solid var(--kep-line)' },
+        '& > div + div::before': {
+          content: '""',
+          position: 'absolute',
+          insetBlock: 20,
+          insetInlineStart: 0,
+          width: '1px',
+          background: 'var(--kep-line)',
+        },
         '& > div > .kep-statistics-icon': {
           gridArea: 'icon',
-          display: 'grid',
-          placeItems: 'center',
-          width: 40,
-          height: 40,
-          margin: 0,
+          display: 'inline-flex',
           color: 'var(--kep-logo-ice)',
-          background: 'color-mix(in srgb, var(--kep-logo-ice) 8%, transparent)',
-          border: '1px solid var(--kep-line)',
+          margin: 0,
+          '& svg': { width: 16, height: 16 },
         },
         '& > div > .kep-statistics-label': {
           gridArea: 'label',
@@ -531,7 +534,8 @@ export const dashboardStyles: CSSObject = {
       },
       '& .kep-statistics strong': {
         gridArea: 'value',
-        font: '500 clamp(1.5rem, 2.15vw, 2rem)/1.15 var(--kep-display-font)',
+        color: 'var(--kep-text)',
+        font: '500 clamp(1.625rem, 2.8vw, 2.25rem)/1.05 var(--kep-display-font)',
         fontFeatureSettings: '"ss01" 1',
         fontVariantNumeric: 'tabular-nums',
         whiteSpace: 'nowrap',
@@ -539,9 +543,18 @@ export const dashboardStyles: CSSObject = {
       '@media (max-width: 960px)': {
         '& .kep-statistics': {
           gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-          '& > div:nth-of-type(odd)': { borderInlineStart: 0 },
+          '& > div:nth-of-type(odd)::before': { display: 'none' },
           '& > div:nth-of-type(n + 3)': { borderTop: '1px solid var(--kep-line)' },
         },
+      },
+      '@media (max-width: 540px)': {
+        '& .kep-statistics > div': {
+          gap: '7px 6px',
+          padding: '16px 12px',
+          '& > .kep-statistics-label': { fontSize: 'clamp(.6875rem, 3.1vw, .8125rem)' },
+          '& > .kep-statistics-icon > svg': { width: 14, height: 14 },
+        },
+        '& .kep-statistics strong': { fontSize: 'clamp(1.125rem, 5.75vw, 1.75rem)' },
       },
     },
     '@media (min-width: 761px)': {
@@ -621,12 +634,6 @@ export const dashboardStyles: CSSObject = {
       '& .kep-dashboard-rating .kep-dashboard-rating-label': { gap: 4, fontSize: '.875rem' },
       '& .kep-dashboard-panel-heading': { marginBottom: 18 },
       '& .kep-dashboard-panel h2, & .kep-dashboard-section h2': { fontSize: 20 },
-      '& .kep-dashboard-totals .kep-statistics > div': {
-        gridTemplateColumns: 'minmax(0, 1fr)',
-        gridTemplateAreas: '"icon" "label" "value"',
-        padding: '16px 14px',
-        '& > .kep-statistics-icon': { width: 32, height: 32 },
-      },
     },
     [motion.reduced]: {
       '& .kep-dashboard-pattern': { transition: 'none', transform: 'none' },

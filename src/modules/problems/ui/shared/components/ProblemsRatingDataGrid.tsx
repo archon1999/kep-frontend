@@ -1,11 +1,12 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Stack, Typography, useTheme } from '@mui/material';
+import { Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
 import {
   DataGrid,
   GridColDef,
   GridPaginationModel,
+  GridRenderCellParams,
   GridSortModel,
-  GridValidRowModel,
 } from '@mui/x-data-grid';
 import { difficultyColorByKey, difficultyOptions } from 'modules/problems/config/difficulty';
 import { ProblemsRatingRow } from 'modules/problems/domain/entities/problem.entity';
@@ -14,7 +15,9 @@ import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
 import LeaderboardRank, {
   leaderboardRankColumnWidth,
 } from 'shared/components/rating/LeaderboardRank';
+import MobileLeaderboardList from 'shared/components/rating/MobileLeaderboardList';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
+import { createNumberFormatter } from 'shared/lib/numberFormat';
 import { rowMatchesUsername } from 'shared/lib/pinnedRows';
 
 export type ProblemsRatingDataGridLabels = {
@@ -38,6 +41,13 @@ interface ProblemsRatingDataGridProps {
   currentUsername?: string;
 }
 
+type RatingMetricColumn = GridColDef<ProblemsRatingRow> & {
+  headerName: string;
+  renderValue: (row: ProblemsRatingRow) => ReactNode;
+};
+
+const alignedMetric = { headerAlign: 'right', align: 'right', sortable: true } as const;
+
 const ProblemsRatingDataGrid = ({
   rows,
   rowCount,
@@ -50,34 +60,105 @@ const ProblemsRatingDataGrid = ({
   currentUsername,
 }: ProblemsRatingDataGridProps) => {
   const theme = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const compact = useMediaQuery(theme.breakpoints.down('md'));
   const stableRowCount = useStableGridRowCount(rowCount, Boolean(loading));
+  const scoreFormatter = createNumberFormatter({ maximumFractionDigits: 20 }, i18n.language);
 
-  const renderDifficultyCell = (key: (typeof difficultyOptions)[number]['key']) => {
-    const colorKey = difficultyColorByKey[key];
-    const color = theme.palette[colorKey]?.main ?? theme.palette.primary.main;
-
-    return ({ row }: { row: GridValidRowModel }) => {
-      const value = (row as ProblemsRatingRow)[key];
-
-      return (
-        <Typography variant="body2" fontWeight={400} color={color}>
-          {value ?? labels.emptyValue}
+  const renderUser = (row: ProblemsRatingRow) => (
+    <UserPopover username={row.user.username}>
+      <Stack direction="row" spacing={compact ? 0.5 : 1} alignItems="center" minWidth={0}>
+        <ContestsRatingChip title={row.user.ratingTitle} imgSize={compact ? 20 : undefined} />
+        <Typography
+          fontWeight={500}
+          noWrap={!compact}
+          sx={compact ? { fontSize: 13, overflowWrap: 'anywhere' } : undefined}
+        >
+          {row.user.username}
         </Typography>
-      );
-    };
+      </Stack>
+    </UserPopover>
+  );
+
+  const renderTotal = (value: number | undefined, color: string) => (
+    <Typography
+      variant="body2"
+      fontWeight={700}
+      color={color}
+      sx={{ textAlign: compact ? 'inherit' : 'right', width: '100%' }}
+    >
+      {value == null ? labels.emptyValue : compact ? scoreFormatter.format(value) : value}
+    </Typography>
+  );
+
+  const ratingColumn: RatingMetricColumn = {
+    ...alignedMetric,
+    field: 'rating',
+    headerName: labels.rating,
+    minWidth: 140,
+    flex: 0.5,
+    renderValue: (row) => renderTotal(row.rating, 'secondary.main'),
   };
 
-  const difficultyColumns: GridColDef<GridValidRowModel>[] = difficultyOptions.map((option) => ({
-    field: option.key,
-    headerName: labels.difficulties[option.key],
-    sortable: true,
-    headerAlign: 'right',
-    align: 'right',
-    renderCell: renderDifficultyCell(option.key),
-  }));
+  const metricColumns: RatingMetricColumn[] = [
+    ...difficultyOptions.map<RatingMetricColumn>(({ key }) => ({
+      ...alignedMetric,
+      field: key,
+      headerName: labels.difficulties[key],
+      renderValue: (row) => (
+        <Typography
+          variant="body2"
+          fontWeight={400}
+          color={theme.palette[difficultyColorByKey[key]]?.main ?? theme.palette.primary.main}
+        >
+          {row[key] ?? labels.emptyValue}
+        </Typography>
+      ),
+    })),
+    {
+      ...alignedMetric,
+      field: 'solved',
+      headerName: labels.solved,
+      minWidth: 130,
+      flex: 0.5,
+      renderValue: (row) => renderTotal(row.solved, 'success.main'),
+    },
+    ratingColumn,
+  ];
 
-  const columns: GridColDef<GridValidRowModel>[] = [
+  if (compact) {
+    const primary =
+      metricColumns.find(({ field }) => field === sortModel[0]?.field) ?? ratingColumn;
+    return (
+      <MobileLeaderboardList
+        rows={rows.map((row) => ({
+          id: row.user.username,
+          username: row.user.username,
+          identity: (
+            <Stack direction="row" alignItems="center" spacing={0.75} minWidth={0}>
+              <LeaderboardRank rank={row.rowIndex} />
+              {renderUser(row)}
+            </Stack>
+          ),
+          main: { label: primary.headerName, value: primary.renderValue(row) },
+          details: metricColumns
+            .filter(({ field }) => field !== primary.field)
+            .map(({ headerName, renderValue }) => ({ label: headerName, value: renderValue(row) })),
+          current: rowMatchesUsername(row, currentUsername),
+        }))}
+        rowCount={stableRowCount}
+        loading={loading}
+        paginationModel={paginationModel}
+        onPaginationModelChange={onPaginationModelChange}
+        sortOptions={metricColumns.map(({ field, headerName }) => ({ field, label: headerName }))}
+        sortModel={sortModel}
+        onSortModelChange={onSortModelChange}
+        emptyTitle={t('common.dataGrid.noRows.problemsRating')}
+      />
+    );
+  }
+
+  const columns: GridColDef<ProblemsRatingRow>[] = [
     {
       field: 'rowIndex',
       headerName: labels.rank,
@@ -85,7 +166,7 @@ const ProblemsRatingDataGrid = ({
       align: 'right',
       headerAlign: 'right',
       sortable: false,
-      renderCell: ({ row }) => <LeaderboardRank rank={(row as ProblemsRatingRow).rowIndex} />,
+      renderCell: ({ row }) => <LeaderboardRank rank={row.rowIndex} />,
     },
     {
       field: 'user',
@@ -100,59 +181,12 @@ const ProblemsRatingDataGrid = ({
           </Typography>
         </Stack>
       ),
-      renderCell: ({ row }) => {
-        const ratingRow = row as ProblemsRatingRow;
-        return (
-          <UserPopover username={ratingRow.user.username}>
-            <Stack direction="row" spacing={1}>
-              <ContestsRatingChip title={ratingRow.user.ratingTitle} />
-              <Typography fontWeight={500} noWrap>
-                {ratingRow.user.username}
-              </Typography>
-            </Stack>
-          </UserPopover>
-        );
-      },
+      renderCell: ({ row }) => renderUser(row),
     },
-    ...difficultyColumns,
-    {
-      field: 'solved',
-      headerName: labels.solved,
-      minWidth: 130,
-      flex: 0.5,
-      sortable: true,
-      headerAlign: 'right',
-      align: 'right',
-      renderCell: ({ row }) => (
-        <Typography
-          variant="body2"
-          fontWeight={700}
-          color="success.main"
-          sx={{ textAlign: 'right', width: '100%' }}
-        >
-          {(row as ProblemsRatingRow).solved ?? labels.emptyValue}
-        </Typography>
-      ),
-    },
-    {
-      field: 'rating',
-      headerName: labels.rating,
-      minWidth: 140,
-      flex: 0.5,
-      sortable: true,
-      headerAlign: 'right',
-      align: 'right',
-      renderCell: ({ row }) => (
-        <Typography
-          variant="body2"
-          fontWeight={700}
-          color="secondary.main"
-          sx={{ textAlign: 'right', width: '100%' }}
-        >
-          {(row as ProblemsRatingRow).rating ?? labels.emptyValue}
-        </Typography>
-      ),
-    },
+    ...metricColumns.map(({ renderValue, ...column }) => ({
+      ...column,
+      renderCell: ({ row }: GridRenderCellParams<ProblemsRatingRow>) => renderValue(row),
+    })),
   ];
 
   return (
@@ -174,9 +208,7 @@ const ProblemsRatingDataGrid = ({
       columns={columns}
       localeText={{ noRowsLabel: t('common.dataGrid.noRows.problemsRating') }}
       disableRowSelectionOnClick
-      getRowId={(row) =>
-        `${(row as ProblemsRatingRow).user.username}-${(row as ProblemsRatingRow).rowIndex}`
-      }
+      getRowId={(row) => `${row.user.username}-${row.rowIndex}`}
       getRowClassName={({ row }) =>
         rowMatchesUsername(row, currentUsername) ? 'MuiDataGrid-row--currentUser' : ''
       }

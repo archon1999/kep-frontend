@@ -92,6 +92,13 @@
         "adminResources": "No {{resource}} found."
       }
     },
+    "leaderboard": {
+      "sortBy": "Sort by",
+      "defaultOrder": "Default order",
+      "ascending": "Sort ascending",
+      "descending": "Sort descending",
+      "detailsFor": "Details for {{username}}"
+    },
     "pagination": {
       "pageSize": "Rows per page",
       "label": "Pagination",

@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Chip, Stack, Tooltip, Typography } from '@mui/material';
+import { Avatar, Chip, Stack, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material';
 import {
   DataGrid,
   GridColDef,
   GridPaginationModel,
+  GridRenderCellParams,
   GridSortModel,
-  GridValidRowModel,
 } from '@mui/x-data-grid';
 import { UsersListItem } from 'modules/users/domain/entities/user.entity';
 import { getUserPresence } from 'modules/users/domain/utils/userPresence';
@@ -19,6 +19,7 @@ import { RouteDataGridListPagination } from 'shared/components/pagination/DataGr
 import ChallengesRatingChip from 'shared/components/rating/ChallengesRatingChip';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
 import LeaderboardRank from 'shared/components/rating/LeaderboardRank';
+import MobileLeaderboardList from 'shared/components/rating/MobileLeaderboardList';
 import Streak from 'shared/components/rating/Streak';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
 import { createNumberFormatter } from 'shared/lib/numberFormat';
@@ -46,10 +47,16 @@ interface UsersDataGridProps {
   sortModel: GridSortModel;
   onSortModelChange: (model: GridSortModel) => void;
   columnLabels: UsersDataGridLabels;
+  mobilePrimaryField: string;
   countryLabels?: Record<string, string>;
   isFiltered?: boolean;
   currentUsername?: string;
 }
+
+type UsersMetricColumn = GridColDef<UsersListItem> & {
+  headerName: string;
+  renderValue: (user: UsersListItem, tabIndex?: number) => ReactNode;
+};
 
 const centeredColumn = { align: 'center', headerAlign: 'center' } as const;
 const presenceTones = {
@@ -69,10 +76,13 @@ const UsersDataGrid = ({
   sortModel,
   onSortModelChange,
   columnLabels,
+  mobilePrimaryField,
   isFiltered,
   currentUsername,
 }: UsersDataGridProps) => {
   const { t, i18n } = useTranslation();
+  const theme = useTheme();
+  const compact = useMediaQuery(theme.breakpoints.down('md'));
   const integer = createNumberFormatter({ maximumFractionDigits: 0 }, i18n.language);
   const stableRowCount = useStableGridRowCount(rowCount, Boolean(loading));
   const [now, setNow] = useState(Date.now);
@@ -116,71 +126,121 @@ const UsersDataGrid = ({
     );
   };
 
-  const columns: GridColDef<GridValidRowModel>[] = [
-    {
-      field: 'username',
-      headerName: columnLabels.user,
-      flex: 1.4,
-      minWidth: 220,
-      sortable: true,
-      renderHeader: (params) => (
-        <Typography variant="label" sx={{ ml: 2 }}>
-          {params.colDef.headerName}
-        </Typography>
-      ),
-      renderCell: ({ row }) => {
-        const user = row as UsersListItem;
-        const name = [user.firstName, user.lastName].filter(Boolean).join(' ');
-        const countryCode = user.country?.toUpperCase();
+  const renderUser = (user: UsersListItem) => {
+    const name = [user.firstName, user.lastName].filter(Boolean).join(' ');
+    const countryCode = user.country?.toUpperCase();
 
-        return (
-          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
-            {user.rowIndex !== undefined && <LeaderboardRank rank={user.rowIndex} />}
-            <Avatar
-              src={user.avatar}
-              alt={user.username}
-              sx={{
-                width: 38,
-                height: 38,
-                flexShrink: 0,
-                border: 1,
-                borderColor: 'divider',
-                color: 'primary.contrastText',
-                fontSize: 14,
-                fontWeight: 700,
-              }}
-            >
-              {user.username.slice(0, 1).toUpperCase()}
-            </Avatar>
-            <Stack direction="column" spacing={0.25} minWidth={0}>
-              <UserPopover
-                username={user.username}
-                countryCode={countryCode}
-                fullName={name}
-                avatar={user.avatar}
-                streak={user.streak}
+    return (
+      <Stack
+        direction="row"
+        spacing={compact ? 0.5 : 1.5}
+        alignItems="center"
+        sx={{ minWidth: 0, ...(compact && { '& > .MuiTypography-metric': { minWidth: 0 } }) }}
+      >
+        {user.rowIndex !== undefined && <LeaderboardRank rank={user.rowIndex} />}
+        <Avatar
+          src={user.avatar}
+          alt={user.username}
+          sx={{
+            width: compact ? 28 : 38,
+            height: compact ? 28 : 38,
+            flexShrink: 0,
+            border: 1,
+            borderColor: 'divider',
+            color: 'primary.contrastText',
+            fontSize: 14,
+            fontWeight: 700,
+            ...(compact && { '@media (max-width: 359px)': { display: 'none' } }),
+          }}
+        >
+          {user.username.slice(0, 1).toUpperCase()}
+        </Avatar>
+        <Stack direction="column" spacing={0.25} minWidth={0}>
+          <UserPopover
+            username={user.username}
+            countryCode={countryCode}
+            fullName={name}
+            avatar={user.avatar}
+            streak={user.streak}
+          >
+            <Stack direction="row" spacing={compact ? 0.5 : 1} alignItems="center" minWidth={0}>
+              <Typography
+                color="primary"
+                fontWeight={700}
+                variant="subtitle2"
+                noWrap={!compact}
+                sx={compact ? { fontSize: 13, overflowWrap: 'anywhere' } : undefined}
               >
-                <Stack direction="row" spacing={1} alignItems="center" minWidth={0}>
-                  <Typography color="primary" fontWeight={700} variant="subtitle2" noWrap>
-                    {user.username}
-                  </Typography>
-                  {countryCode && (
-                    <Stack direction="row" spacing={0.5} alignItems="center" minWidth={0}>
-                      <CountryFlagIcon code={countryCode} size={16} />
-                    </Stack>
-                  )}
+                {user.username}
+              </Typography>
+              {countryCode && (
+                <Stack direction="row" spacing={0.5} alignItems="center" minWidth={0}>
+                  <CountryFlagIcon code={countryCode} size={16} />
                 </Stack>
-              </UserPopover>
-              {name && (
-                <Typography variant="body2" color="text.secondary" lineHeight={1.3} noWrap>
-                  {name}
-                </Typography>
               )}
             </Stack>
-          </Stack>
-        );
-      },
+          </UserPopover>
+          {name && (
+            <Typography variant="body2" color="text.secondary" lineHeight={1.3} noWrap>
+              {name}
+            </Typography>
+          )}
+        </Stack>
+      </Stack>
+    );
+  };
+
+  const userColumn: GridColDef<UsersListItem> = {
+    field: 'username',
+    headerName: columnLabels.user,
+    flex: 1.4,
+    minWidth: 220,
+    sortable: true,
+    renderHeader: (params) => (
+      <Typography variant="label" sx={{ ml: 2 }}>
+        {params.colDef.headerName}
+      </Typography>
+    ),
+    renderCell: ({ row }) => renderUser(row),
+  };
+
+  const lastSeenColumn: UsersMetricColumn = {
+    ...centeredColumn,
+    field: 'lastSeen',
+    headerName: columnLabels.lastSeen,
+    minWidth: 152,
+    sortable: true,
+    renderValue: ({ lastSeen, lastSeenAt }, tabIndex) => {
+      const presence = getUserPresence(lastSeenAt, now);
+      const tone = presence ? presenceTones[presence] : undefined;
+      const focusIndex = lastSeen ? tabIndex : undefined;
+
+      return (
+        <Tooltip title={lastSeen ?? ''} describeChild>
+          {tone ? (
+            <Chip
+              component="span"
+              variant="status"
+              size="small"
+              label={t(`users.presence.${presence}`)}
+              tabIndex={focusIndex}
+              sx={(theme) => ({
+                '--kep-status-color':
+                  tone === 'yellow' ? 'var(--kep-gold)' : theme.vars.palette[tone].dark,
+                '& .MuiChip-label': { fontSize: theme.typography.caption.fontSize },
+              })}
+            />
+          ) : (
+            <Typography variant="body2" color="text.secondary" tabIndex={focusIndex}>
+              {columnLabels.emptyValue}
+            </Typography>
+          )}
+        </Tooltip>
+      );
     },
+  };
+
+  const metricColumns: UsersMetricColumn[] = [
     {
       ...centeredColumn,
       field: 'skillsRating',
@@ -188,8 +248,7 @@ const UsersDataGrid = ({
       flex: 0.5,
       minWidth: 100,
       sortable: true,
-      renderCell: ({ row }) =>
-        renderScaledRating((row as UsersListItem).skillsRating?.value, 'rating'),
+      renderValue: (user) => renderScaledRating(user.skillsRating?.value, 'rating'),
     },
     {
       ...centeredColumn,
@@ -198,8 +257,7 @@ const UsersDataGrid = ({
       flex: 0.5,
       minWidth: 100,
       sortable: true,
-      renderCell: ({ row }) =>
-        renderScaledRating((row as UsersListItem).activityRating?.value, 'todo'),
+      renderValue: (user) => renderScaledRating(user.activityRating?.value, 'todo'),
     },
     {
       ...centeredColumn,
@@ -208,9 +266,7 @@ const UsersDataGrid = ({
       minWidth: 120,
       flex: 0.5,
       sortable: true,
-      renderCell: ({ row }) => {
-        const user = row as UsersListItem;
-
+      renderValue: (user) => {
         return (
           <Stack direction="row" alignItems="center" spacing={0.75}>
             <ContestsRatingChip title={user.contestsRating?.title} imgSize={26} />
@@ -225,9 +281,7 @@ const UsersDataGrid = ({
       headerName: columnLabels.challenges,
       minWidth: 130,
       sortable: true,
-      renderCell: ({ row }) => {
-        const user = row as UsersListItem;
-
+      renderValue: (user) => {
         return (
           <Stack direction="row" alignItems="center" spacing={0.75}>
             <ChallengesRatingChip title={user.challengesRating?.title} />
@@ -244,8 +298,8 @@ const UsersDataGrid = ({
       type: 'number',
       minWidth: 112,
       sortable: true,
-      renderCell: ({ row }) => {
-        const count = (row as UsersListItem).solvedProblems;
+      renderValue: (user) => {
+        const count = user.solvedProblems;
         if (count == null) {
           return (
             <Typography variant="body2" color="text.secondary">
@@ -270,9 +324,7 @@ const UsersDataGrid = ({
       headerName: columnLabels.streak,
       minWidth: 110,
       sortable: true,
-      renderCell: ({ row }) => {
-        const user = row as UsersListItem;
-
+      renderValue: (user) => {
         return (
           <Stack spacing={0.5} alignItems="flex-start">
             <Streak
@@ -304,9 +356,7 @@ const UsersDataGrid = ({
       headerName: columnLabels.kepcoin,
       minWidth: 108,
       sortable: true,
-      renderCell: ({ row }) => {
-        const user = row as UsersListItem;
-
+      renderValue: (user) => {
         return (
           <KepcoinValue
             value={integer.format(user.kepcoin ?? 0)}
@@ -318,42 +368,55 @@ const UsersDataGrid = ({
         );
       },
     },
-    {
-      ...centeredColumn,
-      field: 'lastSeen',
-      headerName: columnLabels.lastSeen,
-      minWidth: 152,
-      sortable: true,
-      renderCell: ({ row, tabIndex }) => {
-        const { lastSeen, lastSeenAt } = row as UsersListItem;
-        const presence = getUserPresence(lastSeenAt, now);
-        const tone = presence ? presenceTones[presence] : undefined;
-        const focusIndex = lastSeen ? tabIndex : undefined;
+    lastSeenColumn,
+  ];
 
-        return (
-          <Tooltip title={lastSeen ?? ''} describeChild>
-            {tone ? (
-              <Chip
-                component="span"
-                variant="status"
-                size="small"
-                label={t(`users.presence.${presence}`)}
-                tabIndex={focusIndex}
-                sx={(theme) => ({
-                  '--kep-status-color':
-                    tone === 'yellow' ? 'var(--kep-gold)' : theme.vars.palette[tone].dark,
-                  '& .MuiChip-label': { fontSize: theme.typography.caption.fontSize },
-                })}
-              />
-            ) : (
-              <Typography variant="body2" color="text.secondary" tabIndex={focusIndex}>
-                {columnLabels.emptyValue}
-              </Typography>
-            )}
-          </Tooltip>
-        );
-      },
-    },
+  if (compact) {
+    const sortField = sortModel[0]?.field;
+    const primaryColumn =
+      metricColumns.find(({ field }) => field === (sortField || mobilePrimaryField)) ??
+      metricColumns.find(({ field }) => field === mobilePrimaryField) ??
+      lastSeenColumn;
+    return (
+      <MobileLeaderboardList
+        rows={rows.map((user) => ({
+          id: user.id ?? user.username,
+          username: user.username,
+          identity: renderUser(user),
+          main: { label: primaryColumn.headerName, value: primaryColumn.renderValue(user, 0) },
+          details: metricColumns
+            .filter(({ field }) => field !== primaryColumn.field)
+            .map(({ headerName, renderValue }) => ({
+              label: headerName,
+              value: renderValue(user, 0),
+            })),
+          current: rowMatchesUsername(user, currentUsername),
+        }))}
+        rowCount={stableRowCount}
+        loading={loading}
+        paginationModel={paginationModel}
+        onPaginationModelChange={onPaginationModelChange}
+        sortOptions={[
+          { field: userColumn.field, label: columnLabels.user },
+          ...metricColumns.map(({ field, headerName }) => ({ field, label: headerName })),
+        ]}
+        sortModel={sortModel}
+        onSortModelChange={onSortModelChange}
+        emptyTitle={t('common.dataGrid.noRows.users')}
+        isFiltered={isFiltered}
+        routePagination
+        allowDefaultOrder
+      />
+    );
+  }
+
+  const columns: GridColDef<UsersListItem>[] = [
+    userColumn,
+    ...metricColumns.map(({ renderValue, ...column }) => ({
+      ...column,
+      renderCell: ({ row, tabIndex }: GridRenderCellParams<UsersListItem>) =>
+        renderValue(row, tabIndex),
+    })),
   ];
 
   return (
@@ -377,7 +440,7 @@ const UsersDataGrid = ({
       localeText={{ noRowsLabel: t('common.dataGrid.noRows.users') }}
       slotProps={getDataGridNoRowsOverlaySlotProps({ filtered: isFiltered })}
       disableRowSelectionOnClick
-      getRowId={(row) => (row as UsersListItem).id ?? (row as UsersListItem).username}
+      getRowId={(row) => row.id ?? row.username}
       getRowClassName={({ row }) =>
         rowMatchesUsername(row, currentUsername) ? 'MuiDataGrid-row--currentUser' : ''
       }

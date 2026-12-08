@@ -92,6 +92,13 @@
         "adminResources": "{{resource}} topilmadi."
       }
     },
+    "leaderboard": {
+      "sortBy": "Saralash",
+      "defaultOrder": "Odatiy tartib",
+      "ascending": "O‘sish tartibida",
+      "descending": "Kamayish tartibida",
+      "detailsFor": "{{username}} tafsilotlari"
+    },
     "pagination": {
       "pageSize": "Sahifadagi qatorlar",
       "label": "Sahifalar",
