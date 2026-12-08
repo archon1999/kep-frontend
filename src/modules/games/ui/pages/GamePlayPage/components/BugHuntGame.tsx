@@ -188,7 +188,7 @@ const BugHuntGame = ({ best, onScore, audio }: MiniGameProps) => {
 
   return (
     <GameFrame
-      showStatus={false}
+      showStatus={phase === 'playing'}
       best={best}
       score={bugHuntScore(correct)}
       progress={phase === 'done' ? 100 : phase === 'intro' ? 0 : (index / BUG_HUNT_ROUNDS) * 100}
@@ -214,7 +214,7 @@ const BugHuntGame = ({ best, onScore, audio }: MiniGameProps) => {
           onReplay={startRun}
         />
       ) : (
-        <Stack ref={roundRef} sx={{ scrollMarginTop: 80 }}>
+        <Stack ref={roundRef} sx={{ scrollMarginTop: 170, border: 1, borderColor: 'divider' }}>
           <Stack
             direction="row"
             alignItems="center"
@@ -223,6 +223,8 @@ const BugHuntGame = ({ best, onScore, audio }: MiniGameProps) => {
             sx={{
               px: { xs: 2.25, md: 3 },
               py: 1.25,
+              borderBottom: 1,
+              borderColor: 'divider',
               bgcolor: 'background.elevation1',
               borderRadius: 0,
             }}
@@ -230,16 +232,11 @@ const BugHuntGame = ({ best, onScore, audio }: MiniGameProps) => {
             <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700 }}>
               {t('gamesMinis.common.round', { current: index + 1, total: BUG_HUNT_ROUNDS })}
             </Typography>
-            <Stack direction="row" alignItems="center" gap={{ xs: 1, sm: 2 }}>
-              {streak > 0 && (
-                <Typography variant="caption" sx={{ color: 'secondary.main', fontWeight: 700 }}>
-                  {t('gamesMinis.bugHunt.streak', { count: streak })}
-                </Typography>
-              )}
-              <Typography variant="body2" sx={{ color: 'text.primary', fontWeight: 700 }}>
-                {t('gamesMinis.common.score', { score: bugHuntScore(correct) })}
+            {streak > 0 && (
+              <Typography variant="caption" sx={{ color: 'secondary.main', fontWeight: 700 }}>
+                {t('gamesMinis.bugHunt.streak', { count: streak })}
               </Typography>
-            </Stack>
+            )}
           </Stack>
           <Stack
             direction={{ xs: 'column', md: 'row' }}
@@ -431,7 +428,7 @@ const BugHuntGame = ({ best, onScore, audio }: MiniGameProps) => {
                   sx={{
                     justifyContent: 'flex-start',
                     textAlign: 'left',
-                    borderRadius: 1.5,
+                    borderRadius: 0,
                     py: 1.25,
                   }}
                 >
@@ -492,7 +489,7 @@ const BugHuntGame = ({ best, onScore, audio }: MiniGameProps) => {
                 py: 2,
                 bgcolor: 'background.elevation1',
                 color: 'text.primary',
-                borderRadius: 2,
+                borderRadius: 0,
               }}
             >
               <Box role="status">

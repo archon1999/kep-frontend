@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, LinearProgress, Stack, Typography } from '@mui/material';
+import IconifyIcon from 'shared/components/base/IconifyIcon';
 
 interface GameFrameProps {
   best: number;
@@ -12,82 +13,45 @@ interface GameFrameProps {
 
 const GameFrame = ({ best, score, progress, children, showStatus = true }: GameFrameProps) => {
   const { t } = useTranslation();
-  const scoreUnit = t('gamesMinis.common.score', { score: '' }).trim();
-  const bestLabel = t('gamesMinis.common.best', { best: '' })
-    .replace(/[:：]\s*$/, '')
-    .trim();
   const currentProgress = Math.max(0, Math.min(100, progress));
   return (
-    <Box
-      sx={{
-        width: '100%',
-        minWidth: 0,
-      }}
-    >
+    <Box sx={{ width: 1, minWidth: 0 }}>
       {showStatus && (
-        <Box sx={{ mb: { xs: 1.5, md: 2 } }}>
+        <Stack gap={1.5} sx={{ mb: { xs: 1.5, md: 2.5 } }}>
           <Stack
             direction="row"
             alignItems="center"
             justifyContent="space-between"
-            gap={2}
-            sx={{ py: 0.5 }}
+            gap={1}
+            flexWrap="wrap"
           >
-            <Stack direction="row" alignItems="center" gap={1}>
-              <Stack direction="row" alignItems="baseline" gap={0.65}>
-                <Typography
-                  component="span"
-                  sx={{
-                    color: 'text.primary',
-                    fontSize: { xs: 22, sm: 24 },
-                    fontWeight: 700,
-                    lineHeight: 1,
-                    fontVariantNumeric: 'tabular-nums',
-                    letterSpacing: '-0.045em',
-                  }}
-                >
-                  {score}
-                </Typography>
-                <Typography
-                  component="span"
-                  variant="body2"
-                  color="text.secondary"
-                  fontWeight={600}
-                >
-                  {scoreUnit}
-                </Typography>
-              </Stack>
-            </Stack>
-            <Stack direction="row" alignItems="center" gap={0.65} sx={{ flexShrink: 0 }}>
-              <Typography variant="body2" color="text.secondary" fontWeight={500}>
-                {bestLabel}
-              </Typography>
+            <Stack direction="row" alignItems="baseline" gap={0.75}>
               <Typography
-                variant="body2"
-                fontWeight={750}
-                sx={{ color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}
+                component="span"
+                variant="metric"
+                color="primary.main"
+                sx={{ fontSize: { xs: 24, md: 30 } }}
               >
-                {best}
+                {score}
+              </Typography>
+              <Typography component="span" variant="body2" color="text.secondary">
+                {t('games.points')}
+              </Typography>
+            </Stack>
+            <Stack direction="row" alignItems="center" gap={0.75}>
+              <IconifyIcon icon="mdi:trophy-outline" width={18} sx={{ color: 'var(--kep-gold)' }} />
+              <Typography variant="body2" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                {t('gamesMinis.common.best', { best })}
               </Typography>
             </Stack>
           </Stack>
-          <Box
-            role="progressbar"
-            aria-valuenow={Math.round(currentProgress)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            sx={{ height: 2, overflow: 'hidden', bgcolor: 'action.hover' }}
-          >
-            <Box
-              sx={{
-                height: '100%',
-                width: `${currentProgress}%`,
-                bgcolor: 'primary.main',
-                transition: 'width 240ms ease',
-              }}
-            />
-          </Box>
-        </Box>
+          <LinearProgress
+            variant="determinate"
+            value={currentProgress}
+            aria-label={t('games.progress')}
+            sx={{ height: 3, borderRadius: 0, bgcolor: 'action.hover' }}
+          />
+        </Stack>
       )}
       {children}
     </Box>

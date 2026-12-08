@@ -25,6 +25,8 @@
     "retry": "Try again",
     "notRanked": "No ranked score yet",
     "featured": "Explore in 3D",
+    "multiplayer": "Online multiplayer",
+    "progress": "Game progress",
     "quickGames": "Quick games",
     "rankDescription": "Your overall score is the sum of your best score in each ranked game.",
     "catalog": {
@@ -34,9 +36,9 @@
         "type": "Programming puzzle"
       },
       "keppy-world": {
-        "title": "Keppy World",
+        "title": "Island Expedition",
         "description": "Explore two islands, collect shards, restore relays, and finish timed routes.",
-        "type": "Open-world adventure"
+        "type": "Solo adventure"
       },
       "bug-hunt": {
         "title": "Bug Hunt",
@@ -80,7 +82,7 @@
       }
     },
     "world": {
-      "section": "Island expedition",
+      "section": "Island Expedition",
       "stats": "Stats",
       "collapseStats": "Collapse stats",
       "expandStats": "Expand stats",

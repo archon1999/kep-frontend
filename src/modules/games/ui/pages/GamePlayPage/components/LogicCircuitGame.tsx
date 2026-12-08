@@ -83,7 +83,6 @@ const LogicCircuitGame = ({ best, onScore, audio }: MiniGameProps) => {
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
   const roundRef = useRef<HTMLDivElement>(null);
-  const doneRef = useRef<HTMLDivElement>(null);
   const puzzle = CIRCUIT_PUZZLES[round];
   const [firstPair, secondPair] = circuitPairLabels[config.pairing];
   const rows = useMemo(() => circuitRows(puzzle, config), [puzzle, config]);
@@ -97,9 +96,9 @@ const LogicCircuitGame = ({ best, onScore, audio }: MiniGameProps) => {
   const circuitExpression = config.invert ? `NOT(${expression})` : expression;
 
   useEffect(() => {
-    if ((round === 0 && !done) || !window.matchMedia('(max-width: 899.95px)').matches) return;
+    if (round === 0 || done || !window.matchMedia('(max-width: 899.95px)').matches) return;
     const frame = requestAnimationFrame(() => {
-      (done ? doneRef.current : roundRef.current)?.scrollIntoView({
+      roundRef.current?.scrollIntoView({
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
           ? 'instant'
           : 'smooth',
@@ -163,7 +162,7 @@ const LogicCircuitGame = ({ best, onScore, audio }: MiniGameProps) => {
       best={best}
       score={score}
       progress={done ? 100 : (round / CIRCUIT_PUZZLES.length) * 100}
-      showStatus={false}
+      showStatus={started && !done}
     >
       {!started ? (
         <MiniGameIntro
@@ -177,17 +176,15 @@ const LogicCircuitGame = ({ best, onScore, audio }: MiniGameProps) => {
           }}
         />
       ) : done ? (
-        <Box ref={doneRef} sx={{ scrollMarginTop: 80 }}>
-          <MiniGameCompletion
-            score={score}
-            best={best}
-            title={t('gamesMinis.logicCircuit.doneTitle')}
-            detail={t('gamesMinis.logicCircuit.doneDetail')}
-            onReplay={restart}
-          />
-        </Box>
+        <MiniGameCompletion
+          score={score}
+          best={best}
+          title={t('gamesMinis.logicCircuit.doneTitle')}
+          detail={t('gamesMinis.logicCircuit.doneDetail')}
+          onReplay={restart}
+        />
       ) : (
-        <Stack ref={roundRef} sx={{ scrollMarginTop: 80 }}>
+        <Stack ref={roundRef} sx={{ scrollMarginTop: 170 }}>
           <Box>
             <Box sx={{ pt: 0.5 }}>
               <Stack
@@ -209,13 +206,7 @@ const LogicCircuitGame = ({ best, onScore, audio }: MiniGameProps) => {
                       {t('gamesMinis.logicCircuit.attempts', { count: attempts })}
                     </Typography>
                   )}
-                  <Typography
-                    variant="body2"
-                    fontWeight={700}
-                    sx={{ fontVariantNumeric: 'tabular-nums' }}
-                  >
-                    {t('gamesMinis.common.score', { score })}
-                  </Typography>
+
                   {checked && (
                     <Typography variant="caption" fontWeight={700} color="primary.main">
                       {t('gamesMinis.logicCircuit.matched', { count: matches, total: rows.length })}

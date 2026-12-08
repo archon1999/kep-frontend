@@ -1,12 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink } from 'react-router';
-import { Box, Button, Stack, Typography } from '@mui/material';
-import { resources } from 'app/routes/resources';
-import { contentGridSx, contentInsetSx } from 'app/theme/styles/content';
+import { Box, Button, Stack } from '@mui/material';
+import { contentGridSx } from 'app/theme/styles/content';
 import { useGamesPage } from 'modules/games/application/hooks/useGamesPage';
 import { gamesCatalog } from 'modules/games/ui/shared';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
-import MixedText from 'shared/components/common/MixedText';
+import PatternArtwork from 'shared/components/common/PatternArtwork';
 import FramedPage from 'shared/components/sections/common/FramedPage';
 import PageHeader from 'shared/components/sections/common/PageHeader';
 import SectionHeader from 'shared/components/sections/common/SectionHeader';
@@ -31,48 +29,63 @@ const GamesPage = () => {
 
   return (
     <FramedPage>
-      <PageHeader title={t('games.title')} subtitle={t('games.subtitle')} variant="detail" />
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        gap={2}
-        alignItems={{ sm: 'center' }}
-        sx={{ ...contentInsetSx, borderBottom: 1, borderColor: 'divider' }}
+      <PageHeader
+        title={t('games.title')}
+        subtitle={t('games.subtitle')}
+        variant="detail"
+        sx={{
+          '&&.kep-page-detail': {
+            flexWrap: 'nowrap',
+            gap: 1,
+            '& .kep-page-header-actions': { width: 'auto', flexShrink: 0 },
+            '& .kep-page-hero-copy > p': { display: { xs: 'none', sm: 'block' } },
+          },
+        }}
+        actionComponent={
+          <Stack direction="row" alignItems="center" gap={2}>
+            <PatternArtwork
+              kind="competitions"
+              sx={{ width: 148, display: { xs: 'none', md: 'block' } }}
+            />
+            <Button
+              component="a"
+              href="#overall-ranking"
+              variant="outlined"
+              aria-label={t('games.overall')}
+              startIcon={<IconifyIcon icon="mdi:trophy-outline" width={19} />}
+              sx={{
+                minWidth: 42,
+                px: { xs: 1.25, sm: 2 },
+                minHeight: 42,
+                '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 }, ml: 0 },
+              }}
+            >
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                {t('games.overall')}
+              </Box>
+            </Button>
+          </Stack>
+        }
+      />
+      <Box
+        component="section"
+        aria-label={t('games.featured')}
+        sx={{
+          ...contentGridSx,
+          gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.1fr) minmax(0, 1fr)' },
+        }}
       >
-        <Box
-          component="img"
-          src="/mascot/world/09-kepper.webp"
-          alt=""
-          sx={{ width: 56, height: 56, display: { xs: 'none', sm: 'block' } }}
-        />
-        <Box sx={{ flex: 1 }}>
-          <Typography variant="h6">
-            <MixedText>Keppy World</MixedText>
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {t('keppyWorld.intro')}
-          </Typography>
+        <FeaturedWorldTile />
+        <Box sx={{ ...contentGridSx, gridTemplateRows: 'repeat(2, 1fr)', borderBottom: 0 }}>
+          <GameTile id="keppy-world" best={overview.bestByGame['keppy-world']} featured />
+          <GameTile id="code-islands" best={overview.bestByGame['code-islands']} featured />
         </Box>
-        <Button
-          component={RouterLink}
-          to={resources.KeppyWorld}
-          variant="contained"
-          endIcon={<IconifyIcon icon="mdi:arrow-right" />}
-        >
-          {t('keppyWorld.enterWorld')}
-        </Button>
-      </Stack>
-      <SectionHeader title={t('games.featured')} />
+      </Box>
       <Box
         sx={{
           ...contentGridSx,
-          gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
+          gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(340px, 28%)' },
         }}
-      >
-        <FeaturedWorldTile best={overview.bestByGame['keppy-world']} />
-        <GameTile id="code-islands" best={overview.bestByGame['code-islands']} featured />
-      </Box>
-      <Box
-        sx={{ ...contentGridSx, gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) 340px' } }}
       >
         <Box component="section" aria-labelledby="quick-games-heading">
           <SectionHeader id="quick-games-heading" title={t('games.quickGames')} />

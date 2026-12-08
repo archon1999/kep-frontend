@@ -320,7 +320,7 @@ const KepperGamePage = ({
                     minWidth: 0,
                     textTransform: 'none',
                     fontWeight: 700,
-                    borderRadius: 1.25,
+                    borderRadius: 24,
                     whiteSpace: 'nowrap',
                     fontSize: 14,
                     minHeight: 44,
@@ -449,7 +449,8 @@ const KepperGamePage = ({
           pt: 1,
           pb: 'calc(8px + env(safe-area-inset-bottom))',
           bgcolor: 'background.default',
-          boxShadow: '0 -8px 24px rgba(16, 48, 80, .10)',
+          borderTop: 1,
+          borderColor: 'divider',
         }}
       >
         <Button
@@ -464,7 +465,7 @@ const KepperGamePage = ({
             minHeight: 48,
             textTransform: 'none',
             fontWeight: 700,
-            borderRadius: 1.25,
+            borderRadius: 24,
             whiteSpace: 'nowrap',
             fontSize: 14,
             px: 1,

@@ -23,9 +23,11 @@ const CircuitDiagram = ({ config, inputCount, expression }: CircuitDiagramProps)
       role="img"
       aria-label={t('gamesMinis.logicCircuit.diagramLabel')}
       sx={{
-        borderRadius: 2,
+        border: 1,
+        borderColor: 'divider',
+        borderRadius: 0,
         overflow: 'hidden',
-        bgcolor: '#132d42',
+        bgcolor: '#101e2c',
         backgroundImage:
           'linear-gradient(#ffffff0a 1px, transparent 1px), linear-gradient(90deg, #ffffff0a 1px, transparent 1px)',
         backgroundSize: '24px 24px',
@@ -41,19 +43,19 @@ const CircuitDiagram = ({ config, inputCount, expression }: CircuitDiagramProps)
           height: 'auto',
           '& .wire': {
             fill: 'none',
-            stroke: '#80c7f9',
+            stroke: '#93d7e2',
             strokeWidth: 2.5,
             strokeLinecap: 'round',
             strokeLinejoin: 'round',
           },
           '& .node': {
-            fill: '#20445e',
+            fill: '#17374a',
             stroke: '#5d9bc7',
             strokeWidth: 2,
           },
           '& .gate': {
-            fill: '#244c68',
-            stroke: '#80c7f9',
+            fill: '#234558',
+            stroke: '#93d7e2',
             strokeWidth: 2,
           },
           '& .label': {
@@ -64,7 +66,7 @@ const CircuitDiagram = ({ config, inputCount, expression }: CircuitDiagramProps)
             textAnchor: 'middle',
           },
           '& .output': {
-            fill: '#7cdec7',
+            fill: '#eacc9c',
           },
           '& .output-label': {
             fill: '#113448',
@@ -184,7 +186,7 @@ const CircuitDiagram = ({ config, inputCount, expression }: CircuitDiagramProps)
           display: 'block',
           px: 1.5,
           py: 0.75,
-          bgcolor: '#0d2639',
+          bgcolor: '#0d1824',
           overflowWrap: 'anywhere',
         }}
       >

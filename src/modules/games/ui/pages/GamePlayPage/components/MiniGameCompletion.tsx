@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
@@ -13,12 +14,27 @@ type Props = {
 const MiniGameCompletion = ({ score, best, title, detail, onReplay }: Props) => {
   const { t } = useTranslation();
 
+  const result = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    result.current?.focus({ preventScroll: true });
+    result.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, []);
+
   return (
     <Box
+      ref={result}
+      role="region"
+      aria-label={title}
+      tabIndex={-1}
       sx={{
+        scrollMarginTop: 128,
+        outline: 0,
         width: '100%',
-        maxWidth: 900,
-        mx: 'auto',
+        border: 1,
+        borderColor: 'divider',
+        background:
+          'linear-gradient(110deg, color-mix(in srgb, var(--kep-line) 42%, transparent), transparent 78%)',
         px: { xs: 2.5, sm: 3, md: 4 },
         py: { xs: 3, md: 4 },
         display: 'grid',
@@ -54,7 +70,7 @@ const MiniGameCompletion = ({ score, best, title, detail, onReplay }: Props) => 
           size="large"
           onClick={onReplay}
           startIcon={<IconifyIcon icon="mdi:replay" width={20} />}
-          sx={{ boxShadow: 'none' }}
+          sx={{ minHeight: 46, width: { xs: 1, sm: 'auto' } }}
         >
           {t('gamesMinis.common.playAgain')}
         </Button>
@@ -62,12 +78,16 @@ const MiniGameCompletion = ({ score, best, title, detail, onReplay }: Props) => 
       <Box
         sx={{
           gridArea: 'score',
+          borderLeft: { md: 1 },
+          borderColor: { md: 'divider' },
+          pl: { md: 3 },
           minWidth: 0,
         }}
       >
         <Stack direction="row" alignItems="baseline" spacing={0.75}>
           <Typography
             sx={{
+              typography: 'metric',
               fontSize: { xs: 48, md: 60 },
               fontWeight: 700,
               lineHeight: 1,
@@ -83,7 +103,7 @@ const MiniGameCompletion = ({ score, best, title, detail, onReplay }: Props) => 
           </Typography>
         </Stack>
         <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mt: 1.5 }}>
-          <IconifyIcon icon="mdi:trophy-outline" width={17} sx={{ color: 'warning.dark' }} />
+          <IconifyIcon icon="mdi:trophy-outline" width={17} sx={{ color: 'var(--kep-gold)' }} />
           <Typography variant="body2" color="text.secondary">
             {t('gamesMinis.common.best', { best: Math.max(best, score) })}
           </Typography>

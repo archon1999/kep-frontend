@@ -17,12 +17,13 @@ import {
 } from '@mui/material';
 import { resources } from 'app/routes/resources';
 import { contentEntranceStyles } from 'app/theme/styles/transitions';
+import { gamePreviewSrc } from 'modules/games/ui/shared/catalog';
+import GameHeader from 'modules/games/ui/shared/components/GameHeader';
 import { useKeppyWorldPage } from 'modules/keppy-world/application/hooks/useKeppyWorldPage';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import DialogHeader from 'shared/components/common/DialogHeader';
 import FramedPage from 'shared/components/sections/common/FramedPage';
-import PageHeader from 'shared/components/sections/common/PageHeader';
 import { mascotPortraits, mascotVisuals } from '../../shared/helpers/mascot-visuals';
 import { questPresentation } from '../../shared/helpers/quest-presentation';
 import MascotPicker from './components/MascotPicker';
@@ -98,12 +99,12 @@ const KeppyWorldPage = () => {
 
   return (
     <FramedPage>
-      <PageHeader variant="detail" title={t('keppyWorld.welcome')} backTo={resources.Games} />
+      <GameHeader title={t('keppyWorld.welcome')} />
       <Box
         ref={frame}
         sx={{
           position: 'relative',
-          minHeight: { xs: '78dvh', md: 700 },
+          minHeight: entered ? { xs: '78dvh', md: 700 } : undefined,
           height: entered ? 'calc(100dvh - 145px)' : 'auto',
           borderRadius: 0,
           overflow: 'hidden',
@@ -119,36 +120,28 @@ const KeppyWorldPage = () => {
           <Box
             sx={{
               ...contentEntranceStyles,
-              maxWidth: 1120,
+              maxWidth: 1320,
               mx: 'auto',
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', lg: '0.8fr 1.2fr' },
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                md: currentUser
+                  ? 'minmax(0, 0.85fr) minmax(0, 1.15fr)'
+                  : 'minmax(0, 1.2fr) minmax(0, 1fr)',
+              },
               gap: { xs: 3, md: 5 },
-              p: { xs: 2, md: 5 },
+              p: 'var(--kep-content-inset)',
               alignItems: 'center',
             }}
           >
             <Stack spacing={2.5}>
               <Box
                 component="img"
-                src="/games/keppy-world-preview.webp"
+                src={gamePreviewSrc('world')}
+                fetchPriority="high"
                 alt=""
-                sx={{ width: '100%', maxHeight: 300, objectFit: 'cover', borderRadius: 0 }}
+                sx={{ width: 1, aspectRatio: '16 / 9', bgcolor: 'action.hover' }}
               />
-              <Box>
-                <Typography
-                  component="h2"
-                  fontSize={{ xs: 26, md: 32 }}
-                  lineHeight={1.15}
-                  fontWeight={700}
-                  mb={1.5}
-                >
-                  {t('keppyWorld.welcome')}
-                </Typography>
-                <Typography color="text.secondary" lineHeight={1.7} fontSize={15}>
-                  {t('keppyWorld.intro')}
-                </Typography>
-              </Box>
               {game.world && (
                 <Box>
                   <Stack direction="row" justifyContent="space-between" mb={1}>
@@ -163,14 +156,30 @@ const KeppyWorldPage = () => {
                 </Box>
               )}
             </Stack>
-            <Stack spacing={2.5}>
+            <Stack spacing={2.5} sx={{ minWidth: 0 }}>
+              <Box>
+                <Stack direction="row" gap={1} alignItems="center" color="primary.main" mb={1.5}>
+                  <IconifyIcon icon="mdi:account-group-outline" width={19} />
+                  <Typography component="h2" variant="body2" fontWeight={500}>
+                    {t('games.multiplayer')}
+                  </Typography>
+                </Stack>
+                <Typography fontSize={{ xs: 21, md: 25 }} fontWeight={600} lineHeight={1.35}>
+                  {t('keppyWorld.intro')}
+                </Typography>
+              </Box>
               {isAuthLoading || game.isLoading ? (
                 <Skeleton variant="rounded" height={320} />
               ) : !currentUser ? (
                 <Stack spacing={2}>
-                  <Typography>{t('keppyWorld.signInDescription')}</Typography>
+                  <Typography color="text.secondary">
+                    {t('keppyWorld.signInDescription')}
+                  </Typography>
                   <Button
                     component={RouterLink}
+                    size="large"
+                    endIcon={<IconifyIcon icon="mdi:arrow-right" width={18} />}
+                    sx={{ alignSelf: { sm: 'flex-start' }, px: 4 }}
                     to={`${resources.Login}?next=${encodeURIComponent(resources.KeppyWorld)}`}
                     variant="contained"
                   >
