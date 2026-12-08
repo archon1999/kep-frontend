@@ -13,10 +13,12 @@ import { useAuth } from 'app/providers/AuthProvider';
 import { getAttemptDetails } from 'modules/problems/application/queries';
 import { AttemptDetail, AttemptListItem } from 'modules/problems/domain/entities/problem.entity';
 import { getFailedTestAction } from 'modules/problems/domain/utils/failed-test';
+import { canShowFormatHint } from 'modules/problems/domain/utils/practice-guidance';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import DialogHeader from 'shared/components/common/DialogHeader';
 import KepcoinSpendConfirm from 'shared/components/common/KepcoinSpendConfirm';
 import { useScopedAsyncTask } from 'shared/hooks/useScopedAsyncTask';
+import AttemptFormatHint from './AttemptFormatHint';
 import AttemptJudgeSummaryCard from './AttemptJudgeSummaryCard';
 
 interface AttemptProtocolDialogProps {
@@ -97,6 +99,9 @@ const AttemptProtocolDialog = ({
           </Alert>
         ) : (
           <Stack direction="column" spacing={2}>
+            {open && canShowFormatHint(baseAttempt, currentUser?.username) && (
+              <AttemptFormatHint problemId={baseAttempt.problemId} />
+            )}
             {test && (
               <Stack
                 direction={{ xs: 'column', sm: 'row' }}
