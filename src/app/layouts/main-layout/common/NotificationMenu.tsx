@@ -37,7 +37,6 @@ import { ListPagination } from 'shared/components/sections/common/FramedListPage
 import OutlinedBadge from 'shared/components/styled/OutlinedBadge';
 import { KepIconName } from 'shared/config/icons';
 import { formatRelativeTime } from 'shared/lib/dateTime';
-import { cssVarRgba } from 'shared/lib/utils';
 import { wsService } from 'shared/services/websocket';
 import ActivityMenuHeader from './ActivityMenuHeader';
 
@@ -125,7 +124,7 @@ const notificationActionLabelKeys: Record<string, string> = {
   duel: 'notifications.openDuel',
   duels: 'notifications.openDuels',
   achievements: 'notifications.viewAchievements',
-  kepcoin_wallet: 'notifications.openKepcoinWallet',
+  kepcoin_wallet: 'common.kepcoinMenu.view',
 };
 
 const typeIconMap: Partial<Record<number, KepIconName>> = {
@@ -164,6 +163,7 @@ interface NotificationView {
   description?: string;
   action?: { label: string; to: string };
   chips?: ReactNode[];
+  birthdayBonus?: number;
   icon: KepIconName;
 }
 
@@ -337,6 +337,7 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
         t('notifications.systemNotificationFallback');
       let description: string | undefined;
       let action: NotificationView['action'];
+      let birthdayBonus: number | undefined;
 
       switch (notificationType) {
         case 2: {
@@ -485,16 +486,8 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
         }
         case BIRTHDAY_NOTIFICATION_TYPE: {
           title = t('notifications.birthdayTitle');
-          description = t('notifications.birthdayGift');
           if (typeof parsedContent.kepcoin === 'number') {
-            chips.push(
-              <KepcoinValue
-                label={`+${parsedContent.kepcoin}`}
-                iconSize={16}
-                textVariant="caption"
-                sx={{ px: 1, py: 0.5, borderRadius: 1, bgcolor: 'background.paper' }}
-              />,
-            );
+            birthdayBonus = parsedContent.kepcoin;
           }
           break;
         }
@@ -513,7 +506,7 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
         };
       }
 
-      return { title, description, action, chips, icon };
+      return { title, description, action, chips, icon, birthdayBonus };
     },
     [currentUsername, getKepcoinReason, t],
   );
@@ -617,32 +610,22 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
           const view = buildNotificationView(notification);
           const description = view.description?.trim();
           const isBirthday = Number(notification.type) === BIRTHDAY_NOTIFICATION_TYPE;
-          const relativeTime = formatRelativeTime(notification.created, '');
-          const timestamp = isBirthday
-            ? notification.createdNaturaltime || relativeTime
-            : relativeTime || notification.createdNaturaltime;
+          const timestamp =
+            notification.createdNaturaltime ||
+            formatRelativeTime(notification.created, '') ||
+            t('notifications.justNow');
 
           return (
             <Box
               component="li"
               key={itemKey}
-              sx={[
-                { py: 2 },
-                isBirthday
-                  ? (theme) => ({
-                      my: 1,
-                      px: 1.5,
-                      border: 1,
-                      borderRadius: 1.5,
-                      borderColor: cssVarRgba(theme.vars.palette.warning.mainChannel, 0.32),
-                      backgroundImage: `radial-gradient(ellipse at 0% 0%, ${cssVarRgba(theme.vars.palette.warning.mainChannel, 0.18)}, transparent 80%)`,
-                    })
-                  : {
-                      borderBottom: 1,
-                      borderColor: 'divider',
-                      '&:last-child': { borderBottom: 0 },
-                    },
-              ]}
+              sx={{
+                py: 2,
+                borderBottom: 1,
+                borderColor: 'divider',
+                '&:last-child': { borderBottom: 0 },
+                ...(isBirthday && { bgcolor: 'primary.lighter', mx: -2.5, px: 2.5 }),
+              }}
             >
               <Stack direction="row" spacing={1.5} alignItems="flex-start">
                 <Box
@@ -653,9 +636,8 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
                     display: 'grid',
                     placeItems: 'center',
                     border: 1,
-                    borderColor: isBirthday ? 'warning.main' : 'divider',
-                    borderRadius: isBirthday ? 1 : 0,
-                    color: isBirthday ? 'warning.main' : 'primary.main',
+                    borderColor: 'divider',
+                    color: 'primary.main',
                   }}
                 >
                   <KepIcon name={view.icon} fontSize={19} />
@@ -683,13 +665,27 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
                       ))}
                     </Stack>
                   )}
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    sx={{ display: 'block', mt: 0.75, fontSize: 11 }}
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    flexWrap="wrap"
+                    columnGap={1.25}
+                    rowGap={0.5}
+                    sx={{ mt: 0.75 }}
                   >
-                    {timestamp || t('notifications.justNow')}
-                  </Typography>
+                    {view.birthdayBonus !== undefined && (
+                      <KepcoinValue
+                        label={`+${view.birthdayBonus}`}
+                        iconSize={16}
+                        textVariant="metric"
+                        fontWeight={500}
+                        sx={{ '& .MuiTypography-root': { fontSize: 16 } }}
+                      />
+                    )}
+                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: 11 }}>
+                      {timestamp}
+                    </Typography>
+                  </Stack>
                   {view.action && (
                     <Button
                       component={RouterLink}
