@@ -323,7 +323,6 @@
       "draw": "Н",
       "loss": "П"
     },
-    "botProgress": "Ответы бота {{answered}}/{{total}}",
     "matchScore": "Счёт",
     "waitingForOpponent": "Ожидаем соперника",
     "waitingForOpponentDescription": "Ваши ответы приняты. Результат появится после завершения челленджа.",
