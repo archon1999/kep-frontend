@@ -1,7 +1,8 @@
 import { Suspense, lazy } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Box, Button, IconButton, Skeleton, Stack, Typography } from '@mui/material';
-import { resources } from 'app/routes/resources';
+import { Alert, Box, Button, IconButton, Skeleton } from '@mui/material';
+import { styled } from '@mui/material/styles';
+import { listContentStyles, listFrameStyles } from 'app/theme/styles/listPage';
 import { useGamePlaySession } from 'modules/games/application/hooks/useGamePlaySession';
 import { type GameId } from 'modules/games/domain';
 import {
@@ -11,9 +12,11 @@ import {
   MemoryGridGame,
 } from 'modules/games/ui/pages/GamePlayPage/components';
 import { LeaderboardCard } from 'modules/games/ui/shared';
+import GameHeader from 'modules/games/ui/shared/components/GameHeader';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
-import BackToListButton from 'shared/components/sections/common/BackToListButton';
-import { responsivePagePaddingSx } from 'shared/lib/styles';
+
+const PlayFrame = styled('div')(() => listFrameStyles);
+const PlayContent = styled('div')(() => listContentStyles);
 
 const CodeIslandsGame = lazy(
   () => import('modules/kepper-game/ui/pages/KepperGamePage/KepperGamePage'),
@@ -66,19 +69,9 @@ const GameContent = ({ id }: { id: GameId }) => {
   })();
 
   return (
-    <Box sx={responsivePagePaddingSx}>
-      <Stack
-        spacing={{ xs: 2, md: 2.5 }}
-        sx={{ maxWidth: fullWidthGame ? 1440 : 1120, mx: 'auto', pb: 4 }}
-      >
-        <Stack direction="row" alignItems="center" gap={1.5} flexWrap="wrap" sx={{ minWidth: 0 }}>
-          <Typography
-            component="h1"
-            sx={{ minWidth: 0, flex: '1 1 200px', fontSize: { xs: 21, md: 23 }, fontWeight: 700 }}
-          >
-            {title}
-          </Typography>
-          <BackToListButton to={resources.Games} />
+    <PlayFrame sx={{ maxWidth: fullWidthGame ? 1440 : 1120 }}>
+      <PlayContent>
+        <GameHeader title={title}>
           {id !== 'keppy-world' && (
             <IconButton
               size="small"
@@ -87,9 +80,10 @@ const GameContent = ({ id }: { id: GameId }) => {
               title={t(audio.muted ? 'games.world.musicOn' : 'games.world.musicOff')}
               onClick={audio.toggleMuted}
               sx={{
-                ml: 'auto',
-                width: 38,
-                height: 38,
+                width: 42,
+                height: 42,
+                border: 1,
+                borderColor: 'divider',
                 flex: '0 0 auto',
                 color: audio.muted ? 'text.secondary' : 'primary.main',
               }}
@@ -100,7 +94,7 @@ const GameContent = ({ id }: { id: GameId }) => {
               />
             </IconButton>
           )}
-        </Stack>
+        </GameHeader>
         {score.error && (
           <Alert
             severity="warning"
@@ -113,18 +107,14 @@ const GameContent = ({ id }: { id: GameId }) => {
             {t('games.scoreError')}
           </Alert>
         )}
-        <Stack spacing={{ xs: 2, md: 2.5 }}>
-          <Box sx={{ minWidth: 0, width: '100%' }}>
-            <Suspense fallback={<Skeleton height={520} variant="rounded" />}>
-              {gameComponent}
-            </Suspense>
-          </Box>
-          <Box sx={{ minWidth: 0, width: '100%' }}>
-            <LeaderboardCard id={id} compact />
-          </Box>
-        </Stack>
-      </Stack>
-    </Box>
+        <Box sx={{ minWidth: 0, p: { xs: 1.5, sm: 2.5, md: 3.5 } }}>
+          <Suspense fallback={<Skeleton height={440} variant="rectangular" />}>
+            {gameComponent}
+          </Suspense>
+        </Box>
+        <LeaderboardCard id={id} />
+      </PlayContent>
+    </PlayFrame>
   );
 };
 

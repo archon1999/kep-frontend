@@ -185,7 +185,7 @@ const Island = ({ map, frame, completed }: Pick<GameWorldProps, 'map' | 'frame' 
               receiveShadow
               castShadow
             >
-              <meshStandardMaterial color="#17469a" roughness={0.7} />
+              <meshStandardMaterial color="#1f647d" roughness={0.7} />
             </RoundedBox>
             <RoundedBox
               args={[1.16, 0.2, 1.16]}
@@ -287,7 +287,7 @@ const Island = ({ map, frame, completed }: Pick<GameWorldProps, 'map' | 'frame' 
                 <mesh castShadow rotation={[0.32, 0.26, 0.18]}>
                   <octahedronGeometry args={[0.22]} />
                   <meshPhysicalMaterial
-                    color="#ffcb54"
+                    color="#f2ce8a"
                     emissive="#f9a824"
                     emissiveIntensity={0.42}
                     roughness={0.16}
@@ -321,8 +321,8 @@ const Scene = ({
   dark,
 }: Pick<GameWorldProps, 'map' | 'frame' | 'playing' | 'completed'> & { dark: boolean }) => {
   const { camera, invalidate, size } = useThree();
-  const backdrop = dark ? '#14283f' : '#183656';
-  const ground = dark ? '#1d3652' : '#244361';
+  const backdrop = dark ? '#0e1b2b' : '#18324a';
+  const ground = dark ? '#11263a' : '#244361';
   const center = useMemo(() => mapCenter(map), [map]);
   useEffect(() => {
     camera.position.set(center[0] + cameraOffsetX(map), center[1] + 8.5, center[2] + 9.5);
@@ -416,8 +416,10 @@ const GameWorld = ({
           lg: 'clamp(420px, 50vh, 500px)',
         },
         overflow: 'hidden',
-        borderRadius: 1,
-        bgcolor: isDark ? '#14283f' : '#183656',
+        border: 1,
+        borderColor: 'divider',
+        borderRadius: 0,
+        bgcolor: isDark ? '#0e1b2b' : '#18324a',
       }}
     >
       <Canvas

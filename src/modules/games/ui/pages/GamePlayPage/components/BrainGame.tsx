@@ -170,7 +170,12 @@ const BrainGame = ({ id, best, onScore, audio }: MiniGameProps & { id: BrainGame
   };
 
   return (
-    <GameFrame best={best} score={score} progress={cleared * 10} showStatus={phase !== 'intro'}>
+    <GameFrame
+      best={best}
+      score={score}
+      progress={cleared * 10}
+      showStatus={phase !== 'intro' && phase !== 'done'}
+    >
       {phase === 'intro' ? (
         <MiniGameIntro
           id={id}

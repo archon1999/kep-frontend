@@ -132,7 +132,7 @@ const MemoryGridGame = ({ best, onScore, audio }: MiniGameProps) => {
 
   return (
     <GameFrame
-      showStatus={false}
+      showStatus={phase !== 'intro' && phase !== 'done'}
       best={best}
       score={score}
       progress={
@@ -180,57 +180,37 @@ const MemoryGridGame = ({ best, onScore, audio }: MiniGameProps) => {
           }}
         >
           <Box sx={{ gridArea: 'status' }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1.5}>
-              <Box sx={{ minWidth: 0 }}>
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ fontSize: 12, fontWeight: 600 }}
-                >
-                  {t('gamesMinis.common.round', {
-                    current: round + 1,
-                    total: MEMORY_ROUND_LENGTHS.length,
-                  })}
-                </Typography>
-                <Typography
-                  component="h2"
-                  sx={{
-                    mt: 0.5,
-                    fontSize: { xs: 17, sm: 19 },
-                    fontWeight: 600,
-                    lineHeight: 1.35,
-                    letterSpacing: '-0.01em',
-                  }}
-                >
-                  {t(
-                    phase === 'preview'
-                      ? 'gamesMinis.memoryGrid.watch'
-                      : phase === 'input'
-                        ? 'gamesMinis.memoryGrid.repeat'
-                        : 'gamesMinis.memoryGrid.roundWon',
-                  )}
-                </Typography>
-              </Box>
-              <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
-                <Typography
-                  sx={{
-                    fontSize: { xs: 15, sm: 16 },
-                    fontWeight: 600,
-                    lineHeight: 1.35,
-                    fontVariantNumeric: 'tabular-nums',
-                  }}
-                >
-                  {t('gamesMinis.common.score', { score })}
-                </Typography>
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ fontSize: 11.5, fontVariantNumeric: 'tabular-nums' }}
-                >
-                  {t('gamesMinis.common.best', { best })}
-                </Typography>
-              </Box>
-            </Stack>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ fontSize: 12, fontWeight: 600 }}
+              >
+                {t('gamesMinis.common.round', {
+                  current: round + 1,
+                  total: MEMORY_ROUND_LENGTHS.length,
+                })}
+              </Typography>
+              <Typography
+                component="h2"
+                sx={{
+                  mt: 0.5,
+                  fontSize: { xs: 17, sm: 19 },
+                  fontWeight: 600,
+                  lineHeight: 1.35,
+                  letterSpacing: '-0.01em',
+                }}
+              >
+                {t(
+                  phase === 'preview'
+                    ? 'gamesMinis.memoryGrid.watch'
+                    : phase === 'input'
+                      ? 'gamesMinis.memoryGrid.repeat'
+                      : 'gamesMinis.memoryGrid.roundWon',
+                )}
+              </Typography>
+            </Box>
+
             <Stack direction="row" spacing={1.5} sx={{ mt: 1 }}>
               <Typography variant="body2" color="text.secondary" sx={{ fontSize: 13 }}>
                 {t('gamesMinis.memoryGrid.sequenceLength', { count: sequence.length })}
@@ -260,7 +240,9 @@ const MemoryGridGame = ({ best, onScore, audio }: MiniGameProps) => {
                 width: '100%',
                 p: { xs: 0.75, sm: 1 },
                 bgcolor: 'background.elevation1',
-                borderRadius: 2,
+                border: 1,
+                borderColor: 'divider',
+                borderRadius: 0,
               }}
             >
               {Array.from({ length: gridSide * gridSide }, (_, cell) => (
@@ -278,8 +260,9 @@ const MemoryGridGame = ({ best, onScore, audio }: MiniGameProps) => {
                     aspectRatio: 1,
                     fontSize: { xs: 15, sm: 18 },
                     fontWeight: 650,
-                    borderRadius: 0.75,
-                    border: 0,
+                    borderRadius: 0,
+                    border: 1,
+                    borderColor: activeCell === cell ? 'primary.main' : 'divider',
                     color: activeCell === cell ? 'primary.contrastText' : 'text.primary',
                     bgcolor: activeCell === cell ? 'primary.main' : 'background.elevation3',
                     boxShadow: 'none',
@@ -304,7 +287,7 @@ const MemoryGridGame = ({ best, onScore, audio }: MiniGameProps) => {
                   sx={{
                     flex: 1,
                     height: 4,
-                    borderRadius: 1,
+                    borderRadius: 0,
                     bgcolor:
                       step <
                       (phase === 'preview'

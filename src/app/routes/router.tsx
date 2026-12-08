@@ -495,7 +495,7 @@ export const routes: RouteObject[] = [
           {
             path: resources.KeppyWorld,
             element: <KeppyWorldPage />,
-            handle: { titleKey: 'games.catalog.keppy-world.title' },
+            handle: { titleKey: 'keppyWorld.welcome' },
           },
           {
             path: resources.StudyPlan,

@@ -25,18 +25,20 @@
     "retry": "Qayta urinish",
     "notRanked": "Hali reyting natijasi yo‘q",
     "featured": "3D dunyoni kashf eting",
+    "multiplayer": "Onlayn sarguzasht",
+    "progress": "O‘yin jarayoni",
     "quickGames": "Tezkor o‘yinlar",
-    "rankDescription": "Umumiy ball reytingdagi har bir o‘yinning eng yaxshi saqlangan natijasi yig‘indisi.",
+    "rankDescription": "Umumiy ball har bir o‘yindagi eng yaxshi natijangizdan hisoblanadi.",
     "catalog": {
       "code-islands": {
         "title": "Kod orollari",
-        "description": "Buyruqlar yordamida KEPPERni o‘nta boshqotirma bosqichidan o‘tkazing.",
+        "description": "Buyruqlarni ketma-ket joylab, KEPPERni o‘nta bosqichdan olib o‘ting.",
         "type": "Dasturlash boshqotirmasi"
       },
       "keppy-world": {
-        "title": "Keppy dunyosi",
-        "description": "Ikki orolda parchalarni yig‘ing, relaylarni tiklang va vaqtli yo‘llardan o‘ting.",
-        "type": "Erkin sarguzasht"
+        "title": "Orol ekspeditsiyasi",
+        "description": "Ikki orolda signal bo‘laklarini yig‘ing va uzatkichlarni tiklang.",
+        "type": "Yakka sarguzasht"
       },
       "bug-hunt": {
         "title": "Xatoni top",

@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Button, Stack, Typography } from '@mui/material';
+import { contentHeadingSx } from 'app/theme/styles/content';
 import type { GameId } from 'modules/games/domain';
+import { gamePreviewSrc, gamesCatalog } from 'modules/games/ui/shared/catalog';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
-import { gamePreviewSrc } from '../../GamesPage/components/gameAssets';
 
 type Props = {
   id: GameId;
@@ -11,74 +13,62 @@ type Props = {
   onStart: () => void;
 };
 
-const MiniGameIntro = ({ id, title, description, action, onStart }: Props) => (
-  <Box
-    sx={{
-      display: 'grid',
-      gridTemplateColumns: {
-        xs: 'minmax(0, 1fr)',
-        md: 'minmax(0, 1.35fr) minmax(320px, 0.9fr)',
-      },
-      '@media (min-width: 740px) and (max-width: 899.95px)': {
-        gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1fr)',
-      },
-      alignItems: 'stretch',
-      overflow: 'hidden',
-    }}
-  >
+const MiniGameIntro = ({ id, title, description, action, onStart }: Props) => {
+  const { t } = useTranslation();
+  const game = gamesCatalog.find((entry) => entry.id === id);
+
+  return (
     <Box
       sx={{
-        overflow: 'hidden',
-        bgcolor: 'background.elevation1',
-        aspectRatio: '16 / 9',
-        minWidth: 0,
-        borderRadius: 0,
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        '@media (min-width: 760px)': { gridTemplateColumns: 'minmax(0, 1.2fr) minmax(0, 1fr)' },
+        gap: { xs: 2.5, md: 4, lg: 5 },
+        alignItems: 'center',
       }}
     >
       <Box
         component="img"
         src={gamePreviewSrc(id)}
         alt=""
-        sx={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }}
+        fetchPriority="high"
+        sx={{ display: 'block', width: 1, aspectRatio: '16 / 9', bgcolor: 'action.hover' }}
       />
-    </Box>
-    <Stack
-      alignItems="flex-start"
-      justifyContent="center"
-      spacing={{ xs: 2, md: 2.5 }}
-      sx={{ minWidth: 0, px: { xs: 0, md: 4 }, py: { xs: 2.5, md: 3 } }}
-    >
-      <Box>
+      <Stack
+        alignItems="flex-start"
+        gap={{ xs: 1.5, md: 2 }}
+        sx={{ minWidth: 0, pb: { xs: 1, md: 0 } }}
+      >
+        <Stack direction="row" alignItems="center" gap={0.75} color="primary.main">
+          <IconifyIcon icon={game?.icon ?? 'mdi:gamepad-variant-outline'} width={18} />
+          <Typography variant="body2" fontWeight={500}>
+            {t(`games.catalog.${id}.type`)}
+          </Typography>
+        </Stack>
         <Typography
           component="h2"
-          sx={{
-            maxWidth: 440,
-            fontSize: { xs: 24, md: 30 },
-            fontWeight: 700,
-            lineHeight: 1.18,
-            letterSpacing: '-0.035em',
-          }}
+          sx={{ ...contentHeadingSx, fontSize: { xs: 24, md: 30 }, lineHeight: 1.15 }}
         >
-          {title}
+          {title === t(`games.catalog.${id}.title`) ? t('games.howToPlay') : title}
         </Typography>
         <Typography
           color="text.secondary"
-          sx={{ mt: 1.25, maxWidth: 420, fontSize: { xs: 14, sm: 15 }, lineHeight: 1.6 }}
+          sx={{ maxWidth: 470, fontSize: { xs: 14, sm: 16 }, lineHeight: 1.6 }}
         >
           {description}
         </Typography>
-      </Box>
-      <Button
-        variant="contained"
-        size="large"
-        onClick={onStart}
-        endIcon={<IconifyIcon icon="mdi:arrow-right" width={19} />}
-        sx={{ px: 2.5, boxShadow: 'none' }}
-      >
-        {action}
-      </Button>
-    </Stack>
-  </Box>
-);
+        <Button
+          variant="contained"
+          size="large"
+          onClick={onStart}
+          endIcon={<IconifyIcon icon="mdi:arrow-right" width={19} />}
+          sx={{ px: 2.75, mt: 0.75, minHeight: 46, width: { xs: 1, sm: 'auto' } }}
+        >
+          {action}
+        </Button>
+      </Stack>
+    </Box>
+  );
+};
 
 export default MiniGameIntro;

@@ -71,7 +71,9 @@ const BrainChallengeBoard = ({ puzzle, onAnswer, disabled = false }: BrainChalle
                 minHeight: { xs: 140, sm: 180 },
                 p: { xs: 1.5, sm: 3 },
                 bgcolor: 'background.elevation1',
-                borderRadius: 2,
+                borderRadius: 0,
+                border: 1,
+                borderColor: 'divider',
                 color: 'text.primary',
                 fontFamily: 'monospace',
                 fontSize: { xs: 22, sm: 30 },
@@ -112,7 +114,9 @@ const BrainChallengeBoard = ({ puzzle, onAnswer, disabled = false }: BrainChalle
         <Box
           sx={{
             bgcolor: 'background.elevation1',
-            borderRadius: 2,
+            borderRadius: 0,
+            border: 1,
+            borderColor: 'divider',
             px: { xs: 2, sm: 4 },
             py: { xs: 4, sm: 5 },
             textAlign: 'center',
@@ -238,7 +242,9 @@ const BrainChallengeBoard = ({ puzzle, onAnswer, disabled = false }: BrainChalle
           gap: { xs: 0.5, sm: 0.75 },
           bgcolor: 'background.elevation1',
           p: { xs: 0.75, sm: 1 },
-          borderRadius: 2,
+          borderRadius: 0,
+          border: 1,
+          borderColor: 'divider',
         }}
       >
         {Array.from({ length: count }, (_, cell) => {
@@ -271,7 +277,9 @@ const BrainChallengeBoard = ({ puzzle, onAnswer, disabled = false }: BrainChalle
                 minWidth: 0,
                 aspectRatio: 1,
                 p: 0,
-                borderRadius: 1,
+                borderRadius: 0,
+                border: 1,
+                borderColor: highlighted ? 'primary.main' : 'divider',
                 boxShadow: 'none',
                 bgcolor: highlighted
                   ? 'primary.main'
@@ -304,7 +312,12 @@ const BrainChallengeBoard = ({ puzzle, onAnswer, disabled = false }: BrainChalle
               ) : matrix ? (
                 highlighted ? (
                   <Box
-                    sx={{ width: '32%', height: '32%', borderRadius: 0.5, bgcolor: 'common.white' }}
+                    sx={{
+                      width: '32%',
+                      height: '32%',
+                      borderRadius: 0,
+                      bgcolor: 'primary.contrastText',
+                    }}
                   />
                 ) : null
               ) : (
