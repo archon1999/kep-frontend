@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Box, ButtonBase, Stack, Typography } from '@mui/material';
+import { Box, ButtonBase, Stack, SvgIcon, Typography } from '@mui/material';
 import { Challenge, ChallengeStatus } from 'modules/challenges/domain';
 import ChallengeUserChip from 'modules/challenges/ui/shared/components/ChallengeUserChip';
 import ChallengeChip, { ChallengeChipTone } from 'shared/components/challenges/ChallengeChip';
@@ -10,6 +10,24 @@ interface ResultsCardProps {
   compact?: boolean;
   onInspect?: (number: number) => void;
 }
+const PendingMark = ({ waiting }: { waiting: boolean }) => (
+  <SvgIcon
+    aria-hidden="true"
+    sx={{ display: 'block', fontSize: 18, color: waiting ? 'primary.main' : 'text.disabled' }}
+  >
+    <circle cx="12" cy="12" r={waiting ? 9 : 7} fill="none" stroke="currentColor" strokeWidth="2" />
+    {waiting && (
+      <path
+        d="M12 6.5V12l3.5 2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    )}
+  </SvgIcon>
+);
+
 const mapResultTone = (value: number): ChallengeChipTone =>
   value === 1 ? 'win' : value === -1 ? 'draw' : 'loss';
 const ChallengeResultsCard = ({ challenge, compact = false, onInspect }: ResultsCardProps) => {
@@ -225,18 +243,31 @@ const ChallengeResultsCard = ({ challenge, compact = false, onInspect }: Results
                 </th>
                 {Array.from({ length: challenge.questionsCount }, (_, index) => {
                   const value = player.results?.[index] ?? -1;
-                  const label = `${player.username}: ${getResultTitle(value)}`;
+                  const pending = value === -1 && !finished;
+                  const waiting =
+                    pending &&
+                    Boolean(player.nextAnswerInMs) &&
+                    (players[1 - playerIndex].results[index] ?? -1) !== -1;
+                  const status = waiting ? t('challenges.awaitingReply') : getResultTitle(value);
+                  const label = `${player.username}: ${status}`;
                   return (
                     <td key={index}>
                       <ChallengeChip
-                        sx={
-                          compact
-                            ? { width: 22, height: 22, '& .MuiChip-label': { px: 0 } }
-                            : undefined
-                        }
+                        sx={{
+                          ...(compact && { width: 22, height: 22, '& .MuiChip-label': { px: 0 } }),
+                          ...(pending && { bgcolor: 'transparent', border: 0 }),
+                        }}
                         tone={mapResultTone(value)}
                         label={
-                          value === 1 ? '\u2713' : value === 0 ? '\u00d7' : finished ? '-' : '...'
+                          pending ? (
+                            <PendingMark waiting={waiting} />
+                          ) : value === 1 ? (
+                            '\u2713'
+                          ) : value === 0 ? (
+                            '\u00d7'
+                          ) : (
+                            '-'
+                          )
                         }
                         title={onInspect ? viewLabel(index) : label}
                         onClick={onInspect ? () => onInspect(index + 1) : undefined}

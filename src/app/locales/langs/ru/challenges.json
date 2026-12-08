@@ -38,6 +38,7 @@
     "answerCorrect": "Верно",
     "answerWrong": "Неверно",
     "timeExpired": "Время вышло.",
+    "awaitingReply": "Ждём ответа соперника",
     "answerPending": "Ожидание",
     "answerNotPlayed": "Не сыграно / закончено раньше",
     "statusFinished": "Завершён",

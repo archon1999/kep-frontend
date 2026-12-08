@@ -38,6 +38,7 @@
     "answerCorrect": "Correct",
     "answerWrong": "Wrong",
     "timeExpired": "Time is over.",
+    "awaitingReply": "Waiting for the opponent’s answer",
     "answerPending": "Pending",
     "answerNotPlayed": "Not played / ended early",
     "startDialogTitle": "Ready to start?",

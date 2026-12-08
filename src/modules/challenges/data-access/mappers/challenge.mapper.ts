@@ -89,8 +89,7 @@ export const mapChallenge = (payload: any): Challenge => {
 
   if (!challenge.finished && challenge.nextQuestion?.number && challenge.nextQuestion.number > 0) {
     for (const player of [challenge.playerFirst, challenge.playerSecond]) {
-      // The server already limits the bot to answers due on its own clock.
-      if (player.isBot) continue;
+      // A participant must never see the opponent's current or future turns.
       for (let i = challenge.nextQuestion.number - 1; i < challenge.questionsCount; i += 1) {
         if (player.results[i] === 1) player.result -= 1;
         player.results[i] = -1;
