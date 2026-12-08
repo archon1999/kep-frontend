@@ -7,11 +7,13 @@ import {
   GridSortModel,
   GridValidRowModel,
 } from '@mui/x-data-grid';
-import { getRankColor } from 'app/theme/colors/medals';
 import { difficultyColorByKey, difficultyOptions } from 'modules/problems/config/difficulty';
 import { ProblemsRatingRow } from 'modules/problems/domain/entities/problem.entity';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover.tsx';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
+import LeaderboardRank, {
+  leaderboardRankColumnWidth,
+} from 'shared/components/rating/LeaderboardRank';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
 import { rowMatchesUsername } from 'shared/lib/pinnedRows';
 
@@ -79,19 +81,11 @@ const ProblemsRatingDataGrid = ({
     {
       field: 'rowIndex',
       headerName: labels.rank,
-      width: 90,
+      width: leaderboardRankColumnWidth,
       align: 'right',
       headerAlign: 'right',
       sortable: false,
-      renderCell: ({ row }) => (
-        <Typography
-          variant="subtitle2"
-          fontWeight={800}
-          color={getRankColor((row as ProblemsRatingRow).rowIndex)}
-        >
-          #{(row as ProblemsRatingRow).rowIndex}
-        </Typography>
-      ),
+      renderCell: ({ row }) => <LeaderboardRank rank={(row as ProblemsRatingRow).rowIndex} />,
     },
     {
       field: 'user',

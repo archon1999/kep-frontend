@@ -13,12 +13,15 @@ import {
   Typography,
 } from '@mui/material';
 import { useBreakpoints } from 'app/providers/BreakpointsProvider';
-import { getRankColor } from 'app/theme/colors/medals';
 import { useDuelsRatingPage } from 'modules/duels/application/hooks/useDuelsRatingPage';
 import DuelParticipant from 'modules/duels/ui/shared/components/DuelParticipant';
 import DuelRecord from 'modules/duels/ui/shared/components/DuelRecord';
 import { mapDuelsRatingPageTableRows } from 'modules/duels/ui/shared/helpers/duels-rating';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
+import LeaderboardRank, {
+  compactLeaderboardRankColumnWidth,
+  leaderboardRankColumnWidth,
+} from 'shared/components/rating/LeaderboardRank';
 import {
   ListFeedback,
   RouteListPagination,
@@ -52,7 +55,13 @@ const DuelsRatingPageTable = () => {
         <Table aria-label={t('duels.ratingTitle')} sx={{ minWidth: compact ? 320 : 680 }}>
           <TableHead>
             <TableRow>
-              <TableCell align="center" sx={{ width: compact ? 44 : 80, px: 1 }}>
+              <TableCell
+                align="right"
+                sx={{
+                  width: compact ? compactLeaderboardRankColumnWidth : leaderboardRankColumnWidth,
+                  px: 1,
+                }}
+              >
                 {t('duels.table.place')}
               </TableCell>
               <TableCell>{t('duels.table.username')}</TableCell>
@@ -65,8 +74,8 @@ const DuelsRatingPageTable = () => {
             {isLoading
               ? Array.from({ length: paginationModel.pageSize }, (_, i) => (
                   <TableRow key={i} sx={{ height: 88 }}>
-                    <TableCell sx={{ px: 1 }}>
-                      <Skeleton width={24} />
+                    <TableCell align="right" sx={{ px: 1 }}>
+                      <Skeleton width={26} sx={{ ml: 'auto' }} />
                     </TableCell>
                     <TableCell>
                       <Skeleton width="80%" height={42} />
@@ -97,14 +106,8 @@ const DuelsRatingPageTable = () => {
                         row.username === currentUser?.username ? 'action.selected' : undefined,
                     }}
                   >
-                    <TableCell align="center" sx={{ px: 1 }}>
-                      <Typography
-                        variant="metric"
-                        color={getRankColor(row.rowIndex)}
-                        sx={{ fontSize: 20 }}
-                      >
-                        {String(row.rowIndex).padStart(2, '0')}
-                      </Typography>
+                    <TableCell align="right" sx={{ px: 1 }}>
+                      <LeaderboardRank rank={row.rowIndex} />
                     </TableCell>
                     <TableCell sx={{ minWidth: compact ? 128 : 200, py: 1.5 }}>
                       <DuelParticipant

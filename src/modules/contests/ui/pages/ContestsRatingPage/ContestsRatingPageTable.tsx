@@ -8,11 +8,13 @@ import {
   GridSortModel,
   GridValidRowModel,
 } from '@mui/x-data-grid';
-import { getRankColor } from 'app/theme/colors/medals';
 import { ContestRatingRow } from 'modules/contests/domain/entities/contest-rating.entity';
 import ContestantView from 'modules/contests/ui/shared/components/ContestantView';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
+import LeaderboardRank, {
+  leaderboardRankColumnWidth,
+} from 'shared/components/rating/LeaderboardRank';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
 import { rowMatchesUsername } from 'shared/lib/pinnedRows';
 
@@ -47,19 +49,11 @@ const ContestsRatingPageTable = ({
       {
         field: 'rowIndex',
         headerName: t('contests.rating.columns.place'),
-        width: 90,
-        headerAlign: 'center',
-        align: 'center',
+        width: leaderboardRankColumnWidth,
+        headerAlign: 'right',
+        align: 'right',
         sortable: false,
-        renderCell: ({ value, row }) => (
-          <Typography
-            variant="subtitle1"
-            fontWeight={800}
-            color={getRankColor(Number(value ?? row.rowIndex))}
-          >
-            {value ?? row.rowIndex ?? '--'}
-          </Typography>
-        ),
+        renderCell: ({ row }) => <LeaderboardRank rank={row.rowIndex} />,
       },
       {
         field: 'username',

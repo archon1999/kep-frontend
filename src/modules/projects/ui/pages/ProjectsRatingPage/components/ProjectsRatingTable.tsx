@@ -2,10 +2,13 @@ import { useTranslation } from 'react-i18next';
 import { Avatar, Stack, Typography } from '@mui/material';
 import { DataGrid, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
 import { useBreakpoints } from 'app/providers/BreakpointsProvider';
-import { getRankColor } from 'app/theme/colors/medals';
 import type { ProjectsRating } from 'modules/projects/domain/entities/projects-rating.types';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import { RouteDataGridListPagination } from 'shared/components/pagination/DataGridListPagination';
+import LeaderboardRank, {
+  compactLeaderboardRankColumnWidth,
+  leaderboardRankColumnWidth,
+} from 'shared/components/rating/LeaderboardRank';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
 import { createNumberFormatter } from 'shared/lib/numberFormat';
 
@@ -28,14 +31,10 @@ const ProjectsRatingTable = ({ rows, total, loading, currentUsername, ...paginat
     {
       field: 'rank',
       headerName: t('projects.rating.place'),
-      width: compact ? 50 : 80,
-      align: 'center',
-      headerAlign: 'center',
-      renderCell: ({ row }) => (
-        <Typography variant="metric" color={getRankColor(row.rank)} sx={{ fontSize: 20 }}>
-          {row.rank === null ? '—' : String(row.rank).padStart(2, '0')}
-        </Typography>
-      ),
+      width: compact ? compactLeaderboardRankColumnWidth : leaderboardRankColumnWidth,
+      align: 'right',
+      headerAlign: 'right',
+      renderCell: ({ row }) => <LeaderboardRank rank={row.rank} />,
     },
     {
       field: 'username',

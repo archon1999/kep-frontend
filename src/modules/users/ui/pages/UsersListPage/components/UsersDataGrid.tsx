@@ -8,7 +8,6 @@ import {
   GridSortModel,
   GridValidRowModel,
 } from '@mui/x-data-grid';
-import { getRankColor } from 'app/theme/colors/medals';
 import { UsersListItem } from 'modules/users/domain/entities/user.entity';
 import { getUserPresence } from 'modules/users/domain/utils/userPresence';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover';
@@ -19,6 +18,7 @@ import KepcoinValue from 'shared/components/common/KepcoinValue';
 import { RouteDataGridListPagination } from 'shared/components/pagination/DataGridListPagination';
 import ChallengesRatingChip from 'shared/components/rating/ChallengesRatingChip';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
+import LeaderboardRank from 'shared/components/rating/LeaderboardRank';
 import Streak from 'shared/components/rating/Streak';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
 import { createNumberFormatter } from 'shared/lib/numberFormat';
@@ -135,16 +135,7 @@ const UsersDataGrid = ({
 
         return (
           <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
-            {user.rowIndex !== undefined && (
-              <Typography
-                variant="metric"
-                color={getRankColor(user.rowIndex)}
-                fontSize={15}
-                sx={{ minWidth: 32, flexShrink: 0, textAlign: 'right' }}
-              >
-                {integer.format(user.rowIndex)}
-              </Typography>
-            )}
+            {user.rowIndex !== undefined && <LeaderboardRank rank={user.rowIndex} />}
             <Avatar
               src={user.avatar}
               alt={user.username}
