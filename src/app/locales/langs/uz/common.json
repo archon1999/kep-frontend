@@ -21,6 +21,10 @@
   "home": "Bosh sahifa",
   "kepcoin": "Kepcoin",
   "common": {
+    "restoreTemplate": {
+      "label": "Shablonni qayta yuklash",
+      "confirm": "Joriy kodni {{language}} shabloni bilan almashtirasizmi?"
+    },
     "completion": {
       "label": "Kodni avtomatik to‘ldirish",
       "enable": "Avtomatik to‘ldirishni yoqish",
