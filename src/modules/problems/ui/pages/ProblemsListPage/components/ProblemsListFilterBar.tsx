@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Stack } from '@mui/material';
 import { clearedProblemsListFilters } from 'modules/problems/application/problems-list-filters';
+import { useProblemTopics } from 'modules/problems/application/queries';
 import { difficultyOptions } from 'modules/problems/config/difficulty';
 import { ProblemsListParams } from 'modules/problems/domain/contracts/problems.repository.ts';
 import {
@@ -64,6 +65,7 @@ const ProblemsListFilterBar = ({
 }: ProblemsListFilterBarProps) => {
   const { t } = useTranslation();
 
+  const { data: topics } = useProblemTopics(Boolean(filter.topic));
   const tags = useMemo(
     () =>
       categories.flatMap((category) =>
@@ -98,6 +100,14 @@ const ProblemsListFilterBar = ({
   const activeFilters = useMemo(() => {
     const items: Array<{ key: string; label: string; onRemove: () => void }> = [];
 
+    if (filter.topic) {
+      items.push({
+        key: 'topic',
+        label:
+          topics?.find((topic) => topic.id === filter.topic)?.name ?? t('problems.detail.topic'),
+        onRemove: () => onChange('topic', undefined),
+      });
+    }
     if (filter.character) {
       items.push({
         key: 'character',
@@ -242,7 +252,7 @@ const ProblemsListFilterBar = ({
     }
 
     return items;
-  }, [categories, filter, groupsById, languages, onChange, onPatch, t, tags]);
+  }, [categories, filter, groupsById, languages, onChange, onPatch, t, tags, topics]);
 
   const handleClearFilters = () => {
     onPatch(clearedProblemsListFilters);

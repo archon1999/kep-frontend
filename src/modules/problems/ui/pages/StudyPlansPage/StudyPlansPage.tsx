@@ -1,7 +1,12 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Box, Button, Card, Grid, Skeleton, Stack } from '@mui/material';
+import { Alert, Box, Button, Card, Chip, Grid, Skeleton, Stack } from '@mui/material';
 import { resources } from 'app/routes/resources';
 import { useStudyPlansPage } from 'modules/problems/application/hooks/useStudyPlansPage';
+import {
+  type StudyPlanGroup,
+  studyPlanGroups,
+} from 'modules/problems/domain/utils/study-plan-groups';
 import StudyPlanCard from 'modules/problems/ui/shared/components/StudyPlanCard.tsx';
 import FramedPage from 'shared/components/sections/common/FramedPage';
 import PageHeader from 'shared/components/sections/common/PageHeader.tsx';
@@ -10,6 +15,9 @@ const StudyPlansPage = () => {
   const { studyPlans, isLoading, error, retry } = useStudyPlansPage();
 
   const { t } = useTranslation();
+  const [selected, setSelected] = useState<StudyPlanGroup>('all');
+  const groups = studyPlanGroups(studyPlans ?? []);
+  const active = groups.find((group) => group.key === selected) ?? groups[0];
 
   return (
     <FramedPage>
@@ -27,6 +35,26 @@ const StudyPlansPage = () => {
           )}
           {!error && !isLoading && !studyPlans?.length && (
             <Alert severity="info">{t('problems.studyPlans.empty')}</Alert>
+          )}
+          {!isLoading && groups.length > 1 && (
+            <Stack
+              role="group"
+              aria-label={t('problems.studyPlans.pageTitle')}
+              direction="row"
+              flexWrap="wrap"
+              gap={1}
+            >
+              {groups.map(({ key, items }) => (
+                <Chip
+                  key={key}
+                  aria-pressed={active?.key === key}
+                  label={t(`problems.studyPlans.filter.${key}`) + ' · ' + items.length}
+                  variant={active?.key === key ? 'filled' : 'outlined'}
+                  color={active?.key === key ? 'primary' : 'default'}
+                  onClick={() => setSelected(key)}
+                />
+              ))}
+            </Stack>
           )}
           <Grid container spacing={{ xs: 1.5, md: 2.5 }}>
             {isLoading
@@ -51,7 +79,7 @@ const StudyPlansPage = () => {
                     </Card>
                   </Grid>
                 ))
-              : (studyPlans ?? []).map((studyPlan) => (
+              : (active?.items ?? []).map((studyPlan) => (
                   <Grid key={studyPlan.id} size={{ xs: 12, md: 6, xl: 4 }}>
                     <StudyPlanCard studyPlan={studyPlan} />
                   </Grid>

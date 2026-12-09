@@ -1,4 +1,5 @@
 import { alpha } from '@mui/material/styles';
+import { stockStudyPlans } from 'modules/problems/domain/utils/study-plan-groups';
 
 type StudyPlanBrandingInput = {
   code?: string;
@@ -7,24 +8,10 @@ type StudyPlanBrandingInput = {
   themeColorSecondary?: string;
 };
 
-const catalogCodes = new Set([
-  'kep-intro',
-  'best-of-kep',
-  'programming-basics',
-  'algorithms-i',
-  'algorithms-ii',
-  'algorithms-iii',
-  'competitive-programming-math',
-  'implementation-bootcamp',
-  'contest-prep',
-  'olympiad-prep-i',
-  'olympiad-prep-ii',
-]);
-
 const legacyIcon = /(?:^|\/)(?:1|2_bKvHidO|3_3Ji3pIc)\.webp(?:[?#].*)?$/;
 
 function getIcon(code?: string, icon?: string | null) {
-  if (!code || !catalogCodes.has(code)) return icon;
+  if (!code || !stockStudyPlans.has(code)) return icon;
   const stockPath = code === 'kep-intro' ? '/logo.svg' : `/assets/study-plans/${code}.svg`;
   const iconPath = icon?.replace(/^(?:https?:)?\/\/[^/]+/, '').split(/[?#]/)[0];
   return !icon || legacyIcon.test(icon) || iconPath === stockPath ? stockPath : icon;

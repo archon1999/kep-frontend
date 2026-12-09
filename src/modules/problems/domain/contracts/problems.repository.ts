@@ -40,9 +40,10 @@ export interface PageResult<T> {
   pinnedRows?: T[];
 }
 
-export type ProblemsListParams = Omit<ApiProblemsListParams, 'tags' | 'favorites'> & {
+export type ProblemsListParams = Omit<ApiProblemsListParams, 'tags' | 'favorites' | 'topic'> & {
   status?: number;
   tags?: number[];
+  topic?: number;
   groups?: number[];
   character?: string;
   search?: string;

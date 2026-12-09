@@ -68,6 +68,8 @@ export interface SimilarProblem {
   problemRating?: number;
   difficultyTitle?: string;
   score?: number;
+  hasSolved?: boolean;
+  hasAttempted?: boolean;
   tags: ProblemTag[];
   topics: ProblemTopic[];
 }
@@ -328,6 +330,8 @@ export interface ProblemsRatingSummary {
 }
 
 export interface StudyPlanListItem {
+  minRating?: number;
+  maxRating?: number;
   kepcoinValue?: number;
   id: number;
   code?: string;
@@ -363,6 +367,7 @@ export interface StudyPlanDay {
 }
 
 export interface StudyPlanDetail extends StudyPlanListItem {
+  syllabus?: string[];
   description: string;
   kepcoinValue: number;
   statistics: DifficultyBreakdown;

@@ -425,6 +425,12 @@
       "myAttempts": "Mening urinishlarim",
       "checkInputSaved": "Tekshiruv kirishi saqlandi",
       "error": "Nimadir xato ketdi",
+      "topic": "Mavzu",
+      "topics": "Mavzular",
+      "practiceSolved": "{{count}} / {{total}} yechildi",
+      "loginForSolution": "Yechimni ko‘rish uchun kiring",
+      "unlockSolution": "Yechimni ochish",
+      "solutionError": "Yechimni yuklab bo‘lmadi.",
       "tagsTopics": "Teglar va mavzular",
       "similarProblems": "O‘xshash masalalar",
       "checkerUnavailable": "Tekshiruv vaqtincha ishlamayapti. Keyinroq yuboring.",
@@ -553,6 +559,16 @@
       "attemptsCount_other": "{{count}} ta urinish"
     },
     "studyPlans": {
+      "filter": {
+        "all": "Barchasi",
+        "mine": "Mening rejalarim",
+        "start": "Kirish va to‘plamlar",
+        "algorithms": "Algoritmlar",
+        "practice": "Amaliyot",
+        "contests": "Musobaqalar"
+      },
+      "syllabus": "Kunlar bo‘yicha mavzular",
+      "ratingRange": "Masalalar reytingi",
       "loadError": "O‘quv rejasi ma’lumotlarini yuklab bo‘lmadi.",
       "empty": "O‘quv rejalari mavjud emas.",
       "title": "O‘quv rejalari",

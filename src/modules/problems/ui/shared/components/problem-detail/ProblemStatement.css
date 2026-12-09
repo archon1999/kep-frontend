@@ -5,8 +5,16 @@
   line-height: 1.45;
 }
 
+.problem-body > div:first-of-type > :first-child,
+.problem-solution-content > div > :first-child,
+.problem-solution-content .problem-solution-rich-text > :first-child,
 .problem-body .problem-statement-text > div > :first-child {
   margin-top: 0;
+}
+
+.problem-solution-content > div > :last-child,
+.problem-solution-content .problem-solution-rich-text > :last-child {
+  margin-bottom: 0;
 }
 
 .problem-body .problem-statement-text .statement-schema {

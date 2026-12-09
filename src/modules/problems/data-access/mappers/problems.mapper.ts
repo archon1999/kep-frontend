@@ -146,7 +146,10 @@ export const mapJudgeSummary = (value: any): AttemptJudgeSummary | undefined => 
     mode: data?.mode,
     feedback:
       typeof feedback?.code === 'string' && /^[a-z][a-zA-Z]*$/.test(feedback.code)
-        ? { code: feedback.code, subject: typeof feedback.subject === 'string' ? feedback.subject : undefined }
+        ? {
+            code: feedback.code,
+            subject: typeof feedback.subject === 'string' ? feedback.subject : undefined,
+          }
         : undefined,
     score,
     maxScore,
@@ -388,6 +391,8 @@ export const mapStudyPlanListItem = (payload: any): StudyPlanListItem => ({
   icon: payload?.icon ?? null,
   themeColor: payload?.themeColor ?? payload?.theme_color ?? undefined,
   themeColorSecondary: payload?.themeColorSecondary ?? payload?.theme_color_secondary ?? undefined,
+  minRating: toNullableNumber(payload?.minRating ?? payload?.min_rating),
+  maxRating: toNullableNumber(payload?.maxRating ?? payload?.max_rating),
   daysCount: toNullableNumber(payload?.daysCount ?? payload?.days_count),
   problemsCount: toNullableNumber(payload?.problemsCount ?? payload?.problems_count),
   isPurchased: toOptionalBoolean(payload?.isPurchased ?? payload?.is_purchased),
@@ -401,6 +406,9 @@ export const mapStudyPlanDetail = (payload: any): StudyPlanDetail => {
 
   return {
     ...mapStudyPlanListItem(payload),
+    syllabus: Array.isArray(payload?.syllabus)
+      ? payload.syllabus.filter((title: unknown) => typeof title === 'string')
+      : [],
     description: payload?.description ?? '',
     kepcoinValue: toNumber(payload?.kepcoinValue ?? payload?.kepcoin_value),
     statistics: mapDifficultyBreakdown(statistics ?? {}),
@@ -561,7 +569,9 @@ export const mapAttempt = (payload: any): AttemptListItem => ({
     payload?.problemHasCheckInput ?? payload?.problem_has_check_input ?? false,
   ),
   judgeSummary:
-    Number(payload?.verdict) < 0 ? undefined : mapJudgeSummary(payload?.judgeSummary ?? payload?.judge_summary),
+    Number(payload?.verdict) < 0
+      ? undefined
+      : mapJudgeSummary(payload?.judgeSummary ?? payload?.judge_summary),
 });
 
 export const mapAttemptDetail = (payload: any): AttemptDetail => {
@@ -687,6 +697,8 @@ export const mapProblemDetail = (payload: any): ProblemDetail => {
       (problem: any): SimilarProblem => ({
         id: toNumber(problem?.id),
         title: problem?.title ?? '',
+        hasSolved: Boolean(problem?.hasSolved ?? problem?.has_solved),
+        hasAttempted: Boolean(problem?.hasAttempted ?? problem?.has_attempted),
         difficulty: toNumber(problem?.difficulty),
         problemRating: toNullableNumber(problem?.problemRating ?? problem?.problem_rating),
         difficultyTitle: problem?.difficultyTitle ?? problem?.difficulty_title,

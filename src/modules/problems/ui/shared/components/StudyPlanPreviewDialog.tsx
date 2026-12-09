@@ -114,6 +114,14 @@ const StudyPlanPreviewDialog = ({ open, studyPlanId, onClose }: StudyPlanPreview
                           problemsCount={studyPlan.problemsCount}
                         />
                       </Stack>
+                      {!!studyPlan.minRating && !!studyPlan.maxRating && (
+                        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                          {t('problems.studyPlans.ratingRange')}{' '}
+                          {studyPlan.minRating === studyPlan.maxRating
+                            ? studyPlan.minRating
+                            : [studyPlan.minRating, studyPlan.maxRating].join('–')}
+                        </Typography>
+                      )}
                     </Box>
 
                     {branding.iconSrc ? (
@@ -147,35 +155,41 @@ const StudyPlanPreviewDialog = ({ open, studyPlanId, onClose }: StudyPlanPreview
               </Typography>
             )}
 
-            <Card
-              variant="section"
-              sx={{
-                borderRadius: 0,
-                borderColor: branding.borderColor,
-                bgcolor: 'transparent',
-              }}
-            >
-              <CardContent>
-                <Stack spacing={1.75}>
-                  <Typography variant="subtitle1" fontWeight={600}>
-                    {t('problems.studyPlans.metaTitle')}
-                  </Typography>
-
-                  {!studyPlan.isPurchased ? (
-                    <Typography variant="body2" color="text.secondary">
-                      {t('problems.studyPlans.lockedDescription')}
+            {!!studyPlan.syllabus?.length && (
+              <Box>
+                <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>
+                  {t('problems.studyPlans.syllabus')}
+                </Typography>
+                <Box
+                  component="ol"
+                  sx={{ pl: 2.75, my: 0, '& li::marker': { color: 'text.secondary' } }}
+                >
+                  {studyPlan.syllabus.map((title, index) => (
+                    <Typography
+                      key={index}
+                      component="li"
+                      variant="body2"
+                      sx={{ py: 0.25, pl: 0.5 }}
+                    >
+                      {title}
                     </Typography>
-                  ) : null}
-
-                  <Stack direction="row" justifyContent="space-between" alignItems="center">
-                    <Typography variant="body2" color="text.secondary">
-                      {t('problems.studyPlans.priceLabel')}
-                    </Typography>
-                    <KepcoinValue value={studyPlan.kepcoinValue} textVariant="body2" />
-                  </Stack>
-                </Stack>
-              </CardContent>
-            </Card>
+                  ))}
+                </Box>
+              </Box>
+            )}
+            {!studyPlan.isPurchased && (
+              <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+                sx={{ pt: 1.5, borderTop: 1, borderColor: 'divider' }}
+              >
+                <Typography variant="body2" color="text.secondary">
+                  {t('problems.studyPlans.priceLabel')}
+                </Typography>
+                <KepcoinValue value={studyPlan.kepcoinValue} textVariant="body2" />
+              </Stack>
+            )}
           </Stack>
         )}
       </DialogContent>

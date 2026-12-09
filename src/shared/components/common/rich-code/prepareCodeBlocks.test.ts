@@ -3,7 +3,7 @@ import { JSDOM } from 'jsdom';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { highlightCode } from './highlightCode.ts';
-import { prepareCodeBlocks } from './prepareCodeBlocks.ts';
+import { formatInlineCode, prepareCodeBlocks } from './prepareCodeBlocks.ts';
 
 const mount = (html: string): HTMLElement =>
   new JSDOM('<main>' + html + '</main>').window.document.querySelector('main');
@@ -38,4 +38,20 @@ test('unlabelled code can be detected without changing literal HTML or numeric o
   for (const { element, text, language } of highlights) highlightCode(element, text, language);
   assert.ok(highlights[0].element.querySelector('.hljs-keyword'));
   assert.equal(highlights[1].element.innerHTML, '1 2\n3 4');
+});
+
+test('editorial inline code is literal, idempotent and separate from source and formulas', () => {
+  const content = mount(
+    '<p>`rating__in` and `&lt;b&gt;` with `x`.</p><p>O`zbek so`zi</p>' +
+      '<pre>`raw`</pre><code>`literal`</code><p>\\(`q`\\) `unclosed</p>',
+  );
+  formatInlineCode(content);
+  formatInlineCode(content);
+  assert.deepEqual(
+    [...content.querySelectorAll('p code')].map((e) => e.textContent),
+    ['rating__in', '<b>', 'x'],
+  );
+  assert.equal(content.querySelector('b'), null);
+  assert.equal(content.querySelector('pre')?.textContent, '`raw`');
+  assert.equal(content.querySelector('p:last-child')?.textContent, '\\(`q`\\) `unclosed');
 });
