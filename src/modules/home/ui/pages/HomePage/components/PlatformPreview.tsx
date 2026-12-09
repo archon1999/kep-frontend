@@ -8,9 +8,9 @@ import IconifyIcon from 'shared/components/base/IconifyIcon';
 import { WorkspacePane, WorkspaceToolbar } from 'shared/components/sections/common/Workspace';
 
 const snippets = {
-  Python: 'import sys\n\na, b = map(int, sys.stdin.read().split())\nprint(a + b)',
+  Python: 'a, b = map(int, input().split())\nprint(a + b)',
   'C++':
-    '#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a, b;\n    cin >> a >> b;\n    cout << a + b;\n}',
+    '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long a, b;\n    cin >> a >> b;\n    cout << a + b;\n}',
 };
 
 export const CodeSample = () => {

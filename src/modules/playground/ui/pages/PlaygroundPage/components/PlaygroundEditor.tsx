@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type OnMount } from '@monaco-editor/react';
-import { Box, Button, Typography, useMediaQuery } from '@mui/material';
+import { Box, Button, Stack, Typography, useMediaQuery } from '@mui/material';
 import type { RunnerLanguage } from 'modules/playground/domain';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import { CodeEditor } from 'shared/components/code-workspace/CodeEditor';
+import { RestoreTemplateButton } from 'shared/components/code-workspace/RestoreTemplateButton';
 import {
   CompletionToggle,
   useCompletionPreference,
@@ -42,6 +43,7 @@ export const PlaygroundEditor = ({
   const completion = useCompletionPreference();
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const playback = useCodePlayback(code, reduced);
+  const [editor, setEditor] = useState<Parameters<OnMount>[0] | null>(null);
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
   const [typing, setTyping] = useState(false);
   const timer = useRef<number>(0);
@@ -70,6 +72,7 @@ export const PlaygroundEditor = ({
   );
 
   const mount: OnMount = (editor) => {
+    setEditor(editor);
     disposeCursor.current?.();
     const subscription = editor.onDidChangeCursorPosition((event) => {
       setCursor({ line: event.position.lineNumber, column: event.position.column });
@@ -96,7 +99,16 @@ export const PlaygroundEditor = ({
           <span>{fileName}</span>
           <small>{language.label}</small>
         </Box>
-        <CompletionToggle {...completion} language={language.editorLanguage} />
+        <Stack direction="row" alignItems="center" sx={{ flexShrink: 0 }}>
+          <CompletionToggle {...completion} language={language.editorLanguage} />
+          <RestoreTemplateButton
+            key={language.id}
+            editor={editor}
+            template={language.template}
+            language={language.label}
+            disabled={busy}
+          />
+        </Stack>
         {language.id === 'kep' && (
           <Button
             size="small"
