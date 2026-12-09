@@ -189,7 +189,7 @@ export const competitionEvents: CompetitionEvent[] = [
         start: '2026-12-12T13:35:00+05:00',
         end: '2026-12-12T16:35:00+05:00',
         mode: 'offline',
-        problems: 12,
+        problems: 13,
         contestId: 507,
       },
     ],
