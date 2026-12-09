@@ -55,14 +55,19 @@ const WorkspaceEditor = ({
   const { t } = useTranslation();
   const codeTheme = useMonacoTheme();
   const loginHref = useLoginHref(getResourceById(resources.Problem, problem.id));
+  const starter = t('homePage.landing.workspace.starter');
+  const singleLine =
+    problem.sampleTests.length > 0 &&
+    problem.sampleTests.every(({ input }) => input?.trim() && !/[\r\n]/.test(input.trimEnd()));
+  const pythonStarter = singleLine ? 'data = input()\n' : `# ${starter}\n`;
   const { initialCode, editorKey, persistCode, codeRef } = usePersistedCode({
     storageKey: `landing-problem-${problem.id}-${lang}-code`,
     template:
       template ||
       (lang === 'py'
-        ? `import sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    # ${t('homePage.landing.workspace.starter')}\n    pass\n\nif __name__ == "__main__":\n    solve()\n`
+        ? pythonStarter
         : lang === 'cpp'
-          ? `#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    // ${t('homePage.landing.workspace.starter')}\n    return 0;\n}\n`
+          ? `#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // ${starter}\n}\n`
           : ''),
   });
   const carryDraftToWorkspace = () => {
