@@ -24,6 +24,7 @@ import type { editor as MonacoEditor } from 'monaco-editor';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepIcon from 'shared/components/base/KepIcon';
 import { CodeEditor } from 'shared/components/code-workspace/CodeEditor';
+import { RestoreTemplateButton } from 'shared/components/code-workspace/RestoreTemplateButton';
 import { WorkspaceSplit } from 'shared/components/code-workspace/WorkspaceSplit';
 import {
   CompletionToggle,
@@ -207,12 +208,26 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
           <Typography
             variant="label"
             component="h2"
-            sx={{ display: { xs: 'none', sm: 'block' }, whiteSpace: 'nowrap' }}
+            sx={{
+              display: { xs: 'none', sm: 'block' },
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
           >
             {t('problems.workspace.editor')}
           </Typography>
         </Stack>
-        <CompletionToggle {...completion} language={selectedLang} disabled={isDisabled} />
+        <Stack direction="row" alignItems="center" sx={{ flexShrink: 0 }}>
+          <CompletionToggle {...completion} language={selectedLang} disabled={isDisabled} />
+          <RestoreTemplateButton
+            key={editorKey}
+            editor={editor}
+            template={selectedLanguageInfo?.codeTemplate}
+            language={selectedLanguageInfo?.langFull || selectedLang}
+            disabled={isDisabled}
+          />
+        </Stack>
         <TextField
           select
           size="small"
@@ -227,7 +242,7 @@ export const ProblemEditorPanel = (props: ProblemEditorPanelProps) => {
             },
           }}
           sx={{
-            minWidth: 140,
+            minWidth: { xs: 112, sm: 140 },
             maxWidth: 230,
             '& .MuiInputBase-root': { height: 36 },
             '& .MuiSelect-select': { py: 0.5, fontSize: 13 },

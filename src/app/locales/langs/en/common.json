@@ -21,6 +21,10 @@
   "home": "Home",
   "kepcoin": "Kepcoin",
   "common": {
+    "restoreTemplate": {
+      "label": "Restore template",
+      "confirm": "Replace your current code with the {{language}} template?"
+    },
     "completion": {
       "label": "Code completion",
       "enable": "Enable code completion",
