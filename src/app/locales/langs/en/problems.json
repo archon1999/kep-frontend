@@ -466,6 +466,12 @@
       "myAttempts": "My attempts",
       "checkInputSaved": "Check input saved",
       "error": "Something went wrong",
+      "topic": "Topic",
+      "topics": "Topics",
+      "practiceSolved": "{{count}} of {{total}} solved",
+      "loginForSolution": "Sign in to view the solution",
+      "unlockSolution": "Unlock solution",
+      "solutionError": "Could not load the solution.",
       "tagsTopics": "Tags & topics",
       "similarProblems": "Similar problems",
       "checkerUnavailable": "Judging is temporarily unavailable. Try submitting later.",
@@ -553,6 +559,16 @@
       "attemptsCount_other": "{{count}} attempts"
     },
     "studyPlans": {
+      "filter": {
+        "all": "All",
+        "mine": "My plans",
+        "start": "Intro and collections",
+        "algorithms": "Algorithms",
+        "practice": "Practical skills",
+        "contests": "Contests"
+      },
+      "syllabus": "Daily topics",
+      "ratingRange": "Problem ratings",
       "loadError": "The study plan data could not be loaded.",
       "empty": "No study plans available.",
       "title": "Study plans",

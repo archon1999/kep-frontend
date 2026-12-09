@@ -15,6 +15,7 @@ export type ProblemsListQueryState = {
   page: number;
   pageSize: number;
   tags: number[];
+  topic?: number;
   groups: number[];
   character: string;
   favorites: boolean;
@@ -42,6 +43,7 @@ export const problemsListQueryDefaults: ProblemsListQueryState = {
   character: '',
   favorites: false,
   category: '',
+  topic: undefined,
   lang: '',
   exclusive_lang: '',
   competitive_langs_only: '',
@@ -62,6 +64,7 @@ export const buildProblemsListFilter = (state: ProblemsListQueryState): Problems
   page: state.page,
   pageSize: state.pageSize,
   tags: state.tags,
+  topic: state.topic,
   groups: state.groups,
   character: state.character || undefined,
   search: state.search || undefined,
@@ -95,7 +98,7 @@ const normalizeProblemsListValue = <K extends keyof ProblemsListParams>(
     return Boolean(value);
   }
 
-  if (key === 'status') {
+  if (key === 'status' || key === 'topic') {
     return typeof value === 'number' ? value : undefined;
   }
 
@@ -128,6 +131,7 @@ export const clearedProblemsListFilters: Partial<ProblemsListParams> = {
   favorites: undefined,
   groups: [],
   category: undefined,
+  topic: undefined,
   tags: [],
   difficulty: undefined,
   status: undefined,
@@ -141,6 +145,7 @@ export const clearedProblemsListFilters: Partial<ProblemsListParams> = {
 const advisorManagedFilterKeys = [
   'character',
   'category',
+  'topic',
   'tags',
   'groups',
   'lang',

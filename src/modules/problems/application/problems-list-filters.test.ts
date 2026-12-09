@@ -125,3 +125,21 @@ test('expanding a recommendation explicitly clears search and favorites while ke
     pageSize: 3,
   });
 });
+
+test('a topic from the statement survives filtering and disappears on clear or advisor selection', () => {
+  const route = { ...problemsListQueryDefaults, topic: 42, tags: [3] };
+  const active = buildProblemsListFilter(route);
+  assert.equal(active.topic, 42);
+  assert.deepEqual(active.tags, [3]);
+  assert.equal(characterCountFilters(active).topic, 42);
+  assert.equal(buildProblemsListPatch({ topic: undefined }).topic, undefined);
+  assert.equal(
+    buildProblemsListFilter({ ...route, ...buildAdvisorFilterPatch({}) }).topic,
+    undefined,
+  );
+  assert.equal(
+    buildProblemsListFilter({ ...route, ...buildProblemsListPatch(clearedProblemsListFilters) })
+      .topic,
+    undefined,
+  );
+});

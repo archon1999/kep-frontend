@@ -22,6 +22,7 @@ type Props = {
     | 'onAttemptsPaginationChange'
     | 'attemptsPage'
     | 'mutateAttempts'
+    | 'mutateProblem'
     | 'isAttemptsLoading'
     | 'handleFavoriteToggle'
     | 'handleLikeDislike'
@@ -70,6 +71,9 @@ export const ProblemDetailDescription = ({ model, isMobileDetail }: Props) => {
       onAttemptsPaginationChange={onAttemptsPaginationChange}
       isAttemptsLoading={isAttemptsLoading}
       onAttemptsRefresh={() => mutateAttempts()}
+      onUnlock={async () => {
+        await model.mutateProblem();
+      }}
       onFavoriteToggle={handleFavoriteToggle}
       onLike={() => handleLikeDislike('like')}
       onDislike={() => handleLikeDislike('dislike')}

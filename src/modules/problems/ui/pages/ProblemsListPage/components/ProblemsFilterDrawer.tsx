@@ -167,6 +167,7 @@ const ProblemsFilterDrawerContent = ({
   }, [filter.tags, groupedTags.length, t, tags]);
 
   const hasActiveFilters = Boolean(
+    filter.topic ||
     filter.character ||
     filter.lang ||
     filter.exclusive_lang ||

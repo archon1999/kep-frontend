@@ -43,7 +43,6 @@ export const useProblemDetailPage = () => {
   const studyPlanPath = planPath && neighbors.day ? `${planPath}?day=${neighbors.day}` : planPath;
   const route = useProblemWorkspaceRoute();
   const detail = useProblemDetail(Number.isFinite(problemId) ? problemId : undefined);
-  // SWR keeps the previous response while fetching a new ID; it must never become the new editor's problem.
   const problem = detail.data?.id === problemId ? detail.data : undefined;
   const scope = `problem:${id}:${currentUser?.username ?? ''}`;
   const workspace = useProblemWorkspace({

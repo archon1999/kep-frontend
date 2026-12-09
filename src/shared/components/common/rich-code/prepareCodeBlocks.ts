@@ -40,6 +40,41 @@ const soleCode = (parent: HTMLElement, code: HTMLElement) =>
     (node) => node === code || (node.nodeType === 3 && !node.textContent?.trim()),
   );
 
+// Old editorials mix rich text with inline Markdown. Work only on text nodes
+// after sanitizing, so literal HTML, math and source code stay unchanged.
+export function formatInlineCode(content: HTMLElement) {
+  const doc = content.ownerDocument;
+  const walker = doc.createTreeWalker(content, 4); // NodeFilter.SHOW_TEXT
+  const nodes: Text[] = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    if (
+      node.data.includes('`') &&
+      !node.parentElement?.closest(
+        'pre,code,kbd,samp,script,style,textarea,math,mjx-container,svg,.ql-code-block',
+      )
+    )
+      nodes.push(node);
+  }
+  for (const node of nodes) {
+    const fragment = doc.createDocumentFragment();
+    let offset = 0;
+    const inline =
+      /\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|\$\$[\s\S]*?\$\$|(?<![\p{L}\d_`\\])`([^`\n]+)`(?!`)/gu;
+    for (const match of node.data.matchAll(inline)) {
+      if (!match[1]?.trim() || match[1] !== match[1].trim()) continue;
+      const token = doc.createElement('code');
+      token.textContent = match[1];
+      fragment.append(node.data.slice(offset, match.index), token);
+      offset = match.index + match[0].length;
+    }
+    if (offset) {
+      fragment.append(node.data.slice(offset));
+      node.replaceWith(fragment);
+    }
+  }
+}
+
 export function prepareCodeBlocks(content: HTMLElement) {
   const blocks: CopyableCode[] = [];
   const highlights: CodeSource[] = [];

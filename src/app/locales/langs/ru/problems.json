@@ -425,6 +425,12 @@
       "myAttempts": "Мои попытки",
       "checkInputSaved": "Проверочный ввод сохранен",
       "error": "Что-то пошло не так",
+      "topic": "Тема",
+      "topics": "Темы",
+      "practiceSolved": "Решено {{count}} из {{total}}",
+      "loginForSolution": "Войти, чтобы увидеть решение",
+      "unlockSolution": "Открыть решение",
+      "solutionError": "Не удалось загрузить решение.",
       "tagsTopics": "Теги и темы",
       "similarProblems": "Похожие задачи",
       "checkerUnavailable": "Проверка временно недоступна. Отправьте решение позже.",
@@ -557,6 +563,16 @@
       "attemptsCount_other": "{{count}} попытки"
     },
     "studyPlans": {
+      "filter": {
+        "all": "Все",
+        "mine": "Мои планы",
+        "start": "Введение и подборки",
+        "algorithms": "Алгоритмы",
+        "practice": "Практика",
+        "contests": "Соревнования"
+      },
+      "syllabus": "Темы по дням",
+      "ratingRange": "Рейтинг задач",
       "loadError": "Не удалось загрузить данные учебного плана.",
       "empty": "Учебных планов пока нет.",
       "title": "Учебные планы",

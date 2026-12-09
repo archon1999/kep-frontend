@@ -116,12 +116,15 @@ export const useContestantAttempts = (params: ContestantAttemptsParams, viewer: 
 export const useAttemptVerdicts = () =>
   useSWR(['attempts-verdicts'], () => problemsRepository.listVerdicts());
 
-export const useProblemDetail = (problemId?: number) =>
-  useSWR(
-    problemId ? ['problem-detail', problemId] : null,
+export const useProblemDetail = (problemId?: number) => {
+  const { currentUser } = useAuth();
+  const { i18n } = useTranslation();
+  return useSWR(
+    problemId ? ['problem-detail', problemId, currentUser?.username ?? null, i18n.language] : null,
     () => problemsRepository.getProblem(problemId!),
-    { keepPreviousData: true },
+    { keepPreviousData: false },
   );
+};
 
 export const useProblemStatistics = (problemId?: number) =>
   useSWR(problemId ? ['problem-statistics', problemId] : null, () =>
@@ -156,11 +159,17 @@ export const useProblemsUserStatisticsHeatmap = (username?: string, year?: numbe
     { keepPreviousData: true, revalidateOnFocus: false },
   );
 
-export const useProblemSolution = (problemId?: number, enabled = false, localeKey?: string) =>
-  useSWR(
-    problemId && enabled ? ['problem-solution', problemId, localeKey ?? 'default'] : null,
+export const useProblemSolution = (problemId?: number, enabled = false) => {
+  const { currentUser } = useAuth();
+  const { i18n } = useTranslation();
+  return useSWR(
+    problemId && enabled && currentUser
+      ? ['problem-solution', problemId, currentUser.username, i18n.language]
+      : null,
     () => problemsRepository.getProblemSolution(problemId!),
+    { keepPreviousData: false, shouldRetryOnError: false, revalidateOnFocus: false },
   );
+};
 
 export const useProblemTags = (enabled = false) =>
   useSWR(enabled ? ['problem-tags'] : null, () => problemsRepository.listTags());

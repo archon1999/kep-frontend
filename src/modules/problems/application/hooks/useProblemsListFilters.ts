@@ -45,6 +45,7 @@ export const useProblemsListFilters = () => {
         ...pageSizeParam(),
         param: 'pageSize',
       },
+      topic: numberParam({ min: 1 }),
       tags: {
         ...numberArrayParam({ min: 1 }),
         param: 'tags',
@@ -111,6 +112,7 @@ export const useProblemsListFilters = () => {
     pageResetKeys: [
       'search',
       'ordering',
+      'topic',
       'tags',
       'groups',
       'character',

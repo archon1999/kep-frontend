@@ -86,7 +86,6 @@ export const ProblemBody = ({ problem, htmlSource }: ProblemBodyProps) => {
           overflowWrap: 'anywhere',
           '& p': { marginBlock: '0.65em' },
           '& h2': { fontSize: 15, fontWeight: 600, lineHeight: 1.5 },
-          '& > div:first-of-type > :first-child': { marginTop: 0 },
           '& strong, & b': { fontWeight: 600 },
           '& img': { maxWidth: '100%', height: 'auto' },
           '& mjx-container[display="true"]': { overflowX: 'auto', overflowY: 'hidden' },
