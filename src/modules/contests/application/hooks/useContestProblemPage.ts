@@ -17,6 +17,7 @@ import { isNotFoundError } from 'shared/lib/detailRouteNotFound';
 import { enumParam } from 'shared/lib/queryParams';
 import { toast } from 'sonner';
 import { ContestStatus } from '../../domain/entities/contest-status';
+import { contestEditorProblem } from '../../domain/utils/contest-starters';
 import { sortContestProblems } from '../../domain/utils/sort-contest-problems';
 import { submitContestSolution } from '../mutations';
 import {
@@ -68,7 +69,11 @@ export const useContestProblemPage = () => {
     canReadContestant ? contestId : undefined,
     { refreshInterval: contest?.statusCode === ContestStatus.Already ? 30_000 : 120_000 },
   );
-  const problem = contestProblem?.symbol === problemSymbol ? contestProblem?.problem : undefined;
+  const source = contestProblem?.symbol === problemSymbol ? contestProblem?.problem : undefined;
+  const problem = useMemo(
+    () => contestEditorProblem(source, contest?.type),
+    [source, contest?.type],
+  );
   const isContestLocked = !contest || contest.statusCode === ContestStatus.NotStarted;
   const requiresRegistration =
     contest?.registrationType === 'closed' &&

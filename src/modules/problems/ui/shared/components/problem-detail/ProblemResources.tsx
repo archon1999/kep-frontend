@@ -5,12 +5,14 @@ import { Box, ButtonBase, Chip, Collapse, Stack, Typography } from '@mui/materia
 import { useAuth } from 'app/providers/AuthProvider';
 import { getResourceById, resources } from 'app/routes/resources';
 import { getDifficultyColor } from 'modules/problems/config/difficulty';
+import { practiceHintIds } from 'modules/problems/config/practice-hints';
 import type {
   ProblemDetail,
   SimilarProblem,
 } from 'modules/problems/domain/entities/problem.entity';
 import { groupPractice } from 'modules/problems/domain/utils/practice-guidance';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
+import PracticeHints from './PracticeHints';
 import ProblemSolutionPanel from './ProblemSolutionPanel';
 
 interface SectionProps {
@@ -171,7 +173,8 @@ export default function ProblemResources({ problem, editorLang, onUnlock }: Prop
   const similar = problem.similarProblems ?? [];
   const solved = similar.filter((item) => item.hasSolved).length;
   const total = tags.length + topics.length;
-  if (!total && !similar.length && !problem.hasSolution) return null;
+  const hasHints = practiceHintIds.has(problem.id);
+  if (!total && !similar.length && !hasHints && !problem.hasSolution) return null;
 
   return (
     <Box
@@ -225,6 +228,11 @@ export default function ProblemResources({ problem, editorLang, onUnlock }: Prop
                 ),
             )}
           </Stack>
+        </Section>
+      )}
+      {hasHints && (
+        <Section title={t('problems.detail.practiceHints')} icon="mdi:compass-outline" detail={2}>
+          <PracticeHints key={problem.id} problemId={problem.id} />
         </Section>
       )}
       {similar.length > 0 && (
