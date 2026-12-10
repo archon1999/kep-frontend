@@ -475,6 +475,10 @@
       "tagsTopics": "Tags & topics",
       "similarProblems": "Similar problems",
       "checkerUnavailable": "Judging is temporarily unavailable. Try submitting later.",
+      "practiceHints": "Hints",
+      "showSecondHint": "Show second hint",
+      "hideSecondHint": "Hide second hint",
+      "hintsError": "Could not load hints.",
       "practiceLevel": {
         "sameLevel": "Same level",
         "nextLevel": "A little harder",

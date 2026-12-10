@@ -434,6 +434,10 @@
       "tagsTopics": "Teglar va mavzular",
       "similarProblems": "O‘xshash masalalar",
       "checkerUnavailable": "Tekshiruv vaqtincha ishlamayapti. Keyinroq yuboring.",
+      "practiceHints": "Maslahatlar",
+      "showSecondHint": "Ikkinchi maslahatni ochish",
+      "hideSecondHint": "Ikkinchi maslahatni yashirish",
+      "hintsError": "Maslahatlarni yuklab bo‘lmadi.",
       "practiceLevel": {
         "sameLevel": "Shu darajada",
         "nextLevel": "Biroz murakkabroq",

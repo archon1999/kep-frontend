@@ -1,0 +1,398 @@
+{
+  "1": [
+    "The two numbers are on separate lines.",
+    "If 2 and 3 give 23, you joined strings. Convert both inputs to integers first."
+  ],
+  "2": [
+    "Try a larger a, a larger b and two equal inputs.",
+    "Equal inputs still require exactly one number."
+  ],
+  "4": [
+    "For two equal inputs, all three means equal the input.",
+    "Keep the fractional part when dividing. The geometric mean should lie between the other two."
+  ],
+  "5": [
+    "Take the integer part of each root separately.",
+    "Compare the terms for 8, 9 and 10. Rounding the total gives a different result."
+  ],
+  "6": [
+    "Compare the square roots of 4 through 8. When does the integer part change?",
+    "Count a whole block between consecutive squares at once. Stop the last block at n and use a 64-bit sum."
+  ],
+  "8": [
+    "How many zeros are in 10020? How many form its trailing run?",
+    "Handle zero separately. Dividing 0 by 10 still gives 0."
+  ],
+  "10": [
+    "What factor does appending a zero multiply n by?",
+    "Make room in the units place, then put d there."
+  ],
+  "11": [
+    "1 has just one positive divisor. How many does a prime have?",
+    "Stop when you find a proper divisor. A single failed division is too early to print Yes."
+  ],
+  "12": [
+    "Divisors come in pairs. Can both exceed the square root?",
+    "Make sure your loop tests 7 for 49. Also check 1."
+  ],
+  "13": [
+    "Start with the smallest prime.",
+    "Include n itself when it is prime. Try n = 2."
+  ],
+  "14": [
+    "Mark multiples of each prime you discover.",
+    "Once smaller primes are processed, you can start marking multiples of p at p²."
+  ],
+  "15": [
+    "Write each sum as half the product of two consecutive integers.",
+    "Multiply in balanced pairs to keep large products efficient. In Python, check the digit limit for integer-to-string conversion."
+  ],
+  "16": [
+    "What happens if you start the running product at zero?",
+    "Compare 20! and 21! Even 64 bits are too small for large n."
+  ],
+  "18": [
+    "Count how often each value appears.",
+    "The repetition counts cycle every three values. n is the last value to print."
+  ],
+  "22": [
+    "Either number may be the divisor.",
+    "Try 6 and 3 in both orders. Use exactly True or False."
+  ],
+  "23": [
+    "123 and 12300 have the same first digit.",
+    "If you remove digits from the right, when should you stop?"
+  ],
+  "26": [
+    "What is the smallest common multiple of 4 and 6?",
+    "60 belongs to both groups. Make sure it is counted only once."
+  ],
+  "29": [
+    "Equal values each take a separate place.",
+    "The first position has k = 1. Where does your array indexing start?"
+  ],
+  "30": [
+    "Keep separate counts for 1, 2 and 3.",
+    "Positions start at 1. Leave −1 for each occurrence you never reach."
+  ],
+  "33": [
+    "How much road remains after all full strips fit?",
+    "Does an exact fit need another strip? Also try n smaller than m."
+  ],
+  "37": [
+    "First check whether any pair is equal.",
+    "Three distinct numbers have equal frequencies. Apply the tie rule."
+  ],
+  "40": [
+    "Rewrite the expression on one line without adding operators.",
+    "Check how many digits form a single number at each line break."
+  ],
+  "41": [
+    "Keep a frequency for each value.",
+    "Break frequency ties by the smaller value. Try shuffling the input."
+  ],
+  "54": [
+    "Both arrays are sorted. Compare their first unused elements.",
+    "When one array ends, append the rest of the other. Keep duplicates."
+  ],
+  "58": [
+    "The second argument tells you which numbers to remove.",
+    "Keep the order and duplicates. Return the list from the function."
+  ],
+  "68": [
+    "What does subtracting a negative number do?",
+    "Check comments and header names for the forbidden character too."
+  ],
+  "71": [
+    "Split the ticket into two groups of three digits.",
+    "If the last group is 007, what is its digit sum?"
+  ],
+  "73": [
+    "Every divisor d has a partner n / d.",
+    "For 36 the pair 6 and 6 contributes only one divisor. Avoid counting it twice."
+  ],
+  "78": [
+    "Find the submission weekday in UTC first.",
+    "Advance two days. If that lands on Sunday, the wait is zero days."
+  ],
+  "80": [
+    "Does the discovery date affect a mountain’s height?",
+    "Print only the mountain’s name. Omit its height and any explanation."
+  ],
+  "85": [
+    "Read the digit groups in the title the same way as those in the statement.",
+    "After decoding the text, identify which date the question asks for. Keep the requested format."
+  ],
+  "86": [
+    "The three possible symbols are adjacent in ASCII.",
+    "Start at the equality sign. Which way should the sign of the difference move you?"
+  ],
+  "94": [
+    "It is enough to inspect 100 through 999.",
+    "A zero digit makes the product zero. What remainder does that leave when divided by a positive sum?"
+  ],
+  "119": [
+    "Only the minimum and maximum change places.",
+    "Choose what to print for each element independently. The original array can stay intact."
+  ],
+  "128": [
+    "A fourth occurrence can follow the third.",
+    "Count all frequencies first. Print each match once in order of first appearance."
+  ],
+  "138": [
+    "A negative integer starts with a sign.",
+    "Try a lone minus and a letter between digits. Validate the whole string."
+  ],
+  "187": [
+    "The gaps between the first four terms differ.",
+    "These terms do not determine a unique rule. The judge expects one author-selected answer. Submit just a number."
+  ],
+  "190": [
+    "Look at the link destination as well as its label.",
+    "Read the parameter names after the question mark in the address."
+  ],
+  "197": [
+    "Three digits can occur inside a longer word.",
+    "Split on whitespace and check each whole token."
+  ],
+  "255": [
+    "Start with the td elements. How do you refer to the price attribute?",
+    "Use the sample table to compare filtering by price before and after selecting the last element."
+  ],
+  "285": [
+    "Check how many sheets a new Workbook already has.",
+    "Rename the existing sheet to avoid a fourth one. Check the sheet order too."
+  ],
+  "411": [
+    "The logarithm requires positive x. Compare the signs at 0.1 and 1.",
+    "The function increases for positive x. Bisect the interval containing the root."
+  ],
+  "418": [
+    "Combine all powers of x before differentiating.",
+    "Roman numerals give the derivative order. Each step reduces the exponent by one."
+  ],
+  "434": [
+    "How many set bits does a power of two have?",
+    "Test 0 and 1 separately. One is two to the power zero."
+  ],
+  "435": [
+    "Look at the number of set bits in each element.",
+    "One counts too. Count every occurrence, including duplicates."
+  ],
+  "478": [
+    "There is no input. Your program supplies the text.",
+    "Check the capitals, comma and single space after it."
+  ],
+  "485": [
+    "The input line gives a file path.",
+    "Open the file for reading. Do you need anything beyond the first line?"
+  ],
+  "592": [
+    "Compare text lengths. Several rows may tie for the maximum.",
+    "Find the maximum length separately and keep every row matching it. Check the column order."
+  ],
+  "624": [
+    "Try expressing 1111 and 11111 as sums of 11s and 111s.",
+    "What is the remainder of 111 modulo 11? Use it to limit the cases to try."
+  ],
+  "626": [
+    "Trace two operations by hand. When is the original order restored?",
+    "Deletions alternate between the ends. The parity of k determines the final direction."
+  ],
+  "649": [
+    "Find the largest power of two at most 28.",
+    "For each smaller power, write 1 if it fits the remainder and 0 otherwise."
+  ],
+  "686": [
+    "Two bodies tied for longest must both appear.",
+    "Compute lengths in the database and filter by the maximum. Keep the result a QuerySet."
+  ],
+  "698": [
+    "Keep the Meta settings in both model stubs.",
+    "Check each model’s field types, name length and __str__ result separately."
+  ],
+  "710": [
+    "You can determine the sign without computing the power.",
+    "Compare even and odd powers of a negative base. Check the output rule for zero too."
+  ],
+  "747": [
+    "What matters is when the server receives the submission.",
+    "The minute starting at 00:00 on January 1 arrives at different times across time zones."
+  ],
+  "777": [
+    "You know the remainder of n modulo 17.",
+    "Only 17 residue classes need testing. Verify the product before submitting."
+  ],
+  "813": [
+    "Many queries can share the same n.",
+    "Visit divisors in order, appending each to the lists of its multiples. Check that a kth entry exists."
+  ],
+  "815": [
+    "Finding a divisor is only the start. Both factors must be prime.",
+    "Trial division is slow on large semiprimes. Consider combining a fast primality test with Pollard’s rho."
+  ],
+  "820": [
+    "n may contain over a million digits. Read it as text.",
+    "Scan digits from the left and keep just the running remainder modulo 3ᵏ."
+  ],
+  "850": [
+    "The list call in the example is there to inspect the result.",
+    "The return type matters too. Leave the iterator unconsumed inside the function."
+  ],
+  "867": [
+    "Check that both shapes inherit from Shape.",
+    "Triangle receives three sides. The semiperimeter helps compute its area."
+  ],
+  "891": [
+    "Zero is a special case. A longer integer cannot begin with zero.",
+    "Match the entire string after the optional minus. Do not accept only the 12 in 12a."
+  ],
+  "912": [
+    "Divide every element by the array’s original GCD.",
+    "The remaining values now need a shared prime factor. Count each prime only once per element."
+  ],
+  "920": [
+    "How often does the given code sum the digits?",
+    "Look for a valid input that still has two digits after that many passes."
+  ],
+  "943": [
+    "The last two lines form the test. All preceding lines belong to the program.",
+    "Respect verdict priority. Check termination first, then output format and value."
+  ],
+  "964": [
+    "Make a one-bit subtraction table. When do you need a borrow?",
+    "Carry each borrow to the next bit. Swap a and b to test the sign."
+  ],
+  "1005": [
+    "Think of a short expression of agreement shared across languages.",
+    "Recall the two-letter button that confirms an action in a dialog."
+  ],
+  "1233": [
+    "Letters may occur in the input too.",
+    "Compare each character with the digit 0. Try 000 and 00a."
+  ],
+  "1328": [
+    "Even with a correct sum, the last test considers submission history.",
+    "Check the language of your first submission. Compare results in Python and C++."
+  ],
+  "1331": [
+    "A tab is one control character.",
+    "A visible t means you printed two characters. A tab has ASCII code 9."
+  ],
+  "1393": [
+    "Check the first and last name fields on your profile.",
+    "Join nonempty fields with one space. If both are empty, fill in your profile first."
+  ],
+  "1519": [
+    "Consider a graph with no clique of size s.",
+    "Turán’s theorem divides the vertices into s − 1 groups. Check the requested boundary against the samples."
+  ],
+  "1544": [
+    "The largest sum is the whole array’s total. Each prefix has a complementary suffix.",
+    "Try differences of adjacent sums. Check their total and the bounds on each difference."
+  ],
+  "1679": [
+    "Check the technologies on your profile. Fill in the list if it is empty.",
+    "Enter all the listed names separated by spaces. Leave out commas."
+  ],
+  "1688": [
+    "Any 10 objects will do. No extra filter is required.",
+    "Check that slicing still returns a QuerySet. Converting to a list changes the return type."
+  ],
+  "1690": [
+    "Which field connects an attempt to its user?",
+    "Filter by the related user’s username. Use your own login in place of the example."
+  ],
+  "1693": [
+    "How many solved problems do three ACs on the same problem represent?",
+    "Group accepted attempts and count distinct problems per user. Return the username."
+  ],
+  "1696": [
+    "How many extra queries does reading user on each attempt trigger?",
+    "Fetch the related user in the initial query. Keep the limit of 100 attempts."
+  ],
+  "1767": [
+    "There is no input to wait for. Print one integer.",
+    "Both 1 and 10 are allowed. After five rewards, another AC earns no more coins."
+  ],
+  "1797": [
+    "Express each term as a power of x. How do the exponents evolve?",
+    "Exponents add in the product. Test integrality for each prime factor of x."
+  ],
+  "1829": [
+    "Split the distance into row and column contributions.",
+    "In how many rows is a fixed Gray-code bit set? Group one axis by that count."
+  ],
+  "1842": [
+    "How does the title relate to the way the page is displayed?",
+    "Try changing browser zoom and window width. Watch for text appearing."
+  ],
+  "2103": [
+    "Each of the six fields has a different range. Number its possibilities from zero.",
+    "The records are sorted. Compare the bit cost of whole indices with that of consecutive gaps."
+  ],
+  "2128": [
+    "Does kep in the middle alone qualify?",
+    "A match at either end suffices. Also test a string shorter than three characters."
+  ],
+  "2150": [
+    "Handle boards with one row or one column separately.",
+    "On a larger board, color cells by their coordinate sum modulo 3. What changes in a jump?"
+  ],
+  "2185": [
+    "A pair’s value difference determines which k it contributes to.",
+    "Once you know the difference frequencies, suffix sums count differences strictly greater than k."
+  ],
+  "2200": [
+    "Which group does a contestant join after solving one more problem?",
+    "A different penalty may leave the rank unchanged. Look at gaps between adjacent penalties."
+  ],
+  "2262": [
+    "Practice starts counting at midnight UTC. Contests count from their start.",
+    "Use whole seconds at submission time. Check the time zone and the midnight boundary."
+  ],
+  "2316": [
+    "Does any rod contain a lattice point strictly between its ends?",
+    "With the boundary count fixed, how does Pick’s theorem relate area to the number of interior points?"
+  ],
+  "2322": [
+    "Each chamber needs its nearest relic distance. What if all relics start in one queue?",
+    "Root the tree. For each relic find the highest ancestor that can guard it."
+  ],
+  "2326": [
+    "Which component of a subtree stays open until it joins the parent?",
+    "Compare cutting and keeping each child edge. Avoid charging twice for an open component."
+  ],
+  "2328": [
+    "Does the visible image account for every byte in the file?",
+    "Check for bytes after the final image chunk in the attached PNG."
+  ],
+  "2360": [
+    "Adding and removing a link defines its active time interval.",
+    "Consider a segment tree over time. Undo unions when returning from a branch."
+  ],
+  "2361": [
+    "Derive the arithmetic derivative of a prime power using the product rule.",
+    "Find how each prime factor of k contributes to the GCD. A scan up to 4·10¹⁵ is too slow."
+  ],
+  "2366": [
+    "List the sums of the first one, two and three odd numbers.",
+    "Which squares appear? Distinguish the last odd number from the number of terms."
+  ],
+  "2381": [
+    "Index bishop diagonals by x + y and x − y.",
+    "Track the outermost active bishops on a diagonal. Check contributions where the directions meet."
+  ],
+  "2391": [
+    "Can a prime distinguish the two GCDs if its exponents in a and b are equal?",
+    "For unequal exponents, try one above the smaller. Remember that x must also be a multiple of m."
+  ],
+  "2403": [
+    "Increase the first ranking’s quota from 0 to K one place at a time.",
+    "Who joins and leaves the finalists after a single step? Do you need to rebuild the entire list?"
+  ],
+  "2410": [
+    "Write the balances before, within and after the swapped interval separately.",
+    "Track the difference of the two prefix balances. After the right endpoint, each register has a constant offset."
+  ]
+}

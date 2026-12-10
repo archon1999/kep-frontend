@@ -434,6 +434,10 @@
       "tagsTopics": "Теги и темы",
       "similarProblems": "Похожие задачи",
       "checkerUnavailable": "Проверка временно недоступна. Отправьте решение позже.",
+      "practiceHints": "Подсказки",
+      "showSecondHint": "Показать вторую подсказку",
+      "hideSecondHint": "Скрыть вторую подсказку",
+      "hintsError": "Не удалось загрузить подсказки.",
       "practiceLevel": {
         "sameLevel": "Тот же уровень",
         "nextLevel": "Чуть сложнее",

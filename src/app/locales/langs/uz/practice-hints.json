@@ -1,0 +1,398 @@
+{
+  "1": [
+    "Ikki son alohida qatorlarda beriladi.",
+    "2 va 3 uchun 23 chiqsa, matnlarni qo‘shgansiz. Avval ularni butun songa aylantiring."
+  ],
+  "2": [
+    "a katta, b katta va ikkalasi teng bo‘lgan holatlarni sinang.",
+    "Teng sonlar uchun ham bitta qiymatni chiqaring."
+  ],
+  "4": [
+    "Ikkala son teng bo‘lsa, uchala o‘rtacha ham shu songa teng.",
+    "Bo‘lishda kasr qismini saqlang. Geometrik o‘rtacha ikki natijaning o‘rtasida bo‘lishi kerak."
+  ],
+  "5": [
+    "Har bir ildizning butun qismini alohida oling.",
+    "8, 9 va 10 uchun qo‘shiladigan qiymatlarni solishtiring. Yig‘indini oxirida yaxlitlash boshqa natija beradi."
+  ],
+  "6": [
+    "4 dan 8 gacha sonlarning kvadrat ildizini oling. Butun qismi qachon o‘zgaradi?",
+    "Ketma-ket ikki kvadrat orasidagi sonlarni guruhlab sanang. Oxirgi guruh n da tugaydi. Yig‘indi uchun 64 bit ishlating."
+  ],
+  "8": [
+    "10020 yozuvida jami nechta nol bor? Nechtasi oxirida ketma-ket turibdi?",
+    "Nolni alohida tekshiring. 0 ni 10 ga bo‘lsangiz, yana 0 hosil bo‘ladi."
+  ],
+  "10": [
+    "Oxiriga 0 yozilganda n ning qiymati necha baravar ortadi?",
+    "Avval yangi birliklar xonasiga joy oching, so‘ng unga d ni joylang."
+  ],
+  "11": [
+    "1 ning yagona musbat bo‘luvchisi bor. Tub sonning nechta bo‘luvchisi bo‘ladi?",
+    "Bo‘luvchi topilsa, tekshiruvni tugating. Birinchi muvaffaqiyatsiz urinishdan keyin Yes chiqarmang."
+  ],
+  "12": [
+    "Bo‘luvchilar juft bo‘ladi. Ikkalasi ham kvadrat ildizdan katta bo‘la oladimi?",
+    "49 ning 7 ga bo‘linishini o‘tkazib yubormang. 1 ni ham alohida sinang."
+  ],
+  "13": [
+    "Ro‘yxatni eng kichik tub sondan boshlang.",
+    "n ning o‘zi tub bo‘lsa, u ham javobga kiradi. n = 2 bilan sinang."
+  ],
+  "14": [
+    "Har bir sonni qayta tekshirish o‘rniga tub sonning karralilarini belgilang.",
+    "p dan kichik tub bo‘luvchilar ko‘rib chiqilgan bo‘lsa, belgilashni p² dan boshlash yetarli."
+  ],
+  "15": [
+    "Har bir qavs ichidagi yig‘indini ketma-ket ikkita son ko‘paytmasining yarmi sifatida yozing.",
+    "Sonlarni juft-juft qilib ko‘paytiring. Python’da katta sonni matnga aylantirishdagi raqamlar chegarasini ham tekshiring."
+  ],
+  "16": [
+    "Ko‘paytmani 0 dan boshlasangiz, keyingi amallardan nima chiqadi?",
+    "20! va 21! ni solishtiring. Katta n uchun 64 bit ham yetmaydi."
+  ],
+  "18": [
+    "Har bir son necha marta yozilganini alohida sanang.",
+    "Takrorlar soni har uchta qiymatdan keyin boshidan boshlanadi. n oxirgi qiymatni bildiradi."
+  ],
+  "22": [
+    "Bo‘linish yo‘nalishi oldindan belgilanmagan.",
+    "6 va 3 ni ikkala tartibda sinang. Javob True yoki False shaklida yoziladi."
+  ],
+  "23": [
+    "123 va 12300 ning birinchi raqami bir xil.",
+    "O‘ngdan bittadan raqam olib tashlasangiz, qachon to‘xtash kerak?"
+  ],
+  "26": [
+    "4 va 6 ga bir vaqtda bo‘linadigan eng kichik musbat sonni toping.",
+    "60 ni ikkala guruhga ham qo‘shdingizmi? U bir marta sanalishi kerak."
+  ],
+  "29": [
+    "Teng qiymatlar ham alohida o‘rin egallaydi.",
+    "k birinchi o‘rin uchun 1 ga teng. Massivingiz indeksi nechadan boshlanadi?"
+  ],
+  "30": [
+    "1, 2 va 3 uchun uchta alohida sanoq yuriting.",
+    "Indekslar 1 dan boshlanadi. Kerakli takror uchramasa, o‘sha javob −1 bo‘lib qolsin."
+  ],
+  "33": [
+    "Butun lentalar bilan yopilgandan keyin qancha yo‘l ortib qoladi?",
+    "Qoldiq nol bo‘lsa, qo‘shimcha lenta kerakmi? n kichik bo‘lgan holatni ham sinang."
+  ],
+  "37": [
+    "Avval bir xil sonlar borligini tekshiring.",
+    "Uchala son har xil bo‘lsa, ularning takrorlanish soni teng. Tenglik qoidasini qo‘llang."
+  ],
+  "40": [
+    "Ifodani bir qatorga ko‘chiring. Yangi amal belgisi qo‘shmang.",
+    "Ikki qator tutashgan joylarda nechta raqam bitta sonni hosil qilganini tekshiring."
+  ],
+  "41": [
+    "Har bir qiymat necha marta uchraganini saqlang.",
+    "Chastotalar teng bo‘lsa, kichikroq qiymat tanlanadi. Kirish tartibini o‘zgartirib sinang."
+  ],
+  "54": [
+    "Ikkala massiv ham tartiblangan. Faqat hali olinmagan birinchi elementlarini solishtiring.",
+    "Bir massiv tugashi bilan ikkinchisining qolgan qismini qo‘shing. Takrorlar saqlansin."
+  ],
+  "58": [
+    "Ikkinchi argument qaysi sonlar o‘chirilishini bildiradi.",
+    "Ro‘yxat tartibini va takrorlarni saqlang. Funksiya natijani qaytarsin."
+  ],
+  "68": [
+    "Manfiy sonni ayirganda qiymat qanday o‘zgaradi?",
+    "Taqiqlangan belgi izoh va kutubxona nomida ham uchrashi mumkin."
+  ],
+  "71": [
+    "Biletni har biri uchta raqamdan iborat ikki qismga bo‘ling.",
+    "Oxirgi uchlik 007 bo‘lsa, uning raqamlar yig‘indisi qancha bo‘ladi?"
+  ],
+  "73": [
+    "Har bir d bo‘luvchi bilan birga n / d ham bo‘luvchi.",
+    "36 uchun 6 va 6 bir xil bo‘luvchi. Bunday juftlikni ikki marta sanamang."
+  ],
+  "78": [
+    "Avval urinish yuborilgan kunni UTC bo‘yicha aniqlang.",
+    "Ikki kun oldinga yuring. Indinga yakshanba bo‘lsa, kutish vaqti nol kun."
+  ],
+  "80": [
+    "Kashf etilgan sana tog‘ balandligiga ta’sir qiladimi?",
+    "Faqat tog‘ nomini chiqaring. Balandlik va izoh kerak emas."
+  ],
+  "85": [
+    "Masala nomidagi raqamlar guruhlarini shartdagi kabi o‘qing.",
+    "Matn ochilgach, undagi savol qaysi sanani so‘rayotganini aniqlang. Javob formatini saqlang."
+  ],
+  "86": [
+    "Uchta javob belgisi ASCII jadvalida yonma-yon turadi.",
+    "Tenglikni o‘rta belgi deb oling. Ayirmaning ishorasi qaysi tomonga siljishni bildiradi?"
+  ],
+  "94": [
+    "100 dan 999 gacha sonlarni ko‘rib chiqish kifoya.",
+    "Raqamlardan biri 0 bo‘lsa, ko‘paytma 0 bo‘ladi. Uni musbat yig‘indiga bo‘lgandagi qoldiqni tekshiring."
+  ],
+  "119": [
+    "Eng kichik va eng katta qiymat joyini almashtiradi. Qolganlari joyida qoladi.",
+    "Har bir element uchun qaysi qiymatni chiqarishni mustaqil tanlasangiz, massivni o‘zgartirish shart bo‘lmaydi."
+  ],
+  "128": [
+    "Son uchinchi marta kelgach, to‘rtinchi marta ham kelishi mumkin.",
+    "Avval barcha chastotalarni hisoblang. Keyin birinchi uchrash tartibida har bir mos sonni bir marta chiqaring."
+  ],
+  "138": [
+    "Manfiy sonning boshida raqam bo‘lmagan belgi bor.",
+    "Yolg‘iz minus va o‘rtasida harf bor satrlarni sinang. Butun satrni tekshiring."
+  ],
+  "187": [
+    "Dastlabki to‘rtta had orasidagi farqlar bir xil emas.",
+    "Berilgan hadlar yagona qoidani aniqlamaydi. Cheker muallif tanlagan bitta javobni kutadi. Faqat sonni yuboring."
+  ],
+  "190": [
+    "Havoladagi yozuvdan tashqari uning manzilini ham ko‘ring.",
+    "Manzildagi savol belgisidan keyingi parametrlarning nomlarini o‘qing."
+  ],
+  "197": [
+    "Uchta raqam uzunroq so‘zning ichida ham uchrashi mumkin.",
+    "Matnni bo‘shliqlar bo‘yicha ajrating. Har bir bo‘lakning butun yozuvini tekshiring."
+  ],
+  "255": [
+    "Avval td elementlarini ajrating. price atributiga qanday murojaat qilinadi?",
+    "Oxirgi elementni tanlash va narxni tekshirish tartibini misoldagi jadvalda solishtiring."
+  ],
+  "285": [
+    "Yangi Workbook ichida dastlab nechta varaq borligini tekshiring.",
+    "Mavjud varaqni qayta nomlasangiz, ortiqcha to‘rtinchi varaq qolmaydi. Varaq tartibini ham tekshiring."
+  ],
+  "411": [
+    "Logarifm faqat musbat x uchun aniqlangan. 0.1 va 1 da ifodaning ishorasini solishtiring.",
+    "Musbat oraliqda funksiya o‘sadi. Ildiz yotgan oraliqni ikkiga bo‘lib toraytiring."
+  ],
+  "418": [
+    "Hosila olishdan oldin barcha x darajalarini bitta darajaga birlashtiring.",
+    "Rim raqamlari hosila tartibini bildiradi. Har qadamda daraja bittaga kamayadi."
+  ],
+  "434": [
+    "2 ning darajasi ikkilik yozuvda nechta 1 ga ega?",
+    "0 va 1 ni alohida sinang. 1 soni 2 ning nolinchi darajasi."
+  ],
+  "435": [
+    "Har bir elementning ikkilik yozuvidagi birlarni sanab ko‘ring.",
+    "1 ham hisobga kiradi. Bir xil qiymat takrorlansa, har bir uchrashini sanang."
+  ],
+  "478": [
+    "Kirish berilmaydi. Dastur matnni o‘zi chiqarishi kerak.",
+    "Bosh harflarni, vergulni va undan keyingi bitta bo‘sh joyni tekshiring."
+  ],
+  "485": [
+    "Kirishdagi satr faylning manzilini bildiradi.",
+    "Faylni o‘qish uchun oching. Birinchi satrdan keyin yana o‘qish kerakmi?"
+  ],
+  "592": [
+    "Matnlarni uzunligi bo‘yicha solishtiring. Eng uzun matn bir nechta qatorda bo‘lishi mumkin.",
+    "Maksimal uzunlikni alohida topib, unga teng barcha qatorlarni tanlang. Ustunlar tartibini tekshiring."
+  ],
+  "624": [
+    "1111 va 11111 sonlarini 11 va 111 lar yig‘indisi sifatida yozib ko‘ring.",
+    "111 soni 11 ga bo‘linganda qanday qoldiq beradi? Shu qoldiq sinash kerak bo‘lgan variantlar sonini kamaytiradi."
+  ],
+  "626": [
+    "Ikki amalni qog‘ozda bajaring. Dastlabki tartib qachon qaytadi?",
+    "O‘chirishlar ikki chetdan navbatma-navbat boradi. Oxirgi yo‘nalish k ning juftligiga bog‘liq."
+  ],
+  "649": [
+    "28 dan oshmaydigan eng katta 2 darajasini toping.",
+    "Har bir kichik daraja uchun u qoldiqqa sig‘sa 1, aks holda 0 yozing."
+  ],
+  "686": [
+    "Ikki masalaning body uzunligi bir xil va eng katta bo‘lsa, ikkalasi ham natijaga kiradi.",
+    "Uzunlikni bazada hisoblang va maksimal uzunlik bo‘yicha filtrlang. Natija QuerySet bo‘lib qolsin."
+  ],
+  "698": [
+    "Shablondagi ikkala modelning Meta sozlamasini saqlang.",
+    "Har bir model uchun maydon turi, name uzunligi va __str__ qaytaradigan qiymatni alohida tekshiring."
+  ],
+  "710": [
+    "Darajani hisoblamasdan ishorani aniqlash mumkin.",
+    "Manfiy asos uchun juft va toq darajalarni solishtiring. Nol uchun chiqish qoidasini ham o‘qing."
+  ],
+  "747": [
+    "Muhim vaqt — urinish serverga kelgan payt.",
+    "Turli vaqt mintaqalarida 1-yanvarning 00:00 daqiqasi turli paytda boshlanadi."
+  ],
+  "777": [
+    "n ning 17 ga bo‘lgandagi qoldig‘i ma’lum.",
+    "Javob uchun 17 ta qoldiq sinfi kifoya. Yuborishdan oldin ko‘paytmani tekshiring."
+  ],
+  "813": [
+    "Bir xil n uchun bir necha so‘rov kelishi mumkin.",
+    "Kichikdan kattaga har bir bo‘luvchini uning karralilari ro‘yxatiga qo‘shing. k mavjudligini tekshiring."
+  ],
+  "815": [
+    "Bir bo‘luvchini topish yetarli emas. Qolgan ko‘paytuvchi ham tub bo‘lishi kerak.",
+    "Katta yarim tub sonlar uchun bo‘luvchilarni bittalab sinash sekin. Tez tublik testi va Pollard rho usulini birga ko‘rib chiqing."
+  ],
+  "820": [
+    "n milliondan ortiq raqamli bo‘lishi mumkin. Uni satr sifatida o‘qing.",
+    "Raqamlarni chapdan o‘ngga ko‘rib, har qadamda faqat 3ᵏ ga bo‘lgandagi qoldiqni saqlang."
+  ],
+  "850": [
+    "Misoldagi list chaqiruvi natijani ko‘rish uchun yozilgan.",
+    "Cheker qaytgan obyektning turini ham tekshiradi. Iteratorni funksiyaning ichida sarflab yubormang."
+  ],
+  "867": [
+    "Ikkala shakl Shape dan meros olishini tekshiring.",
+    "Triangle ga uchta tomon beriladi. Yuzani hisoblashda yarim perimetr yordam beradi."
+  ],
+  "891": [
+    "0 alohida holat. Ko‘p xonali son nol bilan boshlanmaydi.",
+    "Ixtiyoriy minusdan keyin butun yozuvni tekshiring. 12a ichidagi 12 alohida mos tushmasin."
+  ],
+  "912": [
+    "Har bir sonni massivning umumiy EKUBiga bo‘lib ko‘ring.",
+    "Endi qoladigan sonlarga bir xil tub bo‘luvchi kerak. Har bir tub omilni bitta element uchun bir marta sanang."
+  ],
+  "920": [
+    "Berilgan dastur raqamlar yig‘indisini necha marta hisoblaydi?",
+    "Shuncha qadamdan keyin ham ikki xonali bo‘lib qoladigan ruxsat etilgan sonni izlang."
+  ],
+  "943": [
+    "Oxirgi ikki qator testga tegishli. Undan oldingi barcha qatorlar dasturga tegishli.",
+    "Verdiktlar tartibini saqlang. Avval dastur qanday tugaganini, keyin chiqish formatini va qiymatini tekshiring."
+  ],
+  "964": [
+    "Bir bitdan ayirishda qaysi holatda qarz olish kerakligini jadval qilib yozing.",
+    "Qarzni keyingi bitga o‘tkazing. Manfiy natijani tekshirish uchun a va b ni almashtirib ko‘ring."
+  ],
+  "1005": [
+    "Ko‘plab tillarda bir xil aytiladigan qisqa tasdiq so‘zini o‘ylang.",
+    "Dialog oynasida amalni tasdiqlaydigan ikki harfli tugmani eslang."
+  ],
+  "1233": [
+    "Matnda harflar ham bo‘lishi mumkin.",
+    "Har bir belgini aynan 0 bilan solishtiring. 000 va 00a ni sinang."
+  ],
+  "1328": [
+    "Yig‘indi to‘g‘ri bo‘lsa ham, oxirgi testda urinishlar tarixiga qaraladi.",
+    "Birinchi urinish qaysi tilda bo‘lganini tekshiring. Python va C++ da yuborilgan natijalarni solishtiring."
+  ],
+  "1331": [
+    "Tabulyatsiya bitta boshqaruv belgisi.",
+    "Natijada t harfi ko‘rinsa, ikkita belgi chiqargansiz. Tabulyatsiyaning ASCII kodi 9."
+  ],
+  "1393": [
+    "Profilingizdagi ism va familiya maydonlarini tekshiring.",
+    "Faqat to‘ldirilgan maydonlarni bitta bo‘sh joy bilan birlashtiring. Ikkalasi ham bo‘sh bo‘lsa, avval profilni to‘ldiring."
+  ],
+  "1519": [
+    "Taqqoslash uchun s ta uchli to‘liq qism grafsiz grafni ko‘ring.",
+    "Turán teoremasida uchlar s − 1 ta guruhga ajratiladi. Namunalarda qaysi chegara so‘ralganini tekshiring."
+  ],
+  "1544": [
+    "Eng katta yig‘indi butun massiv yig‘indisidir. Har bir prefiksning mos suffiksi bor.",
+    "Ketma-ket yig‘indilar ayirmalarini sinang. Ularning yig‘indisi va har bir ayirma chegarasini tekshiring."
+  ],
+  "1679": [
+    "Profilingizdagi texnologiyalar bo‘limini tekshiring. Ro‘yxat bo‘sh bo‘lsa, avval uni to‘ldiring.",
+    "Ro‘yxatdagi barcha nomlarni probel bilan ajratib yozing. Vergul qo‘shmang."
+  ],
+  "1688": [
+    "Natijadan istalgan 10 ta obyekt kerak. Alohida filtr sharti yo‘q.",
+    "Kesma olgandan keyin ham QuerySet qaytishini tekshiring. list ga aylantirish natija turini o‘zgartiradi."
+  ],
+  "1690": [
+    "Urinishdan foydalanuvchiga qaysi maydon orqali o‘tiladi?",
+    "Bog‘langan foydalanuvchining username maydoni bo‘yicha o‘z loginingizni qidiring. Misoldagi login faqat namuna."
+  ],
+  "1693": [
+    "Bitta masalaga olingan uchta AC nechta yechilgan masala hisoblanadi?",
+    "Faqat AC urinishlarni guruhlang. Har bir foydalanuvchining turli masalalarini sanang va username qaytaring."
+  ],
+  "1696": [
+    "Har bir urinishning user maydonini o‘qiganda nechta qo‘shimcha so‘rov ketadi?",
+    "Bog‘langan foydalanuvchini asosiy so‘rovdayoq oling. Dastlabki 100 ta urinish chegarasini saqlang."
+  ],
+  "1767": [
+    "Kirishni kutmang. Natijada bitta butun son bo‘lishi kerak.",
+    "1 va 10 ham mumkin. Besh marta mukofot olgan bo‘lsangiz, keyingi AC uchun tanga berilmaydi."
+  ],
+  "1797": [
+    "Har bir hadni x ning darajasi sifatida ifodalang. Daraja ko‘rsatkichlari qanday o‘zgaradi?",
+    "Ko‘paytmada ko‘rsatkichlar qo‘shiladi. Butunlikni x ning har bir tub omili uchun alohida tekshiring."
+  ],
+  "1829": [
+    "Ikki katak orasidagi masofani satr va ustun hissalariga ajrating.",
+    "Grey kodida bir xil razryad nechta satrda 1 bo‘ladi? Shu son bilan bir o‘q hissasini guruhlang."
+  ],
+  "1842": [
+    "Masala nomi sahifani qanday ko‘rishga ishora qiladi?",
+    "Brauzer masshtabi va oyna kengligini o‘zgartirib ko‘ring. Paydo bo‘ladigan yozuvga e’tibor bering."
+  ],
+  "2103": [
+    "Yozuvdagi oltita maydon turli sondagi qiymatni qabul qiladi. Har birini noldan raqamlang.",
+    "Yozuvlar tartiblangan. Har bir to‘liq indeksni saqlash va ketma-ket indekslar farqini saqlash xarajatini taqqoslang."
+  ],
+  "2128": [
+    "kep faqat o‘rtada uchrasa, shart bajariladimi?",
+    "Boshlanish yoki tugash mos kelsa yetarli. Uch belgidan qisqa satrni ham sinang."
+  ],
+  "2150": [
+    "Avval bir qatorli va bir ustunli taxtalarni alohida ko‘ring.",
+    "Kattaroq taxtada kataklarni satr va ustun yig‘indisining 3 ga qoldig‘i bo‘yicha bo‘yang. Sakrashda nimalar o‘zgaradi?"
+  ],
+  "2185": [
+    "Bitta juftlik qancha k uchun javobga kirishini qiymatlar ayirmasi belgilaydi.",
+    "Ayirmalar chastotasini topsangiz, k dan qat’iy katta ayirmalar sonini suffiks yig‘indilardan olish mumkin."
+  ],
+  "2200": [
+    "Yana bitta masala yechilganida ishtirokchi qaysi guruhga o‘tadi?",
+    "Yangi jarima o‘zgarsa ham o‘rin o‘zgarmasligi mumkin. Qo‘shni jarimalar orasidagi oraliqlarni ko‘ring."
+  ],
+  "2262": [
+    "Mashqda vaqt UTC bo‘yicha kun boshidan, kontestda esa uning boshlanishidan hisoblanadi.",
+    "Urinish yuborilgan paytdagi to‘liq soniyalar kerak. Mahalliy vaqt mintaqasi va yarim tun chegarasini tekshiring."
+  ],
+  "2316": [
+    "Har bir sterjenning ikki uchi orasida yana panjara nuqtasi bormi?",
+    "Pik formulasida chegaradagi nuqtalar soni ma’lum bo‘lsa, ichki nuqtalar soni yuzaga qanday bog‘lanadi?"
+  ],
+  "2322": [
+    "Har bir kamera uchun eng yaqin relikviyagacha masofa kerak. Hammasini bitta navbatga qo‘ysangiz nima bo‘ladi?",
+    "Daraxtni ildizlang. Har bir relikviya uchun uni qo‘riqlay oladigan eng yuqori ajdodni aniqlang."
+  ],
+  "2326": [
+    "Qism daraxtni ota tugunga ulashdan oldin uning qaysi bo‘lagi hali ochiq qoladi?",
+    "Har bir farzand uchun qirrani uzish va saqlash xarajatlarini solishtiring. Ochiq bo‘lak narxini ikki marta qo‘shmang."
+  ],
+  "2328": [
+    "Ko‘rinadigan rasm fayldagi barcha ma’lumotni aks ettirishi shartmi?",
+    "Ilovadagi PNG faylida rasm tugaydigan bo‘lakdan keyin ham baytlar bormi?"
+  ],
+  "2360": [
+    "Bog‘lanish qo‘shilgan va olib tashlangan so‘rovlar uning faol vaqt oralig‘ini belgilaydi.",
+    "Vaqt bo‘yicha segment daraxtini ko‘ring. Bir tarmoqdan qaytganda birlashtirishlarni bekor qila olish kerak."
+  ],
+  "2361": [
+    "Avval tub son darajasining arifmetik hosilasini Leybnits qoidasi bilan toping.",
+    "k ni tub omillarga ajratib, har bir tubning EKUBga qo‘shadigan darajasini aniqlang. 4·10¹⁵ gacha bittalab yurish sekin."
+  ],
+  "2366": [
+    "Birinchi 1, 2 va 3 ta toq son yig‘indilarini yonma-yon yozing.",
+    "Bu yig‘indilar qaysi kvadratlarga teng? Oxirgi toq son bilan hadlar sonini adashtirmang."
+  ],
+  "2381": [
+    "Fil yuradigan diagonallarni x + y va x − y bilan belgilang.",
+    "Bitta diagonalda faol fillarning eng chetdagilarini kuzating. Ikki yo‘nalish kesishgan joydagi hissani tekshiring."
+  ],
+  "2391": [
+    "a va b da biror tub omilning darajalari bir xil bo‘lsa, u ikki EKUBni farqlay oladimi?",
+    "Darajalar har xil bo‘lsa, kichik darajadan bittaga yuqori darajani sinang. x soni m ga ham karrali bo‘lsin."
+  ],
+  "2403": [
+    "Birinchi reyting kvotasini 0 dan K gacha bittadan oshiring.",
+    "Kvota bittaga o‘zgarganda finalchilar ro‘yxatiga kim kiradi va kim chiqadi? Har safar butun ro‘yxatni qayta qurish shartmi?"
+  ],
+  "2410": [
+    "Almashtirishdan oldingi, ichidagi va keyingi balanslarni alohida yozing.",
+    "Ikki kassa prefiks balanslarining ayirmasini saqlang. Oraliq tugagach, qolgan barcha balanslarga bir xil siljish ta’sir qiladi."
+  ]
+}
