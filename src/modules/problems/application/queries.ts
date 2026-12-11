@@ -196,6 +196,7 @@ type AttemptUpdate = Pick<
   | 'memory'
   | 'balls'
   | 'judgeSummary'
+  | 'canViewProtocol'
 >;
 
 export const subscribeToAttemptUpdates = (receive: (update: AttemptUpdate) => void) =>

@@ -233,6 +233,7 @@ export interface AttemptListItem {
   balls?: number | null;
   canView?: boolean;
   canTestView?: boolean;
+  canViewProtocol?: boolean;
   kepcoinValue?: number;
   testCaseKepcoinValue?: number;
   created?: string;
