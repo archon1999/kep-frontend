@@ -560,6 +560,7 @@ export const mapAttempt = (payload: any): AttemptListItem => ({
   balls: toNullableNumber(payload?.balls),
   canView: toOptionalBoolean(payload?.canView ?? payload?.can_view),
   canTestView: toOptionalBoolean(payload?.canTestView ?? payload?.can_test_view),
+  canViewProtocol: toOptionalBoolean(payload?.canViewProtocol ?? payload?.can_view_protocol),
   kepcoinValue: toNullableNumber(payload?.kepcoinValue ?? payload?.kepcoin_value),
   testCaseKepcoinValue: toNullableNumber(
     payload?.testCaseKepcoinValue ?? payload?.test_case_kepcoin_value,

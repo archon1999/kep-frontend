@@ -24,6 +24,7 @@ import {
   AttemptListItem,
   Verdicts,
 } from 'modules/problems/domain/entities/problem.entity';
+import { canOpenAttemptProtocol } from 'modules/problems/domain/utils/attempt-protocol';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import ClipboardButton from 'shared/components/common/ClipboardButton';
@@ -147,9 +148,7 @@ const AttemptCompareDialog = ({
             setPreviousSourceCode(previousAttempt?.sourceCode ?? '');
             setCurrentSourceCode(currentAttempt?.sourceCode ?? '');
             setEditorLanguage(
-              mapEditorLanguage(
-                currentAttempt?.lang ?? previousAttempt?.lang ?? baseAttempt?.lang,
-              ),
+              mapEditorLanguage(currentAttempt?.lang ?? previousAttempt?.lang ?? baseAttempt?.lang),
             );
           },
           onError: (error: any) => {
@@ -264,7 +263,9 @@ const AttemptDetailDialog = ({
   );
   const detail = loadedDetail?.id === detailId ? loadedDetail : null;
   const baseAttempt = detail ?? attempt;
-  const feedback = formatAttemptFeedback(t, (attempt?.judgeSummary ?? detail?.judgeSummary)?.feedback);
+  const protocolAvailable = canOpenAttemptProtocol(attempt) && canOpenAttemptProtocol(baseAttempt);
+  const feedback =
+    protocolAvailable && formatAttemptFeedback(t, baseAttempt?.judgeSummary?.feedback);
   const buildDiagnostic =
     detail &&
     (detail.testCaseNumber ?? 0) === 0 &&
@@ -386,7 +387,7 @@ const AttemptDetailDialog = ({
 
               <AttemptVerdict
                 variant="filled"
-                onClick={() => onOpenProtocol(attempt)}
+                onClick={protocolAvailable ? () => onOpenProtocol(attempt) : undefined}
                 verdict={verdictValue}
                 title={baseAttempt?.verdictTitle ?? ''}
                 testCaseNumber={baseAttempt?.testCaseNumber}

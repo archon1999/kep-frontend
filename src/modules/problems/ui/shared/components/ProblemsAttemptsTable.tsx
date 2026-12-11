@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import {
@@ -22,6 +22,7 @@ import { rerunProblemAttempt } from 'modules/problems/application/mutations';
 import { subscribeToAttemptUpdates } from 'modules/problems/application/queries';
 import { reportAttemptVerdict } from 'modules/problems/application/recent-submissions';
 import { AttemptListItem } from 'modules/problems/domain/entities/problem.entity';
+import { canOpenAttemptProtocol } from 'modules/problems/domain/utils/attempt-protocol';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover.tsx';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import { getDataGridNoRowsOverlaySlotProps } from 'shared/components/common/DataGridNoRowsOverlay';
@@ -65,6 +66,46 @@ const getDefaultProblemLink = ({ contestId, contestProblemSymbol, problemId }: A
   contestId && contestProblemSymbol
     ? getResourceByParams(resources.ContestProblem, { id: contestId, symbol: contestProblemSymbol })
     : getResourceById(resources.Problem, problemId);
+
+function VerdictControl({
+  attempt,
+  onOpen,
+  children,
+}: {
+  attempt: AttemptListItem;
+  onOpen: (attempt: AttemptListItem) => void;
+  children: ReactNode;
+}) {
+  const sx = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    minWidth: 0,
+    maxWidth: '100%',
+    gap: 0.75,
+    p: 0,
+  };
+  if (!canOpenAttemptProtocol(attempt)) {
+    return (
+      <Box component="span" sx={sx}>
+        {children}
+      </Box>
+    );
+  }
+  return (
+    <Button
+      color="inherit"
+      size="small"
+      sx={{ ...sx, textTransform: 'none' }}
+      onClick={(event) => {
+        event.stopPropagation();
+        onOpen(attempt);
+      }}
+    >
+      {children}
+    </Button>
+  );
+}
 
 const attemptMetrics = [
   { field: 'time', label: 'time', unit: 'ms', icon: 'mdi:timer-outline', flex: 0.5 },
@@ -224,6 +265,7 @@ const ProblemsAttemptsTable = ({
         memory: payload.memory ?? undefined,
         balls: payload.balls ?? undefined,
         judgeSummary: payload.judgeSummary,
+        canViewProtocol: payload.canViewProtocol ?? currentAttempt.canViewProtocol,
       };
 
       rowsRef.current = rowsRef.current.map((attempt) =>
@@ -245,9 +287,8 @@ const ProblemsAttemptsTable = ({
     return unsubscribe;
   }, [currentUsername]);
 
-  const feedbackAttempt = lastUpdatedAttempt?.user.username === currentUsername
-    ? lastUpdatedAttempt
-    : null;
+  const feedbackAttempt =
+    lastUpdatedAttempt?.user.username === currentUsername ? lastUpdatedAttempt : null;
 
   const handleOpenDetail = useCallback((attempt: AttemptListItem) => {
     setSelectedAttempt(attempt);
@@ -255,6 +296,7 @@ const ProblemsAttemptsTable = ({
   }, []);
 
   const handleOpenProtocol = useCallback((attempt: AttemptListItem) => {
+    if (!canOpenAttemptProtocol(attempt)) return;
     setProtocolAttempt(attempt);
     setIsProtocolOpen(true);
   }, []);
@@ -399,15 +441,7 @@ const ProblemsAttemptsTable = ({
         flex: 0.7,
         sortable: false,
         renderCell: ({ row }) => (
-          <Button
-            color="inherit"
-            size="small"
-            onClick={(event) => {
-              event.stopPropagation();
-              handleOpenProtocol(row);
-            }}
-            sx={{ p: 0, minWidth: 0, textTransform: 'none' }}
-          >
+          <VerdictControl attempt={row} onOpen={handleOpenProtocol}>
             <AttemptVerdict
               verdict={row.verdict as VerdictKey | undefined}
               title={row.verdictTitle || t('problems.attempts.unknownVerdict')}
@@ -417,7 +451,7 @@ const ProblemsAttemptsTable = ({
               showBalls={['grader', 'ioi'].includes(row.judgeSummary?.mode ?? '')}
               showVerdictWithScore
             />
-          </Button>
+          </VerdictControl>
         ),
       },
       ...attemptMetrics.map<GridColDef<AttemptListItem>>(({ field, label, unit, flex }) => ({
@@ -568,18 +602,7 @@ const ProblemsAttemptsTable = ({
                     </Typography>
                   ) : null}
                   <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
-                    <Button
-                      color="inherit"
-                      onClick={() => handleOpenProtocol(row)}
-                      sx={{
-                        minWidth: 0,
-                        maxWidth: '100%',
-                        p: 0,
-                        gap: 0.75,
-                        textTransform: 'none',
-                        justifyContent: 'flex-start',
-                      }}
-                    >
+                    <VerdictControl attempt={row} onOpen={handleOpenProtocol}>
                       <AttemptVerdict
                         verdict={row.verdict as VerdictKey | undefined}
                         title={row.verdictTitle || t('problems.attempts.unknownVerdict')}
@@ -631,7 +654,7 @@ const ProblemsAttemptsTable = ({
                       >
                         {row.verdictTitle || t('problems.attempts.unknownVerdict')}
                       </Typography>
-                    </Button>
+                    </VerdictControl>
                     {currentUser?.isSuperuser ? (
                       <IconButton
                         size="small"
@@ -757,7 +780,7 @@ const ProblemsAttemptsTable = ({
         onAttemptUpdated={handleAttemptUpdated}
       />
       <AttemptProtocolDialog
-        open={isProtocolOpen}
+        open={isProtocolOpen && canOpenAttemptProtocol(protocolAttempt)}
         attempt={protocolAttempt}
         onClose={handleCloseProtocol}
         onAttemptUpdated={handleAttemptUpdated}
