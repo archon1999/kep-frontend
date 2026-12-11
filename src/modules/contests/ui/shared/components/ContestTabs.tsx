@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
@@ -13,6 +13,7 @@ interface ContestTabsProps {
   status?: ContestStatus;
   isRated?: boolean;
   standingsFrozen?: boolean;
+  releaseAt?: string | null;
   finalistsEnabled?: boolean;
   canViewProblems?: boolean;
 }
@@ -22,6 +23,7 @@ const ContestTabs = ({
   status,
   isRated,
   standingsFrozen,
+  releaseAt,
   finalistsEnabled,
   canViewProblems = true,
 }: ContestTabsProps) => {
@@ -29,6 +31,20 @@ const ContestTabs = ({
   const { currentUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+
+  const [now, setNow] = useState(Date.now);
+  const release = releaseAt ? new Date(releaseAt).getTime() : 0;
+  useEffect(() => {
+    if (String(contestId) !== '507' || !release || now >= release) return;
+    const timer = window.setTimeout(
+      () => setNow(Date.now()),
+      Math.min(2_147_000_000, Math.max(20, release - Date.now())),
+    );
+    return () => window.clearTimeout(timer);
+  }, [contestId, release, now]);
+  const showWinners =
+    String(contestId) === '507' &&
+    (Boolean(currentUser?.isSuperuser) || (release > 0 && now >= release));
 
   const tabs = useMemo(
     () => [
@@ -96,6 +112,13 @@ const ContestTabs = ({
         visible: Number(contestId) === 507 && Boolean(currentUser?.isSuperuser),
       },
       {
+        key: 'winners',
+        label: t('contests.awards.title'),
+        icon: 'ranking',
+        to: resources.RevoFinalWinners,
+        visible: showWinners,
+      },
+      {
         key: 'questions',
         label: t('contests.tabs.questions'),
         icon: 'question',
@@ -103,7 +126,17 @@ const ContestTabs = ({
         visible: canViewProblems && status !== ContestStatus.NotStarted,
       },
     ],
-    [canViewProblems, contestId, currentUser?.isSuperuser, finalistsEnabled, isRated, standingsFrozen, status, t],
+    [
+      canViewProblems,
+      contestId,
+      currentUser?.isSuperuser,
+      finalistsEnabled,
+      isRated,
+      showWinners,
+      standingsFrozen,
+      status,
+      t,
+    ],
   );
 
   const visibleTabs = tabs.filter((tab) => tab.visible !== false);

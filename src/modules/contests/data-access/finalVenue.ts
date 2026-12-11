@@ -4,8 +4,6 @@ const root = '/api/contests/507/venue';
 export const finalVenueUrl = (path: string) => `${root}/${path}`;
 
 export interface FinalIdentity {
-  paired: boolean;
-  code?: string;
   seat?: number;
   name?: string;
 }
@@ -20,7 +18,7 @@ export async function readFinalIdentity(signal?: AbortSignal): Promise<FinalIden
   return response.json();
 }
 
-const csrfToken = () =>
+export const csrfToken = () =>
   decodeURIComponent(
     document.cookie
       .split('; ')
@@ -40,7 +38,7 @@ export async function loadFinalRoster(): Promise<FinalSeat[]> {
 export async function updateFinalSeat(
   row: FinalSeat,
   action: FinalAction,
-  details: Record<string, string> = {},
+  details: Record<string, string | number | null> = {},
 ) {
   const response = await fetch(finalVenueUrl('roster'), {
     method: 'POST',

@@ -125,8 +125,15 @@ const KepJuniorAlgorithmics2024Page = lazy(
 const RevoCup2025Page = lazy(
   () => import('modules/contests/ui/pages/RevoCup2025Page/RevoCup2025Page'),
 );
-const FinalAdminPage = lazy(() => import('modules/contests/ui/pages/RevoFinalVenue/FinalAdminPage'));
-const FinalCheckinPage = lazy(() => import('modules/contests/ui/pages/RevoFinalVenue/FinalCheckinPage'));
+const FinalWinnersPage = lazy(
+  () => import('modules/contests/ui/pages/RevoFinalWinners/FinalWinnersPage'),
+);
+const FinalAdminPage = lazy(
+  () => import('modules/contests/ui/pages/RevoFinalVenue/FinalAdminPage'),
+);
+const FinalCheckinPage = lazy(
+  () => import('modules/contests/ui/pages/RevoFinalVenue/FinalCheckinPage'),
+);
 const RevoCup2026Page = lazy(
   () => import('modules/contests/ui/pages/RevoCup2026Page/RevoCup2026Page'),
 );
@@ -436,6 +443,11 @@ export const routes: RouteObject[] = [
             path: resources.RevoCup2025,
             element: <RevoCup2025Page />,
             handle: { titleKey: 'competitionEvents.events.revo2025.title' },
+          },
+          {
+            path: resources.RevoFinalWinners,
+            element: <FinalWinnersPage />,
+            handle: { titleKey: 'contests.awards.title' },
           },
           {
             path: resources.RevoFinalAdmin,

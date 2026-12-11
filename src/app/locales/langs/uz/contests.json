@@ -13,8 +13,6 @@
       "second": "Ikkinchi finalchi",
       "swap": "Raqamlarni almashtirish",
       "link": "Hisobni bog‘lash",
-      "device": "Noutbukdagi kod",
-      "pair": "Noutbukni bog‘lash",
       "reset": "Kirishni tiklash",
       "close": "Yopish",
       "admin": "Admin",
@@ -24,8 +22,11 @@
       "enter": "Kirish",
       "download": "Shaxsiy fonni qayta olish",
       "contest": "Finalga o‘tish",
-      "station": "Noutbukni bog‘lash uchun kod",
-      "error": "Raqam va noutbuk bog‘lanishini tashkilotchi bilan tekshiring."
+      "error": "Raqamni tekshiring va final tarmog‘iga ulaning. Oldin kirgan bo‘lsangiz, tashkilotchiga murojaat qiling.",
+      "numberFirst": "Chiptani chiqarish uchun avval raqam bering",
+      "seatNumber": "Finalchi raqami",
+      "printOnSave": "Chiptani chop etish",
+      "save": "Saqlash"
     },
     "freeze": {
       "placesAnnounced": "E’lon qilingan o‘rinlar",
@@ -449,6 +450,17 @@
       "problemSet": "Masalalar to‘plami",
       "solve": "Masalani yechish",
       "lockedProblems": "Masalalar musobaqa boshlanganda ochiladi."
+    },
+    "awards": {
+      "title": "G‘oliblar",
+      "preview": "Hakamlar ko‘rinishi. Jadval ochilganda natijalar hammaga ko‘rinadi.",
+      "pending": "Hali aniqlanmagan",
+      "juryPending": "Hakamlar qarori kutilmoqda",
+      "choose": "G‘olibni tanlash",
+      "changed": "Tanlov saqlanmadi. Sahifani yangilab, da’vogarlar ro‘yxatini tekshiring.",
+      "places": "{{from}}–{{to}}-o‘rinlar",
+      "each": "Har biriga {{amount}}",
+      "noPlaces": "Bu o‘rinlarni olgan finalchilar hozircha yo‘q."
     }
   }
 }
