@@ -1,5 +1,32 @@
 {
   "contests": {
+    "venue": {
+      "finalists": "Finalchilar",
+      "attendance": "Kelishi",
+      "unknown": "Kutilmoqda",
+      "present": "Keldi",
+      "absent": "Kelmaydi",
+      "actions": "Amallar",
+      "print": "Chiptani chiqarish",
+      "manage": "Boshqarish",
+      "saved": "Saqlandi",
+      "second": "Ikkinchi finalchi",
+      "swap": "Raqamlarni almashtirish",
+      "link": "Hisobni bog‘lash",
+      "device": "Noutbukdagi kod",
+      "pair": "Noutbukni bog‘lash",
+      "reset": "Kirishni tiklash",
+      "close": "Yopish",
+      "admin": "Admin",
+      "signIn": "Finalchining kirishi",
+      "confirmed": "Kirish tasdiqlandi",
+      "number": "Finalchi raqamingiz",
+      "enter": "Kirish",
+      "download": "Shaxsiy fonni qayta olish",
+      "contest": "Finalga o‘tish",
+      "station": "Noutbukni bog‘lash uchun kod",
+      "error": "Raqam va noutbuk bog‘lanishini tashkilotchi bilan tekshiring."
+    },
     "freeze": {
       "placesAnnounced": "E’lon qilingan o‘rinlar",
       "finalPlace": "Yakuniy o‘rin",

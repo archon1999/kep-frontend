@@ -1,4 +1,4 @@
-import { emptyResult, solvedResult } from './helpers';
+import { emptyResult, solvedResult, standingsTime } from './helpers';
 import ProblemResultLayout from './ProblemResultLayout';
 import type { ContestantProblemResultProps } from './types';
 
@@ -7,7 +7,7 @@ const AcmStyleProblemResult = ({ info }: ContestantProblemResultProps) => {
 
   if (info.firstAcceptedTime) {
     const attempts = info.attemptsCount > 0 ? `+${info.attemptsCount}` : '+';
-    return <ProblemResultLayout result={solvedResult(info, attempts, 'success', info.contestTime)} />;
+    return <ProblemResultLayout result={solvedResult(info, attempts, 'success', standingsTime(info.contestTime))} />;
   }
 
   if (info.attemptsCount > 0) {

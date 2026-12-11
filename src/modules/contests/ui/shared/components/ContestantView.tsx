@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useParams } from 'react-router-dom';
 import { Stack, StackProps, Tooltip, Typography } from '@mui/material';
 import { ContestRatingRow } from 'modules/contests/domain/entities/contest-rating.entity';
 import { ContestStatisticsContestant } from 'modules/contests/domain/entities/contest-statistics.entity';
@@ -61,6 +62,7 @@ const ContestantView = ({
   ...stackProps
 }: ContestantViewProps) => {
   const { t } = useTranslation();
+  const { id: contestId } = useParams();
   const baseContestant = contestant ?? user ?? null;
 
   const resolvedTeam = useMemo(() => {
@@ -88,7 +90,7 @@ const ContestantView = ({
   const ratingTitle = baseContestant?.ratingTitle ?? undefined;
   const countryCode = (baseContestant as ContestantEntity | null)?.country;
 
-  const resolvedOfficial = Boolean(isOfficial ?? baseContestant?.isOfficial);
+  const resolvedOfficial = contestId !== '507' && Boolean(isOfficial ?? baseContestant?.isOfficial);
   const resolvedUnrated = Boolean(isUnrated ?? baseContestant?.isUnrated);
   const resolvedVirtual = Boolean(isVirtual ?? baseContestant?.isVirtual);
 
