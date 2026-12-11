@@ -42,6 +42,7 @@ const ContestPageHeader = ({
           isRated={contest?.isRated ?? isRated}
           finalistsEnabled={contest?.finalistsEnabled}
           standingsFrozen={contest?.standingsFrozen}
+          releaseAt={contest?.unfreezeAt ?? (contest?.freezeMinutes ? null : contest?.finishTime)}
           canViewProblems={contest?.canViewProblems}
         />
       ))

@@ -13,8 +13,6 @@
       "second": "Second finalist",
       "swap": "Swap numbers",
       "link": "Link account",
-      "device": "Laptop code",
-      "pair": "Pair laptop",
       "reset": "Reset sign-in",
       "close": "Close",
       "admin": "Admin",
@@ -24,8 +22,11 @@
       "enter": "Sign in",
       "download": "Download your wallpaper again",
       "contest": "Open the final",
-      "station": "Laptop pairing code",
-      "error": "Check your number and laptop pairing with the organizer."
+      "error": "Check the number and use the venue network. If you have already signed in, ask an organizer.",
+      "numberFirst": "Assign a number to print a ticket",
+      "seatNumber": "Finalist number",
+      "printOnSave": "Print the ticket",
+      "save": "Save"
     },
     "freeze": {
       "placesAnnounced": "Places announced",
@@ -448,6 +449,17 @@
       "problemSet": "Problem set",
       "solve": "Solve problem",
       "lockedProblems": "Problems will be available when the contest starts."
+    },
+    "awards": {
+      "title": "Winners",
+      "preview": "Jury preview. Results become public when the standings unfreeze.",
+      "pending": "Not decided yet",
+      "juryPending": "Awaiting the jury",
+      "choose": "Select winner",
+      "changed": "The selection could not be saved. Refresh the page and check the eligible finalists.",
+      "places": "Places {{from}}–{{to}}",
+      "each": "{{amount}} each",
+      "noPlaces": "No finalists placed in this group yet."
     }
   }
 }

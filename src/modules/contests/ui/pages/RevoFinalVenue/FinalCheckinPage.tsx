@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Alert,
@@ -24,6 +24,7 @@ export default function FinalCheckinPage() {
   const [number, setNumber] = useState('');
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const pendingIdentity = useRef<Promise<FinalIdentity> | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     let active = false;
@@ -31,7 +32,10 @@ export default function FinalCheckinPage() {
       if (active) return;
       active = true;
       try {
-        const result = await readFinalIdentity(controller.signal);
+        const pending = readFinalIdentity(controller.signal);
+        pendingIdentity.current = pending;
+        const result = await pending;
+        if (controller.signal.aborted) return;
         setIdentity(result);
         if (result.seat) sessionStorage.setItem('revo507-claimed', '1');
         else if (sessionStorage.getItem('revo507-claimed')) {
@@ -41,11 +45,14 @@ export default function FinalCheckinPage() {
       } catch {
         if (!controller.signal.aborted) setError(true);
       } finally {
+        if (!controller.signal.aborted) pendingIdentity.current = null;
         active = false;
       }
     };
     void refresh();
-    const timer = window.setInterval(refresh, 5000);
+    const timer = window.setInterval(() => {
+      if (sessionStorage.getItem('revo507-claimed')) void refresh();
+    }, 5000);
     return () => {
       controller.abort();
       window.clearInterval(timer);
@@ -56,6 +63,7 @@ export default function FinalCheckinPage() {
     setBusy(true);
     setError(false);
     try {
+      if (!identity) await (pendingIdentity.current ?? readFinalIdentity());
       if (!(await claimFinalSeat(Number(number)))) {
         setError(true);
         return;
@@ -116,14 +124,9 @@ export default function FinalCheckinPage() {
                   htmlInput: { inputMode: 'numeric', maxLength: 3, pattern: '[1-9][0-9]{0,2}' },
                 }}
               />
-              <Button type="submit" variant="contained" disabled={busy || !identity?.paired}>
+              <Button type="submit" variant="contained" disabled={busy}>
                 {t('contests.venue.enter')}
               </Button>
-              {identity?.code && (
-                <Typography variant="body2">
-                  {t('contests.venue.station')} <strong>{identity.code}</strong>
-                </Typography>
-              )}
             </Stack>
           )}
           {error && <Alert severity="warning">{t('contests.venue.error')}</Alert>}

@@ -71,6 +71,7 @@ export const resources = {
   RevoCup2026: '/revo-cup-2026',
   RevoFinalCheckIn: '/revo-cup-2026-auth',
   RevoFinalAdmin: '/contests/507/admin',
+  RevoFinalWinners: '/contests/507/winners',
   ContestsRating: '/contests/rating',
   Contest: '/contests/:id',
   ContestStandings: '/contests/:id/standings',

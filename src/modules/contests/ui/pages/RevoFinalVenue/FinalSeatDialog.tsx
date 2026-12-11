@@ -4,14 +4,16 @@ import {
   Alert,
   Autocomplete,
   Button,
+  Checkbox,
   Dialog,
   DialogActions,
   DialogContent,
   Divider,
+  FormControlLabel,
   Stack,
   TextField,
 } from '@mui/material';
-import { updateFinalSeat } from 'modules/contests/application/finalVenue';
+import { finalTicket, updateFinalSeat } from 'modules/contests/application/finalVenue';
 import type { FinalAction, FinalSeat } from 'modules/contests/domain/entities/final-seat';
 import DialogHeader from 'shared/components/common/DialogHeader';
 
@@ -26,16 +28,25 @@ export default function FinalSeatDialog({ selected, people, onClose, onSaved }: 
   const { t } = useTranslation();
   const [other, setOther] = useState<FinalSeat | null>(null);
   const [account, setAccount] = useState('');
-  const [code, setCode] = useState('');
+  const [number, setNumber] = useState(selected.seat?.toString() ?? '');
+  const [printOnSave, setPrintOnSave] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  async function save(action: FinalAction, details?: Record<string, string>) {
+  async function save(action: FinalAction, details?: Record<string, string | number | null>) {
+    const popup =
+      action === 'number' && printOnSave && details?.number
+        ? window.open('about:blank', '_blank')
+        : null;
+    if (popup) popup.opener = null;
     setBusy(true);
     setError('');
     try {
       await updateFinalSeat(selected, action, details);
+      if (popup && typeof details?.number === 'number')
+        popup.location.replace(finalTicket({ ...selected, seat: details.number }));
       await onSaved();
     } catch (e) {
+      popup?.close();
       setError(e instanceof Error ? e.message : t('contests.venue.error'));
       setBusy(false);
     }
@@ -50,13 +61,56 @@ export default function FinalSeatDialog({ selected, people, onClose, onSaved }: 
     >
       <DialogHeader
         id="revo-finalist-title"
-        title={selected.seat + ' · ' + selected.name}
+        title={[selected.seat, selected.name].filter(Boolean).join(' · ')}
         subtitle={selected.username}
         onClose={onClose}
         closeDisabled={busy}
       />
       <DialogContent>
         <Stack spacing={2}>
+          <Stack
+            component="form"
+            spacing={1}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void save('number', { number: number ? Number(number) : null });
+            }}
+          >
+            <TextField
+              label={t('contests.venue.seatNumber')}
+              size="small"
+              value={number}
+              autoFocus
+              onChange={(e) => setNumber(e.target.value)}
+              slotProps={{
+                htmlInput: { inputMode: 'numeric', pattern: '[1-9][0-9]{0,2}', maxLength: 3 },
+              }}
+            />
+            <Stack direction="row" justifyContent="space-between" alignItems="center">
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={printOnSave}
+                    disabled={!number}
+                    onChange={(e) => setPrintOnSave(e.target.checked)}
+                  />
+                }
+                label={t('contests.venue.printOnSave')}
+              />
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={
+                  busy ||
+                  number === (selected.seat?.toString() ?? '') ||
+                  Boolean(number && !/^[1-9][0-9]{0,2}$/.test(number))
+                }
+              >
+                {t('contests.venue.save')}
+              </Button>
+            </Stack>
+          </Stack>
+          <Divider />
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
             {(['present', 'absent', 'unknown'] as const).map((s) => (
               <Button
@@ -71,25 +125,27 @@ export default function FinalSeatDialog({ selected, people, onClose, onSaved }: 
             ))}
           </Stack>
           <Divider />
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-            <Autocomplete
-              fullWidth
-              options={people.filter((x) => x.id !== selected.id)}
-              value={other}
-              onChange={(_, v) => setOther(v)}
-              getOptionLabel={(r) => r.seat + ' · ' + r.name}
-              renderInput={(props) => (
-                <TextField {...props} size="small" label={t('contests.venue.second')} />
-              )}
-            />
-            <Button
-              variant="outlined"
-              disabled={!other || busy}
-              onClick={() => other && save('swap', { username: other.username })}
-            >
-              {t('contests.venue.swap')}
-            </Button>
-          </Stack>
+          {selected.seat !== null && (
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+              <Autocomplete
+                fullWidth
+                options={people.filter((x) => x.id !== selected.id && x.seat !== null)}
+                value={other}
+                onChange={(_, v) => setOther(v)}
+                getOptionLabel={(r) => r.seat + ' · ' + r.name}
+                renderInput={(props) => (
+                  <TextField {...props} size="small" label={t('contests.venue.second')} />
+                )}
+              />
+              <Button
+                variant="outlined"
+                disabled={!other || busy}
+                onClick={() => other && save('swap', { username: other.username })}
+              >
+                {t('contests.venue.swap')}
+              </Button>
+            </Stack>
+          )}
           {selected.linked === false && (
             <Stack direction="row" spacing={1}>
               <TextField
@@ -105,25 +161,6 @@ export default function FinalSeatDialog({ selected, people, onClose, onSaved }: 
                 onClick={() => save('link', { account: account.trim() })}
               >
                 {t('contests.venue.link')}
-              </Button>
-            </Stack>
-          )}
-          {selected.paired !== undefined && (
-            <Stack direction="row" spacing={1}>
-              <TextField
-                fullWidth
-                size="small"
-                label={t('contests.venue.device')}
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                slotProps={{ htmlInput: { maxLength: 10 } }}
-              />
-              <Button
-                variant="outlined"
-                disabled={busy || !/^[0-9a-f]{10}$/i.test(code.trim())}
-                onClick={() => save('pair', { code: code.trim() })}
-              >
-                {t('contests.venue.pair')}
               </Button>
             </Stack>
           )}
