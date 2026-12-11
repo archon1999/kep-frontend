@@ -6,73 +6,97 @@ import {
   useEffect,
   useReducer,
   useRef,
+  useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Config, initialConfig } from 'app/config.ts';
-import { toBackendLanguage, toI18nLanguage } from 'app/locales/locale';
+import { getStoredLocale, toBackendLanguage, toI18nLanguage } from 'app/locales/locale';
 import {
   ACTIONTYPE,
   COLLAPSE_NAVBAR,
   EXPAND_NAVBAR,
   SET_CONFIG,
+  SYNC_STORED_CONFIG,
   settingsReducer,
 } from 'app/reducers/SettingsReducer';
 import { loadReadingFont } from 'app/theme/fontLoading';
 import { normalizeFontFamily } from 'app/theme/fonts';
 import { normalizeThemePreset, resolveInitialMode } from 'app/theme/presets';
-import { COLOR_GROUPS } from 'app/theme/primaryColorOverride';
 import { preferencesApiClient } from 'shared/api/preferences.client';
+import { subscribeToLocalStorage } from 'shared/lib/localStorageChanges';
 import { getItemFromStore, setItemToStore } from 'shared/lib/utils';
 import { useSWRConfig } from 'swr';
+import { getNavigationDrawerWidth, getStoredConfig, storedConfigKeys } from './storedSettings';
 
 interface SettingsContextInterFace {
   config: Config;
   configDispatch: Dispatch<ACTIONTYPE>;
   setConfig: (payload: Partial<Config>) => void;
+  setResponsiveSidenavCollapsed: (collapsed: boolean | undefined) => void;
   handleDrawerToggle: () => void;
   toggleNavbarCollapse: () => void;
 }
 
 export const SettingsContext = createContext({} as SettingsContextInterFace);
 
+interface SettingsState {
+  config: Config;
+  localeChangedLocally: boolean;
+}
+
+const initializeSettings = (): SettingsState => {
+  const config = { ...initialConfig, ...getStoredConfig() };
+  config.drawerWidth = getNavigationDrawerWidth(config);
+  return { config, localeChangedLocally: false };
+};
+
+const reduceSettings = (state: SettingsState, action: ACTIONTYPE): SettingsState => {
+  const config = settingsReducer(state.config, action);
+  if (config === state.config) return state;
+
+  return {
+    config,
+    localeChangedLocally:
+      config.locale === state.config.locale
+        ? state.localeChangedLocally
+        : action.type !== SYNC_STORED_CONFIG,
+  };
+};
+
 const SettingsProvider = ({ children }: PropsWithChildren) => {
-  const storedPrimaryColor = getItemFromStore('primaryColor', undefined);
-  let primaryColor: string | null | undefined =
-    typeof storedPrimaryColor === 'string' ? storedPrimaryColor : null;
-
-  const storedThemePreset = getItemFromStore('themePreset', initialConfig.themePreset);
-  const themePreset = normalizeThemePreset(storedThemePreset);
-
-  if (!primaryColor && themePreset) {
-    const colorGroup = COLOR_GROUPS.find((group) => group.key === themePreset);
-    if (colorGroup) {
-      primaryColor = colorGroup.main;
-    }
+  const [{ config, localeChangedLocally }, configDispatch] = useReducer(
+    reduceSettings,
+    undefined,
+    initializeSettings,
+  );
+  const [responsiveSidenavCollapsed, setResponsiveSidenavCollapsed] = useState<boolean>();
+  const responsiveConfig =
+    responsiveSidenavCollapsed !== undefined &&
+    config.navigationMenuType === 'sidenav' &&
+    config.sidenavType === 'default'
+      ? { ...config, sidenavCollapsed: responsiveSidenavCollapsed }
+      : undefined;
+  if (responsiveConfig) {
+    responsiveConfig.drawerWidth = getNavigationDrawerWidth(responsiveConfig);
   }
 
-  const configState: Config = {
-    ...initialConfig,
-    sidenavCollapsed: getItemFromStore('sidenavCollapsed', initialConfig.sidenavCollapsed),
-    sidenavType: getItemFromStore('sidenavType', initialConfig.sidenavType),
-    topnavType: getItemFromStore('topnavType', initialConfig.topnavType),
-    navigationMenuType: getItemFromStore('navigationMenuType', initialConfig.navigationMenuType),
-    navColor: getItemFromStore('navColor', initialConfig.navColor),
-    locale: getItemFromStore('locale', initialConfig.locale),
-    themePreset,
-    primaryColor,
-    fontFamily: normalizeFontFamily(getItemFromStore('fontFamily', initialConfig.fontFamily)),
-    fontSize: Number(getItemFromStore('fontSize', initialConfig.fontSize)),
-    backgroundPattern: getItemFromStore(
-      'backgroundPattern',
-      initialConfig.backgroundPattern,
-    ) as Config['backgroundPattern'],
-    cardStyle: getItemFromStore('cardStyle', initialConfig.cardStyle) as Config['cardStyle'],
-    cardBackground: getItemFromStore(
-      'cardBackground',
-      initialConfig.cardBackground,
-    ) as Config['cardBackground'],
-  };
-  const [config, configDispatch] = useReducer(settingsReducer, configState);
+  useEffect(
+    () =>
+      subscribeToLocalStorage(storedConfigKeys, (key) => {
+        const stored = getStoredConfig();
+        if (key === null) {
+          configDispatch({ type: SYNC_STORED_CONFIG, payload: stored });
+        } else if (key === 'themePreset' || key === 'primaryColor') {
+          configDispatch({
+            type: SYNC_STORED_CONFIG,
+            payload: { themePreset: stored.themePreset, primaryColor: stored.primaryColor },
+          });
+        } else {
+          configDispatch({ type: SYNC_STORED_CONFIG, payload: { [key]: stored[key] } });
+        }
+      }),
+    [],
+  );
   useEffect(() => {
     loadReadingFont(config.fontFamily, document);
   }, [config.fontFamily]);
@@ -107,6 +131,10 @@ const SettingsProvider = ({ children }: PropsWithChildren) => {
   };
 
   const toggleNavbarCollapse = () => {
+    if (responsiveConfig) {
+      setResponsiveSidenavCollapsed(!responsiveConfig.sidenavCollapsed);
+      return;
+    }
     if (config.sidenavCollapsed) {
       configDispatch({
         type: EXPAND_NAVBAR,
@@ -145,8 +173,14 @@ const SettingsProvider = ({ children }: PropsWithChildren) => {
       }
 
       prevLocaleRef.current = nextLocale;
+      if (!localeChangedLocally) return;
+
       languagePreferenceUpdate.current = languagePreferenceUpdate.current
-        .then(() => (active ? preferencesApiClient.setLanguage(nextLanguage) : undefined))
+        .then(() =>
+          active && getStoredLocale() === nextLocale
+            ? preferencesApiClient.setLanguage(nextLanguage)
+            : undefined,
+        )
         .catch((error) => {
           console.error('Failed to update language preference', error);
         });
@@ -156,14 +190,15 @@ const SettingsProvider = ({ children }: PropsWithChildren) => {
     return () => {
       active = false;
     };
-  }, [config.locale, i18n]);
+  }, [config.locale, i18n, localeChangedLocally]);
 
   return (
     <SettingsContext
       value={{
-        config,
+        config: responsiveConfig ?? config,
         configDispatch,
         setConfig,
+        setResponsiveSidenavCollapsed,
         handleDrawerToggle,
         toggleNavbarCollapse,
       }}

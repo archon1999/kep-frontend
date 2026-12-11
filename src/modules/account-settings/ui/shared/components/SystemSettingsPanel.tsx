@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormControl, InputLabel, LinearProgress, MenuItem, Select, Stack } from '@mui/material';
+import { FormControl, InputLabel, MenuItem, Select, Stack } from '@mui/material';
+import { subscribeToLocalStorage } from 'shared/lib/localStorageChanges';
 import {
   SUCCESS_SOUND_STORAGE_KEY,
   SYSTEM_SETTINGS_STORAGE_KEY,
-  SuccessSound,
+  getStoredSuccessSound,
   isSuccessSound,
   playSuccessSound,
   setStoredSuccessSound,
   successSoundOptions,
 } from 'shared/lib/soundSettings';
 import {
-  ThemeToggleEffect,
+  THEME_TOGGLE_EFFECT_STORAGE_KEY,
   applyThemeToggleEffectStyle,
   getStoredThemeToggleEffect,
   isThemeToggleEffect,
@@ -20,50 +21,22 @@ import {
 } from 'shared/lib/themeToggleEffects';
 import SettingsSection from './SettingsSection';
 
-const getInitialSuccessSound = (value: unknown): SuccessSound => {
-  if (isSuccessSound(value)) return value;
-  return value === 'none' ? 'No sound' : 'No sound';
-};
-
 const SystemSettingsPanel = () => {
   const { t } = useTranslation();
-  const [successSound, setSuccessSound] = useState<SuccessSound>('No sound');
-  const [themeToggleEffect, setThemeToggleEffect] = useState<ThemeToggleEffect>('polygon');
-  const [isLoading, setIsLoading] = useState(true);
+  const [successSound, setSuccessSound] = useState(getStoredSuccessSound);
+  const [themeToggleEffect, setThemeToggleEffect] = useState(getStoredThemeToggleEffect);
 
-  useEffect(() => {
-    const saved = localStorage.getItem(SYSTEM_SETTINGS_STORAGE_KEY);
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        setSuccessSound(getInitialSuccessSound(parsed.successSound));
-        setThemeToggleEffect(
-          isThemeToggleEffect(parsed.themeToggleEffect)
-            ? parsed.themeToggleEffect
-            : getStoredThemeToggleEffect(),
-        );
-      } catch {
-        setSuccessSound('No sound');
-        setThemeToggleEffect(getStoredThemeToggleEffect());
-      }
-    } else {
-      const legacySuccessSound = localStorage.getItem(SUCCESS_SOUND_STORAGE_KEY);
-      setSuccessSound(getInitialSuccessSound(legacySuccessSound));
-      setThemeToggleEffect(getStoredThemeToggleEffect());
-    }
-    setIsLoading(false);
-  }, []);
-
-  useEffect(() => {
-    if (isLoading) return;
-    localStorage.setItem(
-      SYSTEM_SETTINGS_STORAGE_KEY,
-      JSON.stringify({ successSound, themeToggleEffect }),
-    );
-    setStoredSuccessSound(successSound);
-    setStoredThemeToggleEffect(themeToggleEffect);
-    applyThemeToggleEffectStyle(themeToggleEffect);
-  }, [successSound, themeToggleEffect, isLoading]);
+  useEffect(
+    () =>
+      subscribeToLocalStorage(
+        [SYSTEM_SETTINGS_STORAGE_KEY, SUCCESS_SOUND_STORAGE_KEY, THEME_TOGGLE_EFFECT_STORAGE_KEY],
+        () => {
+          setSuccessSound(getStoredSuccessSound());
+          setThemeToggleEffect(getStoredThemeToggleEffect());
+        },
+      ),
+    [],
+  );
 
   const renderSuccessSoundSelect = () => (
     <FormControl fullWidth>
@@ -76,6 +49,7 @@ const SystemSettingsPanel = () => {
           if (!isSuccessSound(selected)) return;
 
           setSuccessSound(selected);
+          setStoredSuccessSound(selected);
           playSuccessSound(selected);
         }}
       >
@@ -114,7 +88,6 @@ const SystemSettingsPanel = () => {
 
   return (
     <SettingsSection title={t('settings.system')}>
-      {isLoading ? <LinearProgress sx={{ mb: 3 }} /> : null}
       <Stack direction="column" spacing={3}>
         {renderSuccessSoundSelect()}
         {renderThemeToggleEffectSelect()}

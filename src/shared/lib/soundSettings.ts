@@ -17,16 +17,12 @@ export const isSuccessSound = (value: unknown): value is SuccessSound =>
 
 export const getStoredSuccessSound = (): SuccessSound => {
   try {
-    const systemSettings = localStorage.getItem(SYSTEM_SETTINGS_STORAGE_KEY);
-    if (systemSettings) {
-      const parsed = JSON.parse(systemSettings);
-      if (isSuccessSound(parsed?.successSound)) {
-        return parsed.successSound;
-      }
-    }
+    const sound = localStorage.getItem(SUCCESS_SOUND_STORAGE_KEY);
+    if (isSuccessSound(sound)) return sound;
 
-    const legacySound = localStorage.getItem(SUCCESS_SOUND_STORAGE_KEY);
-    return isSuccessSound(legacySound) ? legacySound : 'No sound';
+    const systemSettings = localStorage.getItem(SYSTEM_SETTINGS_STORAGE_KEY);
+    const fallback = JSON.parse(systemSettings ?? 'null')?.successSound;
+    return isSuccessSound(fallback) ? fallback : 'No sound';
   } catch {
     return 'No sound';
   }
