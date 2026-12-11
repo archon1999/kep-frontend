@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Box,
@@ -34,12 +34,20 @@ export default function FinalAdminPage() {
 }
 
 const attendanceColors = { unknown: 'default', present: 'success', absent: 'warning' } as const;
+const attendanceOrder = { present: 0, unknown: 1, absent: 2 } as const;
+
+function compareFinalists(a: FinalSeat, b: FinalSeat) {
+  if (a.seat === null && b.seat === null) {
+    return attendanceOrder[a.attendance] - attendanceOrder[b.attendance];
+  }
+  return (a.seat ?? Infinity) - (b.seat ?? Infinity);
+}
 
 function FinalRoster() {
   const { t } = useTranslation();
   const { contest, roster } = useFinalAdminPage();
   const [selected, setSelected] = useState<FinalSeat | null>(null);
-  const people = roster.data ?? [];
+  const people = useMemo(() => [...(roster.data ?? [])].sort(compareFinalists), [roster.data]);
   return (
     <ContestPageLayout
       flush
