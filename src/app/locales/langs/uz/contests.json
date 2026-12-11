@@ -1,7 +1,6 @@
 {
   "contests": {
     "venue": {
-      "finalist": "Finalchi",
       "finalists": "Finalchilar",
       "attendance": "Kelishi",
       "unknown": "Kutilmoqda",
@@ -10,8 +9,6 @@
       "actions": "Amallar",
       "print": "Chiptani chiqarish",
       "manage": "Boshqarish",
-      "search": "Ism, username yoki raqam",
-      "all": "Barchasi",
       "saved": "Saqlandi",
       "second": "Ikkinchi finalchi",
       "swap": "Raqamlarni almashtirish",
@@ -20,7 +17,7 @@
       "pair": "Noutbukni bog‘lash",
       "reset": "Kirishni tiklash",
       "close": "Yopish",
-      "admin": "Final boshqaruvi",
+      "admin": "Admin",
       "signIn": "Finalchining kirishi",
       "confirmed": "Kirish tasdiqlandi",
       "number": "Finalchi raqamingiz",

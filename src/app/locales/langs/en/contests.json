@@ -1,7 +1,6 @@
 {
   "contests": {
     "venue": {
-      "finalist": "Finalist",
       "finalists": "Finalists",
       "attendance": "Attendance",
       "unknown": "Unconfirmed",
@@ -10,8 +9,6 @@
       "actions": "Actions",
       "print": "Print ticket",
       "manage": "Manage",
-      "search": "Name, username or number",
-      "all": "All",
       "saved": "Saved",
       "second": "Second finalist",
       "swap": "Swap numbers",
@@ -20,7 +17,7 @@
       "pair": "Pair laptop",
       "reset": "Reset sign-in",
       "close": "Close",
-      "admin": "Final administration",
+      "admin": "Admin",
       "signIn": "Finalist sign-in",
       "confirmed": "Signed in",
       "number": "Your finalist number",
@@ -94,7 +91,6 @@
       "remove": "Remove {{label}} filter"
     },
     "participation": {
-      "all": "All",
       "participated": "Participated",
       "registered": "Registered"
     },

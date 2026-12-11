@@ -5,6 +5,9 @@ export interface FinalSeat {
   username: string;
   name: string;
   attendance: FinalAttendance;
+  accountUsername?: string | null;
+  country?: string | null;
+  ratingTitle?: string | null;
   linked?: boolean;
   paired?: boolean;
   status: string;
