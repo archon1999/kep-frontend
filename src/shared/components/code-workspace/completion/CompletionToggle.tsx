@@ -1,19 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconButton, Tooltip } from '@mui/material';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
+import { subscribeToLocalStorage } from 'shared/lib/localStorageChanges';
 import { completionLanguage } from './completion';
 
 const storageKey = 'kep.editor.liveCompletion';
 
+const readCompletionPreference = () => {
+  try {
+    return localStorage.getItem(storageKey) !== 'off';
+  } catch {
+    return true;
+  }
+};
+
 export function useCompletionPreference() {
-  const [enabled, setEnabled] = useState(() => {
-    try {
-      return localStorage.getItem(storageKey) !== 'off';
-    } catch {
-      return true;
-    }
-  });
+  const [enabled, setEnabled] = useState(readCompletionPreference);
+  useEffect(
+    () => subscribeToLocalStorage([storageKey], () => setEnabled(readCompletionPreference())),
+    [],
+  );
+
   const toggle = () => {
     setEnabled(!enabled);
     try {

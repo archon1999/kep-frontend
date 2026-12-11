@@ -10,8 +10,11 @@ import NewYearScene from 'shared/components/new-year/NewYearScene';
 import SettingPanelToggler from 'shared/components/settings-panel/SettingPanelToggler.tsx';
 import SettingsPanel from 'shared/components/settings-panel/SettingsPanel.tsx';
 import { useThemeMode } from 'shared/hooks/useThemeMode.tsx';
+import { subscribeToLocalStorage } from 'shared/lib/localStorageChanges';
 import { addRecentPage } from 'shared/lib/recent-pages.ts';
+import { SYSTEM_SETTINGS_STORAGE_KEY } from 'shared/lib/soundSettings';
 import {
+  THEME_TOGGLE_EFFECT_STORAGE_KEY,
   applyThemeToggleEffectStyle,
   getStoredThemeToggleEffect,
 } from 'shared/lib/themeToggleEffects.ts';
@@ -80,7 +83,12 @@ const App = () => {
   }, [pathname]);
 
   useEffect(() => {
-    applyThemeToggleEffectStyle(getStoredThemeToggleEffect());
+    const applyPreference = () => applyThemeToggleEffectStyle(getStoredThemeToggleEffect());
+    applyPreference();
+    return subscribeToLocalStorage(
+      [THEME_TOGGLE_EFFECT_STORAGE_KEY, SYSTEM_SETTINGS_STORAGE_KEY],
+      applyPreference,
+    );
   }, []);
 
   useEffect(() => {

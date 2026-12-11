@@ -11,11 +11,16 @@ import {
   ThemePreset,
   initialConfig,
 } from 'app/config.ts';
-import { mainDrawerWidth } from 'shared/lib/constants';
+import {
+  type StoredConfig,
+  getNavigationDrawerWidth,
+  storedConfigKeys,
+} from 'app/providers/storedSettings';
 import { setItemToStore } from 'shared/lib/utils';
 
 //Action types
 export const SET_CONFIG = 'SET_CONFIG';
+export const SYNC_STORED_CONFIG = 'SYNC_STORED_CONFIG';
 export const REFRESH = 'REFRESH';
 export const RESET = 'RESET';
 export const COLLAPSE_NAVBAR = 'COLLAPSE_NAVBAR';
@@ -35,6 +40,7 @@ export const SET_CARD_BACKGROUND = 'SET_CARD_BACKGROUND';
 //Action ts type
 export type ACTIONTYPE =
   | { type: typeof SET_CONFIG; payload: Partial<Config> }
+  | { type: typeof SYNC_STORED_CONFIG; payload: Partial<StoredConfig> }
   | { type: typeof REFRESH }
   | { type: typeof COLLAPSE_NAVBAR }
   | { type: typeof EXPAND_NAVBAR }
@@ -59,17 +65,23 @@ export const settingsReducer = (state: Config, action: ACTIONTYPE) => {
       updatedState = action.payload;
       break;
     }
+    case SYNC_STORED_CONFIG: {
+      const changed = storedConfigKeys.some(
+        (key) => key in action.payload && action.payload[key] !== state[key],
+      );
+      if (!changed) return state;
+      updatedState = action.payload;
+      break;
+    }
     case COLLAPSE_NAVBAR: {
       updatedState = {
         sidenavCollapsed: true,
-        drawerWidth: mainDrawerWidth.collapsed,
       };
       break;
     }
     case EXPAND_NAVBAR: {
       updatedState = {
         sidenavCollapsed: false,
-        drawerWidth: mainDrawerWidth.full,
       };
       break;
     }
@@ -80,44 +92,12 @@ export const settingsReducer = (state: Config, action: ACTIONTYPE) => {
       break;
     }
     case SET_NAVIGATION_MENU_TYPE: {
-      switch (action.payload) {
-        case 'sidenav': {
-          updatedState = {
-            navigationMenuType: 'sidenav',
-            drawerWidth: mainDrawerWidth.full,
-          };
-          break;
-        }
-        case 'topnav': {
-          updatedState = {
-            navigationMenuType: 'topnav',
-            sidenavCollapsed: false,
-            drawerWidth: mainDrawerWidth.full,
-          };
-          break;
-        }
-      }
+      updatedState = { navigationMenuType: action.payload };
+      if (action.payload === 'topnav') updatedState.sidenavCollapsed = false;
       break;
     }
     case SET_SIDENAV_SHAPE: {
-      switch (action.payload) {
-        case 'default': {
-          updatedState = {
-            sidenavType: 'default',
-            sidenavCollapsed: false,
-            drawerWidth: mainDrawerWidth.full,
-          };
-          break;
-        }
-        case 'slim': {
-          updatedState = {
-            sidenavType: 'slim',
-            sidenavCollapsed: false,
-            drawerWidth: mainDrawerWidth.slim,
-          };
-          break;
-        }
-      }
+      updatedState = { sidenavType: action.payload, sidenavCollapsed: false };
       break;
     }
     case SET_NAV_COLOR: {
@@ -181,28 +161,19 @@ export const settingsReducer = (state: Config, action: ACTIONTYPE) => {
     default:
       return state;
   }
-  Object.keys(updatedState).forEach((key) => {
-    if (
-      [
-        'themeMode',
-        'sidenavCollapsed',
-        'sidenavType',
-        'navigationMenuType',
-        'topnavType',
-        'navColor',
-        'locale',
-        'themePreset',
-        'primaryColor',
-        'fontFamily',
-        'fontSize',
-        'backgroundPattern',
-        'cardStyle',
-        'cardBackground',
-      ].includes(key)
-    ) {
-      setItemToStore(key, String(updatedState[key as keyof Config]));
+  if (action.type !== SYNC_STORED_CONFIG) {
+    for (const key of storedConfigKeys) {
+      if (key in updatedState) setItemToStore(key, String(updatedState[key]));
     }
-  });
+  }
 
-  return { ...state, ...updatedState };
+  const next = { ...state, ...updatedState };
+  if (
+    'navigationMenuType' in updatedState ||
+    'sidenavType' in updatedState ||
+    'sidenavCollapsed' in updatedState
+  ) {
+    next.drawerWidth = getNavigationDrawerWidth(next);
+  }
+  return next;
 };

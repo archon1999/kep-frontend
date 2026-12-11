@@ -1,3 +1,5 @@
+import { SYSTEM_SETTINGS_STORAGE_KEY } from './soundSettings';
+
 export const THEME_TOGGLE_EFFECT_STORAGE_KEY = 'theme-toggle-effect';
 
 export type ThemeToggleEffect = 'polygon' | 'anime-girl' | 'none';
@@ -94,7 +96,11 @@ export const isThemeToggleEffect = (value: string | null): value is ThemeToggleE
 export const getStoredThemeToggleEffect = (): ThemeToggleEffect => {
   try {
     const storedValue = localStorage.getItem(THEME_TOGGLE_EFFECT_STORAGE_KEY);
-    return isThemeToggleEffect(storedValue) ? storedValue : 'polygon';
+    if (isThemeToggleEffect(storedValue)) return storedValue;
+
+    const systemSettings = localStorage.getItem(SYSTEM_SETTINGS_STORAGE_KEY);
+    const fallback = JSON.parse(systemSettings ?? 'null')?.themeToggleEffect;
+    return isThemeToggleEffect(fallback) ? fallback : 'polygon';
   } catch {
     return 'polygon';
   }

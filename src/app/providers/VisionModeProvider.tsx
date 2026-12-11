@@ -1,13 +1,9 @@
 import { PropsWithChildren, createContext, use, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { subscribeToLocalStorage } from 'shared/lib/localStorageChanges';
 import { getItemFromStore, setItemToStore } from 'shared/lib/utils';
 
-export type VisionMode =
-  | 'normal'
-  | 'protanopia'
-  | 'deuteranopia'
-  | 'tritanopia'
-  | 'achromatopsia';
+export type VisionMode = 'normal' | 'protanopia' | 'deuteranopia' | 'tritanopia' | 'achromatopsia';
 
 interface VisionModeContextInterface {
   mode: VisionMode;
@@ -79,11 +75,17 @@ const VisionFilters = () => {
   );
 };
 
+const visionModeKey = 'visionMode';
+const readVisionMode = () => getItemFromStore(visionModeKey, 'normal') as VisionMode;
+
 const VisionModeProvider = ({ children }: PropsWithChildren) => {
-  const [mode, setModeState] = useState<VisionMode>(
-    getItemFromStore('visionMode', 'normal') as VisionMode,
-  );
+  const [mode, setModeState] = useState(readVisionMode);
   const [needsFilters, setNeedsFilters] = useState(false);
+
+  useEffect(
+    () => subscribeToLocalStorage([visionModeKey], () => setModeState(readVisionMode())),
+    [],
+  );
 
   useEffect(() => {
     if (typeof document !== 'undefined' && !document.getElementById('vision-filters')) {
@@ -93,7 +95,7 @@ const VisionModeProvider = ({ children }: PropsWithChildren) => {
 
   const setMode = (newMode: VisionMode) => {
     setModeState(newMode);
-    setItemToStore('visionMode', JSON.stringify(newMode));
+    setItemToStore(visionModeKey, JSON.stringify(newMode));
   };
 
   useEffect(() => {

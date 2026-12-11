@@ -12,9 +12,7 @@ import { useLocation } from 'react-router';
 import { Breakpoint, ToolbarOwnProps, useTheme } from '@mui/material';
 import { useBreakpoints } from 'app/providers/BreakpointsProvider';
 import { useSettingsContext } from 'app/providers/SettingsProvider';
-import { COLLAPSE_NAVBAR, EXPAND_NAVBAR } from 'app/reducers/SettingsReducer';
 import { MenuItem, clientMenu } from 'app/routes/sitemap';
-import { mainDrawerWidth } from 'shared/lib/constants';
 
 interface NavContextInterface {
   openItems: string[];
@@ -43,7 +41,6 @@ const NavProvider = ({
 }: PropsWithChildren<NavProviderProps>) => {
   const [openItems, setOpenItems] = useState([]);
   const [loaded, setLoaded] = useState(false);
-  const [responsievSidenavCollapsed, setResponsiveSidenavCollapsed] = useState(false);
   const { pathname } = useLocation();
 
   const { currentBreakpoint, down } = useBreakpoints();
@@ -54,7 +51,7 @@ const NavProvider = ({
   const {
     config: { sidenavCollapsed, navigationMenuType, topnavType, sidenavType },
     setConfig,
-    configDispatch,
+    setResponsiveSidenavCollapsed,
   } = useSettingsContext();
 
   const isNestedItemOpen = (items: MenuItem[] = []) => {
@@ -98,48 +95,17 @@ const NavProvider = ({
   }, [navigationMenuType, topnavType, topbarHeightOverride]);
 
   useEffect(() => {
-    if (navigationMenuType === 'sidenav') {
-      if (sidenavType !== 'slim') {
-        if (sidenavCollapsed) {
-          configDispatch({
-            type: COLLAPSE_NAVBAR,
-          });
-        }
-        if (currentBreakpoint === 'md') {
-          configDispatch({
-            type: COLLAPSE_NAVBAR,
-          });
-          setResponsiveSidenavCollapsed(true);
-        }
-        if (downMd) {
-          configDispatch({
-            type: EXPAND_NAVBAR,
-          });
-        }
-      } else {
-        setConfig({
-          drawerWidth: mainDrawerWidth.slim,
-        });
-      }
-      if (currentBreakpoint === 'md') {
-        setConfig({
-          openNavbarDrawer: false,
-        });
-      }
+    let responsiveCollapse: boolean | undefined;
+    if (navigationMenuType === 'sidenav' && sidenavType === 'default') {
+      if (downMd) responsiveCollapse = false;
+      else if (currentBreakpoint === 'md') responsiveCollapse = true;
     }
-    if (!loaded) {
-      setLoaded(true);
+    setResponsiveSidenavCollapsed(responsiveCollapse);
+    if (navigationMenuType === 'sidenav' && currentBreakpoint === 'md') {
+      setConfig({ openNavbarDrawer: false });
     }
-  }, [currentBreakpoint, navigationMenuType, downMd]);
-
-  useEffect(() => {
-    if (currentBreakpoint !== 'md' && responsievSidenavCollapsed) {
-      setResponsiveSidenavCollapsed(false);
-      configDispatch({
-        type: EXPAND_NAVBAR,
-      });
-    }
-  }, [currentBreakpoint]);
+    setLoaded(true);
+  }, [currentBreakpoint, navigationMenuType, sidenavType, downMd]);
 
   return (
     <NavContext
