@@ -69,7 +69,7 @@ export const resources = {
   KepJuniorAlgorithmics2024: '/kep-junior-algorithmics-2024',
   RevoCup2025: '/revo-cup-2025',
   RevoCup2026: '/revo-cup-2026',
-  RevoFinalAuth: '/revo-cup-2026-auth',
+  RevoFinalCheckIn: '/revo-cup-2026-auth',
   RevoFinalAdmin: '/contests/507/admin',
   ContestsRating: '/contests/rating',
   Contest: '/contests/:id',

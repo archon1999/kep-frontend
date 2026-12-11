@@ -443,7 +443,7 @@ export const routes: RouteObject[] = [
             handle: { titleKey: 'contests.venue.admin' },
           },
           {
-            path: resources.RevoFinalAuth,
+            path: resources.RevoFinalCheckIn,
             element: <FinalCheckinPage />,
             handle: { titleKey: 'contests.venue.signIn' },
           },
