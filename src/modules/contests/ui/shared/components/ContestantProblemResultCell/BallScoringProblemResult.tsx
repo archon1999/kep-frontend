@@ -1,5 +1,5 @@
 import { contestHasBalls, formatContestPoints } from 'modules/contests/ui/shared/utils/contestType';
-import { emptyResult, solvedResult } from './helpers';
+import { emptyResult, solvedResult, standingsTime } from './helpers';
 import ProblemResultLayout from './ProblemResultLayout';
 import type { ContestantProblemResultProps } from './types';
 
@@ -10,7 +10,7 @@ const BallScoringProblemResult = ({ contestType, typeInfo, info, rowType }: Cont
     if (info.firstAcceptedTime) {
       return (
         <ProblemResultLayout
-          result={solvedResult(info, formatContestPoints(info.points), 'primary', info.contestTime)}
+          result={solvedResult(info, formatContestPoints(info.points), 'primary', standingsTime(info.contestTime))}
         />
       );
     }

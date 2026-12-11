@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
+import { useAuth } from 'app/providers/AuthProvider';
 import { getResourceById, resources } from 'app/routes/resources';
 import { ContestStatus } from 'modules/contests/domain/entities/contest-status';
 import KepIcon from 'shared/components/base/KepIcon';
@@ -25,6 +26,7 @@ const ContestTabs = ({
   canViewProblems = true,
 }: ContestTabsProps) => {
   const { t } = useTranslation();
+  const { currentUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -87,6 +89,13 @@ const ContestTabs = ({
         visible: !standingsFrozen && canViewProblems && status !== ContestStatus.NotStarted,
       },
       {
+        key: 'final-admin',
+        label: t('contests.venue.admin'),
+        icon: 'users',
+        to: resources.RevoFinalAdmin,
+        visible: Number(contestId) === 507 && Boolean(currentUser?.isSuperuser),
+      },
+      {
         key: 'questions',
         label: t('contests.tabs.questions'),
         icon: 'question',
@@ -94,7 +103,7 @@ const ContestTabs = ({
         visible: canViewProblems && status !== ContestStatus.NotStarted,
       },
     ],
-    [canViewProblems, contestId, finalistsEnabled, isRated, standingsFrozen, status, t],
+    [canViewProblems, contestId, currentUser?.isSuperuser, finalistsEnabled, isRated, standingsFrozen, status, t],
   );
 
   const visibleTabs = tabs.filter((tab) => tab.visible !== false);

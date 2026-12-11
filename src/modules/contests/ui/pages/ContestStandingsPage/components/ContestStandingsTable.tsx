@@ -263,6 +263,10 @@ const ContestStandingsTable = ({
           lineHeight: isCompactLayout ? 1.05 : undefined,
           letterSpacing: 0,
         },
+        '&& .MuiDataGrid-row .MuiDataGrid-cell[data-field^="problem-"]': {
+          px: isCompactLayout ? 0.5 : '10px',
+          justifyContent: 'center',
+        },
         '& .MuiDataGrid-cell .contest-problem-result': {
           gap: isCompactLayout ? 0 : undefined,
         },

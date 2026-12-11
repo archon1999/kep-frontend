@@ -16,7 +16,7 @@ const ContestantProblemResultCell = (props: ContestantProblemResultProps) => {
   const Component = Renderer ?? FallbackRenderer;
   if (props.info?.pendingCount) {
     return (
-      <Stack alignItems="center" spacing={0.25}>
+      <Stack width="100%" alignItems="center" spacing={0.25}>
         {Boolean(props.info.points || props.info.firstAcceptedTime) && <Component {...props} />}
         <Tooltip title={t('contests.freeze.pendingAttempts', { count: props.info.pendingCount })}>
           <Chip
