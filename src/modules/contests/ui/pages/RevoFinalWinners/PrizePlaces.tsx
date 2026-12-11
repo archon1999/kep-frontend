@@ -44,7 +44,7 @@ export default function PrizePlaces({ places, edit }: { places: PrizePlace[]; ed
               component="article"
               key={pos}
               aria-label={label(pos)}
-              sx={(theme) => ({
+              sx={{
                 order: { xs: pos, md: 0 },
                 minWidth: 0,
                 position: 'relative',
@@ -54,11 +54,13 @@ export default function PrizePlaces({ places, edit }: { places: PrizePlace[]; ed
                 border: '1px solid',
                 borderColor: alpha(accent, 0.5),
                 borderTop: '3px solid ' + accent,
-                background: `linear-gradient(135deg, ${alpha(accent, 0.16)}, transparent 72%), ${theme.palette.background.paper}`,
+                bgcolor: 'background.paper',
+                backgroundImage: `linear-gradient(135deg, ${alpha(accent, 0.16)}, transparent 72%)`,
+                color: 'text.primary',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-              })}
+              }}
             >
               <Typography
                 aria-hidden
