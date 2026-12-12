@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
-import { Button, Skeleton, Stack } from '@mui/material';
+import { Box, Button, Skeleton, Stack } from '@mui/material';
 import { ProblemsListParams } from 'modules/problems/domain/contracts/problems.repository.ts';
 import { ProblemListItem } from 'modules/problems/domain/entities/problem.entity.ts';
 import EmptyState from 'shared/components/common/EmptyState';
@@ -48,7 +48,7 @@ const ProblemList = ({
   }, [key, isLoading, focusId]);
 
   return (
-    <>
+    <Box data-list-start>
       {isLoading ? (
         <Stack direction="column" spacing={0} role="status" aria-label={t('common.loading')}>
           {Array.from({ length: Math.min(filter.pageSize ?? 20, 100) }).map((_, idx) => (
@@ -92,15 +92,12 @@ const ProblemList = ({
           <RouteListPagination
             count={Math.ceil(total / (filter.pageSize ?? 20))}
             page={filter.page ?? 1}
-            onChange={(page) => {
-              onPageChange(page);
-              window.scrollTo({ top: 0, behavior: 'instant' });
-            }}
+            onChange={onPageChange}
             disabled={isLoading}
           />
         )
       )}
-    </>
+    </Box>
   );
 };
 

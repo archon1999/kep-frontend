@@ -7,7 +7,7 @@ import { numberFormat } from 'shared/lib/utils';
 
 const CHART_WIDTH = 200;
 const CHART_HEIGHT = 56;
-const CHART_PADDING = 0;
+const CHART_PADDING = 2;
 
 const buildPolylinePoints = (series: number[]) => {
   if (!series.length) {
@@ -44,17 +44,20 @@ const UsersSparkline = ({ series }: { series: number[] }) => {
   return (
     <Box
       sx={{
-        px: 2,
-        py: 1,
-        borderRadius: 0,
+        flex: '1 1 0',
+        minWidth: 0,
+        maxWidth: CHART_WIDTH + 32,
+        px: { xs: 1, sm: 2 },
+        py: { xs: 0.5, sm: 1 },
         borderLeft: 1,
         borderColor: 'divider',
       }}
     >
       <Box
         component="svg"
-        width={CHART_WIDTH}
-        height={CHART_HEIGHT}
+        aria-hidden
+        preserveAspectRatio="none"
+        sx={{ display: 'block', width: '100%', height: { xs: 40, sm: CHART_HEIGHT } }}
         viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
       >
         <polyline
@@ -62,6 +65,7 @@ const UsersSparkline = ({ series }: { series: number[] }) => {
           fill="none"
           stroke={theme.palette.primary.main}
           strokeWidth={2}
+          vectorEffect="non-scaling-stroke"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -76,7 +80,7 @@ const UsersHeaderStatistics = () => {
   const hasSeries = Boolean(data?.series.length);
 
   if (isLoading && !data) {
-    return <Skeleton variant="rounded" width={280} height={92} />;
+    return <Skeleton variant="rounded" width={280} height={60} sx={{ maxWidth: '100%' }} />;
   }
 
   if (!data || !hasSeries) {
@@ -89,13 +93,18 @@ const UsersHeaderStatistics = () => {
 
   return (
     <Stack
-      direction={{ xs: 'column', md: 'row' }}
-      spacing={2}
-      alignItems={{ md: 'center' }}
-      justifyContent="flex-end"
-      sx={{ minWidth: { md: 280 } }}
+      direction="row"
+      gap={{ xs: 1.5, sm: 2 }}
+      alignItems="center"
+      justifyContent="space-between"
+      sx={{ width: { xs: '100%', md: 360 }, maxWidth: '100%' }}
     >
-      <Stack direction="column" spacing={0.5} alignItems={{ xs: 'flex-start', md: 'flex-end' }}>
+      <Stack
+        direction="column"
+        sx={{ flexShrink: 0 }}
+        spacing={0.5}
+        alignItems={{ xs: 'flex-start', md: 'flex-end' }}
+      >
         <Typography variant="caption" color="text.secondary">
           {t('users.statistics.totalUsers')}
         </Typography>

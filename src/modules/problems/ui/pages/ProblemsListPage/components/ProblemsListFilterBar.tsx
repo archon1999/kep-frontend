@@ -330,19 +330,12 @@ const ProblemsListFilterBar = ({
           id="problems-filters-button"
           onClick={onToggleFilters}
           label={t('problems.filters')}
-          aria-label={t('problems.filters')}
-          title={t('problems.filters')}
+          compactOnMobile
           badgeContent={activeFilters.length}
           aria-haspopup="true"
           aria-expanded={filtersOpen ? 'true' : undefined}
           aria-controls={filtersOpen ? 'problems-filters-drawer' : undefined}
           containerSx={{ gridArea: 'filter', justifySelf: 'end' }}
-          sx={{
-            minHeight: { xs: 42, sm: 38 },
-            width: { xs: 44, sm: 'auto' },
-            '& .MuiButton-startIcon': { m: { xs: 0, sm: '0 8px 0 -4px' } },
-            '& .MuiButton-startIcon + span': { display: { xs: 'none', sm: 'inline' } },
-          }}
         />
         <DebouncedTextField
           textFieldComponent={SearchTextField}

@@ -3,12 +3,13 @@ import { Avatar, Stack, Typography } from '@mui/material';
 import { DataGrid, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
 import { useBreakpoints } from 'app/providers/BreakpointsProvider';
 import type { ProjectsRating } from 'modules/projects/domain/entities/projects-rating.types';
+import MobileLeaderboardUser from 'modules/users/ui/shared/components/MobileLeaderboardUser';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import { RouteDataGridListPagination } from 'shared/components/pagination/DataGridListPagination';
 import LeaderboardRank, {
-  compactLeaderboardRankColumnWidth,
   leaderboardRankColumnWidth,
 } from 'shared/components/rating/LeaderboardRank';
+import MobileLeaderboardList from 'shared/components/rating/MobileLeaderboardList';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
 import { createNumberFormatter } from 'shared/lib/numberFormat';
 
@@ -24,14 +25,56 @@ interface Props {
 const ProjectsRatingTable = ({ rows, total, loading, currentUsername, ...pagination }: Props) => {
   const { t } = useTranslation();
   const { down } = useBreakpoints();
-  const compact = down('md');
+  const compact = down(1040);
   const formatter = createNumberFormatter({ maximumFractionDigits: 0 });
   const rowCount = useStableGridRowCount(total, loading);
+  if (compact) {
+    const points = (value: number) => (
+      <Typography variant="metric" sx={{ fontSize: 21 }}>
+        {formatter.format(value)}
+      </Typography>
+    );
+    return (
+      <MobileLeaderboardList
+        rows={rows.map((row) => ({
+          id: row.username,
+          username: row.username,
+          current: row.username === currentUsername,
+          identity: (
+            <MobileLeaderboardUser
+              rank={row.rank}
+              username={row.username}
+              avatar={row.avatar}
+              fullName={[row.firstName, row.lastName].filter(Boolean).join(' ')}
+            />
+          ),
+          main: {
+            label: t('projects.rating.points'),
+            value: (
+              <Typography variant="metric" color="primary.main" sx={{ fontSize: 22 }}>
+                {formatter.format(row.rating)}
+              </Typography>
+            ),
+          },
+          details: [
+            { label: t('projects.rating.completed'), value: points(row.completedProjects) },
+            { label: t('projects.rating.passedTasks'), value: points(row.passedTasks) },
+          ],
+        }))}
+        rowCount={rowCount}
+        loading={loading}
+        {...pagination}
+        routePagination
+        emptyTitle={t('projects.rating.emptyTitle')}
+      />
+    );
+  }
+
   const columns: GridColDef<ProjectsRating>[] = [
     {
       field: 'rank',
       headerName: t('projects.rating.place'),
-      width: compact ? compactLeaderboardRankColumnWidth : leaderboardRankColumnWidth,
+      width: leaderboardRankColumnWidth,
       align: 'right',
       headerAlign: 'right',
       renderCell: ({ row }) => <LeaderboardRank rank={row.rank} />,
@@ -40,7 +83,7 @@ const ProjectsRatingTable = ({ rows, total, loading, currentUsername, ...paginat
       field: 'username',
       headerName: t('projects.user'),
       flex: 1.4,
-      minWidth: compact ? 140 : 240,
+      minWidth: 240,
       renderCell: ({ row }) => (
         <UserPopover
           username={row.username}
@@ -59,9 +102,7 @@ const ProjectsRatingTable = ({ rows, total, loading, currentUsername, ...paginat
                 {row.username}
               </Typography>
               <Typography variant="caption" color="text.secondary" noWrap>
-                {compact
-                  ? t('projects.rating.completedCount', { count: row.completedProjects })
-                  : [row.firstName, row.lastName].filter(Boolean).join(' ')}
+                {[row.firstName, row.lastName].filter(Boolean).join(' ')}
               </Typography>
             </Stack>
           </Stack>
@@ -71,11 +112,11 @@ const ProjectsRatingTable = ({ rows, total, loading, currentUsername, ...paginat
     {
       field: 'rating',
       headerName: t('projects.rating.points'),
-      width: compact ? 98 : 160,
+      width: 160,
       headerAlign: 'right',
       align: 'right',
       renderCell: ({ row }) => (
-        <Typography variant="metric" color="primary.main" sx={{ fontSize: compact ? 22 : 26 }}>
+        <Typography variant="metric" color="primary.main" sx={{ fontSize: 26 }}>
           {formatter.format(row.rating)}
         </Typography>
       ),
@@ -123,7 +164,6 @@ const ProjectsRatingTable = ({ rows, total, loading, currentUsername, ...paginat
       paginationMode="server"
       {...pagination}
       pageSizeOptions={[10, 20, 50]}
-      columnVisibilityModel={{ completedProjects: !compact, passedTasks: !compact }}
       rowHeight={76}
       disableRowSelectionOnClick
       disableColumnFilter

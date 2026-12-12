@@ -7,6 +7,7 @@ import { useProblemsRatingPage } from 'modules/problems/application/hooks/usePro
 import { difficultyOptions } from 'modules/problems/config/difficulty';
 import ProblemsRatingDataGrid from 'modules/problems/ui/shared/components/ProblemsRatingDataGrid';
 import KepIcon from 'shared/components/base/KepIcon';
+import { ListLoadError } from 'shared/components/sections/common/FramedListPage';
 import FramedPage from 'shared/components/sections/common/FramedPage';
 import PageHeader from 'shared/components/sections/common/PageHeader';
 import ProblemsRatingPagePeriodRatings from './ProblemsRatingPagePeriodRatings.tsx';
@@ -17,6 +18,8 @@ const ProblemsRatingPage = () => {
     paginationModel,
     onPaginationModelChange,
     isLoading,
+    error,
+    retry,
     isValidating,
     sortModel,
     rows,
@@ -59,17 +62,21 @@ const ProblemsRatingPage = () => {
 
       {isLoading || isValidating ? <LinearProgress /> : null}
       <Stack direction="column" spacing={2} sx={{ minWidth: 0 }}>
-        <ProblemsRatingDataGrid
-          rows={rows}
-          rowCount={rowCount}
-          loading={isLoading || isValidating}
-          paginationModel={paginationModel}
-          onPaginationModelChange={onPaginationModelChange}
-          sortModel={sortModel}
-          onSortModelChange={handleSortModelChange}
-          labels={labels}
-          currentUsername={currentUser?.username}
-        />
+        {error ? (
+          <ListLoadError onRetry={retry} />
+        ) : (
+          <ProblemsRatingDataGrid
+            rows={rows}
+            rowCount={rowCount}
+            loading={isLoading || isValidating}
+            paginationModel={paginationModel}
+            onPaginationModelChange={onPaginationModelChange}
+            sortModel={sortModel}
+            onSortModelChange={handleSortModelChange}
+            labels={labels}
+            currentUsername={currentUser?.username}
+          />
+        )}
 
         <ProblemsRatingPagePeriodRatings />
       </Stack>

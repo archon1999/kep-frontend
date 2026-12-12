@@ -151,7 +151,7 @@ const RatingHistoryCard = ({
         height: '100%',
       }}
     >
-      <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+      <CardContent data-list-start sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
           <Stack direction="row" spacing={1.25} alignItems="center">
             <Box

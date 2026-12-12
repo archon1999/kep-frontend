@@ -78,7 +78,25 @@ export const ListPagination = ({
         count={count}
         page={Math.min(Math.max(page, 1), count)}
         disabled={disabled}
-        onChange={(_, value) => onChange(value)}
+        onChange={(_, value) => {
+          if (value === page) return;
+          // Leave dialogs and local pagers in place. Route lists scroll inside FramedPage.
+          const container = containerRef.current;
+          const viewport = pageHref && container?.closest<HTMLElement>('[data-page-scroll]');
+          if (viewport && container) {
+            const list = container.closest<HTMLElement>(
+              '[data-list-start], .MuiDataGrid-root, section',
+            );
+            const top =
+              list && viewport.contains(list)
+                ? viewport.scrollTop +
+                  list.getBoundingClientRect().top -
+                  viewport.getBoundingClientRect().top
+                : 0;
+            if (top < viewport.scrollTop) viewport.scrollTo({ top, behavior: 'instant' });
+          }
+          onChange(value);
+        }}
         siblingCount={width < 460 ? 0 : 1}
         boundaryCount={width < 320 ? 0 : 1}
         color="primary"
@@ -136,6 +154,26 @@ export const RouteListPagination = ({
   );
 };
 
+export const ListLoadError = ({ message, onRetry }: { message?: string; onRetry?: () => void }) => {
+  const { t } = useTranslation();
+  return (
+    <Box role="alert">
+      <EmptyState
+        kind="error"
+        title={message ?? t('common.loadFailed')}
+        compact
+        action={
+          onRetry ? (
+            <Button variant="outlined" onClick={onRetry}>
+              {t('common.retry')}
+            </Button>
+          ) : undefined
+        }
+      />
+    </Box>
+  );
+};
+
 export const ListFeedback = ({
   loading,
   error,
@@ -157,24 +195,7 @@ export const ListFeedback = ({
   onRetry?: () => void;
   loadingContent?: ReactNode;
 }) => {
-  const { t } = useTranslation();
-  if (error)
-    return (
-      <Box role="alert">
-        <EmptyState
-          kind="error"
-          title={errorMessage}
-          compact
-          action={
-            onRetry ? (
-              <Button variant="outlined" onClick={onRetry}>
-                {t('common.retry')}
-              </Button>
-            ) : undefined
-          }
-        />
-      </Box>
-    );
+  if (error) return <ListLoadError message={errorMessage} onRetry={onRetry} />;
   if (loading)
     return (
       loadingContent ?? (

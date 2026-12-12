@@ -17,13 +17,15 @@ import { useDuelsRatingPage } from 'modules/duels/application/hooks/useDuelsRati
 import DuelParticipant from 'modules/duels/ui/shared/components/DuelParticipant';
 import DuelRecord from 'modules/duels/ui/shared/components/DuelRecord';
 import { mapDuelsRatingPageTableRows } from 'modules/duels/ui/shared/helpers/duels-rating';
+import MobileLeaderboardUser from 'modules/users/ui/shared/components/MobileLeaderboardUser';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
 import LeaderboardRank, {
-  compactLeaderboardRankColumnWidth,
   leaderboardRankColumnWidth,
 } from 'shared/components/rating/LeaderboardRank';
+import MobileLeaderboardList from 'shared/components/rating/MobileLeaderboardList';
 import {
   ListFeedback,
+  ListLoadError,
   RouteListPagination,
 } from 'shared/components/sections/common/FramedListPage';
 import { mergePinnedRows } from 'shared/lib/pinnedRows';
@@ -49,25 +51,79 @@ const DuelsRatingPageTable = () => {
       ),
     [ratingPage?.data, ratingPage?.pinnedRows],
   );
+  if (error) return <ListLoadError message={t('duels.error')} onRetry={() => void retry()} />;
+
+  if (compact) {
+    const metric = (value: number, color: string) => (
+      <Typography variant="metric" color={color} sx={{ fontSize: 21 }}>
+        {value.toLocaleString(i18n.language)}
+      </Typography>
+    );
+
+    return (
+      <MobileLeaderboardList
+        rows={rows.map((row) => ({
+          id: row.id,
+          username: row.username,
+          current: row.username === currentUser?.username,
+          identity: (
+            <MobileLeaderboardUser
+              rank={row.rowIndex}
+              username={row.username}
+              avatar={row.avatar}
+              subtitle={
+                row.contestsRating != null && (
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    gap={0.5}
+                    title={t('duels.table.contestsRating')}
+                  >
+                    <ContestsRatingChip title={row.contestsRatingTitle} imgSize={18} />
+                    <Typography variant="metric" color="text.secondary" sx={{ fontSize: 14 }}>
+                      {row.contestsRating.toLocaleString(i18n.language)}
+                    </Typography>
+                  </Stack>
+                )
+              }
+            />
+          ),
+          main: { label: t('duels.table.wins'), value: metric(row.wins, 'success.main') },
+          details: [
+            { label: t('duels.table.duels'), value: metric(row.duels, 'text.primary') },
+            { label: t('duels.table.draws'), value: metric(row.draws, 'text.secondary') },
+            { label: t('duels.table.losses'), value: metric(row.losses, 'error.main') },
+          ],
+        }))}
+        rowCount={rowCount}
+        loading={isLoading}
+        paginationModel={paginationModel}
+        onPaginationModelChange={onPaginationModelChange}
+        routePagination
+        emptyTitle={t('common.dataGrid.noRows.duelsRating')}
+      />
+    );
+  }
+
   return (
-    <Box className="kep-duels-rating">
+    <Box data-list-start className="kep-duels-rating">
       <TableContainer sx={{ overflowX: 'auto' }}>
-        <Table aria-label={t('duels.ratingTitle')} sx={{ minWidth: compact ? 320 : 680 }}>
+        <Table aria-label={t('duels.ratingTitle')} sx={{ minWidth: 680 }}>
           <TableHead>
             <TableRow>
               <TableCell
                 align="right"
                 sx={{
-                  width: compact ? compactLeaderboardRankColumnWidth : leaderboardRankColumnWidth,
+                  width: leaderboardRankColumnWidth,
                   px: 1,
                 }}
               >
                 {t('duels.table.place')}
               </TableCell>
               <TableCell>{t('duels.table.username')}</TableCell>
-              {!compact && <TableCell>{t('duels.table.contestsRating')}</TableCell>}
-              {!compact && <TableCell align="center">{t('duels.table.duels')}</TableCell>}
-              <TableCell sx={{ width: compact ? 132 : 200 }}>{t('duels.table.record')}</TableCell>
+              <TableCell>{t('duels.table.contestsRating')}</TableCell>
+              <TableCell align="center">{t('duels.table.duels')}</TableCell>
+              <TableCell sx={{ width: 200 }}>{t('duels.table.record')}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -80,23 +136,18 @@ const DuelsRatingPageTable = () => {
                     <TableCell>
                       <Skeleton width="80%" height={42} />
                     </TableCell>
-                    {!compact && (
-                      <TableCell>
-                        <Skeleton width={100} />
-                      </TableCell>
-                    )}
-                    {!compact && (
-                      <TableCell>
-                        <Skeleton width={40} />
-                      </TableCell>
-                    )}
                     <TableCell>
-                      <Skeleton width="90%" height={compact ? 42 : 24} />
+                      <Skeleton width={100} />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton width={40} />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton width="90%" height={24} />
                     </TableCell>
                   </TableRow>
                 ))
-              : !error &&
-                rows.map((row) => (
+              : rows.map((row) => (
                   <TableRow
                     key={row.id}
                     hover
@@ -109,43 +160,24 @@ const DuelsRatingPageTable = () => {
                     <TableCell align="right" sx={{ px: 1 }}>
                       <LeaderboardRank rank={row.rowIndex} />
                     </TableCell>
-                    <TableCell sx={{ minWidth: compact ? 128 : 200, py: 1.5 }}>
-                      <DuelParticipant
-                        compact={compact}
-                        player={{
-                          username: row.username,
-                          avatar: row.avatar,
-                          contestsRating: compact ? row.contestsRating : undefined,
-                          contestsRatingTitle: compact ? row.contestsRatingTitle : undefined,
-                        }}
-                      />
+                    <TableCell sx={{ minWidth: 200, py: 1.5 }}>
+                      <DuelParticipant player={{ username: row.username, avatar: row.avatar }} />
                     </TableCell>
-                    {!compact && (
-                      <TableCell>
-                        <Stack direction="row" gap={1} alignItems="center">
-                          <ContestsRatingChip title={row.contestsRatingTitle} imgSize={24} />
-                          <Typography variant="metric" sx={{ fontSize: 19 }}>
-                            {row.contestsRating?.toLocaleString(i18n.language) ?? '—'}
-                          </Typography>
-                        </Stack>
-                      </TableCell>
-                    )}
-                    {!compact && (
-                      <TableCell align="center">
-                        <Typography variant="metric" sx={{ fontSize: 20 }}>
-                          {row.duels.toLocaleString(i18n.language)}
+                    <TableCell>
+                      <Stack direction="row" gap={1} alignItems="center">
+                        <ContestsRatingChip title={row.contestsRatingTitle} imgSize={24} />
+                        <Typography variant="metric" sx={{ fontSize: 19 }}>
+                          {row.contestsRating?.toLocaleString(i18n.language) ?? '—'}
                         </Typography>
-                      </TableCell>
-                    )}
-                    <TableCell sx={{ pr: { xs: 1, sm: 2 }, pl: 1 }}>
-                      <Stack gap={0.75}>
-                        <DuelRecord wins={row.wins} losses={row.losses} draws={row.draws} />
-                        {compact && (
-                          <Typography variant="caption" color="text.secondary">
-                            {row.duels.toLocaleString(i18n.language)} {t('duels.table.duels')}
-                          </Typography>
-                        )}
                       </Stack>
+                    </TableCell>
+                    <TableCell align="center">
+                      <Typography variant="metric" sx={{ fontSize: 20 }}>
+                        {row.duels.toLocaleString(i18n.language)}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ pr: { xs: 1, sm: 2 }, pl: 1 }}>
+                      <DuelRecord wins={row.wins} losses={row.losses} draws={row.draws} />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -155,13 +187,11 @@ const DuelsRatingPageTable = () => {
       {!isLoading && (
         <ListFeedback
           loading={false}
-          error={error}
           empty={!rows.length}
           emptyTitle={t('common.dataGrid.noRows.duelsRating')}
           emptyMessage=""
           errorMessage={t('duels.error')}
           kind="competitions"
-          onRetry={() => void retry()}
         />
       )}
       <Box sx={{ borderBottom: '1px solid var(--kep-line)' }}>

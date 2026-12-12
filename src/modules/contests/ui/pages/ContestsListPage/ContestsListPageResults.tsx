@@ -70,7 +70,7 @@ const ContestsListPageResults = ({
   }
 
   return (
-    <Stack direction="column" spacing={0}>
+    <Stack data-list-start direction="column" spacing={0}>
       <Grid container spacing={0}>
         {isLoading
           ? Array.from({ length: skeletonCount }).map((_, idx) => (
