@@ -2,12 +2,28 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Verdicts } from '../domain/entities/problem.entity.ts';
 import {
+  onPracticeVerdict,
   rememberSubmittedAttempt,
   reportAttemptVerdict,
   watchSubmissionFeedback,
 } from './recent-submissions.ts';
 
 const owner = 'solver';
+
+test('only a finished verdict for the active account refreshes the practice shortcut', () => {
+  let changes = 0;
+  const stop = onPracticeVerdict(owner, () => changes++);
+  rememberSubmittedAttempt(991, 'another');
+  reportAttemptVerdict(accepted(991, 'another'), 'another');
+  rememberSubmittedAttempt(992, owner);
+  assert.equal(changes, 0);
+  reportAttemptVerdict({ ...accepted(992), verdict: Verdicts.WrongAnswer }, owner);
+  assert.equal(changes, 1);
+  stop();
+  rememberSubmittedAttempt(993, owner);
+  reportAttemptVerdict(accepted(993), owner);
+  assert.equal(changes, 1);
+});
 const accepted = (id: number, username = owner) => ({
   id,
   user: { username },

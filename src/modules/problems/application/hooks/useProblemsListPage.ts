@@ -11,12 +11,17 @@ import {
   useUserProblemsRating,
 } from 'modules/problems/application/queries.ts';
 import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
+import { canOfferResume } from '../problems-list-filters';
 import { useProblemsListFilters } from './useProblemsListFilters';
+import { useResumeProblem } from './useResumeProblem';
 
 export const useProblemsListPage = () => {
   const { currentUser } = useAuth();
   const filters = useProblemsListFilters();
   const { filter } = filters;
+  const resumeProblem = useResumeProblem(
+    canOfferResume(filter) ? currentUser?.username : undefined,
+  );
   const {
     data: problemsPage,
     isLoading: isProblemsLoading,
@@ -69,6 +74,7 @@ export const useProblemsListPage = () => {
   return {
     ...filters,
     isAuthenticated: Boolean(currentUser),
+    resumeProblem,
     problems,
     total,
     isProblemsLoading,

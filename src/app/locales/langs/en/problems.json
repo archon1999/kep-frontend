@@ -269,6 +269,7 @@
         "invalidAttemptId": "Enter a valid attempt ID."
       }
     },
+    "resumeProblem": "Continue",
     "showAllProblems": "Show all problems",
     "emptyTitle": "No problems found",
     "emptySubtitle": "Try changing filters or search criteria.",

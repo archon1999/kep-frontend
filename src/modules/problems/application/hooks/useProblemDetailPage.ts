@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 import { useAuth } from 'app/providers/AuthProvider';
 import { useDocumentTitle } from 'app/providers/DocumentTitleProvider';
 import { useScopedAsyncTask } from 'shared/hooks/useScopedAsyncTask';
@@ -26,6 +26,7 @@ export const useProblemDetailPage = () => {
   const redirectToLogin = useLoginRedirect();
   const { id } = useParams<{ id: string }>();
   const problemId = Number(id);
+  const resume = useLocation().state?.resume;
   const route = useProblemWorkspaceRoute();
   const detail = useProblemDetail(Number.isFinite(problemId) ? problemId : undefined);
   const problem = detail.data?.id === problemId ? detail.data : undefined;
@@ -33,6 +34,8 @@ export const useProblemDetailPage = () => {
   const workspace = useProblemWorkspace({
     problem,
     scope,
+    initialLang:
+      resume?.id === problemId && typeof resume.lang === 'string' ? resume.lang : undefined,
     storageKey: problem ? `problem-${problem.id}-code` : null,
     locked: problem?.hasChecker === false,
     allowAnswer: true,

@@ -42,6 +42,13 @@ export enum Verdicts {
   NotAvailableLanguage,
 }
 
+export interface ResumeProblem {
+  id: number;
+  title: string;
+  lang: string;
+  verdict: Verdicts;
+}
+
 export interface ProblemTag {
   id: number;
   name: string;
