@@ -17,6 +17,7 @@ import ProblemTabsCard from './components/ProblemTabsCard.tsx';
 import ProblemsFilterDrawer from './components/ProblemsFilterDrawer.tsx';
 import ProblemsListFilterBar from './components/ProblemsListFilterBar';
 import ProblemsListHeaderActions from './components/ProblemsListHeaderActions';
+import ResumeProblemLink from './components/ResumeProblemLink';
 import ProblemStudyPlanAdvisorDialog from './dialogs/ProblemStudyPlanAdvisorDialog.tsx';
 
 const filterDrawerWidth = DEFAULT_FILTER_DRAWER_WIDTH;
@@ -47,6 +48,7 @@ const ProblemsListPage = () => {
     handleTabChange,
     handleAdvisorApply,
     isAuthenticated,
+    resumeProblem,
     problems,
     total,
     isProblemsLoading,
@@ -122,6 +124,12 @@ const ProblemsListPage = () => {
               sx={{ borderRight: { md: '1px solid var(--kep-line)' } }}
             >
               <Stack direction="column" spacing={0}>
+                {resumeProblem && (
+                  <ResumeProblemLink
+                    problem={resumeProblem}
+                    language={languages?.find(({ lang }) => lang === resumeProblem.lang)?.langFull}
+                  />
+                )}
                 {problemsError ? (
                   <Alert
                     severity="error"
@@ -141,7 +149,11 @@ const ProblemsListPage = () => {
                     total={total}
                     onPageChange={handlePageChange}
                     onReset={() =>
-                      handleFilterPatch({ ...clearedProblemsListFilters, search: undefined, page: 1 })
+                      handleFilterPatch({
+                        ...clearedProblemsListFilters,
+                        search: undefined,
+                        page: 1,
+                      })
                     }
                   />
                 )}

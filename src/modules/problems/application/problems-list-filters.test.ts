@@ -5,11 +5,29 @@ import {
   buildAdvisorPreviewParams,
   buildProblemsListFilter,
   buildProblemsListPatch,
+  canOfferResume,
   characterCountFilters,
   clearedProblemsListFilters,
   problemSearchPatch,
   problemsListQueryDefaults,
 } from './problems-list-filters.ts';
+
+test('the resume shortcut stays out of searches, paginated and filtered results', () => {
+  const first = buildProblemsListFilter(problemsListQueryDefaults);
+  assert.ok(canOfferResume(first));
+  assert.ok(canOfferResume({ ...first, ordering: '-id', pageSize: 10 }));
+  for (const update of [
+    { page: 2 },
+    { search: 'Django' },
+    { status: 2 },
+    { tags: [5] },
+    { difficulty: '1' },
+    { character: 'Humoyun' },
+    { favorites: true },
+  ]) {
+    assert.equal(canOfferResume({ ...first, ...update }), false);
+  }
+});
 
 test('problem references and pasted KEP links prioritize the matching number', () => {
   for (const value of [

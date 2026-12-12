@@ -11,6 +11,7 @@ type Options = {
   scope: string;
   locked?: boolean;
   allowAnswer?: boolean;
+  initialLang?: string;
 };
 
 export const useProblemWorkspace = ({
@@ -19,9 +20,11 @@ export const useProblemWorkspace = ({
   scope,
   locked,
   allowAnswer,
+  initialLang,
 }: Options) => {
   const { currentUser } = useAuth();
   const language = useProblemLanguage({
+    initialLang,
     availableLanguages: problem?.availableLanguages,
     defaultLang: problem?.availableLanguages?.[0]?.lang,
   });

@@ -26,6 +26,16 @@ function rememberAttempt(id: number, username: string, status: AttemptStatus) {
   }
 }
 
+export function onPracticeVerdict(username: string, refresh: () => void) {
+  const listener = (event: FeedbackEvent) => {
+    if (event.type === 'finished' && event.username === username) refresh();
+  };
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export function rememberSubmittedAttempt(id: number | undefined, username: string | undefined) {
   if (!username || id === undefined || !Number.isSafeInteger(id) || id <= 0) return;
   if (getRecentAttempt(id, username)) return;

@@ -31,13 +31,16 @@ const resolveLanguage = (
 interface UseProblemLanguageParams {
   availableLanguages?: ProblemAvailableLanguage[];
   defaultLang?: string;
+  initialLang?: string;
 }
 
 export const useProblemLanguage = ({
   availableLanguages,
   defaultLang,
+  initialLang,
 }: UseProblemLanguageParams) => {
   const [selectedLang, setSelectedLangState] = useState<string>(() => {
+    if (initialLang) return resolveLanguage(initialLang, availableLanguages, defaultLang);
     let stored: string | null = null;
     try {
       stored = parseStoredLanguage(getItemFromStore(STORAGE_LANG_KEY));

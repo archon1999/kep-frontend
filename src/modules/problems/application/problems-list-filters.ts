@@ -56,6 +56,19 @@ export const problemsListQueryDefaults: ProblemsListQueryState = {
   partial_solvable: '',
 };
 
+// The personal shortcut belongs on the catalogue landing page, outside filtered results.
+export function canOfferResume(filter: ProblemsListParams) {
+  const { page = 1, pageSize, ordering, ...criteria } = filter;
+  return (
+    page === 1 &&
+    !Object.values(criteria).some((value) =>
+      Array.isArray(value)
+        ? value.length > 0
+        : value !== undefined && value !== '' && value !== false,
+    )
+  );
+}
+
 const problemReference = (text: string) => {
   const value = text.trim();
   const reference = value.match(/^[#№]\s*(\d+)$/);
