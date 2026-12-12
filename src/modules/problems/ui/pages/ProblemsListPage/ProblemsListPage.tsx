@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { Alert, Box, Button, Grid, Stack } from '@mui/material';
 import { useProblemsListPage } from 'modules/problems/application/hooks/useProblemsListPage';
+import { clearedProblemsListFilters } from 'modules/problems/application/problems-list-filters';
 import {
   DEFAULT_FILTER_DRAWER_WIDTH,
   FilterDrawerLayout,
@@ -39,6 +40,7 @@ const ProblemsListPage = () => {
   const {
     filter,
     activeTab,
+    listSearch,
     handleFilterChange,
     handleFilterPatch,
     handlePageChange,
@@ -107,6 +109,7 @@ const ProblemsListPage = () => {
                 categories={categories ?? []}
                 groups={groups ?? []}
                 filter={filter}
+                total={isProblemsLoading || problemsError ? undefined : total}
                 filtersOpen={filterDrawer.open}
                 onToggleFilters={filterDrawer.toggle}
                 onChange={handleFilterChange}
@@ -132,10 +135,14 @@ const ProblemsListPage = () => {
                 ) : (
                   <ProblemList
                     problems={problems}
+                    listSearch={listSearch}
                     isLoading={isProblemsLoading}
                     filter={filter}
                     total={total}
                     onPageChange={handlePageChange}
+                    onReset={() =>
+                      handleFilterPatch({ ...clearedProblemsListFilters, search: undefined, page: 1 })
+                    }
                   />
                 )}
               </Stack>

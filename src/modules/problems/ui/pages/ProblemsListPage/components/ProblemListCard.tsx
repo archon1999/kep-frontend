@@ -12,9 +12,11 @@ import ProblemListRow from './ProblemListRow';
 
 interface ProblemListCardProps {
   problem: ProblemListItem;
+  listSearch: string;
+  onOpen: () => void;
 }
 
-const ProblemListCard = ({ problem }: ProblemListCardProps) => {
+const ProblemListCard = ({ problem, listSearch, onOpen }: ProblemListCardProps) => {
   const { t, i18n } = useTranslation();
   const integer = createNumberFormatter({ maximumFractionDigits: 0 }, i18n.language);
   const theme = useTheme();
@@ -63,7 +65,9 @@ const ProblemListCard = ({ problem }: ProblemListCardProps) => {
 
   return (
     <ProblemListRow
-      href={getResourceById(resources.Problem, problem.id)}
+      href={`${getResourceById(resources.Problem, problem.id)}?${listSearch}`}
+      problemId={problem.id}
+      onOpen={onOpen}
       title={problem.id + '. ' + problem.title}
       status={renderStatusIcon()}
       counts={

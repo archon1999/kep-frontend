@@ -1,13 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useParams } from 'react-router';
 import { useAuth } from 'app/providers/AuthProvider';
 import { useDocumentTitle } from 'app/providers/DocumentTitleProvider';
-import { getResourceById, getStudyPlanProblemPath, resources } from 'app/routes/resources';
 import { useScopedAsyncTask } from 'shared/hooks/useScopedAsyncTask';
 import { useLoginRedirect } from 'shared/lib/authRedirect';
 import { isNotFoundError } from 'shared/lib/detailRouteNotFound';
 import { toast } from 'sonner';
-import { getStudyPlanNeighbors } from '../../domain/utils/study-plan-navigation';
 import {
   addFavoriteProblem,
   dislikeProblem,
@@ -15,15 +13,10 @@ import {
   removeFavoriteProblem,
   submitProblemSolution,
 } from '../mutations';
-import {
-  getNextProblemId,
-  getPreviousProblemId,
-  useAttemptsList,
-  useProblemDetail,
-  useStudyPlan,
-} from '../queries';
+import { useAttemptsList, useProblemDetail } from '../queries';
 import { rememberSubmittedAttempt } from '../recent-submissions';
 import { getWorkspaceErrorMessage } from '../workspace-error';
+import { useProblemNavigation } from './useProblemNavigation';
 import { useProblemWorkspace } from './useProblemWorkspace';
 import { useProblemWorkspaceRoute } from './useProblemWorkspaceRoute';
 
@@ -33,14 +26,6 @@ export const useProblemDetailPage = () => {
   const redirectToLogin = useLoginRedirect();
   const { id } = useParams<{ id: string }>();
   const problemId = Number(id);
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const plan = Number(searchParams.get('study-plan'));
-  const studyPlanId = Number.isInteger(plan) && plan > 0 ? plan : null;
-  const { data: studyPlan } = useStudyPlan(studyPlanId ?? undefined);
-  const neighbors = getStudyPlanNeighbors(studyPlan?.days ?? [], problemId);
-  const planPath = studyPlanId ? getResourceById(resources.StudyPlan, studyPlanId) : undefined;
-  const studyPlanPath = planPath && neighbors.day ? `${planPath}?day=${neighbors.day}` : planPath;
   const route = useProblemWorkspaceRoute();
   const detail = useProblemDetail(Number.isFinite(problemId) ? problemId : undefined);
   const problem = detail.data?.id === problemId ? detail.data : undefined;
@@ -53,7 +38,7 @@ export const useProblemDetailPage = () => {
     allowAnswer: true,
   });
   const submission = useScopedAsyncTask(scope);
-  const navigation = useScopedAsyncTask(scope);
+  const navigation = useProblemNavigation(problemId, Boolean(problem), scope);
   const favorite = useScopedAsyncTask(scope);
   const vote = useScopedAsyncTask(scope);
   const {
@@ -79,24 +64,6 @@ export const useProblemDetailPage = () => {
     if (currentUser) return true;
     redirectToLogin();
     return false;
-  };
-  const navigateProblem = (direction: 'previous' | 'next') => {
-    if (!problem) return;
-    if (studyPlanId) {
-      const adjacent = neighbors[direction];
-      if (adjacent) navigate(getStudyPlanProblemPath(studyPlanId, adjacent));
-      return;
-    }
-    return navigation.run(
-      () =>
-        direction === 'previous' ? getPreviousProblemId(problem.id) : getNextProblemId(problem.id),
-      {
-        onSuccess: (nextId) => {
-          if (nextId) navigate(getResourceById(resources.Problem, nextId));
-        },
-        onError,
-      },
-    );
   };
   const handleSubmit = () => {
     if (
@@ -160,7 +127,7 @@ export const useProblemDetailPage = () => {
     problem,
     problemId,
     currentUser,
-    studyPlanPath,
+    ...navigation,
     attemptsPage,
     mutateAttempts,
     isAttemptsLoading,
@@ -176,10 +143,6 @@ export const useProblemDetailPage = () => {
     showAnswerForInputAction: Boolean(
       problem?.hasSolution && problem?.hasCheckInput && problem?.hasChecker !== false,
     ),
-    canGoPrevious: Boolean(problem && (!studyPlanId || neighbors.previous)),
-    canGoNext: Boolean(problem && (!studyPlanId || neighbors.next)),
-    handlePrev: () => navigateProblem('previous'),
-    handleNext: () => navigateProblem('next'),
     handleSubmit,
     isSubmitting: submission.isPending,
     handleFavoriteToggle,

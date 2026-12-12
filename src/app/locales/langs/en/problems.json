@@ -269,6 +269,7 @@
         "invalidAttemptId": "Enter a valid attempt ID."
       }
     },
+    "showAllProblems": "Show all problems",
     "emptyTitle": "No problems found",
     "emptySubtitle": "Try changing filters or search criteria.",
     "solution": "Solution",
@@ -399,6 +400,7 @@
       "refresh": "Refresh",
       "previous": "Previous",
       "next": "Next",
+      "listChanged": "The results have changed. Open the list to continue.",
       "previousProblem": "Previous problem",
       "nextProblem": "Next problem",
       "language": "Language",

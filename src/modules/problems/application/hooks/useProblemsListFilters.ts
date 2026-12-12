@@ -1,14 +1,6 @@
 import { useMemo } from 'react';
 import { ProblemsListParams } from 'modules/problems/domain/contracts/problems.repository.ts';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
-import { pageSizeParam } from 'shared/lib/pagination';
-import {
-  booleanFlagParam,
-  enumParam,
-  numberArrayParam,
-  numberParam,
-  stringParam,
-} from 'shared/lib/queryParams';
 import {
   type ProblemsListQueryState,
   buildAdvisorFilterPatch,
@@ -16,6 +8,7 @@ import {
   buildProblemsListPatch,
   problemsListQueryDefaults,
 } from '../problems-list-filters';
+import { problemListSearch, problemsListSchema } from '../problems-list-route';
 
 export const useProblemsListFilters = () => {
   const {
@@ -24,86 +17,7 @@ export const useProblemsListFilters = () => {
     patchState: patchRouteState,
   } = useRouteQueryState<ProblemsListQueryState>({
     defaults: problemsListQueryDefaults,
-    schema: {
-      activeTab: {
-        ...enumParam(['lastContest', 'attempts', 'mostViewed'] as const),
-        param: 'tab',
-      },
-      search: {
-        ...stringParam(),
-        param: 'search',
-      },
-      ordering: {
-        ...stringParam(),
-        param: 'ordering',
-      },
-      page: {
-        ...numberParam({ min: 1 }),
-        param: 'page',
-      },
-      pageSize: {
-        ...pageSizeParam(),
-        param: 'pageSize',
-      },
-      topic: numberParam({ min: 1 }),
-      tags: {
-        ...numberArrayParam({ min: 1 }),
-        param: 'tags',
-      },
-      groups: {
-        ...numberArrayParam({ min: 1 }),
-        param: 'groups',
-      },
-      character: stringParam(),
-      favorites: {
-        ...booleanFlagParam(),
-        param: 'favorites',
-      },
-      category: {
-        ...stringParam(),
-        param: 'category',
-      },
-      lang: {
-        ...stringParam(),
-        param: 'lang',
-      },
-      exclusive_lang: {
-        ...stringParam(),
-        param: 'exclusive_lang',
-      },
-      competitive_langs_only: {
-        ...stringParam(),
-        param: 'competitive_langs_only',
-      },
-      difficulty: {
-        ...stringParam(),
-        param: 'difficulty',
-      },
-      status: {
-        ...numberParam(),
-        param: 'status',
-      },
-      problem_rating_min: {
-        ...stringParam(),
-        param: 'problem_rating_min',
-      },
-      problem_rating_max: {
-        ...stringParam(),
-        param: 'problem_rating_max',
-      },
-      has_solution: {
-        ...stringParam(),
-        param: 'has_solution',
-      },
-      has_checker: {
-        ...stringParam(),
-        param: 'has_checker',
-      },
-      partial_solvable: {
-        ...stringParam(),
-        param: 'partial_solvable',
-      },
-    },
+    schema: problemsListSchema,
     historyByKey: {
       activeTab: 'push',
       page: 'push',
@@ -141,6 +55,7 @@ export const useProblemsListFilters = () => {
   return {
     filter,
     activeTab: routeState.activeTab,
+    listSearch: problemListSearch(routeState, 'problem'),
     handleFilterChange,
     handleFilterPatch,
     handlePageChange: (page: number) => setRouteField('page', page),

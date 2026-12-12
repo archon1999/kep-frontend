@@ -1,7 +1,10 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Stack } from '@mui/material';
-import { clearedProblemsListFilters } from 'modules/problems/application/problems-list-filters';
+import { Box, Button, Stack, Typography } from '@mui/material';
+import {
+  clearedProblemsListFilters,
+  problemSearchPatch,
+} from 'modules/problems/application/problems-list-filters';
 import { useProblemTopics } from 'modules/problems/application/queries';
 import { difficultyOptions } from 'modules/problems/config/difficulty';
 import { ProblemsListParams } from 'modules/problems/domain/contracts/problems.repository.ts';
@@ -45,6 +48,7 @@ interface ProblemsListFilterBarProps {
   categories: ProblemCategory[];
   groups: ProblemGroup[];
   filter: ProblemsListParams;
+  total?: number;
   filtersOpen: boolean;
   onToggleFilters: () => void;
   onChange: <K extends keyof ProblemsListParams>(key: K, value: ProblemsListParams[K]) => void;
@@ -57,6 +61,7 @@ const ProblemsListFilterBar = ({
   categories,
   groups,
   filter,
+  total,
   filtersOpen,
   onToggleFilters,
   onChange,
@@ -200,7 +205,7 @@ const ProblemsListFilterBar = ({
       )?.label;
       items.push({
         key: 'difficulty',
-        label: `${t('problems.difficultyLabel')}: ${diffLabel ? t(diffLabel) : filter.difficulty}`,
+        label: diffLabel ? t(diffLabel) : filter.difficulty,
         onRemove: () => onChange('difficulty', undefined),
       });
     }
@@ -259,81 +264,119 @@ const ProblemsListFilterBar = ({
   };
 
   return (
-    <>
-      <Stack
-        direction="column"
-        spacing={2}
-        sx={{ px: 'var(--kep-content-inset)', py: 2.5, borderBottom: 1, borderColor: 'divider' }}
+    <Stack
+      direction="column"
+      spacing={{ xs: 1.5, sm: 2 }}
+      sx={{
+        px: 'var(--kep-content-inset)',
+        py: { xs: 1.5, sm: 2.5 },
+        borderBottom: 1,
+        borderColor: 'divider',
+      }}
+    >
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr) minmax(0, 0.9fr) 44px',
+            sm: 'auto auto minmax(0, 1fr)',
+            lg: 'minmax(0, 1fr) auto auto minmax(180px, 300px)',
+          },
+          gridTemplateAreas: {
+            xs: '"sort advisor advisor" "search search filter"',
+            sm: '"sort sort sort" "advisor filter search"',
+            lg: '"sort advisor filter search"',
+          },
+          alignItems: 'center',
+          gap: { xs: 1, sm: 1.25 },
+        }}
       >
-        <>
-          <Stack
-            direction={{ xs: 'column', lg: 'row' }}
-            alignItems={{ lg: 'center' }}
-            justifyContent="space-between"
-            spacing={{ xs: 1, lg: 2 }}
-          >
-            <Stack spacing={0.75} sx={{ minWidth: 0, width: { xs: 1, lg: 'auto' } }}>
-              <ResponsiveTabs
-                value={orderingValue}
-                onChange={handleOrderingChange}
-                ariaLabel="problems ordering"
-                items={availableOrderingOptions.map((option) => ({
-                  value: option.value,
-                  label: t(option.label),
-                }))}
-                tabsProps={{
-                  allowScrollButtonsMobile: true,
-                }}
-                containerSx={{ width: { xs: 1, lg: 'auto' } }}
-              />
-            </Stack>
-
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={{ xs: 1, sm: 1.25 }}
-              alignItems={{ sm: 'center' }}
-              sx={{ width: { xs: 1, lg: 'auto' } }}
-            >
-              <Button
-                variant="contained"
-                color="primary"
-                startIcon={<IconifyIcon icon="mdi:star-four-points-circle-outline" />}
-                onClick={onOpenAdvisor}
-                aria-haspopup="dialog"
-                sx={{ width: { xs: 1, sm: 'auto' }, whiteSpace: 'nowrap' }}
-              >
-                {t('problems.recommendation.cta')}
-              </Button>
-              <FilterButton
-                id="problems-filters-button"
-                onClick={onToggleFilters}
-                label={t('problems.filters')}
-                badgeContent={activeFilters.length}
-                aria-haspopup="true"
-                aria-expanded={filtersOpen ? 'true' : undefined}
-                aria-controls={filtersOpen ? 'problems-filters-drawer' : undefined}
-                containerSx={{ width: { xs: 1, sm: 'auto' } }}
-                sx={{ width: { xs: 1, sm: 'auto' } }}
-              />
-              <DebouncedTextField
-                textFieldComponent={SearchTextField}
-                sx={{ minWidth: 100, width: { xs: 1, sm: 260, md: 300 } }}
-                value={filter.search ?? ''}
-                placeholder={t('problems.searchPlaceholder')}
-                onValueChange={(value) => onChange('search', value)}
-              />
-            </Stack>
-          </Stack>
-        </>
-
-        <AppliedFilters
-          filters={activeFilters}
-          summaryLabel={t('problems.appliedFilters', { count: activeFilters.length })}
-          clearLabel={t('problems.clearFilters')}
-          onClear={handleClearFilters}
+        <ResponsiveTabs
+          value={orderingValue}
+          onChange={handleOrderingChange}
+          ariaLabel={t('problems.orderBy')}
+          items={availableOrderingOptions.map((option) => ({
+            value: option.value,
+            label: t(option.label),
+          }))}
+          tabsProps={{ allowScrollButtonsMobile: true }}
+          containerSx={{ gridArea: 'sort' }}
+          selectProps={{
+            sx: {
+              minHeight: 42,
+              '& .MuiSelect-select': { whiteSpace: 'normal', lineHeight: 1.2, py: 1, pl: 1.25 },
+            },
+          }}
         />
-      </Stack>
-    </>
+        <Button
+          variant="contained"
+          color="primary"
+          startIcon={<IconifyIcon icon="mdi:star-four-points-circle-outline" />}
+          onClick={onOpenAdvisor}
+          aria-haspopup="dialog"
+          sx={{
+            gridArea: 'advisor',
+            minWidth: 0,
+            px: { xs: 1, sm: 2 },
+            minHeight: { xs: 42, sm: 38 },
+            lineHeight: 1.2,
+            whiteSpace: { xs: 'normal', sm: 'nowrap' },
+            '@media (max-width: 359px)': { '& .MuiButton-startIcon': { display: 'none' } },
+          }}
+        >
+          {t('problems.recommendation.cta')}
+        </Button>
+        <FilterButton
+          id="problems-filters-button"
+          onClick={onToggleFilters}
+          label={t('problems.filters')}
+          aria-label={t('problems.filters')}
+          title={t('problems.filters')}
+          badgeContent={activeFilters.length}
+          aria-haspopup="true"
+          aria-expanded={filtersOpen ? 'true' : undefined}
+          aria-controls={filtersOpen ? 'problems-filters-drawer' : undefined}
+          containerSx={{ gridArea: 'filter', justifySelf: 'end' }}
+          sx={{
+            minHeight: { xs: 42, sm: 38 },
+            width: { xs: 44, sm: 'auto' },
+            '& .MuiButton-startIcon': { m: { xs: 0, sm: '0 8px 0 -4px' } },
+            '& .MuiButton-startIcon + span': { display: { xs: 'none', sm: 'inline' } },
+          }}
+        />
+        <DebouncedTextField
+          textFieldComponent={SearchTextField}
+          sx={{
+            minWidth: 0,
+            width: 1,
+            gridArea: 'search',
+            '@media (max-width: 359px)': { '& input::placeholder': { fontSize: 13 } },
+          }}
+          value={filter.search ?? ''}
+          placeholder={t('problems.searchPlaceholder')}
+          onValueChange={(value) => onPatch(problemSearchPatch(value))}
+        />
+      </Box>
+
+      {activeFilters.length > 0 || filter.search ? (
+        <Stack direction="row" alignItems="center" useFlexGap flexWrap="wrap" gap={1}>
+          <AppliedFilters
+            filters={activeFilters}
+            summaryLabel={t('problems.appliedFilters', { count: activeFilters.length })}
+            clearLabel={t('problems.clear')}
+            onClear={handleClearFilters}
+          />
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            role="status"
+            sx={{ ml: 'auto', fontVariantNumeric: 'tabular-nums' }}
+          >
+            {total != null && t('problems.resultsCount', { count: total })}
+          </Typography>
+        </Stack>
+      ) : null}
+    </Stack>
   );
 };
 

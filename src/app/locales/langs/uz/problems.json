@@ -268,6 +268,7 @@
         "notAvailableLanguage": "Til mavjud emas"
       }
     },
+    "showAllProblems": "Barcha masalalarni ko‘rish",
     "emptyTitle": "Masalalar topilmadi",
     "emptySubtitle": "Filtr yoki qidiruv parametrlarini oʻzgartirib koʻring.",
     "solution": "Yechim",
@@ -398,6 +399,7 @@
       "refresh": "Yangilash",
       "previous": "Oldingisi",
       "next": "Keyingisi",
+      "listChanged": "Natijalar o‘zgardi. Davom etish uchun ro‘yxatni oching.",
       "previousProblem": "Oldingi masala",
       "nextProblem": "Keyingi masala",
       "language": "Til",
