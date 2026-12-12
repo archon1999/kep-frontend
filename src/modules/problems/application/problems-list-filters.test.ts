@@ -7,8 +7,28 @@ import {
   buildProblemsListPatch,
   characterCountFilters,
   clearedProblemsListFilters,
+  problemSearchPatch,
   problemsListQueryDefaults,
 } from './problems-list-filters.ts';
+
+test('problem references and pasted KEP links prioritize the matching number', () => {
+  for (const value of [
+    '#2003',
+    ' № 002003 ',
+    '/problems/2003/',
+    'kep.uz/problems/2003',
+    'https://kep.uz/problems/2003?list=2&ordering=-id&tab=attempts#example',
+  ]) {
+    assert.deepEqual(problemSearchPatch(value), { search: '2003', ordering: 'relevance' });
+    assert.equal(
+      buildProblemsListFilter({ ...problemsListQueryDefaults, search: value }).search,
+      '2003',
+    );
+  }
+  for (const value of ['XPath #1', 'C#', '42', 'https://example.org/problems/42', '']) {
+    assert.deepEqual(problemSearchPatch(value), { search: value });
+  }
+});
 
 test('character selection is shareable, clearable and excluded from its own counts', () => {
   const selected = buildProblemsListFilter({

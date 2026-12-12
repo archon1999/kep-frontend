@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useAuth } from 'app/providers/AuthProvider';
 import { wsService } from 'shared/services/websocket';
-import useSWR from 'swr';
+import useSWR, { useSWRConfig } from 'swr';
 import { problemsRepository } from '../data-access';
 import { mapJudgeSummary } from '../data-access/mappers/problems.mapper';
 import type { ProblemsRepository } from '../domain/contracts/problems.repository';
@@ -17,17 +17,34 @@ import {
 import type { AttemptListItem } from '../domain/entities/problem.entity';
 import { characterCountFilters } from './problems-list-filters';
 
-export const useProblemsList = (
-  params: ProblemsListParams | null,
-  options?: { keepPreviousData: boolean },
-) => {
+const useProblemsListKey = () => {
   const { currentUser } = useAuth();
   const { i18n } = useTranslation();
+  return (params: ProblemsListParams) =>
+    ['problems-list', currentUser?.username, i18n.language, params] as const;
+};
+
+export const useProblemsList = (
+  params: ProblemsListParams | null,
+  options?: { keepPreviousData?: boolean; revalidateIfStale?: boolean },
+) => {
+  const key = useProblemsListKey();
   return useSWR(
-    params ? ['problems-list', currentUser?.username, i18n.language, params] : null,
+    params ? key(params) : null,
     () => problemsRepository.list(params!),
     options,
   );
+};
+
+export const useLoadProblemsPage = () => {
+  const key = useProblemsListKey();
+  const { mutate } = useSWRConfig();
+  return async (params: ProblemsListParams) => {
+    const pageKey = key(params);
+    const page = await problemsRepository.list(params);
+    await mutate(pageKey, page, { revalidate: false });
+    return page;
+  };
 };
 
 export const useProblemLanguages = () =>

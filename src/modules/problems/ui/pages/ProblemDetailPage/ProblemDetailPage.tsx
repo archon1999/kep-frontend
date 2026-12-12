@@ -59,6 +59,9 @@ const ProblemDetailPage = () => {
     <WorkspaceRoot>
       <ProblemHeader
         studyPlanPath={studyPlanPath}
+        problemsPath={model.problemsPath}
+        listPosition={model.listPosition}
+        retryList={model.retryList}
         onPrev={handlePrev}
         onNext={handleNext}
         canGoPrevious={model.canGoPrevious}

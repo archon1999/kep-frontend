@@ -3,7 +3,6 @@ import { Link as RouterLink } from 'react-router-dom';
 import { Box, Button, Divider, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import AppbarActionItems from 'app/layouts/main-layout/common/AppbarActionItems';
 import { useAuth } from 'app/providers/AuthProvider';
-import { resources } from 'app/routes/resources';
 import { ProblemDetail } from 'modules/problems/domain/entities/problem.entity';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepcoinSpendConfirm from 'shared/components/common/KepcoinSpendConfirm';
@@ -15,6 +14,9 @@ import { useLoginRedirect } from 'shared/lib/authRedirect';
 
 interface ProblemHeaderProps {
   studyPlanPath?: string;
+  problemsPath: string;
+  listPosition?: { current: number; total: number };
+  retryList?: () => void;
   onPrev: () => void;
   onNext: () => void;
   canGoPrevious: boolean;
@@ -38,6 +40,9 @@ interface ProblemHeaderProps {
 
 export const ProblemHeader = ({
   studyPlanPath,
+  problemsPath,
+  listPosition,
+  retryList,
   onPrev,
   onNext,
   canGoPrevious,
@@ -70,6 +75,24 @@ export const ProblemHeader = ({
 
     handler();
   };
+
+  const listState = listPosition ? { focusProblemId: problemId } : undefined;
+  const position = retryList ? (
+    <Tooltip title={t('common.retry')}>
+      <IconButton onClick={retryList} aria-label={t('common.retry')} size="small" color="primary">
+        <IconifyIcon icon="mdi:refresh" />
+      </IconButton>
+    </Tooltip>
+  ) : listPosition ? (
+    <Typography
+      component="span"
+      variant="caption"
+      color="text.secondary"
+      sx={{ px: 0.5, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+    >
+      {listPosition.current} / {listPosition.total}
+    </Typography>
+  ) : null;
 
   return (
     <Box
@@ -131,7 +154,8 @@ export const ProblemHeader = ({
           ) : null}
           <Button
             component={RouterLink}
-            to={resources.Problems}
+            to={problemsPath}
+            state={listState}
             variant="text"
             color="primary"
             startIcon={<IconifyIcon icon="mdi:format-list-bulleted" />}
@@ -161,6 +185,7 @@ export const ProblemHeader = ({
               </IconButton>
             </span>
           </Tooltip>
+          {position}
           <Tooltip title={t('problems.detail.nextProblem')}>
             <span>
               <IconButton
@@ -312,7 +337,8 @@ export const ProblemHeader = ({
         <Tooltip title={t('common.back')}>
           <IconButton
             component={RouterLink}
-            to={studyPlanPath ?? resources.Problems}
+            to={studyPlanPath ?? problemsPath}
+            state={listState}
             color="primary"
             aria-label={t('common.back')}
             sx={{ width: 44, height: 44, flexShrink: 0 }}
@@ -334,6 +360,7 @@ export const ProblemHeader = ({
         >
           <IconifyIcon icon="mdi:chevron-left" />
         </IconButton>
+        {position}
         <IconButton
           onClick={onNext}
           disabled={!canGoNext}

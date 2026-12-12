@@ -56,6 +56,20 @@ export const problemsListQueryDefaults: ProblemsListQueryState = {
   partial_solvable: '',
 };
 
+const problemReference = (text: string) => {
+  const value = text.trim();
+  const reference = value.match(/^[#№]\s*(\d+)$/);
+  const link = value.match(
+    /^(?:(?:https?:\/\/)?(?:www\.)?kep\.uz)?\/problems\/(\d+)\/?(?:[?#].*)?$/i,
+  );
+  return (reference ?? link)?.[1].replace(/^0+(?=\d)/, '');
+};
+
+export function problemSearchPatch(value: string): Partial<ProblemsListParams> {
+  const id = problemReference(value);
+  return id ? { search: id, ordering: 'relevance' } : { search: value };
+}
+
 export const buildProblemsListFilter = (state: ProblemsListQueryState): ProblemsListParams => ({
   ordering:
     state.ordering === 'relevance' && !state.search.trim()
@@ -67,7 +81,7 @@ export const buildProblemsListFilter = (state: ProblemsListQueryState): Problems
   topic: state.topic,
   groups: state.groups,
   character: state.character || undefined,
-  search: state.search || undefined,
+  search: problemReference(state.search) ?? (state.search || undefined),
   favorites: state.favorites || undefined,
   category: state.category || undefined,
   lang: state.lang || undefined,
@@ -191,13 +205,19 @@ export const buildAdvisorFilterPatch = (
   };
 };
 
+export const buildAdvisorListState = (
+  currentFilters: Partial<ProblemsListParams>,
+  patch: Partial<ProblemsListParams>,
+  activeTab: ProblemsListQueryState['activeTab'] = problemsListQueryDefaults.activeTab,
+): ProblemsListQueryState => ({
+  ...problemsListQueryDefaults,
+  ...buildProblemsListPatch(currentFilters),
+  ...buildAdvisorFilterPatch(patch),
+  activeTab,
+});
+
 export const buildAdvisorPreviewParams = (
   currentFilters: Partial<ProblemsListParams>,
   patch: Partial<ProblemsListParams>,
 ): ProblemsListParams =>
-  buildProblemsListFilter({
-    ...problemsListQueryDefaults,
-    ...buildProblemsListPatch(currentFilters),
-    ...buildAdvisorFilterPatch(patch),
-    pageSize: 3,
-  });
+  buildProblemsListFilter({ ...buildAdvisorListState(currentFilters, patch), pageSize: 3 });

@@ -4,6 +4,8 @@ import { Box, Card, Skeleton, Stack, Typography } from '@mui/material';
 
 interface ProblemListRowProps {
   href?: string;
+  problemId?: number;
+  onOpen?: () => void;
   title: ReactNode;
   status: ReactNode;
   counts: ReactNode;
@@ -13,6 +15,8 @@ interface ProblemListRowProps {
 }
 const ProblemListRow = ({
   href,
+  problemId,
+  onOpen,
   title,
   status,
   counts,
@@ -24,7 +28,8 @@ const ProblemListRow = ({
     <Card
       className="kep-problem-list-row"
       variant="section"
-      {...(href ? { component: RouterLink, to: href } : {})}
+      id={problemId ? `problem-${problemId}` : undefined}
+      {...(href ? { component: RouterLink, to: href, onClick: onOpen } : {})}
       aria-busy={loading || undefined}
       sx={{
         display: 'block',
@@ -32,6 +37,9 @@ const ProblemListRow = ({
         color: 'inherit',
         px: 'var(--kep-content-inset)',
         py: 2.5,
+        '&:focus': {
+          boxShadow: (theme) => `inset 3px 0 ${theme.vars.palette.primary.main}`,
+        },
         '&:hover, &:focus-visible': {
           bgcolor: 'action.hover',
           '& h2': { color: 'primary.main' },

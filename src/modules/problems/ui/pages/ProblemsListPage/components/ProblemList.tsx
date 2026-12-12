@@ -1,5 +1,7 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Skeleton, Stack } from '@mui/material';
+import { useLocation } from 'react-router';
+import { Button, Skeleton, Stack } from '@mui/material';
 import { ProblemsListParams } from 'modules/problems/domain/contracts/problems.repository.ts';
 import { ProblemListItem } from 'modules/problems/domain/entities/problem.entity.ts';
 import EmptyState from 'shared/components/common/EmptyState';
@@ -9,14 +11,41 @@ import { ProblemListCardSkeleton } from './ProblemListRow';
 
 interface ProblemsListProps {
   problems: ProblemListItem[];
+  listSearch: string;
   isLoading: boolean;
   filter: ProblemsListParams;
   total: number;
   onPageChange: (page: number) => void;
+  onReset: () => void;
 }
 
-const ProblemList = ({ problems, isLoading, filter, total, onPageChange }: ProblemsListProps) => {
+// Browser Back restores the original history entry. The workspace's return link creates a new one.
+let lastOpenedRow: { key: string; id: number } | undefined;
+
+const ProblemList = ({
+  problems,
+  listSearch,
+  isLoading,
+  filter,
+  total,
+  onPageChange,
+  onReset,
+}: ProblemsListProps) => {
   const { t } = useTranslation();
+  const { key, state } = useLocation();
+  const restored = useRef<string | undefined>(undefined);
+  const focusId = lastOpenedRow?.key === key ? lastOpenedRow.id : state?.focusProblemId;
+
+  useEffect(() => {
+    if (isLoading || !focusId || restored.current === key) return;
+    const frame = requestAnimationFrame(() => {
+      restored.current = key;
+      const row = document.getElementById(`problem-${focusId}`);
+      row?.focus({ preventScroll: true });
+      row?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [key, isLoading, focusId]);
 
   return (
     <>
@@ -31,11 +60,23 @@ const ProblemList = ({ problems, isLoading, filter, total, onPageChange }: Probl
           title={t('problems.emptyTitle')}
           description={t('problems.emptySubtitle')}
           kind="search"
+          action={
+            <Button variant="outlined" onClick={onReset}>
+              {t('problems.showAllProblems')}
+            </Button>
+          }
         />
       ) : (
         <Stack direction="column" spacing={0}>
           {problems.map((problem) => (
-            <ProblemListCard key={problem.id} problem={problem} />
+            <ProblemListCard
+              key={problem.id}
+              problem={problem}
+              listSearch={listSearch}
+              onOpen={() => {
+                lastOpenedRow = { key, id: problem.id };
+              }}
+            />
           ))}
         </Stack>
       )}
@@ -51,7 +92,10 @@ const ProblemList = ({ problems, isLoading, filter, total, onPageChange }: Probl
           <RouteListPagination
             count={Math.ceil(total / (filter.pageSize ?? 20))}
             page={filter.page ?? 1}
-            onChange={onPageChange}
+            onChange={(page) => {
+              onPageChange(page);
+              window.scrollTo({ top: 0, behavior: 'instant' });
+            }}
             disabled={isLoading}
           />
         )

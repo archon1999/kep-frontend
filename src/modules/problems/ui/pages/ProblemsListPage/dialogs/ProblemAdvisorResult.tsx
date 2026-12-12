@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Alert,
   Box,
@@ -20,7 +20,14 @@ import {
   Typography,
 } from '@mui/material';
 import { getResourceById, resources } from 'app/routes/resources';
-import { buildAdvisorPreviewParams } from 'modules/problems/application/problems-list-filters';
+import {
+  buildAdvisorListState,
+  buildAdvisorPreviewParams,
+} from 'modules/problems/application/problems-list-filters';
+import {
+  problemListSearch,
+  problemsListSchema,
+} from 'modules/problems/application/problems-list-route';
 import { useProblemsList } from 'modules/problems/application/queries';
 import type { ProblemsListParams } from 'modules/problems/domain/contracts/problems.repository';
 import type {
@@ -53,6 +60,7 @@ const ProblemAdvisorResult = ({
 }: Props) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [selected, setSelected] = useState(0);
   const [keepFilters, setKeepFilters] = useState(true);
   const [explanationAnchor, setExplanationAnchor] = useState<HTMLElement | null>(null);
@@ -67,6 +75,11 @@ const ProblemAdvisorResult = ({
   const patch = keepFilters
     ? choice.filterPatch
     : { ...choice.filterPatch, search: '', favorites: false };
+  const listState = buildAdvisorListState(
+    currentFilters,
+    patch,
+    problemsListSchema.activeTab.parse(params.get('tab')),
+  );
   const { data, error, isLoading, mutate } = useProblemsList(
     buildAdvisorPreviewParams(currentFilters, patch),
     { keepPreviousData: false },
@@ -171,11 +184,18 @@ const ProblemAdvisorResult = ({
               ))}
             </Stack>
           ) : canApply ? (
-            data.data.slice(0, 3).map((problem) => (
+            data.data.slice(0, 3).map((problem, index) => (
               <Link
                 key={problem.id}
                 component={RouterLink}
-                to={getResourceById(resources.Problem, problem.id)}
+                to={{
+                  pathname: getResourceById(resources.Problem, problem.id),
+                  search: problemListSearch(
+                    listState,
+                    'problem',
+                    Math.floor(index / listState.pageSize) + 1,
+                  ),
+                }}
                 underline="none"
                 color="text.primary"
                 sx={{
