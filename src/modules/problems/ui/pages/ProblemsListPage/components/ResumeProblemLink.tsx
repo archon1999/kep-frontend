@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
-import { Box, Stack, Typography, alpha } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import { getResourceById, resources } from 'app/routes/resources';
-import type { ResumeProblem } from 'modules/problems/domain/entities/problem.entity';
+import { type ResumeProblem, Verdicts } from 'modules/problems/domain/entities/problem.entity';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
-import { verdictShortTitle } from 'shared/components/problems/attemptVerdict.utils';
+import AttemptVerdict from 'shared/components/problems/AttemptVerdict';
 
 interface ResumeProblemLinkProps {
   problem: ResumeProblem;
@@ -14,82 +14,83 @@ interface ResumeProblemLinkProps {
 const ResumeProblemLink = ({ problem, language }: ResumeProblemLinkProps) => {
   const { t } = useTranslation();
   const { id, title, lang, verdict } = problem;
+  const verdictName = verdict === Verdicts.PartialSolution ? 'partial' : Verdicts[verdict];
+  const verdictKey = verdictName[0].toLowerCase() + verdictName.slice(1);
 
   return (
     <Box
       component={RouterLink}
       to={getResourceById(resources.Problem, id)}
       state={{ resume: { id, lang } }}
-      sx={(theme) => ({
-        display: 'flex',
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: '20px minmax(0, 1fr) auto',
+          sm: '20px minmax(0, 1fr) auto auto',
+        },
         alignItems: 'center',
-        gap: { xs: 1.25, sm: 1.75 },
+        columnGap: 1.25,
+        rowGap: 0.75,
         px: 'var(--kep-content-inset)',
-        py: 1.75,
+        py: 1.5,
         color: 'primary.main',
         textDecoration: 'none',
         borderBottom: '1px solid var(--kep-line)',
-        background: `linear-gradient(105deg, ${alpha(theme.palette.primary.main, 0.1)}, transparent)`,
         '&:hover, &:focus-visible': { bgcolor: 'action.hover' },
         '&:focus-visible': { outline: '2px solid currentColor', outlineOffset: -2 },
-      })}
+      }}
     >
-      <Box
+      <IconifyIcon icon="mdi:code-tags" width={20} height={20} />
+      <Typography
+        variant="subtitle1"
+        color="text.primary"
+        fontWeight={600}
+        title={title}
         sx={{
-          display: 'grid',
-          placeItems: 'center',
-          borderRadius: '50%',
-          flexShrink: 0,
-          width: 36,
-          height: 36,
-          bgcolor: 'primary.main',
-          color: 'primary.contrastText',
+          gridColumn: { xs: '2 / -1', sm: '2' },
+          display: '-webkit-box',
+          WebkitBoxOrient: 'vertical',
+          WebkitLineClamp: 2,
+          overflow: 'hidden',
+          overflowWrap: 'anywhere',
+          lineHeight: 1.35,
         }}
       >
-        <IconifyIcon icon="mdi:play" width={23} height={23} />
-      </Box>
-      <Stack direction="column" spacing={0.25} minWidth={0} flex={1}>
-        <Typography
-          variant="subtitle1"
-          color="text.primary"
-          fontWeight={600}
-          title={title}
-          sx={{
-            display: '-webkit-box',
-            WebkitBoxOrient: 'vertical',
-            WebkitLineClamp: { xs: 2, sm: 1 },
-            overflow: 'hidden',
-            overflowWrap: 'anywhere',
-            lineHeight: 1.35,
-          }}
-        >
-          {id}. {title}
-        </Typography>
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.25, overflowWrap: 'anywhere' }}
-        >
-          <Box
-            component="span"
-            sx={{ display: { sm: 'none' }, color: 'primary.main', fontWeight: 600 }}
-          >
-            {t('problems.resumeProblem')}
-          </Box>
-          <Box component="span" sx={{ display: 'inline-block' }}>
-            {language ?? lang.toUpperCase()} · {verdictShortTitle[verdict]}
-          </Box>
-        </Typography>
-      </Stack>
-      <Typography variant="body2" fontWeight={600} sx={{ display: { xs: 'none', sm: 'block' } }}>
-        {t('problems.resumeProblem')}
+        {id}. {title}
       </Typography>
-      <IconifyIcon
-        icon="mdi:arrow-right"
-        width={20}
-        height={20}
-        sx={{ flexShrink: 0, '@media (max-width: 359px)': { display: 'none' } }}
-      />
+      <Stack
+        direction="row"
+        spacing={1}
+        alignItems="center"
+        minWidth={0}
+        sx={{ gridColumn: { xs: '2', sm: '3' } }}
+      >
+        <Typography variant="caption" color="text.secondary" noWrap title={language}>
+          {language ?? lang.toUpperCase()}
+        </Typography>
+        <AttemptVerdict
+          verdict={verdict}
+          title={t(`problems.attempts.verdictTitles.${verdictKey}`)}
+          size="small"
+          sx={{ height: 21, fontWeight: 600, flexShrink: 0 }}
+        />
+      </Stack>
+      <Typography
+        component="span"
+        variant="body2"
+        fontWeight={600}
+        sx={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 0.5,
+          fontSize: { xs: 12, sm: 14 },
+          ml: { sm: 1 },
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {t('problems.resumeProblem')}
+        <IconifyIcon icon="mdi:arrow-right" width={17} height={17} />
+      </Typography>
     </Box>
   );
 };

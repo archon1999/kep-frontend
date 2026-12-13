@@ -166,8 +166,8 @@ export const ProblemListCardSkeleton = () => (
     }
     counts={
       <Stack direction="row" alignItems="center" gap={1} sx={{ height: 24 }}>
-        <Skeleton width={74} height={18} />
-        <Skeleton width={104} height={18} />
+        <Skeleton width={52} height={20} />
+        <Skeleton width={42} height={20} />
       </Stack>
     }
     difficulty={<Skeleton variant="rectangular" width={76} height={24} />}
