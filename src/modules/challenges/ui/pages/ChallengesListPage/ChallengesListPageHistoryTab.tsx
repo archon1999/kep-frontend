@@ -36,7 +36,7 @@ const ChallengesListPageHistoryTab = ({
   const showSkeleton = isLoading && !challenges.length;
 
   return (
-    <Stack spacing={2} direction="column">
+    <Stack data-list-start spacing={2} direction="column">
       <Stack
         direction="row"
         alignItems="center"

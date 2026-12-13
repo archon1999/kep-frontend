@@ -73,9 +73,9 @@ const ProjectsToolbar = ({
         spacing={2}
       >
         <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          spacing={{ xs: 1, sm: 1.25 }}
-          alignItems={{ sm: 'center' }}
+          direction={{ xs: 'row-reverse', sm: 'row' }}
+          gap={{ xs: 1, sm: 1.25 }}
+          alignItems="center"
           sx={{ width: 1, justifyContent: 'space-between' }}
         >
           <FilterButton
@@ -86,8 +86,7 @@ const ProjectsToolbar = ({
             aria-haspopup="true"
             aria-expanded={filtersOpen ? 'true' : undefined}
             aria-controls={filtersOpen ? 'projects-filters-drawer' : undefined}
-            containerSx={{ width: { xs: 1, sm: 'auto' } }}
-            sx={{ width: { xs: 1, sm: 'auto' } }}
+            compactOnMobile
           />
           <DebouncedTextField
             textFieldComponent={SearchTextField}

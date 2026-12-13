@@ -48,14 +48,19 @@ export const useContestsRatingPage = () => {
 
   const ordering = state.ordering || '-rating';
 
-  const { data: ratingPage, isLoading } = useContestsRating({
+  const {
+    data: ratingPage,
+    isLoading,
+    error,
+    mutate,
+  } = useContestsRating({
     page,
     pageSize,
     ordering,
     pinCurrentUser: Boolean(currentUser?.username),
   });
 
-  useResolvedRoutePage(isLoading ? undefined : ratingPage?.page);
+  useResolvedRoutePage(isLoading || error ? undefined : ratingPage?.page);
   const rows = useMemo(
     () => mergePinnedRows(ratingPage?.data ?? [], ratingPage?.pinnedRows, (row) => row.username),
     [ratingPage?.data, ratingPage?.pinnedRows],
@@ -77,6 +82,8 @@ export const useContestsRatingPage = () => {
     currentUser,
     paginationModel,
     onPaginationModelChange,
+    error,
+    retry: () => void mutate(),
     ratingPage,
     isLoading,
     sortModel,

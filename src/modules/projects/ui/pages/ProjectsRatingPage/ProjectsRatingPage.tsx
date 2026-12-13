@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { Alert, Box, Button, Stack, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import { resources } from 'app/routes/resources';
 import { contentInsetSx } from 'app/theme/styles/content';
 import { useProjectsRatingPage } from 'modules/projects/application/hooks/useProjectsRatingPage';
 import DebouncedTextField from 'shared/components/common/DebouncedTextField';
 import EmptyState from 'shared/components/common/EmptyState';
-import { ListToolbar } from 'shared/components/sections/common/FramedListPage';
+import SearchTextField from 'shared/components/common/SearchTextField';
+import { ListLoadError, ListToolbar } from 'shared/components/sections/common/FramedListPage';
 import FramedPage from 'shared/components/sections/common/FramedPage';
 import PageHeader from 'shared/components/sections/common/PageHeader';
 import ProjectsRatingTable from './components/ProjectsRatingTable';
@@ -24,13 +25,22 @@ const ProjectsRatingPage = () => {
         <Typography variant="label" color="text.secondary" component="p" sx={{ mb: 1 }}>
           {t('projects.rating.maximum')}
         </Typography>
-        <Stack direction="row" flexWrap="wrap" gap={{ xs: 2, sm: 4 }} sx={{ mb: 1.5 }}>
+        <Stack
+          direction="row"
+          gap={{ xs: 1.5, sm: 4 }}
+          sx={{ mb: 1.5, justifyContent: { xs: 'space-between', sm: 'flex-start' } }}
+        >
           {[
             ['junior', 100],
             ['juniorPlus', 200],
             ['middle', 300],
           ].map(([level, points]) => (
-            <Stack key={level} direction="row" gap={1} alignItems="baseline">
+            <Stack
+              key={level}
+              direction={{ xs: 'column', sm: 'row' }}
+              gap={{ xs: 0.5, sm: 1 }}
+              alignItems="baseline"
+            >
               <Typography variant="body2" color="text.secondary">
                 {t(`projects.rating.levels.${level}`)}
               </Typography>
@@ -43,7 +53,7 @@ const ProjectsRatingPage = () => {
       </Box>
       <ListToolbar>
         <DebouncedTextField
-          size="small"
+          textFieldComponent={SearchTextField}
           value={search}
           onValueChange={setSearch}
           placeholder={t('projects.rating.search')}
@@ -51,18 +61,7 @@ const ProjectsRatingPage = () => {
         />
       </ListToolbar>
       {query.error ? (
-        <Box sx={contentInsetSx}>
-          <Alert
-            severity="error"
-            action={
-              <Button color="inherit" onClick={() => void query.mutate()}>
-                {t('common.retry')}
-              </Button>
-            }
-          >
-            {t('common.loadFailed')}
-          </Alert>
-        </Box>
+        <ListLoadError onRetry={() => void query.mutate()} />
       ) : empty ? (
         <EmptyState
           kind="competitions"

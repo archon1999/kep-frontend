@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Button, SxProps } from '@mui/material';
 import { ButtonOwnProps } from '@mui/material';
@@ -15,8 +15,53 @@ interface SearchBoxProps {
   sx?: SxProps;
 }
 
+const useSearchShortcut = (label: string) => {
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.repeat ||
+        event.shiftKey ||
+        event.altKey ||
+        !(event.ctrlKey || event.metaKey) ||
+        (event.code !== 'KeyK' && event.key.toLowerCase() !== 'k')
+      )
+        return;
+
+      const trigger = ref.current;
+      if (
+        !trigger?.getClientRects().length ||
+        trigger.disabled ||
+        trigger.closest('[aria-hidden="true"], [inert]')
+      )
+        return;
+      if (
+        event.target instanceof HTMLElement &&
+        (event.target.isContentEditable ||
+          event.target.closest(
+            'input, textarea, select, [role="textbox"], [role="dialog"], .monaco-editor, .cm-editor',
+          ))
+      )
+        return;
+      if (document.querySelector('.MuiModal-root:not([aria-hidden="true"]), dialog[open]')) return;
+
+      event.preventDefault();
+      trigger.focus({ preventScroll: true });
+      trigger.click();
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, []);
+
+  const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl + K';
+  return { ref, title: `${label} (${shortcut})`, 'aria-keyshortcuts': 'Control+k Meta+k' };
+};
+
 const SearchBox = ({ sx }: SearchBoxProps) => {
   const { t } = useTranslation();
+  const shortcut = useSearchShortcut(t('common.searchPlaceholder'));
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
   const handleClose = () => {
@@ -26,6 +71,7 @@ const SearchBox = ({ sx }: SearchBoxProps) => {
   return (
     <>
       <Button
+        {...shortcut}
         className="search-box-input"
         color="neutral"
         variant="outlined"
@@ -61,6 +107,7 @@ export const SearchBoxButton = ({ type = 'default', sx, ...rest }: SearchBoxButt
   const { up } = useBreakpoints();
   const upSm = up('sm');
   const label = t('common.searchPlaceholder');
+  const shortcut = useSearchShortcut(label);
 
   const handleClose = () => {
     setOpen(false);
@@ -73,7 +120,7 @@ export const SearchBoxButton = ({ type = 'default', sx, ...rest }: SearchBoxButt
           className="search-box-button"
           aria-haspopup="dialog"
           aria-expanded={open}
-          title={label}
+          {...shortcut}
           color="neutral"
           size="small"
           variant="soft"
@@ -92,7 +139,7 @@ export const SearchBoxButton = ({ type = 'default', sx, ...rest }: SearchBoxButt
           aria-label={label}
           aria-haspopup="dialog"
           aria-expanded={open}
-          title={label}
+          {...shortcut}
           color="neutral"
           shape="circle"
           variant="soft"

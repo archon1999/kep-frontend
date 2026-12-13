@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Box, Button } from '@mui/material';
+import { Box } from '@mui/material';
 import { resources } from 'app/routes/resources';
 import { useChallengesRatingPage } from 'modules/challenges/application/hooks/useChallengesRatingPage';
 import { ChallengeRatingRow } from 'modules/challenges/domain';
+import { ListLoadError } from 'shared/components/sections/common/FramedListPage';
 import FramedPage from 'shared/components/sections/common/FramedPage';
 import PageHeader from 'shared/components/sections/common/PageHeader';
 import { mergePinnedRows } from 'shared/lib/pinnedRows';
@@ -50,31 +51,22 @@ const ChallengesRatingPage = () => {
         backTo={resources.Challenges}
       />
 
-      {error && (
-        <Alert
-          severity="error"
-          sx={{ m: 'var(--kep-content-inset)' }}
-          action={
-            <Button onClick={retry} color="inherit">
-              {t('common.retry')}
-            </Button>
-          }
-        >
-          {t('common.loadFailed')}
-        </Alert>
+      {error ? (
+        <ListLoadError onRetry={retry} />
+      ) : (
+        <Box sx={{ minWidth: 0 }}>
+          <ChallengesRatingPageTable
+            rows={rows}
+            rowCount={ratingPage?.total ?? 0}
+            paginationModel={paginationModel}
+            sortModel={sortModel}
+            loading={isLoading}
+            onPaginationModelChange={onPaginationModelChange}
+            currentUsername={currentUser?.username}
+            onSortModelChange={handleSortModelChange}
+          />
+        </Box>
       )}
-      <Box sx={{ minWidth: 0 }}>
-        <ChallengesRatingPageTable
-          rows={rows}
-          rowCount={ratingPage?.total ?? 0}
-          paginationModel={paginationModel}
-          sortModel={sortModel}
-          loading={isLoading}
-          onPaginationModelChange={onPaginationModelChange}
-          currentUsername={currentUser?.username}
-          onSortModelChange={handleSortModelChange}
-        />
-      </Box>
     </FramedPage>
   );
 };

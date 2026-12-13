@@ -19,6 +19,7 @@ const FramedPage = ({
   const { topbarHeight } = useNavContext();
   return (
     <Box
+      data-page-scroll={fillHeight ? undefined : true}
       sx={(theme) => ({
         width: '100%',
         minWidth: 0,

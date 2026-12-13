@@ -9,12 +9,14 @@ import {
 } from '@mui/x-data-grid';
 import { useBreakpoints } from 'app/providers/BreakpointsProvider';
 import ChallengeRecord from 'modules/challenges/ui/shared/components/ChallengeRecord';
+import MobileLeaderboardUser from 'modules/users/ui/shared/components/MobileLeaderboardUser';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover.tsx';
+import { RouteDataGridListPagination } from 'shared/components/pagination/DataGridListPagination';
 import ChallengesRatingChip from 'shared/components/rating/ChallengesRatingChip.tsx';
 import LeaderboardRank, {
-  compactLeaderboardRankColumnWidth,
   leaderboardRankColumnWidth,
 } from 'shared/components/rating/LeaderboardRank';
+import MobileLeaderboardList from 'shared/components/rating/MobileLeaderboardList';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
 import { rowMatchesUsername } from 'shared/lib/pinnedRows';
 
@@ -57,11 +59,77 @@ const ChallengesRatingPageTable = ({
   const compact = down('md');
   const stableRowCount = useStableGridRowCount(rowCount, loading);
 
+  const rating = (value: number) => (
+    <Typography variant="metric" color="primary.main" sx={{ fontSize: 21 }}>
+      {Number(value ?? 0).toLocaleString(i18n.language, { maximumFractionDigits: 1 })}
+    </Typography>
+  );
+
+  if (compact) {
+    const label = t('challenges.table.rating');
+    return (
+      <MobileLeaderboardList
+        rows={rows.map((row) => ({
+          id: row.username,
+          username: row.username,
+          current: rowMatchesUsername(row, currentUsername),
+          identity: (
+            <MobileLeaderboardUser
+              rank={row.rowIndex}
+              username={row.username}
+              avatar={row.avatar}
+              subtitle={<ChallengesRatingChip title={row.rankTitle} />}
+            />
+          ),
+          main: { label, value: rating(row.rating) },
+          details: [
+            {
+              label: t('challenges.statisticsPage.results.win'),
+              value: (
+                <Typography variant="metric" color="success.main">
+                  {row.wins ?? 0}
+                </Typography>
+              ),
+            },
+            {
+              label: t('challenges.statisticsPage.results.draw'),
+              value: (
+                <Typography variant="metric" color="text.secondary">
+                  {row.draws ?? 0}
+                </Typography>
+              ),
+            },
+            {
+              label: t('challenges.statisticsPage.results.loss'),
+              value: (
+                <Typography variant="metric" color="error.main">
+                  {row.losses ?? 0}
+                </Typography>
+              ),
+            },
+          ],
+        }))}
+        rowCount={stableRowCount}
+        loading={loading}
+        paginationModel={paginationModel}
+        onPaginationModelChange={onPaginationModelChange}
+        routePagination
+        sortModel={sortModel}
+        onSortModelChange={onSortModelChange}
+        sortOptions={[
+          { field: 'rating', label },
+          { field: 'username', label: t('challenges.table.username') },
+        ]}
+        emptyTitle={t('common.dataGrid.noRows.challengesRating')}
+      />
+    );
+  }
+
   const columns: GridColDef<ChallengesRatingPageRow>[] = [
     {
       field: 'rowIndex',
       headerName: t('challenges.table.place'),
-      width: compact ? compactLeaderboardRankColumnWidth : leaderboardRankColumnWidth,
+      width: leaderboardRankColumnWidth,
       headerAlign: 'right',
       align: 'right',
       sortable: false,
@@ -71,7 +139,7 @@ const ChallengesRatingPageTable = ({
       field: 'username',
       headerName: t('challenges.table.username'),
       flex: 1.4,
-      minWidth: compact ? 150 : 210,
+      minWidth: 210,
       sortable: true,
       renderCell: ({ row }) => (
         <UserPopover username={row.username} avatar={row.avatar}>
@@ -81,14 +149,9 @@ const ChallengesRatingPageTable = ({
               alt=""
               sx={{ width: 32, height: 32, display: { xs: 'none', sm: 'flex' } }}
             />
-            <Stack gap={0.5} sx={{ minWidth: 0 }}>
-              <Typography variant="subtitle2" fontWeight={600} color="text.primary" noWrap>
-                {row.username}
-              </Typography>
-              {compact && (
-                <ChallengeRecord wins={row.wins} draws={row.draws} losses={row.losses} compact />
-              )}
-            </Stack>
+            <Typography variant="subtitle2" fontWeight={600} color="text.primary" noWrap>
+              {row.username}
+            </Typography>
           </Stack>
         </UserPopover>
       ),
@@ -104,18 +167,10 @@ const ChallengesRatingPageTable = ({
     {
       field: 'rating',
       headerName: t('challenges.table.rating'),
-      flex: compact ? undefined : 0.6,
-      width: compact ? 100 : undefined,
+      flex: 0.6,
       minWidth: 90,
       sortable: true,
-      renderCell: ({ value, row }) => (
-        <Stack direction="column" alignItems="flex-start" gap={0.5}>
-          <Typography variant="metric" sx={{ fontSize: 21 }}>
-            {Number(value ?? 0).toLocaleString(i18n.language, { maximumFractionDigits: 1 })}
-          </Typography>
-          {compact && <ChallengesRatingChip title={row.rankTitle} size="small" />}
-        </Stack>
-      ),
+      renderCell: ({ row }) => rating(row.rating),
     },
     {
       field: 'record',
@@ -133,10 +188,10 @@ const ChallengesRatingPageTable = ({
     <DataGrid
       className="kep-data-grid-section"
       autoHeight
-      rowHeight={compact ? 88 : 76}
+      slots={{ pagination: RouteDataGridListPagination }}
+      rowHeight={76}
       disableRowSelectionOnClick
       columns={columns}
-      columnVisibilityModel={{ rankTitle: !compact, record: !compact }}
       rows={rows}
       getRowClassName={({ row }) =>
         rowMatchesUsername(row, currentUsername) ? 'MuiDataGrid-row--currentUser' : ''
