@@ -511,7 +511,7 @@ const ProblemsAttemptsTable = ({
   return (
     <>
       {mobileCards && isPhone ? (
-        <Stack spacing={0.75} sx={{ mb: 2 }}>
+        <Stack data-list-start spacing={0.75} sx={{ mb: 2 }}>
           {isLoading && rows.length === 0 ? (
             Array.from({ length: 3 }).map((_, index) => (
               <Skeleton key={index} variant="rounded" height={100} sx={{ borderRadius: 2.5 }} />

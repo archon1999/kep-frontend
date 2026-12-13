@@ -66,22 +66,31 @@ const PageHeader = ({
 }: PropsWithChildren<PageHeaderProps>) => {
   const { down } = useBreakpoints();
   const downLg = down('lg');
+  const mobile = down('sm');
   const theme = useTheme();
   const isDetail = variant === 'detail' || variant === 'standard';
-  const actions = backTo ? (
-    <Stack
-      direction="row"
-      alignItems="center"
-      justifyContent="flex-end"
-      gap={1.5}
-      sx={{ flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}
-    >
-      <BackToListButton to={backTo} label={backLabel} />
-      {actionComponent}
-    </Stack>
-  ) : (
-    actionComponent
+  const inlineBack =
+    mobile && isDetail && (variant !== 'standard' || theme.preset === 'default') && backTo;
+  const heading = (
+    <Typography component="h1" variant="h1" id={titleId}>
+      <MixedText>{title}</MixedText>
+    </Typography>
   );
+  const actions =
+    backTo && !inlineBack ? (
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="flex-end"
+        gap={1.5}
+        sx={{ flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}
+      >
+        <BackToListButton to={backTo} label={backLabel} />
+        {actionComponent}
+      </Stack>
+    ) : (
+      actionComponent
+    );
 
   if (variant !== 'standard' || theme.preset === 'default')
     return (
@@ -102,15 +111,31 @@ const PageHeader = ({
                 {badge}
               </Box>
             )}
-            <Typography component="h1" variant="h1" id={titleId}>
-              <MixedText>{title}</MixedText>
-            </Typography>
+            {inlineBack ? (
+              <Stack direction="row" gap={0.5} alignItems="center">
+                <BackToListButton to={inlineBack} label={backLabel} compact />
+                {heading}
+              </Stack>
+            ) : (
+              heading
+            )}
             {subtitle && <Typography component="p">{subtitle}</Typography>}
           </Box>
-          {isDetail && !actions && !navigationComponent && <NewYearScene placement="detail" />}
-          {actions && <Box className="kep-page-header-actions">{actions}</Box>}
+          {isDetail && !mobile && !actions && !navigationComponent && (
+            <NewYearScene placement="detail" />
+          )}
+          {actions && (
+            <Box className="kep-page-header-actions" sx={isDetail ? undefined : { mt: 2 }}>
+              {actions}
+            </Box>
+          )}
           {navigationComponent && (
-            <Box component="nav" className="kep-page-header-navigation" aria-labelledby={titleId}>
+            <Box
+              component="nav"
+              className="kep-page-header-navigation"
+              aria-labelledby={titleId}
+              sx={isDetail ? undefined : { mt: 2 }}
+            >
               {navigationComponent}
             </Box>
           )}

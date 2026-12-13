@@ -56,6 +56,8 @@ export const useProblemsRatingPage = () => {
 
   const {
     data: ratingPage,
+    error,
+    mutate,
     isLoading,
     isValidating,
   } = useProblemsRating({
@@ -65,7 +67,7 @@ export const useProblemsRatingPage = () => {
     pinCurrentUser: Boolean(currentUser?.username),
   });
 
-  useResolvedRoutePage(isLoading ? undefined : ratingPage?.page);
+  useResolvedRoutePage(isLoading || error ? undefined : ratingPage?.page);
   const rows = useMemo(
     () =>
       mergePinnedRows(ratingPage?.data ?? [], ratingPage?.pinnedRows, (row) => row.user.username),
@@ -91,6 +93,8 @@ export const useProblemsRatingPage = () => {
     currentUser,
     paginationModel,
     onPaginationModelChange,
+    error,
+    retry: () => void mutate(),
     isLoading,
     isValidating,
     sortModel,

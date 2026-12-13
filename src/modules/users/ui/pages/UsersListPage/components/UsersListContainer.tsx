@@ -11,6 +11,7 @@ import {
   useFilterDrawer,
 } from 'shared/components/common/FilterDrawer';
 import ResponsiveTabs from 'shared/components/common/ResponsiveTabs';
+import SearchTextField from 'shared/components/common/SearchTextField';
 import PageHeader from 'shared/components/sections/common/PageHeader';
 import { getCountryAlpha2, getCountryLabel } from 'shared/utils/country';
 import UsersDataGrid from './UsersDataGrid';
@@ -238,7 +239,8 @@ const UsersListContainer = () => {
               </Box>
               <Stack
                 sx={{ gap: 1, width: { xs: 1, sm: 'auto' } }}
-                direction={{ xs: 'column', sm: 'row' }}
+                direction={{ xs: 'row-reverse', sm: 'row' }}
+                alignItems="center"
               >
                 <FilterButton
                   id="users-filters-button"
@@ -248,18 +250,17 @@ const UsersListContainer = () => {
                   aria-controls={filterDrawer.open ? 'users-filters-drawer' : undefined}
                   label={t('problems.filters')}
                   badgeContent={activeFilters.length}
-                  containerSx={{ width: { xs: 1, sm: 'auto' } }}
-                  sx={{ width: { xs: 1, sm: 'auto' } }}
+                  compactOnMobile
                 />
                 <DebouncedTextField
                   id="search-box"
-                  type="search"
-                  variant="filled"
+                  textFieldComponent={SearchTextField}
                   fullWidth
                   value={filters.search}
                   onValueChange={(value) => setField('search', value)}
                   placeholder={t('users.filters.searchPlaceholder')}
                   sx={{
+                    minWidth: 0,
                     maxWidth: { sm: 240, md: 280 },
                     flexGrow: { xs: 1, sm: 0 },
                   }}

@@ -29,9 +29,9 @@ interface MobileLeaderboardListProps {
   loading?: boolean;
   paginationModel: GridPaginationModel;
   onPaginationModelChange: (model: GridPaginationModel) => void;
-  sortOptions: { field: string; label: string }[];
-  sortModel: GridSortModel;
-  onSortModelChange: (model: GridSortModel) => void;
+  sortOptions?: { field: string; label: string }[];
+  sortModel?: GridSortModel;
+  onSortModelChange?: (model: GridSortModel) => void;
   emptyTitle: string;
   isFiltered?: boolean;
   routePagination?: boolean;
@@ -66,7 +66,13 @@ const MobileLeaderboardItem = ({ row }: { row: MobileLeaderboardRow }) => {
       >
         <Box sx={{ minWidth: 0 }}>{row.identity}</Box>
         <Stack alignItems="flex-end" spacing={0.25} sx={{ maxWidth: 'min(35vw, 160px)' }}>
-          <Typography variant="caption" color="text.secondary" textAlign="right" lineHeight={1.25}>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            textAlign="right"
+            lineHeight={1.25}
+            sx={{ overflowWrap: 'anywhere' }}
+          >
             {row.main.label}
           </Typography>
           {row.main.value}
@@ -94,8 +100,14 @@ const MobileLeaderboardItem = ({ row }: { row: MobileLeaderboardRow }) => {
             sx={{
               display: 'grid',
               gridTemplateColumns: {
-                xs: 'repeat(2, minmax(0, 1fr))',
-                sm: 'repeat(3, minmax(0, 1fr))',
+                xs:
+                  row.details.length === 3
+                    ? 'repeat(3, minmax(0, 1fr))'
+                    : 'repeat(2, minmax(0, 1fr))',
+                sm:
+                  row.details.length === 2
+                    ? 'repeat(2, minmax(0, 1fr))'
+                    : 'repeat(3, minmax(0, 1fr))',
               },
               gap: 1.5,
               m: 0,
@@ -107,7 +119,12 @@ const MobileLeaderboardItem = ({ row }: { row: MobileLeaderboardRow }) => {
           >
             {row.details.map(({ label, value }) => (
               <Box key={label} sx={{ minWidth: 0 }}>
-                <Typography component="dt" variant="caption" color="text.secondary">
+                <Typography
+                  component="dt"
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{ overflowWrap: 'anywhere' }}
+                >
                   {label}
                 </Typography>
                 <Box component="dd" sx={{ m: 0, mt: 0.25, minHeight: 22 }}>
@@ -128,8 +145,8 @@ const MobileLeaderboardList = ({
   loading,
   paginationModel,
   onPaginationModelChange,
-  sortOptions,
-  sortModel,
+  sortOptions = [],
+  sortModel = [],
   onSortModelChange,
   emptyTitle,
   isFiltered,
@@ -143,50 +160,52 @@ const MobileLeaderboardList = ({
   const Pagination = routePagination ? RouteListPagination : ListPagination;
 
   return (
-    <Box sx={{ minWidth: 0 }} aria-busy={loading || undefined}>
-      <Stack
-        direction="row"
-        alignItems="center"
-        gap={1}
-        sx={{ px: 'var(--kep-content-inset)', py: 1.5, borderBottom: 1, borderColor: 'divider' }}
-      >
-        <TextField
-          select
-          size="small"
-          label={t('common.leaderboard.sortBy')}
-          value={field ?? (allowDefaultOrder ? 'default' : (sortOptions[0]?.field ?? ''))}
-          onChange={(event) => {
-            const selected = event.target.value;
-            onSortModelChange(selected === 'default' ? [] : [{ field: selected, sort: 'desc' }]);
-          }}
-          sx={{ flex: 1, minWidth: 0, maxWidth: { sm: 280 } }}
+    <Box data-list-start sx={{ minWidth: 0 }} aria-busy={loading || undefined}>
+      {sortOptions.length > 0 && onSortModelChange && (
+        <Stack
+          direction="row"
+          alignItems="center"
+          gap={1}
+          sx={{ px: 'var(--kep-content-inset)', py: 1.5, borderBottom: 1, borderColor: 'divider' }}
         >
-          {allowDefaultOrder && (
-            <MenuItem value="default">{t('common.leaderboard.defaultOrder')}</MenuItem>
-          )}
-          {sortOptions.map((option) => (
-            <MenuItem key={option.field} value={option.field}>
-              {option.label}
-            </MenuItem>
-          ))}
-        </TextField>
-        <IconButton
-          disabled={!field}
-          aria-label={t(
-            nextDirection === 'asc'
-              ? 'common.leaderboard.ascending'
-              : 'common.leaderboard.descending',
-          )}
-          onClick={() => field && onSortModelChange([{ field, sort: nextDirection }])}
-          sx={{ width: 40, height: 40, flexShrink: 0 }}
-        >
-          <IconifyIcon
-            icon={sort?.sort === 'asc' ? 'mdi:sort-ascending' : 'mdi:sort-descending'}
-            sx={{ fontSize: 21 }}
-            aria-hidden
-          />
-        </IconButton>
-      </Stack>
+          <TextField
+            select
+            size="small"
+            label={t('common.leaderboard.sortBy')}
+            value={field ?? (allowDefaultOrder ? 'default' : (sortOptions[0]?.field ?? ''))}
+            onChange={(event) => {
+              const selected = event.target.value;
+              onSortModelChange(selected === 'default' ? [] : [{ field: selected, sort: 'desc' }]);
+            }}
+            sx={{ flex: 1, minWidth: 0, maxWidth: { sm: 280 } }}
+          >
+            {allowDefaultOrder && (
+              <MenuItem value="default">{t('common.leaderboard.defaultOrder')}</MenuItem>
+            )}
+            {sortOptions.map((option) => (
+              <MenuItem key={option.field} value={option.field}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </TextField>
+          <IconButton
+            disabled={!field}
+            aria-label={t(
+              nextDirection === 'asc'
+                ? 'common.leaderboard.ascending'
+                : 'common.leaderboard.descending',
+            )}
+            onClick={() => field && onSortModelChange([{ field, sort: nextDirection }])}
+            sx={{ width: 40, height: 40, flexShrink: 0 }}
+          >
+            <IconifyIcon
+              icon={sort?.sort === 'asc' ? 'mdi:sort-ascending' : 'mdi:sort-descending'}
+              sx={{ fontSize: 21 }}
+              aria-hidden
+            />
+          </IconButton>
+        </Stack>
+      )}
 
       {rows.length > 0 ? (
         <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>

@@ -1,7 +1,7 @@
 import { MouseEventHandler } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { Button } from '@mui/material';
+import { Button, IconButton } from '@mui/material';
 import { resources } from 'app/routes/resources';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 
@@ -26,10 +26,11 @@ const destinationKeys: Record<string, string> = {
 interface BackToListButtonProps {
   to: string;
   label?: string;
+  compact?: boolean;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
 }
 
-const BackToListButton = ({ to, label, onClick }: BackToListButtonProps) => {
+const BackToListButton = ({ to, label, compact, onClick }: BackToListButtonProps) => {
   const { t } = useTranslation();
   const destinationKey = destinationKeys[to.split(/[?#]/)[0]];
   const text =
@@ -40,6 +41,22 @@ const BackToListButton = ({ to, label, onClick }: BackToListButtonProps) => {
           interpolation: { escapeValue: false },
         })
       : t('common.backToList'));
+
+  if (compact) {
+    return (
+      <IconButton
+        component={Link}
+        to={to}
+        onClick={onClick}
+        aria-label={text}
+        title={text}
+        color="primary"
+        sx={{ width: 40, height: 40, ml: -1, flexShrink: 0 }}
+      >
+        <IconifyIcon icon="solar:alt-arrow-left-linear" fontSize={22} />
+      </IconButton>
+    );
+  }
 
   return (
     <Button

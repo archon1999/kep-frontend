@@ -5,8 +5,9 @@ import ruLocale from '@fullcalendar/core/locales/ru';
 import uzLocale from '@fullcalendar/core/locales/uz';
 import ReactFullCalendar from '@fullcalendar/react';
 import { Alert, Box, Button, Stack, Typography } from '@mui/material';
-import { alpha, useTheme } from '@mui/material/styles';
+import { useTheme } from '@mui/material/styles';
 import { normalizeSupportedLocale } from 'app/locales/locale';
+import { useBreakpoints } from 'app/providers/BreakpointsProvider';
 import { contentGridSx, contentInsetSx } from 'app/theme/styles/content';
 import {
   initialCalendarDate,
@@ -40,18 +41,20 @@ const formatRangeLabel = (start: Date, end: Date, view: CalendarView) => {
   return formatDateTime(start, 'monthYear');
 };
 
+const eventKey = (event: CalendarEventEntity) => `${event.type}-${event.id ?? event.uid}`;
+
 const mapToEventInput = (
   event: CalendarEventEntity,
   defaultTitle: string,
   color: string,
   textColor: string,
 ): EventInput => ({
-  id: (event.id ?? event.uid).toString(),
+  id: eventKey(event),
   title: event.title || defaultTitle,
   start: event.startTime || undefined,
   end: event.finishTime || undefined,
-  backgroundColor: alpha(color, 0.12),
-  borderColor: alpha(color, 0.45),
+  backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)`,
+  borderColor: `color-mix(in srgb, ${color} 65%, transparent)`,
   textColor,
   display: 'block',
 });
@@ -63,21 +66,25 @@ const CalendarPage = () => {
   const calendarRef = useRef<ReactFullCalendar | null>(null);
   const [view, setView] = useState<CalendarView>('dayGridMonth');
   const theme = useTheme();
-  const calendarLocale = calendarLocales[normalizeSupportedLocale(i18n.resolvedLanguage)];
+  const { down } = useBreakpoints();
+  const compact = down('sm');
+  const locale = normalizeSupportedLocale(i18n.resolvedLanguage);
+  const calendarLocale = calendarLocales[locale];
+  const weekday = locale === 'ru-RU' ? 'dd' : 'ddd';
   const rangeLabel = formatRangeLabel(range.start, range.end, view);
 
   const eventColors = useMemo<Record<number, string>>(
     () => ({
-      1: theme.palette.primary.main,
-      2: theme.palette.info.main,
-      3: theme.palette.warning.main,
-      4: theme.palette.success.main,
+      1: theme.vars.palette.primary.main,
+      2: theme.vars.palette.info.main,
+      3: theme.vars.palette.warning.main,
+      4: theme.vars.palette.success.main,
     }),
     [
-      theme.palette.info.main,
-      theme.palette.primary.main,
-      theme.palette.success.main,
-      theme.palette.warning.main,
+      theme.vars.palette.info.main,
+      theme.vars.palette.primary.main,
+      theme.vars.palette.success.main,
+      theme.vars.palette.warning.main,
     ],
   );
 
@@ -91,11 +98,11 @@ const CalendarPage = () => {
         mapToEventInput(
           event,
           fallbackTitle,
-          eventColors[event.type] ?? theme.palette.primary.main,
+          eventColors[event.type] ?? theme.vars.palette.primary.main,
           theme.vars.palette.text.primary,
         ),
       );
-  }, [eventColors, events, t, theme.palette.primary.main, theme.vars.palette.text.primary]);
+  }, [eventColors, events, t, theme.vars.palette.primary.main, theme.vars.palette.text.primary]);
 
   const handleDatesSet = (info: DatesSetArg) => {
     setView(info.view.type as CalendarView);
@@ -149,6 +156,27 @@ const CalendarPage = () => {
               <FullCalendar
                 ref={calendarRef}
                 locale={calendarLocale}
+                dayHeaderContent={({ date, view }) =>
+                  formatDateTimePattern(
+                    date,
+                    view.type === 'timeGridWeek' ? `${weekday} D` : weekday,
+                  )
+                }
+                eventInteractive
+                eventDidMount={({ el, event }) => {
+                  el.title = event.title;
+                  el.setAttribute('role', 'button');
+                }}
+                eventClick={({ event }) => {
+                  const item = document.getElementById(`agenda-${event.id}`);
+                  if (item) {
+                    item.focus({ preventScroll: true });
+                    item.scrollIntoView({ block: 'nearest' });
+                  } else if (event.start) {
+                    calendarRef.current?.getApi().changeView('timeGridDay', event.start);
+                  }
+                }}
+                moreLinkContent={compact ? ({ num }) => `+${num}` : undefined}
                 events={calendarEvents}
                 initialDate={initialCalendarDate}
                 initialView={view}
@@ -168,14 +196,30 @@ const CalendarPage = () => {
                 {periodEvents.map((event) => (
                   <Stack
                     component="li"
-                    key={`${event.type}-${event.uid}`}
+                    key={eventKey(event)}
+                    id={`agenda-${eventKey(event)}`}
+                    tabIndex={-1}
                     direction="row"
                     gap={2}
-                    sx={{ ...contentInsetSx, borderBottom: 1, borderColor: 'divider' }}
+                    sx={{
+                      ...contentInsetSx,
+                      borderBottom: 1,
+                      borderColor: 'divider',
+                      '&:focus': {
+                        bgcolor: 'action.selected',
+                        outline: '2px solid',
+                        outlineColor: 'primary.main',
+                        outlineOffset: -2,
+                      },
+                    }}
                   >
                     <Stack
                       alignItems="center"
-                      sx={{ flexShrink: 0, width: 44, color: 'primary.main' }}
+                      sx={{
+                        flexShrink: 0,
+                        width: 44,
+                        color: eventColors[event.type] ?? 'primary.main',
+                      }}
                     >
                       <Typography variant="metric" fontSize={30}>
                         {new Date(event.startTime!).getDate()}

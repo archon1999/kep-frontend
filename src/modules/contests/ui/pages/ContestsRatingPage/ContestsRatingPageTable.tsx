@@ -8,13 +8,17 @@ import {
   GridSortModel,
   GridValidRowModel,
 } from '@mui/x-data-grid';
+import { useBreakpoints } from 'app/providers/BreakpointsProvider';
 import { ContestRatingRow } from 'modules/contests/domain/entities/contest-rating.entity';
 import ContestantView from 'modules/contests/ui/shared/components/ContestantView';
+import MobileLeaderboardUser from 'modules/users/ui/shared/components/MobileLeaderboardUser';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
+import { RouteDataGridListPagination } from 'shared/components/pagination/DataGridListPagination';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
 import LeaderboardRank, {
   leaderboardRankColumnWidth,
 } from 'shared/components/rating/LeaderboardRank';
+import MobileLeaderboardList from 'shared/components/rating/MobileLeaderboardList';
 import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
 import { rowMatchesUsername } from 'shared/lib/pinnedRows';
 
@@ -42,6 +46,8 @@ const ContestsRatingPageTable = ({
   currentUsername,
 }: ContestsRatingPageTableProps) => {
   const { t } = useTranslation();
+  const { down } = useBreakpoints();
+  const compact = down(1040);
   const stableRowCount = useStableGridRowCount(rowCount, loading);
 
   const columns: GridColDef<ContestsRatingPageRow>[] = useMemo(
@@ -73,7 +79,7 @@ const ContestsRatingPageTable = ({
           <Stack direction="row" spacing={1.25} alignItems="center">
             <ContestsRatingChip title={row.ratingTitle} imgSize={28} />
             <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap">
-              <Typography variant="subtitle2" fontWeight={800}>
+              <Typography variant="metric" color="primary.main" sx={{ fontSize: 22 }}>
                 {row.rating ?? '--'}
               </Typography>
               <Typography
@@ -97,7 +103,7 @@ const ContestsRatingPageTable = ({
           <Stack direction="row" spacing={1.25} alignItems="center">
             <ContestsRatingChip title={row.maxRatingTitle ?? row.ratingTitle} imgSize={24} />
             <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap">
-              <Typography variant="subtitle2" fontWeight={800}>
+              <Typography variant="metric" sx={{ fontSize: 22 }}>
                 {row.maxRating ?? '--'}
               </Typography>
               <Typography
@@ -138,10 +144,65 @@ const ContestsRatingPageTable = ({
     [t],
   );
 
+  if (compact) {
+    const metrics = [
+      { field: 'rating', label: t('contests.rating.columns.rating') },
+      { field: 'max_rating', label: t('contests.rating.columns.maxRating') },
+      { field: 'contestants_count', label: t('contests.rating.columns.contests') },
+    ];
+    const primary = metrics.find((metric) => metric.field === sortModel[0]?.field) ?? metrics[0];
+
+    return (
+      <MobileLeaderboardList
+        rows={rows.map((row) => {
+          const entry = ({ field, label }: (typeof metrics)[number]) => {
+            const peak = field === 'max_rating';
+            const count = field === 'contestants_count';
+            const title = peak ? row.maxRatingTitle : row.ratingTitle;
+            const value = count ? row.contestantsCount : peak ? row.maxRating : row.rating;
+            return {
+              label,
+              value: (
+                <Stack direction="row" alignItems="center" gap={0.75}>
+                  {!count && title && <ContestsRatingChip title={title} imgSize={21} />}
+                  <Typography
+                    variant="metric"
+                    color={field === primary.field ? 'primary.main' : 'text.primary'}
+                    sx={{ fontSize: 21 }}
+                  >
+                    {value ?? '—'}
+                  </Typography>
+                </Stack>
+              ),
+            };
+          };
+          return {
+            id: row.username,
+            username: row.username,
+            current: rowMatchesUsername(row, currentUsername),
+            identity: <MobileLeaderboardUser rank={row.rowIndex} username={row.username} />,
+            main: entry(primary),
+            details: metrics.filter((metric) => metric !== primary).map(entry),
+          };
+        })}
+        rowCount={stableRowCount}
+        loading={loading}
+        paginationModel={paginationModel}
+        onPaginationModelChange={onPaginationModelChange}
+        routePagination
+        sortModel={sortModel}
+        onSortModelChange={onSortModelChange}
+        sortOptions={metrics}
+        emptyTitle={t('common.dataGrid.noRows.contestsRating')}
+      />
+    );
+  }
+
   return (
     <DataGrid
       className="kep-data-grid-section"
       autoHeight
+      slots={{ pagination: RouteDataGridListPagination }}
       disableRowSelectionOnClick
       loading={loading}
       rows={rows}

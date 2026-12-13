@@ -4,7 +4,6 @@ import { getRankColor } from 'app/theme/colors/medals';
 import { formatInteger } from 'shared/lib/numberFormat';
 
 export const leaderboardRankColumnWidth = 104;
-export const compactLeaderboardRankColumnWidth = 84;
 
 const LeaderboardRank = ({ rank }: { rank?: number | null }) => {
   const { i18n } = useTranslation();

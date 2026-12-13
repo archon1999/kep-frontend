@@ -11,6 +11,7 @@ import {
 import { difficultyColorByKey, difficultyOptions } from 'modules/problems/config/difficulty';
 import { ProblemsRatingRow } from 'modules/problems/domain/entities/problem.entity';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover.tsx';
+import { RouteDataGridListPagination } from 'shared/components/pagination/DataGridListPagination';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
 import LeaderboardRank, {
   leaderboardRankColumnWidth,
@@ -148,6 +149,7 @@ const ProblemsRatingDataGrid = ({
         }))}
         rowCount={stableRowCount}
         loading={loading}
+        routePagination
         paginationModel={paginationModel}
         onPaginationModelChange={onPaginationModelChange}
         sortOptions={metricColumns.map(({ field, headerName }) => ({ field, label: headerName }))}
@@ -193,6 +195,7 @@ const ProblemsRatingDataGrid = ({
     <DataGrid
       className="kep-data-grid-section"
       autoHeight
+      slots={{ pagination: RouteDataGridListPagination }}
       rowHeight={76}
       rows={rows}
       sortingOrder={['desc', 'asc', null]}

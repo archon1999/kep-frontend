@@ -71,7 +71,7 @@ const ProjectsListPage = () => {
           </Button>
         }
       />
-      <Box>
+      <Box data-list-start>
         <ProjectsToolbar
           filters={activeFilters}
           onChange={setField}
