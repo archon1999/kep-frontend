@@ -15,42 +15,15 @@ import {
 import { overlayPaperStyles } from 'app/theme/styles/overlays';
 import * as katex from 'katex';
 import 'katex/dist/katex.min.css';
+import type Quill from 'quill';
+import 'quill/dist/quill.snow.css';
 import DialogHeader from 'shared/components/common/DialogHeader';
+import { sanitizeRichHtml } from 'shared/lib/safeHtml';
 
 declare global {
   interface Window {
-    Quill?: QuillConstructor;
     katex?: typeof katex;
   }
-}
-
-interface QuillInstance {
-  root: HTMLDivElement;
-  clipboard: {
-    dangerouslyPasteHTML: (html: string) => void;
-    convert: (html: string) => unknown;
-  };
-  setContents: (delta: unknown, source?: string) => void;
-  on: (eventName: string, handler: () => void) => void;
-  off?: (eventName: string, handler: () => void) => void;
-  getLength?: () => number;
-  getContents: () => unknown;
-  getSelection?: (focus?: boolean) => { index: number; length: number } | null;
-  insertEmbed?: (index: number, type: string, value: unknown, source?: string) => void;
-  insertText?: (index: number, text: string, source?: string) => void;
-  setSelection?: (index: number, length?: number, source?: string) => void;
-}
-
-interface QuillConstructor {
-  new (
-    element: Element,
-    options: {
-      theme: string;
-      modules: Record<string, unknown>;
-      formats: string[];
-      placeholder?: string;
-    },
-  ): QuillInstance;
 }
 
 interface RichTextEditorProps {
@@ -68,8 +41,6 @@ interface RichTextEditorProps {
   mathJaxPromptText?: string;
 }
 
-const QUILL_SCRIPT_URL = 'https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js';
-const QUILL_STYLE_URL = 'https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css';
 const QUILL_TOOLBAR = [
   [{ header: [1, 2, 3, false] }],
   ['bold', 'italic', 'underline', 'strike'],
@@ -95,12 +66,11 @@ const QUILL_FORMATS = [
   'blockquote',
   'code-block',
   'list',
-  'bullet',
+  'code',
+  'script',
   'link',
   'formula',
 ];
-
-let quillLoaderPromise: Promise<QuillConstructor> | null = null;
 
 const normalizeEditorHtml = (html?: string | null) => {
   const normalized = (html ?? '').trim();
@@ -112,68 +82,54 @@ const normalizeEditorHtml = (html?: string | null) => {
   return normalized;
 };
 
-const ensureQuillLoaded = () => {
-  if (typeof window === 'undefined') {
-    return Promise.reject(new Error('Window is unavailable'));
-  }
+function importDocument(editor: Quill, html: string) {
+  const content = editor.clipboard.convert({ html: sanitizeRichHtml(normalizeEditorHtml(html)) });
+  editor.setContents(content, 'silent');
+}
 
-  window.katex = katex;
-
-  if (window.Quill) {
-    return Promise.resolve(window.Quill);
-  }
-
-  if (quillLoaderPromise) {
-    return quillLoaderPromise;
-  }
-
-  quillLoaderPromise = new Promise<QuillConstructor>((resolve, reject) => {
-    if (!document.querySelector('link[data-kep-quill-style="true"]')) {
-      const style = document.createElement('link');
-
-      style.rel = 'stylesheet';
-      style.href = QUILL_STYLE_URL;
-      style.setAttribute('data-kep-quill-style', 'true');
-      document.head.appendChild(style);
-    }
-
-    const existingScript = document.querySelector(
-      'script[data-kep-quill-script="true"]',
-    ) as HTMLScriptElement | null;
-
-    const handleLoaded = () => {
-      if (window.Quill) {
-        resolve(window.Quill);
-        return;
-      }
-
-      reject(new Error('Quill did not initialize'));
-    };
-
-    if (existingScript) {
-      existingScript.addEventListener('load', handleLoaded, { once: true });
-      existingScript.addEventListener('error', () => reject(new Error('Failed to load Quill')), {
-        once: true,
-      });
-      return;
-    }
-
-    const script = document.createElement('script');
-
-    script.src = QUILL_SCRIPT_URL;
-    script.async = true;
-    script.defer = true;
-    script.setAttribute('data-kep-quill-script', 'true');
-    script.addEventListener('load', handleLoaded, { once: true });
-    script.addEventListener('error', () => reject(new Error('Failed to load Quill')), {
-      once: true,
-    });
-
-    document.body.appendChild(script);
+// Quill 2 uses editor-only elements for code and lists. Store portable HTML
+// so problem statements, blogs and course previews work without editor CSS.
+function exportDocument(root: HTMLElement) {
+  root.querySelectorAll('.ql-ui, .ql-cursor').forEach((node) => node.remove());
+  root.querySelectorAll('.ql-code-block-container').forEach((block) => {
+    const pre = document.createElement('pre');
+    pre.className = 'ql-syntax';
+    pre.textContent = Array.from(block.children, (line) => line.textContent).join('\n');
+    block.replaceWith(pre);
   });
+  root.querySelectorAll('ol').forEach((original) => {
+    let list: HTMLElement | undefined;
+    for (const item of Array.from(original.children)) {
+      const tag = item.getAttribute('data-list') === 'bullet' ? 'ul' : 'ol';
+      if (list?.localName !== tag) {
+        list = document.createElement(tag);
+        original.before(list);
+      }
+      item.removeAttribute('data-list');
+      list.append(item);
+    }
+    original.remove();
+  });
+  return normalizeEditorHtml(sanitizeRichHtml(root.innerHTML));
+}
 
-  return quillLoaderPromise;
-};
+function configureClipboard(editor: Quill) {
+  // Keep copy and cut off Quill's semantic HTML exporter (GHSA-v3m3-f69x-jf25).
+  // Clone only the current editor selection and apply the same policy as saving.
+  editor.clipboard.onCopy = ({ index, length }) => {
+    const text = editor.getText(index, length);
+    const selection = editor.root.ownerDocument.getSelection();
+    if (!selection?.rangeCount) return { text, html: '' };
+    const range = selection.getRangeAt(0);
+    if (!editor.root.contains(range.commonAncestorContainer)) return { text, html: '' };
+    const copy = document.createElement('div');
+    copy.append(range.cloneContents());
+    return { text, html: exportDocument(copy) };
+  };
+  const paste = editor.clipboard.onPaste.bind(editor.clipboard);
+  editor.clipboard.onPaste = (range, { html, text }) =>
+    paste(range, { html: html ? sanitizeRichHtml(html) : undefined, text });
+}
 
 const RichTextEditor = ({
   ariaLabel,
@@ -192,7 +148,8 @@ const RichTextEditor = ({
   const { t } = useTranslation();
   const formulaId = useId();
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const quillRef = useRef<QuillInstance | null>(null);
+  const quillRef = useRef<Quill | null>(null);
+  const valueRef = useRef(value);
   const onChangeRef = useRef(onChange);
   const onDocumentChangeRef = useRef(onDocumentChange);
   const [isLoading, setIsLoading] = useState(true);
@@ -213,9 +170,9 @@ const RichTextEditor = ({
       return;
     }
 
-    quill.insertEmbed?.(formulaIndex, 'formula', formula, 'user');
-    quill.insertText?.(formulaIndex + 1, ' ', 'user');
-    quill.setSelection?.(formulaIndex + 2, 0, 'user');
+    quill.insertEmbed(formulaIndex, 'formula', formula, 'user');
+    quill.insertText(formulaIndex + 1, ' ', 'user');
+    quill.setSelection(formulaIndex + 2, 0, 'user');
     setFormulaIndex(null);
   };
 
@@ -231,7 +188,7 @@ const RichTextEditor = ({
     quill.root.setAttribute('aria-multiline', 'true');
     quill.root.setAttribute('aria-label', ariaLabel || t('common.editorTools.content'));
     quill.root.setAttribute('aria-invalid', String(Boolean(ariaInvalid)));
-    const toolbar = hostRef.current?.parentElement?.querySelector('.ql-toolbar');
+    const toolbar = hostRef.current?.querySelector('.ql-toolbar');
     const controls: Record<string, string> = {
       bold: 'bold',
       italic: 'italic',
@@ -261,13 +218,15 @@ const RichTextEditor = ({
     let isMounted = true;
     let handler: (() => void) | null = null;
 
-    ensureQuillLoaded()
-      .then((Quill) => {
-        if (!isMounted || !hostRef.current || quillRef.current) {
+    window.katex = katex;
+    const host = hostRef.current;
+    import('quill')
+      .then(({ default: Quill }) => {
+        if (!isMounted || !host || quillRef.current) {
           return;
         }
 
-        const quillHolder: { current: QuillInstance | null } = { current: null };
+        const quillHolder: { current: Quill | null } = { current: null };
         const toolbar = enableMathJax
           ? {
               container: QUILL_MATHJAX_TOOLBAR,
@@ -280,8 +239,8 @@ const RichTextEditor = ({
                   }
 
                   // Capture the cursor before focus moves to the dialog.
-                  const selection = quill.getSelection?.(true);
-                  const index = selection?.index ?? Math.max((quill.getLength?.() ?? 1) - 1, 0);
+                  const selection = quill.getSelection(true);
+                  const index = selection?.index ?? Math.max(quill.getLength() - 1, 0);
                   setExpression('');
                   setFormulaError(false);
                   setFormulaIndex(index);
@@ -290,7 +249,9 @@ const RichTextEditor = ({
             }
           : QUILL_TOOLBAR;
 
-        const quill = new Quill(hostRef.current, {
+        const container = document.createElement('div');
+        host.replaceChildren(container);
+        const quill = new Quill(container, {
           theme: 'snow',
           modules: {
             toolbar,
@@ -299,11 +260,13 @@ const RichTextEditor = ({
           placeholder,
         });
         quillHolder.current = quill;
+        configureClipboard(quill);
 
         // Importing content must not focus each editor and scroll a multi-editor form.
-        quill.setContents(quill.clipboard.convert(normalizeEditorHtml(value)), 'silent');
+        importDocument(quill, valueRef.current);
         handler = () => {
-          const nextValue = normalizeEditorHtml(quill.root.innerHTML);
+          const nextValue = exportDocument(quill.root.cloneNode(true) as HTMLElement);
+          valueRef.current = nextValue;
           onChangeRef.current(nextValue);
           onDocumentChangeRef.current?.({
             html: nextValue,
@@ -331,22 +294,14 @@ const RichTextEditor = ({
       }
 
       quillRef.current = null;
+      host?.replaceChildren();
     };
   }, [enableMathJax, mathJaxPromptText]);
 
   useEffect(() => {
-    const quill = quillRef.current;
-
-    if (!quill) {
-      return;
-    }
-
-    const nextValue = normalizeEditorHtml(value);
-    const currentValue = normalizeEditorHtml(quill.root.innerHTML);
-
-    if (currentValue !== nextValue) {
-      quill.setContents(quill.clipboard.convert(nextValue), 'silent');
-    }
+    if (value === valueRef.current) return;
+    valueRef.current = value;
+    if (quillRef.current) importDocument(quillRef.current, value);
   }, [value]);
 
   return (
