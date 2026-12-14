@@ -7,12 +7,13 @@ import { contentInsetSx } from 'app/theme/styles/content';
 import { useProjectUserRating } from 'modules/projects/application/queries';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import SectionHeader from 'shared/components/sections/common/SectionHeader';
+import { kepIcons } from 'shared/config/icons';
 import { createNumberFormatter } from 'shared/lib/numberFormat';
 
 const ProjectsUserRatingSection = ({ username }: { username: string }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data, isLoading, error, mutate } = useProjectUserRating(username);
-  const formatter = createNumberFormatter({ maximumFractionDigits: 0 });
+  const formatter = createNumberFormatter({ maximumFractionDigits: 0 }, i18n.language);
   const metrics = [
     { key: 'points', value: data?.rating, color: 'primary.main' },
     { key: 'place', value: data?.rank, color: getRankColor(data?.rank) },
@@ -22,12 +23,14 @@ const ProjectsUserRatingSection = ({ username }: { username: string }) => {
   return (
     <Box component="section">
       <SectionHeader
+        compact
+        icon={kepIcons.project}
         title={t('projects.title')}
         action={
           <Button
             component={RouterLink}
             to={resources.ProjectsRating}
-            variant="outlined"
+            size="small"
             endIcon={<IconifyIcon icon="mdi:arrow-right" />}
           >
             {t('projects.rating.leaderboard')}
@@ -64,21 +67,21 @@ const ProjectsUserRatingSection = ({ username }: { username: string }) => {
         >
           {metrics.map(({ key, value, color }) => (
             <Box key={key}>
-              <Typography component="dt" variant="label" color="text.secondary">
+              <Typography component="dt" variant="body2" fontWeight={500} color="text.secondary">
                 {t(`projects.rating.${key}`)}
               </Typography>
               <Typography
                 component="dd"
                 variant="metric"
                 color={color}
-                sx={{ m: 0, mt: 1, fontSize: 28 }}
+                sx={{ m: 0, mt: 0.75, fontSize: 26, lineHeight: 1.15 }}
               >
                 {isLoading ? (
                   <Skeleton width={84} />
-                ) : value == null ? (
+                ) : value == null || (key === 'place' && value <= 0) ? (
                   '—'
                 ) : (
-                  formatter.format(value)
+                  (key === 'place' ? '#' : '') + formatter.format(value)
                 )}
               </Typography>
             </Box>

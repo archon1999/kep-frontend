@@ -27,13 +27,14 @@ const UserProfilePage = () => {
     isLoading,
     error,
     mutate,
-    ratings,
-    ratingsLoading,
+    ratingsQuery,
     about,
     aboutLoading,
     aboutError,
     reloadAbout,
     social,
+    socialError,
+    reloadSocial,
     isOwner,
     profilePath,
     tabs,
@@ -67,8 +68,8 @@ const UserProfilePage = () => {
         <>
           <ProfileHeader
             user={user}
-            ratings={ratings}
-            ratingsLoading={ratingsLoading}
+            ratings={ratingsQuery.data}
+            ratingsLoading={ratingsQuery.isLoading}
             onPreviewCover={() => setCoverOpen(true)}
           />
           <Box
@@ -105,7 +106,7 @@ const UserProfilePage = () => {
             role="tabpanel"
             id={`profile-panel-${activeTab}`}
             aria-labelledby={`profile-tab-${activeTab}`}
-            sx={{ minHeight: 320 }}
+            sx={{ minHeight: activeTab === 'about' ? 0 : 320 }}
           >
             {activeTab === 'about' &&
               (aboutLoading ? (
@@ -122,14 +123,39 @@ const UserProfilePage = () => {
                   </Alert>
                 </Box>
               ) : (
-                <ProfileOverview
-                  about={about}
-                  social={social}
-                  username={username}
-                  isOwner={isOwner}
-                />
+                <>
+                  {(about?.incomplete || socialError) && (
+                    <Box sx={contentInsetSx}>
+                      <Alert
+                        severity="warning"
+                        action={
+                          <Button
+                            color="inherit"
+                            onClick={() => {
+                              if (about?.incomplete) void reloadAbout();
+                              if (socialError) void reloadSocial();
+                            }}
+                          >
+                            {t('common.retry')}
+                          </Button>
+                        }
+                      >
+                        {t('users.profile.partialLoad')}
+                      </Alert>
+                    </Box>
+                  )}
+                  <ProfileOverview
+                    key={username}
+                    about={about}
+                    social={social}
+                    username={username}
+                    isOwner={isOwner}
+                  />
+                </>
               ))}
-            {activeTab === 'ratings' && <UserProfileRatingsTab />}
+            {activeTab === 'ratings' && (
+              <UserProfileRatingsTab key={username} username={username} ratings={ratingsQuery} />
+            )}
             {activeTab === 'activity-history' && <UserProfileActivityHistoryTab />}
             {activeTab === 'achievements' && <UserProfileAchievementsTab />}
             {activeTab === 'competition-prizes' && <UserProfilePrizesTab />}

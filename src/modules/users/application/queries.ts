@@ -52,7 +52,6 @@ export const useUserRatings = (username?: string | null) =>
     username ? ['user-ratings', username] : null,
     () => repository.getUserRatings(username!),
     {
-      keepPreviousData: true,
       revalidateOnFocus: false,
     },
   );
@@ -61,7 +60,7 @@ export const useUserAbout = (username?: string | null) =>
   useSWR<UserProfileAbout | undefined>(
     username ? ['user-about', username] : null,
     () => profileRepository.getAbout(username!),
-    { keepPreviousData: true, revalidateOnFocus: false },
+    { revalidateOnFocus: false },
   );
 
 export const useUserSocial = (username?: string | null) =>

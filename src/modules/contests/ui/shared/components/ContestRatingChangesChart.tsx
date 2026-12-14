@@ -16,6 +16,7 @@ import type { EChartsCoreOption } from 'echarts/core';
 import { LegacyGridContainLabel } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
 import { useContestRatingChanges } from 'modules/contests/application/queries';
+import type { ContestRatingChange } from 'modules/contests/domain/entities/contest-user-statistics.entity';
 import ReactEchart from 'shared/components/base/ReactEchart';
 import EmptyState from 'shared/components/common/EmptyState';
 import {
@@ -48,6 +49,7 @@ echarts.use([
 interface ContestRatingChangesChartProps {
   username?: string;
   height?: number;
+  history?: ContestRatingChange[];
 }
 
 interface RatingChartPoint {
@@ -178,12 +180,19 @@ const getStandingsParticipantPath = (contestId?: number, username?: string) => {
   });
 };
 
-const ContestRatingChangesChart = ({ username, height = 360 }: ContestRatingChangesChartProps) => {
+const ContestRatingChangesChart = ({
+  username,
+  height = 360,
+  history,
+}: ContestRatingChangesChartProps) => {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const palette = useChartPalette();
   const isDownSm = useMediaQuery(theme.breakpoints.down('sm'));
-  const { data: changes, isLoading } = useContestRatingChanges(username);
+  const { data: fetchedChanges, isLoading } = useContestRatingChanges(
+    history ? undefined : username,
+  );
+  const changes = history ?? fetchedChanges;
   const numberFormatter = useMemo(
     () =>
       createNumberFormatter(
@@ -225,9 +234,11 @@ const ContestRatingChangesChart = ({ username, height = 360 }: ContestRatingChan
     const times = chartData.map((change) => getDateTimeValue(change.contestStartDate));
     const minTime = Math.min(...times);
     const maxTime = Math.max(...times);
-    const dateAxisConfig = isDownSm
-      ? getYearDateAxisConfig(minTime, maxTime)
-      : getDateAxisConfig(minTime, maxTime);
+    const sameTime = minTime === maxTime;
+    const dateAxisConfig =
+      isDownSm && maxTime - minTime >= YEAR_MS
+        ? getYearDateAxisConfig(minTime, maxTime)
+        : getDateAxisConfig(minTime, maxTime);
 
     const ratingRanges = CONTESTS_RATING_LEVELS.map((level, index) => {
       const nextLevel = CONTESTS_RATING_LEVELS[index + 1];
@@ -258,7 +269,13 @@ const ContestRatingChangesChart = ({ username, height = 360 }: ContestRatingChan
     });
 
     return {
-      grid: { left: 0, right: 8, top: 8, bottom: 24, containLabel: true },
+      grid: {
+        left: 0,
+        right: sameTime ? 12 : 36,
+        top: 8,
+        bottom: sameTime ? 44 : 24,
+        containLabel: true,
+      },
       tooltip: {
         trigger: 'item',
         confine: true,
@@ -358,18 +375,28 @@ const ContestRatingChangesChart = ({ username, height = 360 }: ContestRatingChan
       },
       xAxis: {
         type: 'time',
-        min: minTime === maxTime ? minTime - DAY_MS / 2 : minTime,
-        max: minTime === maxTime ? maxTime + DAY_MS / 2 : maxTime,
+        min: sameTime ? minTime - DAY_MS / 2 : minTime,
+        max: sameTime ? maxTime + DAY_MS / 2 : maxTime,
+        name: sameTime ? formatDateTime(minTime, 'profileDate') : '',
+        nameLocation: 'middle',
+        nameGap: 10,
+        nameTextStyle: { color: axisLabelColor },
         boundaryGap: false,
         interval: dateAxisConfig.interval,
         minInterval: dateAxisConfig.interval,
         maxInterval: dateAxisConfig.interval,
         splitNumber: dateAxisConfig.splitNumber,
         axisLabel: {
+          show: !sameTime,
+          alignMaxLabel: 'right',
+          alignMinLabel: 'left',
           color: axisTextColor,
           hideOverlap: true,
           formatter: (value: number | string) =>
-            formatDateTimePattern(Number(value), dateAxisConfig.format),
+            formatDateTimePattern(
+              Number(value),
+              maxTime - minTime < MONTH_MS ? 'DD MMM' : dateAxisConfig.format,
+            ),
         },
         axisLine: { lineStyle: { color: dividerColor } },
         axisTick: { show: false },

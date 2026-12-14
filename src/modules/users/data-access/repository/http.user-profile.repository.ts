@@ -126,17 +126,24 @@ const mapFollowers = (payload: any): UserFollowersPreview => {
 
 export class HttpUserProfileRepository implements UserProfileRepository {
   async getAbout(username: string): Promise<UserProfileAbout> {
+    const results = await Promise.allSettled([
+      usersApiClient.generalInfo(username),
+      usersApiClient.profileInfo(username),
+      usersApiClient.skills(username),
+      usersApiClient.technologies(username),
+      usersApiClient.educations(username),
+      usersApiClient.workExperiences(username),
+    ]);
+
+    const failures = results.filter((result) => result.status === 'rejected');
+    if (failures.length === results.length) {
+      throw failures[0].reason;
+    }
     const [generalInfo, profileInfo, skills, technologies, educations, workExperiences] =
-      await Promise.all([
-        usersApiClient.generalInfo(username),
-        usersApiClient.profileInfo(username),
-        usersApiClient.skills(username),
-        usersApiClient.technologies(username),
-        usersApiClient.educations(username),
-        usersApiClient.workExperiences(username),
-      ]);
+      results.map((result) => (result.status === 'fulfilled' ? result.value : undefined));
 
     return {
+      incomplete: failures.length > 0,
       generalInfo: generalInfo ? mapGeneralInfo(generalInfo) : undefined,
       profileInfo: profileInfo ? mapProfileInfo(profileInfo) : undefined,
       skills: skills ? mapSkills(skills) : undefined,

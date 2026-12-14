@@ -10,6 +10,7 @@ import {
 import { UsersListItem } from './user.entity';
 
 export type UserProfileAbout = {
+  incomplete?: boolean;
   generalInfo?: AccountGeneralInfo;
   profileInfo?: AccountProfileInfo;
   skills?: AccountSkills;
