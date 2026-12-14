@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink } from 'react-router';
 import {
   Timeline,
   TimelineConnector,
@@ -8,7 +9,8 @@ import {
   TimelineOppositeContent,
   TimelineSeparator,
 } from '@mui/lab';
-import { Box, Button, Paper, Skeleton, Stack, Typography } from '@mui/material';
+import { Box, Button, Link, Paper, Skeleton, Stack, Typography } from '@mui/material';
+import { getResourceById, resources } from 'app/routes/resources';
 import { TFunction } from 'i18next';
 import type {
   HomeUserActivityHistory,
@@ -151,38 +153,6 @@ const getTranslatedActivityTexts = (
           solved: parseNumber(payload.solved) ?? 0,
         }),
       };
-    case 'contest_participation': {
-      const title = parseString(payload.contestTitle);
-      const rank = parseNumber(payload.rank);
-      const delta = parseNumber(payload.delta);
-      const ratingBefore = parseNumber(payload.ratingBefore);
-      const ratingAfter = parseNumber(payload.ratingAfter);
-      const bonus = parseNumber(payload.bonus);
-      return {
-        primary: t('homePage.activityHistory.types.contestParticipation.description', {
-          title: withFallback(title),
-        }),
-        secondary: compact([
-          t('homePage.activityHistory.types.contestParticipation.rank', {
-            rank: rank ?? t('homePage.activityHistory.types.contestParticipation.noRank'),
-          }),
-          delta !== undefined
-            ? t('homePage.activityHistory.types.contestParticipation.ratingChange', {
-                delta: formatDelta(delta),
-              })
-            : undefined,
-          ratingBefore !== undefined && ratingAfter !== undefined
-            ? t('homePage.activityHistory.types.contestParticipation.rating', {
-                before: ratingBefore,
-                after: ratingAfter,
-              })
-            : undefined,
-          bonus !== undefined
-            ? t('homePage.activityHistory.types.contestParticipation.bonus', { bonus })
-            : undefined,
-        ]),
-      };
-    }
     case 'arena_participation': {
       const title = parseString(payload.arenaTitle ?? payload.title);
       const points = parseNumber(payload.points);
@@ -268,6 +238,103 @@ const getActivityTexts = (
     primary: texts.primary ? decodeHtmlEntities(texts.primary) : undefined,
     secondary: texts.secondary ? decodeHtmlEntities(texts.secondary) : undefined,
   };
+};
+
+const ContestActivity = ({
+  activity,
+  showIcon = true,
+}: {
+  activity: HomeUserActivityHistoryItem;
+  showIcon?: boolean;
+}) => {
+  const { t } = useTranslation();
+  const payload = activity.payload ?? {};
+  const id = parseNumber(payload.contestId);
+  const title =
+    parseString(payload.contestTitle) ??
+    t('homePage.activityHistory.types.contestParticipation.title');
+  const rank = parseNumber(payload.rank);
+  const before = parseNumber(payload.ratingBefore);
+  const after = parseNumber(payload.ratingAfter);
+  const delta =
+    parseNumber(payload.delta) ??
+    (before !== undefined && after !== undefined ? after - before : undefined);
+  const showRating = payload.isRated !== false && (delta !== undefined || after !== undefined);
+
+  return (
+    <Stack direction="column" gap={1} sx={{ minWidth: 0 }}>
+      <Stack direction="row" alignItems="center" gap={1}>
+        {showIcon && <KepIcon name="contest" fontSize={16} color="primary.main" />}
+        <Typography variant="body2" fontWeight={600} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+          {id ? (
+            <Link
+              component={RouterLink}
+              to={getResourceById(resources.Contest, id)}
+              color="inherit"
+              underline="hover"
+              sx={{ '&:hover': { color: 'primary.main' } }}
+            >
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
+        </Typography>
+      </Stack>
+      {(Boolean(rank) || showRating) && (
+        <Stack direction="row" alignItems="center" flexWrap="wrap" columnGap={2.5} rowGap={0.75}>
+          {rank !== undefined && rank > 0 && (
+            <Stack direction="row" alignItems="center" gap={0.75}>
+              <Typography variant="caption" color="text.secondary">
+                {t('homePage.activityHistory.types.contestParticipation.rank')}
+              </Typography>
+              <Typography
+                variant="metric"
+                color="primary.main"
+                sx={{ fontSize: 18, lineHeight: 1.25 }}
+              >
+                {rank}
+              </Typography>
+            </Stack>
+          )}
+          {showRating && (
+            <Stack direction="row" alignItems="center" flexWrap="wrap" gap={0.75}>
+              <Typography variant="caption" color="text.secondary">
+                {t('homePage.activityHistory.types.contestParticipation.rating')}
+              </Typography>
+              <Stack
+                direction="row"
+                alignItems="center"
+                gap={0.75}
+                sx={{ '& .MuiTypography-root': { fontSize: 18, lineHeight: 1.25 } }}
+              >
+                {before !== undefined && after !== undefined && (
+                  <>
+                    <Typography variant="metric" color="text.secondary">
+                      {before}
+                    </Typography>
+                    <Box component="span" sx={{ color: 'text.secondary', fontSize: 14 }}>
+                      →
+                    </Box>
+                  </>
+                )}
+                {after !== undefined && <Typography variant="metric">{after}</Typography>}
+                {delta !== undefined && (
+                  <Typography
+                    variant="metric"
+                    color={delta > 0 ? 'success.main' : delta < 0 ? 'error.main' : 'text.secondary'}
+                    sx={{ ml: 0.25 }}
+                  >
+                    {formatDelta(delta)}
+                  </Typography>
+                )}
+              </Stack>
+            </Stack>
+          )}
+        </Stack>
+      )}
+    </Stack>
+  );
 };
 
 const ActivitySummary = ({
@@ -544,28 +611,34 @@ const HomeActivityHistory = ({
                               : {}),
                           }}
                         >
-                          <Stack direction="row" alignItems="center" gap={1}>
-                            <KepIcon
-                              name={ACTIVITY_ICON_MAP[activity.activityType]}
-                              fontSize={16}
-                              color="primary.main"
-                            />
-                            <Typography variant="body2" fontWeight={600} sx={{ flex: 1 }}>
-                              {t(
-                                `homePage.activityHistory.types.${ACTIVITY_LABEL_MAP[activity.activityType]}.title`,
-                              )}
-                            </Typography>
-                            {dailyValue !== undefined && (
-                              <Typography
-                                variant="metric"
-                                color="primary.main"
-                                sx={{ fontSize: 18 }}
-                              >
-                                {formatDelta(dailyValue)}
-                              </Typography>
-                            )}
-                          </Stack>
-                          <ActivitySummary activity={activity} texts={texts} t={t} />
+                          {activity.activityType === 'contest_participation' ? (
+                            <ContestActivity activity={activity} />
+                          ) : (
+                            <>
+                              <Stack direction="row" alignItems="center" gap={1}>
+                                <KepIcon
+                                  name={ACTIVITY_ICON_MAP[activity.activityType]}
+                                  fontSize={16}
+                                  color="primary.main"
+                                />
+                                <Typography variant="body2" fontWeight={600} sx={{ flex: 1 }}>
+                                  {t(
+                                    `homePage.activityHistory.types.${ACTIVITY_LABEL_MAP[activity.activityType]}.title`,
+                                  )}
+                                </Typography>
+                                {dailyValue !== undefined && (
+                                  <Typography
+                                    variant="metric"
+                                    color="primary.main"
+                                    sx={{ fontSize: 18 }}
+                                  >
+                                    {formatDelta(dailyValue)}
+                                  </Typography>
+                                )}
+                              </Stack>
+                              <ActivitySummary activity={activity} texts={texts} t={t} />
+                            </>
+                          )}
                         </Box>
                       );
                     })}
@@ -685,19 +758,25 @@ const HomeActivityHistory = ({
                           {formatDateTime(recordedAt, 'profileDate')}
                         </Typography>
 
-                        <Typography variant="subtitle2" fontWeight={600}>
-                          {label}
-                        </Typography>
+                        {activity.activityType === 'contest_participation' ? (
+                          <ContestActivity activity={activity} showIcon={false} />
+                        ) : (
+                          <>
+                            <Typography variant="subtitle2" fontWeight={600}>
+                              {label}
+                            </Typography>
 
-                        {texts.primary ? (
-                          <Typography variant="body2">{texts.primary}</Typography>
-                        ) : null}
+                            {texts.primary ? (
+                              <Typography variant="body2">{texts.primary}</Typography>
+                            ) : null}
 
-                        {texts.secondary ? (
-                          <Typography variant="body2" color="text.secondary">
-                            {texts.secondary}
-                          </Typography>
-                        ) : null}
+                            {texts.secondary ? (
+                              <Typography variant="body2" color="text.secondary">
+                                {texts.secondary}
+                              </Typography>
+                            ) : null}
+                          </>
+                        )}
                       </Stack>
                     </Paper>
                   </TimelineContent>

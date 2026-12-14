@@ -241,12 +241,8 @@
           "title": "Пройденные тесты"
         },
         "contestParticipation": {
-          "description": "Участие в {{title}}.",
-          "rank": "Место: {{rank}}",
-          "rating": "{{before}} → {{after}} рейтинг",
-          "ratingChange": "Δ {{delta}}",
-          "bonus": "Бонус: {{bonus}}",
-          "noRank": "—",
+          "rank": "Место",
+          "rating": "Рейтинг",
           "title": "Участие в контесте"
         },
         "arenaParticipation": {
