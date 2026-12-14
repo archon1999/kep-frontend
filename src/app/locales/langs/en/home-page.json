@@ -237,12 +237,8 @@
           "title": "Tests completed"
         },
         "contestParticipation": {
-          "description": "Participated in {{title}}.",
-          "rank": "Rank: {{rank}}",
-          "rating": "{{before}} → {{after}} rating",
-          "ratingChange": "Δ {{delta}}",
-          "bonus": "Bonus: {{bonus}}",
-          "noRank": "N/A",
+          "rank": "Rank",
+          "rating": "Rating",
           "title": "Contest participation"
         },
         "arenaParticipation": {

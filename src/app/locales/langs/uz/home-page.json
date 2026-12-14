@@ -237,12 +237,8 @@
           "title": "Yakunlangan testlar"
         },
         "contestParticipation": {
-          "description": "{{title}} kontestida ishtirok etdi.",
-          "rank": "Oʻrin: {{rank}}",
-          "rating": "{{before}} → {{after}} reyting",
-          "ratingChange": "Δ {{delta}}",
-          "bonus": "Bonus: {{bonus}}",
-          "noRank": "—",
+          "rank": "Oʻrin",
+          "rating": "Reyting",
           "title": "Kontest ishtiroki"
         },
         "arenaParticipation": {
