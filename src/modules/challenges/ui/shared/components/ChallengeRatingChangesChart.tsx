@@ -47,7 +47,7 @@ type ChallengeRatingChartChange = ChallengeRatingChange | ChallengeRatingHistory
 interface ChallengeRatingChangesChartProps {
   username?: string;
   height?: number;
-  history?: ChallengeRatingHistoryEntry[];
+  history?: ChallengeRatingChartChange[];
   rankBandOpacity?: number;
   markerSize?: number;
   lineWidth?: number;
@@ -303,9 +303,10 @@ const ChallengeRatingChangesChart = ({
     return {
       grid: {
         left: 0,
-        right: monochrome ? 4 : 0,
+        // Intermediate time ticks may sit close to the end of the canvas.
+        right: monochrome && !sameTime ? 36 : 12,
         top: 8,
-        bottom: monochrome ? 0 : 24,
+        bottom: monochrome ? (sameTime ? 24 : 0) : 24,
         containLabel: true,
       },
       tooltip: {
@@ -419,8 +420,12 @@ const ChallengeRatingChangesChart = ({
       },
       xAxis: {
         type: 'time',
-        min: monochrome && sameTime ? minTime - DAY_MS / 2 : minTime,
-        max: monochrome && sameTime ? maxTime + DAY_MS / 2 : maxTime,
+        min: sameTime ? minTime - DAY_MS / 2 : minTime,
+        max: sameTime ? maxTime + DAY_MS / 2 : maxTime,
+        name: sameTime ? formatDateTime(minTime, 'profileDate') : '',
+        nameLocation: 'middle',
+        nameGap: 10,
+        nameTextStyle: { color: axisLabelColor },
         boundaryGap: false,
         ...(!monochrome && {
           interval: dateAxisConfig.interval,
@@ -431,6 +436,9 @@ const ChallengeRatingChangesChart = ({
         axisLabel: {
           color: axisTextColor,
           hideOverlap: true,
+          show: !sameTime,
+          alignMaxLabel: 'right',
+          alignMinLabel: 'left',
           formatter: (value: number | string) =>
             formatDateTimePattern(
               Number(value),

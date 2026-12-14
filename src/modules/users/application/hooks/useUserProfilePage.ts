@@ -23,16 +23,7 @@ export const useUserProfilePage = () => {
 
   const { data: user, isLoading, error, mutate } = useUserDetails(username);
 
-  const { data: ratings, isLoading: ratingsLoading } = useUserRatings(username);
-
-  const {
-    data: about,
-    isLoading: aboutLoading,
-    error: aboutError,
-    mutate: reloadAbout,
-  } = useUserAbout(username);
-
-  const { data: social } = useUserSocial(username);
+  const ratingsQuery = useUserRatings(username);
 
   const isOwner = currentUser?.username === username;
 
@@ -59,6 +50,16 @@ export const useUserProfilePage = () => {
 
   const activeTab = tabs.some((tab) => tab.value === requestedTab) ? requestedTab : 'about';
 
+  const aboutUser = activeTab === 'about' ? username : undefined;
+  const {
+    data: about,
+    isLoading: aboutLoading,
+    error: aboutError,
+    mutate: reloadAbout,
+  } = useUserAbout(aboutUser);
+
+  const { data: social, error: socialError, mutate: reloadSocial } = useUserSocial(aboutUser);
+
   useDocumentTitle('pageTitles.userProfile', { username });
   return {
     username,
@@ -68,13 +69,14 @@ export const useUserProfilePage = () => {
     isLoading,
     error,
     mutate,
-    ratings,
-    ratingsLoading,
+    ratingsQuery,
     about,
     aboutLoading,
     aboutError,
     reloadAbout,
     social,
+    socialError,
+    reloadSocial,
     isOwner,
     profilePath,
     tabs,

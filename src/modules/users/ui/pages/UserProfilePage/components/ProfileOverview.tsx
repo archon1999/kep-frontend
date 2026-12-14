@@ -1,18 +1,20 @@
-import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
-import { Box, Button, Chip, LinearProgress, Link, Stack, Typography } from '@mui/material';
+import { Box, Button, LinearProgress, Stack, Typography } from '@mui/material';
 import { resources } from 'app/routes/resources';
 import { contentGridSx, contentInsetSx } from 'app/theme/styles/content';
-import {
+import type {
   UserProfileAbout,
   UserSocialLinks,
 } from 'modules/users/domain/entities/user-profile.entity';
+import IconifyIcon from 'shared/components/base/IconifyIcon';
 import SectionHeader from 'shared/components/sections/common/SectionHeader';
-import { formatDateTime } from 'shared/lib/dateTime';
+import { kepIcons } from 'shared/config/icons';
 import { decodeHtmlEntities } from 'shared/lib/html';
-import { getCountryLabel } from 'shared/utils/country';
+import ProfileDetails from './ProfileDetails';
+import { newestFirst, percentage } from './profileDisplay';
 import UserFollowersCard from './user-profile/UserFollowersCard';
+import { formatProfileCount } from './user-profile/formatProfileCount';
 
 const ProfileOverview = ({
   about,
@@ -26,231 +28,299 @@ const ProfileOverview = ({
   isOwner: boolean;
 }) => {
   const { t, i18n } = useTranslation();
-  const info = about?.profileInfo;
   const bio = decodeHtmlEntities(
-    (info?.bio ?? '').replace(/<\/(?:p|div)>|<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, ''),
+    (about?.profileInfo?.bio ?? '')
+      .replace(/<\/(?:p|div)>|<br\s*\/?>/gi, '\n')
+      .replace(/<[^>]*>/g, ''),
   ).trim();
-  const fullName = [about?.generalInfo?.firstName, about?.generalInfo?.lastName]
-    .filter(Boolean)
-    .join(' ');
-  const telegram = social?.telegram?.replace(/^@+/, '').trim();
-  const codeforces = social?.codeforcesHandle?.trim();
-  const details: Array<{ label: string; value?: ReactNode }> = [
-    { label: 'fullName', value: fullName },
+  const skills = (about?.skills ?? [])
+    .filter((item) => item.name.trim())
+    .sort((a, b) => b.level - a.level);
+  const technologies = (about?.technologies ?? []).filter((item) => item.text.trim());
+  const experience = [
     {
-      label: 'lives',
-      value: [getCountryLabel(info?.country, i18n.language), info?.region]
-        .filter(Boolean)
-        .join(', '),
-    },
-    { label: 'wasBorn', value: formatDateTime(info?.dateOfBirth, 'profileDate', '') },
-    { label: 'email', value: info?.email },
-    { label: 'website', value: info?.website },
-    { label: 'joined', value: formatDateTime(info?.dateJoined, 'profileDate', '') },
-    {
-      label: 'telegram',
-      value: telegram && (
-        <Link href={`https://t.me/${telegram}`} target="_blank" rel="noopener noreferrer">
-          @{telegram}
-        </Link>
-      ),
+      key: 'workExperience',
+      icon: kepIcons.project,
+      items: newestFirst(about?.workExperiences ?? []).map((work) => ({
+        ...work,
+        title: work.company,
+        subtitle: work.jobTitle,
+      })),
     },
     {
-      label: 'codeforces',
-      value: codeforces && (
-        <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">
-          <Link
-            href={`https://codeforces.com/profile/${codeforces}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {codeforces}
-          </Link>
-          {social?.codeforcesBadge && (
-            <Box
-              component="img"
-              src={social.codeforcesBadge}
-              alt={codeforces}
-              sx={{ height: 20, maxWidth: 120, objectFit: 'contain' }}
-            />
-          )}
-        </Stack>
-      ),
+      key: 'education',
+      icon: 'mdi:school-outline',
+      items: newestFirst(about?.educations ?? []).map((education) => ({
+        ...education,
+        title: education.organization,
+        subtitle: education.degree,
+      })),
     },
-  ].filter((row) => Boolean(row.value));
-
+  ]
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => item.title.trim() || item.subtitle.trim()),
+    }))
+    .filter((section) => section.items.length);
+  const hasOverview = Boolean(bio || skills.length || technologies.length || experience.length);
+  const edit = isOwner ? (
+    <Button
+      component={RouterLink}
+      to={resources.SettingsInformation}
+      size="small"
+      startIcon={<IconifyIcon icon="mdi:pencil-outline" />}
+    >
+      {t('users.profile.editProfile')}
+    </Button>
+  ) : undefined;
+  const lang = i18n.language.split('-')[0];
+  const details = <ProfileDetails about={about} social={social} action={!bio ? edit : undefined} />;
+  const wideFollowers =
+    hasOverview && !experience.length && !technologies.length && skills.length <= 4;
   return (
     <Box
       sx={{
         ...contentGridSx,
-        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1.65fr) minmax(280px, 1fr)' },
-        alignItems: 'stretch',
+        gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1.5fr) minmax(320px,1fr)' },
+        '&:has(> aside:empty)': { gridTemplateColumns: 'minmax(0,1fr)' },
       }}
     >
-      <Box>
-        <SectionHeader
-          title={t('users.profile.about')}
-          action={
-            isOwner ? (
-              <Button component={RouterLink} to={resources.SettingsInformation} size="small">
-                {t('users.profile.editProfile')}
-              </Button>
-            ) : undefined
-          }
-        />
-        <Box sx={contentInsetSx}>
-          <Typography
-            color="text.secondary"
-            sx={{ lineHeight: 1.8, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}
-          >
-            {bio || t('users.profile.emptyBio')}
-          </Typography>
-        </Box>
-        <SectionHeader title={t('users.profile.skills')} />
-        <Box
-          sx={{
-            ...contentInsetSx,
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
-            gap: 2.5,
-          }}
-        >
-          {about?.skills?.length ? (
-            about.skills.map((skill) => (
-              <Box key={skill.slug ?? skill.name}>
-                <Stack direction="row" justifyContent="space-between" gap={2} sx={{ mb: 1 }}>
-                  <Typography variant="body2">{skill.name}</Typography>
-                  <Typography variant="metric" sx={{ fontSize: 17, color: 'primary.main' }}>
-                    {Math.min(100, Math.max(0, skill.level))}%
-                  </Typography>
-                </Stack>
-                <LinearProgress
-                  value={Math.min(100, Math.max(0, skill.level))}
-                  variant="determinate"
-                  aria-label={skill.name}
-                  sx={{ height: 3, borderRadius: 0 }}
-                />
-              </Box>
-            ))
-          ) : (
-            <Typography variant="body2" color="text.secondary">
-              {t('users.profile.noSkills')}
-            </Typography>
-          )}
-        </Box>
-        {!!about?.technologies?.length && (
-          <>
-            <SectionHeader title={t('users.profile.technologies')} />
-            <Stack direction="row" gap={1} flexWrap="wrap" sx={contentInsetSx}>
-              {about.technologies.map((tech) => (
-                <Chip
-                  key={`${tech.text}-${tech.devIconClass}`}
-                  variant="outlined"
-                  label={tech.text}
-                  icon={
-                    tech.devIconClass ? (
-                      <Box component="i" className={tech.devIconClass} />
-                    ) : undefined
-                  }
-                  sx={{ borderRadius: 0, bgcolor: 'transparent' }}
-                />
-              ))}
-            </Stack>
-          </>
-        )}
-        {[
-          {
-            title: t('users.profile.workExperience'),
-            items: (about?.workExperiences ?? []).map((item) => ({
-              title: item.company,
-              subtitle: item.jobTitle,
-              from: item.fromYear,
-              to: item.toYear,
-            })),
-          },
-          {
-            title: t('users.profile.education'),
-            items: (about?.educations ?? []).map((item) => ({
-              title: item.organization,
-              subtitle: item.degree,
-              from: item.fromYear,
-              to: item.toYear,
-            })),
-          },
-        ].map((section) => (
-          <Box key={section.title}>
-            <SectionHeader title={section.title} />
-            <Stack direction="column" gap={2.5} sx={contentInsetSx}>
-              {section.items.length ? (
-                section.items.map((item, index) => (
-                  <Box
-                    key={`${item.title}-${index}`}
-                    sx={{ pl: 2, borderLeft: 1, borderColor: 'divider' }}
-                  >
-                    <Typography variant="body1" fontWeight={600} sx={{ overflowWrap: 'anywhere' }}>
-                      {item.title}
-                    </Typography>
-                    {item.subtitle && (
-                      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                        {item.subtitle}
-                      </Typography>
-                    )}
-                    {(item.from || item.to) && (
-                      <Typography
-                        variant="caption"
-                        color="primary.main"
-                        sx={{ display: 'block', mt: 1 }}
-                      >
-                        {item.from ?? '—'} — {item.to ?? t('users.profile.timeline.present')}
-                      </Typography>
-                    )}
-                  </Box>
-                ))
-              ) : (
-                <Typography variant="body2" color="text.secondary">
-                  {t('users.profile.noDetails')}
-                </Typography>
-              )}
-            </Stack>
-          </Box>
-        ))}
-      </Box>
-      <Box component="aside">
-        <SectionHeader title={t('users.profile.personal.title')} />
-        <Box component="dl" sx={{ ...contentInsetSx, m: 0 }}>
-          {details.length ? (
-            details.map((row) => (
-              <Box
-                key={row.label}
+      {hasOverview ? (
+        <Box sx={{ '& > section + section': { borderTop: 1, borderColor: 'divider' } }}>
+          {bio && (
+            <Box component="section">
+              <SectionHeader
+                compact
+                icon="mdi:text-box-outline"
+                title={t('users.profile.about')}
+                action={edit}
+              />
+              <Typography
+                variant="body1"
                 sx={{
-                  pb: 2,
-                  mb: 2,
-                  borderBottom: 1,
-                  borderColor: 'divider',
-                  '&:last-child': { mb: 0, pb: 0, border: 0 },
+                  ...contentInsetSx,
+                  py: 2.25,
+                  maxWidth: '78ch',
+                  lineHeight: 1.7,
+                  whiteSpace: 'pre-line',
+                  overflowWrap: 'anywhere',
                 }}
               >
-                <Typography component="dt" variant="label" color="text.secondary" sx={{ mb: 0.75 }}>
-                  {t(`users.profile.personal.${row.label}`)}
-                </Typography>
-                <Box
-                  component="dd"
-                  sx={{ m: 0, fontSize: 14, lineHeight: 1.6, overflowWrap: 'anywhere' }}
-                >
-                  {row.value}
-                </Box>
-              </Box>
-            ))
-          ) : (
-            <Typography color="text.secondary" variant="body2">
-              {t('users.profile.noDetails')}
-            </Typography>
+                {bio}
+              </Typography>
+            </Box>
           )}
+          {skills.length > 0 && (
+            <Box component="section">
+              <SectionHeader
+                compact
+                icon="mdi:chart-box-outline"
+                title={formatProfileCount(t('users.profile.skills'), skills.length, i18n.language)}
+              />
+              <Box
+                component="ul"
+                sx={{
+                  ...contentInsetSx,
+                  m: 0,
+                  listStyle: 'none',
+                  display: 'grid',
+                  gridTemplateColumns:
+                    skills.length === 1
+                      ? 'minmax(0,1fr)'
+                      : 'repeat(auto-fit,minmax(min(100%, 15rem),1fr))',
+                  columnGap: 4,
+                  rowGap: 2.5,
+                }}
+              >
+                {skills.map((skill) => {
+                  const level = percentage(Number(skill.level));
+                  const name =
+                    (lang === 'uz' || lang === 'ru' || lang === 'en'
+                      ? skill.labels?.[lang]
+                      : undefined) || skill.name;
+                  return (
+                    <Box
+                      component="li"
+                      key={skill.id ?? (skill.slug || skill.name)}
+                      sx={{ minWidth: 0 }}
+                    >
+                      <Stack
+                        direction="row"
+                        alignItems="baseline"
+                        justifyContent="space-between"
+                        gap={1.5}
+                        sx={{ mb: 0.8 }}
+                      >
+                        <Typography
+                          variant="body2"
+                          fontWeight={500}
+                          sx={{ overflowWrap: 'anywhere' }}
+                        >
+                          {name}
+                        </Typography>
+                        <Typography
+                          variant="metric"
+                          sx={{ fontSize: 18, color: 'primary.main', whiteSpace: 'nowrap' }}
+                        >
+                          {level}%
+                        </Typography>
+                      </Stack>
+                      <LinearProgress
+                        value={level}
+                        variant="determinate"
+                        aria-label={name}
+                        sx={{ height: 4, borderRadius: 0, bgcolor: 'action.selected' }}
+                      />
+                    </Box>
+                  );
+                })}
+              </Box>
+            </Box>
+          )}
+          {technologies.length > 0 && (
+            <Box component="section">
+              <SectionHeader
+                compact
+                icon={kepIcons.problem}
+                title={t('users.profile.technologies')}
+              />
+              <Stack
+                component="ul"
+                direction="row"
+                flexWrap="wrap"
+                sx={{
+                  ...contentInsetSx,
+                  py: 2,
+                  m: 0,
+                  listStyle: 'none',
+                  columnGap: 3.5,
+                  rowGap: 1.75,
+                }}
+              >
+                {technologies.map((tech) => (
+                  <Stack
+                    component="li"
+                    key={tech.text + '-' + tech.devIconClass}
+                    direction="row"
+                    gap={1}
+                    alignItems="center"
+                    sx={{ minWidth: 0 }}
+                  >
+                    {tech.devIconClass && (
+                      <Box
+                        component="i"
+                        aria-hidden="true"
+                        className={tech.devIconClass}
+                        sx={{ fontSize: 22, color: 'primary.main' }}
+                      />
+                    )}
+                    <Typography variant="body2" fontWeight={600} sx={{ overflowWrap: 'anywhere' }}>
+                      {tech.text}
+                    </Typography>
+                  </Stack>
+                ))}
+              </Stack>
+            </Box>
+          )}
+          {experience.map((section) => (
+            <Box component="section" key={section.key}>
+              <SectionHeader
+                compact
+                icon={section.icon}
+                title={t('users.profile.' + section.key)}
+              />
+              <Box component="ol" sx={{ ...contentInsetSx, m: 0, listStyle: 'none' }}>
+                {section.items.map((item, index) => {
+                  const period =
+                    item.fromYear && item.fromYear !== item.toYear
+                      ? item.fromYear + ' – ' + (item.toYear ?? t('users.profile.timeline.present'))
+                      : item.toYear;
+                  return (
+                    <Box
+                      component="li"
+                      key={item.title + '-' + index}
+                      sx={{
+                        pl: 2.5,
+                        position: 'relative',
+                        '&:not(:last-child)': {
+                          pb: 2.75,
+                          '&::before': {
+                            content: '""',
+                            position: 'absolute',
+                            top: 10,
+                            bottom: -10,
+                            left: 3,
+                            width: '1px',
+                            bgcolor: 'divider',
+                          },
+                        },
+                        '&::after': {
+                          content: '""',
+                          position: 'absolute',
+                          left: 0,
+                          top: 8,
+                          width: 7,
+                          height: 7,
+                          bgcolor: 'primary.main',
+                        },
+                      }}
+                    >
+                      <Stack
+                        direction="row"
+                        alignItems="baseline"
+                        flexWrap="wrap"
+                        justifyContent="space-between"
+                        columnGap={2}
+                        rowGap={0.25}
+                      >
+                        <Typography
+                          variant="body1"
+                          fontWeight={600}
+                          sx={{ overflowWrap: 'anywhere' }}
+                        >
+                          {item.title || item.subtitle}
+                        </Typography>
+                        {period && (
+                          <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{ fontVariantNumeric: 'tabular-nums' }}
+                          >
+                            {period}
+                          </Typography>
+                        )}
+                      </Stack>
+                      {item.title && item.subtitle && (
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          sx={{ mt: 0.5, overflowWrap: 'anywhere' }}
+                        >
+                          {item.subtitle}
+                        </Typography>
+                      )}
+                    </Box>
+                  );
+                })}
+              </Box>
+            </Box>
+          ))}
         </Box>
-        <UserFollowersCard username={username} />
+      ) : (
+        details
+      )}
+      <Box
+        component="aside"
+        sx={{
+          '&:empty': { display: 'none' },
+          '& > section + section': { borderTop: 1, borderColor: 'divider' },
+        }}
+      >
+        {hasOverview && details}
+        {!wideFollowers && <UserFollowersCard username={username} />}
       </Box>
+      {wideFollowers && <UserFollowersCard username={username} wide />}
     </Box>
   );
 };
-
 export default ProfileOverview;
