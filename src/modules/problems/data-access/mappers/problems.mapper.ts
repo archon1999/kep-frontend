@@ -900,8 +900,12 @@ export const mapProblemsUserStatistics = (payload: any): ProblemsUserStatistics 
       solved: toNumber(item?.solved ?? item?.value),
     })),
     byTag: (payload?.byTag ?? payload?.tags ?? []).map((item: any) => ({
+      id: toNumber(item?.id) || undefined,
       name: item?.name ?? '',
       value: toNumber(item?.value),
+      categoryIds: (item?.categoryIds ?? item?.category_ids ?? []).map((id: unknown) =>
+        toNumber(id),
+      ),
       categoryId:
         item?.categoryId !== undefined || item?.category_id !== undefined
           ? toNumber(item?.categoryId ?? item?.category_id)
@@ -915,6 +919,7 @@ export const mapProblemsUserStatistics = (payload: any): ProblemsUserStatistics 
     lastDays: activity.lastDays,
     heatmap: heatmap.heatmap,
     numberOfAttempts: {
+      histogram: (attemptsRaw?.histogram ?? []).map(toNumber),
       chartSeries: (attemptsRaw?.chartSeries ?? attemptsRaw?.chart_series ?? []).map(
         (item: any) => ({
           attemptsCount: toNumber(item?.attemptsCount ?? item?.attempts ?? item?.x),

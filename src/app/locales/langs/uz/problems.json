@@ -568,28 +568,51 @@
       "attemptsCount": "{{count}} urinish",
       "solved": "Yechildi",
       "cards": {
-        "solved": "Yechilgan",
+        "solved": "Katalogda yechilgan",
         "problems": "Masalalar",
         "rating": "Reyting",
         "rank": "Oʻrin",
         "usersCount": "{{count}} foydalanuvchi",
-        "singleAttempt": "Bitta urinishda ishlangan",
+        "singleAttempt": "Birinchi urinishda",
         "usersCount_one": "{{count}} nafar foydalanuvchi",
-        "usersCount_other": "{{count}} nafar foydalanuvchi"
+        "usersCount_other": "{{count}} nafar foydalanuvchi",
+        "leaderboard": "Reyting jadvali",
+        "ofSolved": "Yechimlarning {{value}} foizi",
+        "ofUsers": "{{total}} kishi orasida",
+        "ofUsers_one": "{{total}} kishi orasida",
+        "ofUsers_other": "{{total}} kishi orasida",
+        "outOf": "· jami {{total}} ta"
       },
       "profile": {
         "languages": "Tillar",
         "tags": "Teglar",
         "topics": "Mavzular",
-        "byCategoryAndTags": "Kategoriyalar va teglar",
-        "byTags": "Teglar bo'yicha"
+        "byCategoryAndTags": "Mavzular va teglar",
+        "byTags": "Teglar bo'yicha",
+        "search": "Teg qidirish",
+        "all": "Barcha mavzular",
+        "notFound": "Teg topilmadi",
+        "prev": "Oldingi",
+        "next": "Keyingi"
       },
       "activity": {
-        "title": "Faollik",
-        "seriesLabel": "Yechildi"
+        "title": "So‘nggi yechimlar",
+        "seriesLabel": "Yechildi",
+        "empty": "Bu davrda masala yechilmagan",
+        "activeDays": "Faol kunlar",
+        "bestStreak": "Eng uzun seriya",
+        "peak": "Bir kunlik rekord",
+        "less": "Kam",
+        "more": "Ko‘p",
+        "solvedOn": "{{date}} · {{value}} ta yechilgan",
+        "trends": "Yechish vaqti",
+        "weekday": "Hafta kuni",
+        "month": "Oy",
+        "period": "Soat",
+        "zone": "Toshkent vaqti (UTC+5)"
       },
       "difficulty": {
-        "title": "Qiyinchilik",
+        "title": "Darajalar bo‘yicha natija",
         "overview": "{{solved}} / {{total}}"
       },
       "heatmap": {
@@ -597,16 +620,21 @@
         "last365Days": "So‘nggi 365 kun"
       },
       "attempts": {
-        "title": "Yechish uchun urinishlar"
+        "title": "Birinchi AC gacha",
+        "caption": "Ko‘rsatilgan urinishlar sonidan oshmay yechilgan masalalar ulushi",
+        "by": "Ko‘pi bilan {{count}} ta urinish",
+        "exact": "Masalalar nechanchi urinishda yechilgani",
+        "more": "11 ta yoki undan ko‘p urinish",
+        "percent": "Ulush, %"
       },
       "facts": {
-        "title": "Faktlar",
+        "title": "Yechimlar tarixi",
         "firstAttempt": "Birinchi urinish",
         "firstAccepted": "Birinchi yechilgan",
         "lastAttempt": "Oxirgi urinish",
         "lastAccepted": "Oxirgi yechilgan",
-        "mostAttempted": "Eng koʻp urinish boʻlgan masala",
-        "mostAttemptedForSolve": "Yechish uchun eng koʻp urinish"
+        "mostAttempted": "Eng ko‘p urinish",
+        "mostAttemptedForSolve": "AC gacha eng ko‘p xato urinish"
       },
       "weekday": {
         "sundayShort": "Yak",
@@ -618,7 +646,13 @@
         "saturdayShort": "Sha"
       },
       "attemptsCount_one": "{{count}} ta urinish",
-      "attemptsCount_other": "{{count}} ta urinish"
+      "attemptsCount_other": "{{count}} ta urinish",
+      "start": {
+        "title": "Birinchi masalani yeching",
+        "body": "Birinchi AC dan so‘ng bu yerda faollik taqvimi va natijalaringiz ko‘rinadi.",
+        "action": "Boshlang‘ich masalalar",
+        "continue": "Qayta urinish"
+      }
     },
     "studyPlans": {
       "filter": {

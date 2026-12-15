@@ -538,6 +538,8 @@ export interface ProblemsStatisticsLangStat {
 }
 
 export interface ProblemsStatisticsTagStat {
+  id?: number;
+  categoryIds?: number[];
   name: string;
   value: number;
   categoryId?: number;
@@ -625,6 +627,6 @@ export interface ProblemsUserStatistics {
   byPeriod: ProblemsStatisticsTimeEntry[];
   lastDays: { series: number[]; solved: number };
   heatmap: ProblemsStatisticsHeatmapEntry[];
-  numberOfAttempts: { chartSeries: ProblemsStatisticsAttemptsChartEntry[] };
+  numberOfAttempts: { chartSeries: ProblemsStatisticsAttemptsChartEntry[]; histogram: number[] };
   meta: ProblemsStatisticsMeta;
 }

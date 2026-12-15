@@ -1,26 +1,18 @@
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, ButtonBase, IconButton, MenuItem, Select, Stack, Tooltip } from '@mui/material';
-import { yellow } from '@mui/material/colors';
 import type { RatingModel } from 'modules/problems/application/hooks/useProblemsRatingPage';
-import {
-  type DifficultyKey,
-  difficultyColorByKey,
-  difficultyOptions,
-} from 'modules/problems/config/difficulty';
+import { difficultyOptions } from 'modules/problems/config/difficulty';
 import type { ProblemsRatingRow } from 'modules/problems/domain/entities/problem.entity';
 import { type RatingMetric, ratingMetrics } from 'modules/problems/domain/utils/problem-rating';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import { RouteListPagination } from 'shared/components/sections/common/FramedListPage';
 import { createNumberFormatter } from 'shared/lib/numberFormat';
 import { RankingFeedback, RankingPlace, RankingTotal, RankingUser } from './ProblemRanking';
-
-const difficultyAccent = (key: DifficultyKey) =>
-  key === 'advanced' ? 'var(--rating-yellow)' : difficultyColorByKey[key] + '.main';
+import { difficultyAccent, difficultyAccentStyles } from './difficultyAccent';
 
 const styles = {
-  '--rating-yellow': yellow[600],
-  '[data-kep-color-scheme="light"] &': { '--rating-yellow': 'var(--kep-gold)' },
+  ...difficultyAccentStyles,
   width: '100%',
   borderSpacing: 0,
   // Fixed columns come first. The seven difficulty columns share the rest equally.

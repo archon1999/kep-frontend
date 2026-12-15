@@ -174,25 +174,27 @@ export const useProblemSolvers = (problemId?: number, params?: ProblemSolversPar
     { revalidateOnFocus: false },
   );
 
-export const useProblemsUserStatistics = (username?: string, params?: ProblemsStatisticsParams) =>
-  useSWR(
-    username ? ['problems-user-statistics', username, params] : null,
+export const useProblemsUserStatistics = (username?: string, params?: ProblemsStatisticsParams) => {
+  const { i18n } = useTranslation();
+  return useSWR(
+    username ? ['problems-user-statistics', username, i18n.language, params] : null,
     () => problemsRepository.getUserStatistics(username!, params),
     { revalidateOnFocus: false },
   );
+};
 
 export const useProblemsUserStatisticsActivity = (username?: string, days?: number) =>
   useSWR(
     username ? ['problems-user-statistics-activity', username, days] : null,
     () => problemsRepository.getUserStatisticsActivity(username!, { days }),
-    { keepPreviousData: true, revalidateOnFocus: false },
+    { revalidateOnFocus: false },
   );
 
 export const useProblemsUserStatisticsHeatmap = (username?: string, year?: number) =>
   useSWR(
     username ? ['problems-user-statistics-heatmap', username, year ?? 'recent'] : null,
     () => problemsRepository.getUserStatisticsHeatmap(username!, { year }),
-    { keepPreviousData: true, revalidateOnFocus: false },
+    { revalidateOnFocus: false },
   );
 
 export const useProblemSolution = (problemId?: number, enabled = false) => {

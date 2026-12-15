@@ -1,63 +1,25 @@
-import { useTranslation } from 'react-i18next';
-import { Grid, Skeleton } from '@mui/material';
-import {
-  StatisticsMetricSkeleton,
-  StatisticsSectionSkeleton,
-} from 'shared/components/statistics/StatisticsSkeleton';
+import { Box, Skeleton } from '@mui/material';
+import StatisticsSection from 'shared/components/statistics/StatisticsSection';
 
-const ProblemsStatisticsSkeleton = () => {
-  const { t } = useTranslation();
+export default function ProblemsStatisticsSkeleton() {
   return (
-    <Grid container spacing={0} aria-busy="true" aria-label={t('common.loading')}>
-      {['solved', 'rating', 'rank', 'singleAttempt'].map((key, index) => (
-        <Grid key={key} size={{ xs: 6, md: 3 }}>
-          <StatisticsMetricSkeleton
-            label={t(`problems.statisticsPage.cards.${key}`)}
-            subtitle={index !== 1}
-            icon
-          />
-        </Grid>
+    <Box
+      aria-busy
+      sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,1fr)', md: 'repeat(4,1fr)' } }}
+    >
+      {[0, 1, 2, 3].map((item) => (
+        <StatisticsSection key={item}>
+          <Skeleton width="55%" />
+          <Skeleton width="70%" height={48} />
+          <Skeleton width="42%" />
+        </StatisticsSection>
       ))}
-      <Grid size={{ xs: 12, md: 8 }}>
-        <StatisticsSectionSkeleton
-          title={t('problems.statisticsPage.activity.title')}
-          action={<Skeleton variant="rectangular" width={264} height={36} />}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, md: 4 }}>
-        <StatisticsSectionSkeleton
-          title={t('problems.statisticsPage.profile.languages')}
-          rows={4}
-        />
-      </Grid>
-      <Grid size={12}>
-        <StatisticsSectionSkeleton
-          title={t('problems.statisticsPage.heatmap.title')}
-          height={180}
-          action={<Skeleton variant="rectangular" width={150} height={40} />}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, md: 6 }}>
-        <StatisticsSectionSkeleton title={t('problems.statisticsPage.difficulty.title')} rows={7} />
-      </Grid>
-      <Grid size={{ xs: 12, md: 6 }}>
-        <StatisticsSectionSkeleton
-          title={t('problems.statisticsPage.profile.byCategoryAndTags')}
-          rows={7}
-        />
-      </Grid>
-      {['byWeekday', 'byMonth', 'byTime'].map((key) => (
-        <Grid key={key} size={{ xs: 12, md: 4 }}>
-          <StatisticsSectionSkeleton title={t(`common.statistics.${key}`)} />
-        </Grid>
+      {[250, 265, 265].map((height, i) => (
+        <StatisticsSection key={i} sx={{ gridColumn: i ? 'span 2' : '1 / -1' }}>
+          <Skeleton width={140} height={38} />
+          <Skeleton variant="rounded" height={height} sx={{ mt: 2 }} />
+        </StatisticsSection>
       ))}
-      <Grid size={{ xs: 12, md: 6 }}>
-        <StatisticsSectionSkeleton title={t('problems.statisticsPage.attempts.title')} />
-      </Grid>
-      <Grid size={{ xs: 12, md: 6 }}>
-        <StatisticsSectionSkeleton title={t('problems.statisticsPage.facts.title')} rows={6} />
-      </Grid>
-    </Grid>
+    </Box>
   );
-};
-export default ProblemsStatisticsSkeleton;
+}

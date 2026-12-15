@@ -560,36 +560,59 @@
       "missingStatementTask": "Reconstruct the missing problem statement."
     },
     "statisticsPage": {
-      "title": "Problems statistics",
-      "viewAttempts": "View attempts",
+      "title": "Problem statistics",
+      "viewAttempts": "My attempts",
       "authRequired": "Sign in to see your problem statistics.",
       "noData": "No data yet.",
       "emptyValue": "-",
       "attemptsCount": "{{count}} attempts",
       "solved": "Solved",
       "cards": {
-        "solved": "Solved",
+        "solved": "Solved in catalog",
         "problems": "Problems",
         "rating": "Rating",
         "rank": "Rank",
         "usersCount": "{{count}} users",
-        "singleAttempt": "Solved with single attempt",
+        "singleAttempt": "First try",
         "usersCount_one": "{{count}} user",
-        "usersCount_other": "{{count}} users"
+        "usersCount_other": "{{count}} users",
+        "leaderboard": "Leaderboard",
+        "ofSolved": "{{value}}% of solves",
+        "ofUsers": "of {{total}} users",
+        "ofUsers_one": "of {{total}} user",
+        "ofUsers_other": "of {{total}} users",
+        "outOf": "of {{total}}"
       },
       "profile": {
         "languages": "Languages",
         "tags": "Tags",
         "topics": "Topics",
-        "byCategoryAndTags": "Categories & tags",
-        "byTags": "By Tags"
+        "byCategoryAndTags": "Topics & tags",
+        "byTags": "By Tags",
+        "search": "Search tags",
+        "all": "All topics",
+        "notFound": "No matching tags",
+        "prev": "Previous",
+        "next": "Next"
       },
       "activity": {
-        "title": "Activity",
-        "seriesLabel": "Solved"
+        "title": "Recent solves",
+        "seriesLabel": "Solved",
+        "empty": "No solves in this period",
+        "activeDays": "Active days",
+        "bestStreak": "Longest streak",
+        "peak": "Best day",
+        "less": "Fewer",
+        "more": "More",
+        "solvedOn": "{{date}} · {{value}} solved",
+        "trends": "When you solve",
+        "weekday": "Weekday",
+        "month": "Month",
+        "period": "Time",
+        "zone": "Tashkent time (UTC+5)"
       },
       "difficulty": {
-        "title": "Difficulty",
+        "title": "Progress by difficulty",
         "overview": "{{solved}} solved out of {{total}}"
       },
       "heatmap": {
@@ -597,16 +620,21 @@
         "last365Days": "Last 365 days"
       },
       "attempts": {
-        "title": "Attempts to solve"
+        "title": "Attempts to first AC",
+        "caption": "Share of problems solved within each attempt limit",
+        "by": "Within {{count}} attempts",
+        "exact": "Problems solved on each attempt",
+        "more": "11 or more attempts",
+        "percent": "Cumulative %"
       },
       "facts": {
-        "title": "Facts",
+        "title": "Highlights",
         "firstAttempt": "First attempt",
         "firstAccepted": "First solved problem",
         "lastAttempt": "Last attempt",
         "lastAccepted": "Last solved problem",
-        "mostAttempted": "Most attempted problem",
-        "mostAttemptedForSolve": "Most attempts to solve"
+        "mostAttempted": "Most attempts",
+        "mostAttemptedForSolve": "Most failed attempts before AC"
       },
       "weekday": {
         "sundayShort": "Sun",
@@ -618,7 +646,13 @@
         "saturdayShort": "Sat"
       },
       "attemptsCount_one": "{{count}} attempt",
-      "attemptsCount_other": "{{count}} attempts"
+      "attemptsCount_other": "{{count}} attempts",
+      "start": {
+        "title": "Solve your first problem",
+        "body": "After your first AC, your activity and progress will appear here.",
+        "action": "Beginner problems",
+        "continue": "Try again"
+      }
     },
     "studyPlans": {
       "filter": {
