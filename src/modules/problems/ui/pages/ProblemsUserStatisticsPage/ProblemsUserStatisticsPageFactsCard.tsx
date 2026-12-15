@@ -1,118 +1,90 @@
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
-import { Link, Stack, Typography } from '@mui/material';
+import { Box, Link, Typography } from '@mui/material';
 import { getResourceById, resources } from 'app/routes/resources';
-import { ProblemsUserStatistics } from 'modules/problems/domain/entities/problem.entity';
-import KepIcon from 'shared/components/base/KepIcon';
+import type { ProblemsStatisticsFacts } from 'modules/problems/domain/entities/problem.entity';
+import IconifyIcon from 'shared/components/base/IconifyIcon';
 import StatisticsSection from 'shared/components/statistics/StatisticsSection';
 import { formatDateTime } from 'shared/lib/dateTime';
 
-interface ProblemsUserStatisticsPageFactsCardProps {
-  statistics: ProblemsUserStatistics | undefined;
-}
+const factsList = [
+  ['firstAttempt', 'firstAttempt', 'mdi:flag-outline'],
+  ['firstAccepted', 'firstAccepted', 'mdi:check-circle-outline'],
+  ['mostAttemptedProblem', 'mostAttempted', 'mdi:repeat'],
+  ['lastAttempt', 'lastAttempt', 'mdi:history'],
+  ['lastAccepted', 'lastAccepted', 'mdi:check-all'],
+  ['mostAttemptedForSolveProblem', 'mostAttemptedForSolve', 'mdi:target'],
+] as const;
 
-const ProblemsUserStatisticsPageFactsCard = ({
-  statistics,
-}: ProblemsUserStatisticsPageFactsCardProps) => {
+export default function StatisticsFacts({ facts }: { facts: ProblemsStatisticsFacts }) {
   const { t } = useTranslation();
-
-  const items = [
-    {
-      key: 'firstAttempt',
-      label: t('problems.statisticsPage.facts.firstAttempt'),
-      icon: 'attempt',
-      fallbackIcon: 'mdi:target',
-    },
-    {
-      key: 'firstAccepted',
-      label: t('problems.statisticsPage.facts.firstAccepted'),
-      icon: 'solved',
-      fallbackIcon: 'mdi:check-circle-outline',
-    },
-    {
-      key: 'lastAttempt',
-      label: t('problems.statisticsPage.facts.lastAttempt'),
-      icon: 'attempt',
-      fallbackIcon: 'mdi:history',
-    },
-    {
-      key: 'lastAccepted',
-      label: t('problems.statisticsPage.facts.lastAccepted'),
-      icon: 'check',
-      fallbackIcon: 'mdi:trophy-outline',
-    },
-    {
-      key: 'mostAttemptedProblem',
-      label: t('problems.statisticsPage.facts.mostAttempted'),
-      icon: 'attempts',
-      fallbackIcon: 'mdi:repeat-variant',
-    },
-    {
-      key: 'mostAttemptedForSolveProblem',
-      label: t('problems.statisticsPage.facts.mostAttemptedForSolve'),
-      icon: 'ranking',
-      fallbackIcon: 'mdi:chart-line-variant',
-    },
-  ] as const;
-
+  const entries = factsList.filter(([key]) => {
+    const fact = facts[key];
+    if (!fact?.problemId) return false;
+    if (key === 'mostAttemptedForSolveProblem' && !fact.attemptsCount) return false;
+    if (key === 'lastAttempt' && fact.datetime === facts.firstAttempt?.datetime) return false;
+    if (key === 'lastAccepted' && fact.datetime === facts.firstAccepted?.datetime) return false;
+    return true;
+  });
+  const singleProblem = new Set(entries.map(([key]) => facts[key]?.problemId)).size === 1;
+  if (!entries.length) return null;
+  const milestone = facts.firstAccepted ? 'firstAccepted' : 'firstAttempt';
+  const highlights = singleProblem
+    ? [entries.find(([key]) => key === milestone) ?? entries[0]]
+    : entries;
   return (
-    <StatisticsSection title={t('problems.statisticsPage.facts.title')}>
-      <Stack spacing={1.5}>
-        {items.map((item) => {
-          const fact = statistics?.facts?.[item.key];
-          if (!fact) return null;
-
+    <StatisticsSection title={t('problems.statisticsPage.facts.title')} sx={{ height: 'auto' }}>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: '1fr',
+            sm: 'repeat(2,minmax(0,1fr))',
+            lg: 'repeat(3,minmax(0,1fr))',
+          },
+          gap: 2.5,
+        }}
+      >
+        {highlights.map(([key, title, icon]) => {
+          const item = facts[key]!;
           return (
-            <Stack
-              key={item.key}
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={1}
-              alignItems={{ xs: 'stretch', sm: 'center' }}
-              justifyContent="space-between"
-            >
-              <Stack direction="row" spacing={1} alignItems="center">
-                <KepIcon name={item.icon as any} fallbackIcon={item.fallbackIcon} fontSize={20} />
-                <Typography variant="body2">{item.label}</Typography>
-              </Stack>
-              <Stack direction="column" spacing={0.25} alignItems="flex-end">
-                {fact.problemId ? (
-                  <Link
-                    component={RouterLink}
-                    to={getResourceById(resources.Problem, fact.problemId)}
-                    variant="subtitle2"
-                    underline="hover"
-                    color="text.primary"
-                    sx={{ fontWeight: 700, textAlign: 'right' }}
-                  >
-                    {fact.problemTitle ?? t('problems.statisticsPage.emptyValue')}
-                  </Link>
-                ) : (
-                  <Typography variant="subtitle2" textAlign="right">
-                    {fact.problemTitle ?? t('problems.statisticsPage.emptyValue')}
-                  </Typography>
-                )}
-                {fact.datetime ? (
-                  <Typography variant="caption" color="text.secondary">
-                    {formatDateTime(fact.datetime, 'compactDateTimeNoComma')}
-                  </Typography>
-                ) : null}
-                {fact.attemptsCount ? (
-                  <Typography variant="caption" color="text.secondary">
-                    {t('problems.statisticsPage.attemptsCount', { count: fact.attemptsCount })}
-                  </Typography>
-                ) : null}
-              </Stack>
-            </Stack>
+            <Box key={key} sx={{ minWidth: 0 }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 0.75,
+                  color: 'text.secondary',
+                  fontSize: 13,
+                  mb: 0.5,
+                }}
+              >
+                <IconifyIcon icon={icon} fontSize={17} />
+                {t('problems.statisticsPage.facts.' + title)}
+              </Box>
+              <Link
+                component={RouterLink}
+                to={getResourceById(resources.Problem, item.problemId!)}
+                underline="hover"
+                sx={{ display: 'block', overflowWrap: 'anywhere', fontSize: 15, fontWeight: 650 }}
+              >
+                {item.problemId}. {item.problemTitle}
+              </Link>
+              <Typography variant="caption" color="text.secondary">
+                {item.datetime
+                  ? formatDateTime(item.datetime, 'compactDateTimeNoComma')
+                  : t('problems.statisticsPage.attemptsCount', { count: item.attemptsCount })}
+                {singleProblem && item.datetime && facts.mostAttemptedProblem?.attemptsCount
+                  ? ' · ' +
+                    t('problems.statisticsPage.attemptsCount', {
+                      count: facts.mostAttemptedProblem.attemptsCount,
+                    })
+                  : null}
+              </Typography>
+            </Box>
           );
         })}
-        {!statistics?.facts ? (
-          <Typography variant="body2" color="text.secondary">
-            {t('problems.statisticsPage.noData')}
-          </Typography>
-        ) : null}
-      </Stack>
+      </Box>
     </StatisticsSection>
   );
-};
-
-export default ProblemsUserStatisticsPageFactsCard;
+}

@@ -1,213 +1,190 @@
-import { useMemo } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink } from 'react-router-dom';
 import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
   Box,
-  LinearProgress,
+  IconButton,
+  Link,
+  MenuItem,
+  Select,
   Stack,
+  TextField,
   Typography,
 } from '@mui/material';
-import { difficultyColorByKey, difficultyOptions } from 'modules/problems/config/difficulty';
+import { resources } from 'app/routes/resources';
 import type {
   ProblemsStatisticsTagStat,
   ProblemsUserStatistics,
 } from 'modules/problems/domain/entities/problem.entity';
+import IconifyIcon from 'shared/components/base/IconifyIcon';
 import AttemptLanguage from 'shared/components/problems/AttemptLanguage';
 import StatisticsSection from 'shared/components/statistics/StatisticsSection';
-import { createNumberFormatter } from 'shared/lib/numberFormat';
+import { formatInteger } from 'shared/lib/numberFormat';
+import { EmptyPanel } from './PanelContent';
 
-interface PanelProps {
-  statistics: ProblemsUserStatistics;
-}
+type Row = { name: string; count: number; to?: string; icon?: ReactNode };
+const pageSize = 6;
+const inTopic = (tag: ProblemsStatisticsTagStat, topic: number) =>
+  tag.categoryId === topic || tag.categoryIds?.includes(topic);
 
-export const ProblemsLanguagesPanel = ({ statistics }: PanelProps) => {
+function RankedRows({ rows, empty }: { rows: Row[]; empty?: string }) {
   const { t, i18n } = useTranslation();
-  const number = createNumberFormatter({ maximumFractionDigits: 0 }, i18n.language);
-  const total = statistics.byLang.reduce((sum, row) => sum + row.solved, 0);
-  return (
-    <StatisticsSection title={t('problems.statisticsPage.profile.languages')}>
-      <Stack
-        spacing={1.5}
-        tabIndex={0}
-        aria-label={t('problems.statisticsPage.profile.languages')}
-        sx={{ maxHeight: 232, overflowY: 'auto', pr: 1 }}
-      >
-        {[...statistics.byLang]
-          .sort((a, b) => b.solved - a.solved)
-          .map((lang) => (
-            <Box key={lang.lang}>
-              <Stack
-                direction="row"
-                alignItems="center"
-                justifyContent="space-between"
-                gap={1}
-                sx={{ mb: 1 }}
-              >
-                <Stack direction="row" alignItems="center" gap={1} minWidth={0}>
-                  <AttemptLanguage lang={lang.lang} langFull={lang.langFull} size={22} />
-                  <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
-                    {lang.langFull}
-                  </Typography>
-                </Stack>
-                <Typography variant="metric" fontSize={18}>
-                  {number.format(lang.solved)}
-                </Typography>
-              </Stack>
-              <LinearProgress
-                variant="determinate"
-                value={total ? (lang.solved / total) * 100 : 0}
-                aria-label={lang.langFull}
-                sx={{ height: 4, borderRadius: 0, bgcolor: 'action.hover' }}
-              />
-            </Box>
-          ))}
-        {!statistics.byLang.length && (
-          <Typography variant="body2" color="text.secondary">
-            {t('problems.statisticsPage.noData')}
-          </Typography>
-        )}
-      </Stack>
-    </StatisticsSection>
+  const [page, setPage] = useState(0);
+  if (!rows.length) return <EmptyPanel message={empty} />;
+  const sorted = [...rows].sort(
+    (a, b) => b.count - a.count || a.name.localeCompare(b.name, i18n.language),
   );
-};
-
-export const ProblemsDifficultyPanel = ({ statistics }: PanelProps) => {
-  const { t } = useTranslation();
+  const start = Math.min(page, Math.ceil(rows.length / pageSize) - 1) * pageSize;
+  const top = sorted[0].count;
   return (
-    <StatisticsSection
-      title={t('problems.statisticsPage.difficulty.title')}
-      subtitle={t('problems.statisticsPage.difficulty.overview', {
-        solved: statistics.byDifficulty.totalSolved,
-        total: statistics.byDifficulty.totalProblems,
-      })}
-    >
-      <Stack spacing={1.5}>
-        {difficultyOptions.map((option) => {
-          const data = statistics.byDifficulty;
-          const solved = Number(data[option.key as keyof typeof data] ?? 0);
-          const total = Number(
-            data[`all${option.key[0].toUpperCase()}${option.key.slice(1)}` as keyof typeof data] ??
-              0,
-          );
-          const percent = total ? Math.min(100, Math.round((100 * solved) / total)) : 0;
-          return (
-            <Box key={option.key}>
-              <Stack
-                direction="row"
-                justifyContent="space-between"
-                flexWrap="wrap"
-                gap={1}
-                sx={{ mb: 0.75 }}
-              >
-                <Typography variant="body2">{t(option.label)}</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {solved} / {total} · {percent}%
+    <>
+      <Box sx={{ display: 'grid', gap: 1.5 }}>
+        {sorted.slice(start, start + pageSize).map((row, index) => {
+          const content = (
+            <>
+              <Stack direction="row" alignItems="center" gap={1} mb={0.75}>
+                {row.icon && (
+                  <Box aria-hidden sx={{ display: 'flex' }}>
+                    {row.icon}
+                  </Box>
+                )}
+                <Box sx={{ overflowWrap: 'anywhere', fontWeight: 550, fontSize: 14 }}>
+                  {row.name}
+                </Box>
+                <Typography
+                  variant="subtitle2"
+                  ml="auto"
+                  sx={{ fontVariantNumeric: 'tabular-nums' }}
+                >
+                  {formatInteger(row.count, i18n.language)}
                 </Typography>
+                {row.to && <IconifyIcon icon="mdi:chevron-right" color="text.secondary" />}
               </Stack>
-              <LinearProgress
-                variant="determinate"
-                value={percent}
-                color={difficultyColorByKey[option.key]}
-                aria-label={t(option.label)}
-                sx={{ height: 5, borderRadius: 0, bgcolor: 'action.hover' }}
-              />
-            </Box>
+              <Box sx={{ height: 5, bgcolor: 'action.selected', borderRadius: 1 }}>
+                <Box
+                  sx={{
+                    height: 1,
+                    bgcolor: row.icon ? 'primary.main' : 'success.main',
+                    borderRadius: 1,
+                    width: top ? (100 * row.count) / top + '%' : 0,
+                    minWidth: row.count ? 2 : 0,
+                  }}
+                />
+              </Box>
+            </>
+          );
+          return row.to ? (
+            <Link
+              component={RouterLink}
+              to={row.to}
+              key={row.to}
+              underline="none"
+              color="text.primary"
+              sx={{ '&:hover,&:focus-visible': { color: 'primary.main' } }}
+            >
+              {content}
+            </Link>
+          ) : (
+            <Box key={index}>{content}</Box>
           );
         })}
-      </Stack>
+      </Box>
+      {rows.length > pageSize && (
+        <Stack direction="row" justifyContent="flex-end" gap={1} alignItems="center" mt={1.5}>
+          <Typography aria-live="polite" variant="caption" color="text.secondary">
+            {start + 1}–{Math.min(start + pageSize, rows.length)} / {rows.length}
+          </Typography>
+          <IconButton
+            size="small"
+            disabled={!start}
+            aria-label={t('problems.statisticsPage.profile.prev')}
+            onClick={() => setPage(page - 1)}
+          >
+            <IconifyIcon icon="mdi:chevron-left" />
+          </IconButton>
+          <IconButton
+            size="small"
+            disabled={start + pageSize >= rows.length}
+            aria-label={t('problems.statisticsPage.profile.next')}
+            onClick={() => setPage(page + 1)}
+          >
+            <IconifyIcon icon="mdi:chevron-right" />
+          </IconButton>
+        </Stack>
+      )}
+    </>
+  );
+}
+
+export function Languages({ statistics }: { statistics: ProblemsUserStatistics }) {
+  const { t } = useTranslation();
+  return (
+    <StatisticsSection title={t('problems.statisticsPage.profile.languages')}>
+      <RankedRows
+        rows={statistics.byLang.map(({ lang, langFull, solved }) => ({
+          name: langFull || lang,
+          count: solved,
+          to: resources.Problems + '?lang=' + encodeURIComponent(lang),
+          icon: <AttemptLanguage lang={lang} langFull={langFull} size={22} />,
+        }))}
+      />
     </StatisticsSection>
   );
-};
+}
 
-export const ProblemsTagsPanel = ({ statistics }: PanelProps) => {
-  const { t, i18n } = useTranslation();
-  const number = createNumberFormatter({ maximumFractionDigits: 0 }, i18n.language);
-  const groups = useMemo(() => {
-    const map = new Map<
-      string,
-      { title: string; total: number; tags: ProblemsStatisticsTagStat[] }
-    >();
-    [...statistics.byTag]
-      .sort((a, b) => b.value - a.value)
-      .forEach((tag) => {
-        const key = String(tag.categoryId ?? tag.categoryCode ?? 'other');
-        const group = map.get(key) ?? {
-          title: tag.categoryTitle ?? t('problems.statisticsPage.profile.tags'),
-          total: 0,
-          tags: [],
-        };
-        group.total += tag.value;
-        group.tags.push(tag);
-        map.set(key, group);
-      });
-    return [...map.entries()].sort(([, a], [, b]) => b.total - a.total);
-  }, [statistics.byTag, t]);
+export function Tags({ statistics }: { statistics: ProblemsUserStatistics }) {
+  const { t } = useTranslation();
+  const [search, setSearch] = useState('');
+  const [topic, setTopic] = useState(0);
+  const query = search.trim().toLowerCase();
+  const topics = statistics.byTopic.filter((item) =>
+    statistics.byTag.some((tag) => inTopic(tag, item.id)),
+  );
+  const rows = statistics.byTag.filter(
+    (tag) => (!topic || inTopic(tag, topic)) && tag.name.toLowerCase().includes(query),
+  );
+  const title = t('problems.statisticsPage.profile.topics');
+  const placeholder = t('problems.statisticsPage.profile.search');
   return (
     <StatisticsSection title={t('problems.statisticsPage.profile.byCategoryAndTags')}>
-      <Box sx={{ maxHeight: 320, overflowY: 'auto' }}>
-        {groups.map(([key, group]) => (
-          <Accordion
-            key={key}
-            disableGutters
-            sx={{
-              background: 'transparent',
-              borderRadius: 0,
-              border: 0,
-              borderBottom: 1,
-              borderColor: 'divider',
-              '&.Mui-expanded': { m: 0 },
-              '&::before': { display: 'none' },
-            }}
-          >
-            <AccordionSummary
-              sx={{
-                px: 0,
-                minHeight: 44,
-                '&.Mui-expanded': { minHeight: 44 },
-                '& .MuiAccordionSummary-content, & .MuiAccordionSummary-content.Mui-expanded': {
-                  my: 1,
-                },
-              }}
+      {statistics.byTag.length > 0 && (
+        <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+          <TextField
+            placeholder={placeholder}
+            type="search"
+            size="small"
+            value={search}
+            slotProps={{ htmlInput: { 'aria-label': placeholder } }}
+            onChange={(event) => setSearch(event.target.value)}
+            sx={{ minWidth: 0, flex: 1 }}
+          />
+          {topics.length > 0 && (
+            <Select
+              size="small"
+              value={topic}
+              onChange={(event) => setTopic(Number(event.target.value))}
+              inputProps={{ 'aria-label': title }}
+              sx={{ minWidth: 0, flex: { xs: 1.25, sm: 1 } }}
             >
-              <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-                gap={2}
-                sx={{ width: 1, minWidth: 0 }}
-              >
-                <Typography variant="body2" fontWeight={500} sx={{ overflowWrap: 'anywhere' }}>
-                  {group.title}
-                </Typography>
-                <Typography variant="metric" fontSize={20} color="primary.main">
-                  {number.format(group.total)}
-                </Typography>
-              </Stack>
-            </AccordionSummary>
-            <AccordionDetails sx={{ px: 0, pt: 0, pb: 1.5 }}>
-              <Stack spacing={1}>
-                {group.tags.map((tag) => (
-                  <Stack key={tag.name} direction="row" justifyContent="space-between" gap={2}>
-                    <Typography variant="body2" color="text.secondary">
-                      {tag.name}
-                    </Typography>
-                    <Typography variant="body2" fontWeight={600}>
-                      {number.format(tag.value)}
-                    </Typography>
-                  </Stack>
-                ))}
-              </Stack>
-            </AccordionDetails>
-          </Accordion>
-        ))}
-      </Box>
-      {!groups.length && (
-        <Typography variant="body2" color="text.secondary">
-          {t('problems.statisticsPage.noData')}
-        </Typography>
+              <MenuItem value={0}>{t('problems.statisticsPage.profile.all')}</MenuItem>
+              {topics.map((item) => (
+                <MenuItem key={item.id} value={item.id}>
+                  {item.topic} · {item.solved}
+                </MenuItem>
+              ))}
+            </Select>
+          )}
+        </Box>
       )}
+      <RankedRows
+        key={topic + '-' + query}
+        rows={rows.map((tag) => ({
+          name: tag.name,
+          count: tag.value,
+          to: tag.id ? resources.Problems + '?tags=' + tag.id : undefined,
+        }))}
+        empty={statistics.byTag.length ? t('problems.statisticsPage.profile.notFound') : undefined}
+      />
     </StatisticsSection>
   );
-};
+}

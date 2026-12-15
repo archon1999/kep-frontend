@@ -568,30 +568,53 @@
       "attemptsCount": "{{count}} попыток",
       "solved": "Решено",
       "cards": {
-        "solved": "Решено",
+        "solved": "Решено из каталога",
         "problems": "Задачи",
         "rating": "Рейтинг",
         "rank": "Место",
         "usersCount": "{{count}} пользователей",
-        "singleAttempt": "Решено с первой попытки",
+        "singleAttempt": "С первой попытки",
         "usersCount_one": "{{count}} участник",
         "usersCount_few": "{{count}} участника",
         "usersCount_many": "{{count}} участников",
-        "usersCount_other": "{{count}} участника"
+        "usersCount_other": "{{count}} участника",
+        "leaderboard": "Таблица рейтинга",
+        "ofSolved": "{{value}}% решений",
+        "ofUsers": "из {{total}} участников",
+        "ofUsers_one": "из {{total}} участника",
+        "ofUsers_other": "из {{total}} участников",
+        "outOf": "из {{total}}"
       },
       "profile": {
         "languages": "Языки",
         "tags": "Теги",
         "topics": "Темы",
-        "byCategoryAndTags": "Категории и теги",
-        "byTags": "По тегам"
+        "byCategoryAndTags": "Темы и теги",
+        "byTags": "По тегам",
+        "search": "Поиск по тегам",
+        "all": "Все темы",
+        "notFound": "Теги не найдены",
+        "prev": "Назад",
+        "next": "Далее"
       },
       "activity": {
-        "title": "Активность",
-        "seriesLabel": "Решено"
+        "title": "Решения по дням",
+        "seriesLabel": "Решено",
+        "empty": "За этот период нет решений",
+        "activeDays": "Активных дней",
+        "bestStreak": "Лучшая серия",
+        "peak": "Рекорд за день",
+        "less": "Меньше",
+        "more": "Больше",
+        "solvedOn": "{{date}} · решено {{value}}",
+        "trends": "Когда вы решаете",
+        "weekday": "Дни недели",
+        "month": "Месяцы",
+        "period": "Часы",
+        "zone": "Ташкентское время (UTC+5)"
       },
       "difficulty": {
-        "title": "Сложность",
+        "title": "Прогресс по сложности",
         "overview": "{{solved}} решено из {{total}}"
       },
       "heatmap": {
@@ -599,16 +622,21 @@
         "last365Days": "Последние 365 дней"
       },
       "attempts": {
-        "title": "Попытки до решения"
+        "title": "Попытки до первого AC",
+        "caption": "Доля задач, решённых за указанное число попыток или меньше",
+        "by": "Не более {{count}} попыток",
+        "exact": "На какой попытке удалось решить задачу",
+        "more": "11 попыток и больше",
+        "percent": "Доля, %"
       },
       "facts": {
-        "title": "Факты",
+        "title": "История решений",
         "firstAttempt": "Первая попытка",
         "firstAccepted": "Первая решённая",
         "lastAttempt": "Последняя попытка",
         "lastAccepted": "Последняя решённая",
         "mostAttempted": "Больше всего попыток",
-        "mostAttemptedForSolve": "Больше всего попыток до решения"
+        "mostAttemptedForSolve": "Больше всего ошибок до AC"
       },
       "weekday": {
         "sundayShort": "Вс",
@@ -622,7 +650,13 @@
       "attemptsCount_one": "{{count}} попытка",
       "attemptsCount_few": "{{count}} попытки",
       "attemptsCount_many": "{{count}} попыток",
-      "attemptsCount_other": "{{count}} попытки"
+      "attemptsCount_other": "{{count}} попытки",
+      "start": {
+        "title": "Решите первую задачу",
+        "body": "После первого AC здесь появятся календарь и прогресс по уровням.",
+        "action": "Задачи для начинающих",
+        "continue": "Попробовать снова"
+      }
     },
     "studyPlans": {
       "filter": {

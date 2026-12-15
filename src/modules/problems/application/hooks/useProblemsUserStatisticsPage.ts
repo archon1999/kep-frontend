@@ -6,10 +6,6 @@ import {
   useProblemsUserStatisticsActivity,
   useProblemsUserStatisticsHeatmap,
 } from 'modules/problems/application/queries';
-import type {
-  ProblemsUserStatisticsActivity,
-  ProblemsUserStatisticsHeatmap,
-} from 'modules/problems/domain/entities/problem.entity';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
 import { getCurrentYear } from 'shared/lib/dateTime';
 import { numberParam, stringParam } from 'shared/lib/queryParams';
@@ -20,17 +16,12 @@ const DEFAULT_HEATMAP_FILTER = 'recent';
 
 const HEATMAP_START_YEAR = 2021;
 
-const ACTIVITY_DAY_OPTIONS = [3, 7, 14, 30] as const;
+const ACTIVITY_DAY_OPTIONS = [3, 7, 14, 30];
 
-const buildHeatmapFilterOptions = (
-  currentYear: number,
-  t: (key: string, params?: any) => string,
-) => [
+const buildHeatmapFilterOptions = (currentYear: number, recentLabel: string) => [
   {
     value: DEFAULT_HEATMAP_FILTER,
-    label: t('problems.statisticsPage.heatmap.last365Days', {
-      defaultValue: 'Last 365 days',
-    }),
+    label: recentLabel,
   },
   ...Array.from(
     { length: Math.max(0, currentYear - HEATMAP_START_YEAR + 1) },
@@ -68,7 +59,13 @@ export const useProblemsUserStatisticsPage = () => {
 
   const username = currentUser?.username;
 
-  const heatmapFilterOptions = useMemo(() => buildHeatmapFilterOptions(getCurrentYear(), t), [t]);
+  const query = useProblemsUserStatistics(username);
+  const statistics = query.data;
+  const currentYear = Number(statistics?.meta.heatmapRange?.to?.slice(0, 4)) || getCurrentYear();
+  const heatmapFilterOptions = useMemo(
+    () => buildHeatmapFilterOptions(currentYear, t('problems.statisticsPage.heatmap.last365Days')),
+    [currentYear, t],
+  );
 
   const selectedHeatmapFilter = heatmapFilterOptions.some(
     (option) => option.value === state.selectedHeatmap,
@@ -79,79 +76,40 @@ export const useProblemsUserStatisticsPage = () => {
   const selectedHeatmapYear =
     selectedHeatmapFilter === DEFAULT_HEATMAP_FILTER ? undefined : Number(selectedHeatmapFilter);
 
-  const { data: statistics, isLoading, error, mutate } = useProblemsUserStatistics(username);
-
-  const {
-    data: activityResponse,
-    isLoading: activityLoading,
-    error: activityError,
-    mutate: retryActivity,
-  } = useProblemsUserStatisticsActivity(username, state.selectedDays ?? DEFAULT_ACTIVITY_DAYS);
-
-  const {
-    data: heatmapResponse,
-    isLoading: heatmapLoading,
-    error: heatmapError,
-    mutate: retryHeatmap,
-  } = useProblemsUserStatisticsHeatmap(username, selectedHeatmapYear);
-
-  const defaultActivityData = useMemo<ProblemsUserStatisticsActivity | undefined>(
-    () =>
-      statistics
-        ? {
-            lastDays: statistics.lastDays,
-            meta: {
-              lastDays: statistics.meta?.lastDays,
-              allowedLastDays: statistics.meta?.allowedLastDays?.length
-                ? statistics.meta.allowedLastDays
-                : [...ACTIVITY_DAY_OPTIONS],
-            },
-          }
-        : undefined,
-    [statistics],
+  const selectedDays =
+    state.selectedDays && ACTIVITY_DAY_OPTIONS.includes(state.selectedDays)
+      ? state.selectedDays
+      : DEFAULT_ACTIVITY_DAYS;
+  // Both default panels are already included in the main response.
+  const defaultActivity = selectedDays === DEFAULT_ACTIVITY_DAYS;
+  const activity = useProblemsUserStatisticsActivity(
+    defaultActivity ? undefined : username,
+    selectedDays,
+  );
+  const calendar = useProblemsUserStatisticsHeatmap(
+    selectedHeatmapYear ? username : undefined,
+    selectedHeatmapYear,
   );
 
-  const defaultHeatmapData = useMemo<ProblemsUserStatisticsHeatmap | undefined>(
-    () =>
-      statistics
-        ? {
-            heatmap: statistics.heatmap,
-            meta: {
-              heatmapRange: statistics.meta?.heatmapRange,
-            },
-          }
-        : undefined,
-    [statistics],
-  );
-
-  const activityStatistics =
-    activityResponse ??
-    (state.selectedDays === DEFAULT_ACTIVITY_DAYS ? defaultActivityData : undefined);
-
-  const heatmapStatistics =
-    heatmapResponse ??
-    (selectedHeatmapFilter === DEFAULT_HEATMAP_FILTER ? defaultHeatmapData : undefined);
-
-  const availableDays = activityStatistics?.meta?.allowedLastDays?.length
-    ? activityStatistics.meta.allowedLastDays
-    : [...ACTIVITY_DAY_OPTIONS];
   return {
-    state,
-    setField,
+    username,
     statistics,
-    isLoading,
-    error,
-    mutate,
-    activityLoading,
-    activityError,
-    retryActivity,
-    heatmapLoading,
-    heatmapError,
-    retryHeatmap,
+    isLoading: query.isLoading,
+    error: query.error,
+    retry: query.mutate,
+    selectedDays,
+    availableDays: ACTIVITY_DAY_OPTIONS,
+    onDaysChange: (value: number) => setField('selectedDays', value),
+    activity: defaultActivity ? statistics?.lastDays : activity.data?.lastDays,
+    activityError: activity.error,
+    retryActivity: activity.mutate,
     selectedHeatmapFilter,
-    activityStatistics,
-    heatmapStatistics,
-    availableDays,
     heatmapFilterOptions,
+    onHeatmapChange: (value: string) => setField('selectedHeatmap', value),
+    calendar: selectedHeatmapYear ? calendar.data : statistics,
+    calendarError: calendar.error,
+    retryCalendar: calendar.mutate,
   };
 };
+
+export type UserStatisticsModel = ReturnType<typeof useProblemsUserStatisticsPage>;
