@@ -1,5 +1,28 @@
 {
   "problems": {
+    "activity": {
+      "pageSize": "Sahifadagi qatorlar",
+      "clear": "Filtrlarni tozalash",
+      "allAttempts": "Barcha urinishlar",
+      "sort": "Yechganlarni saralash",
+      "latest": "So‘nggi AC",
+      "shortest": "Qisqa kod",
+      "tries": "Urinish",
+      "chars": "Belgilar",
+      "lastAc": "Oxirgi AC",
+      "charCount": "Eng qisqa AC kodidagi belgilar soni",
+      "less": "Yopish",
+      "more": "Yana {{count}} ta",
+      "solvers": "Yechganlar",
+      "unsolved": "Urinib yechmaganlar — {{number}}",
+      "accepted": "AC ulushi",
+      "acceptedHint": "AC olgan barcha urinishlar",
+      "languages": "AC olgan tillar",
+      "toAc": "Birinchi AC gacha urinishlar",
+      "first": "Birinchi urinishda",
+      "byShare": "{{share}}% uchun",
+      "curve": "Shu urinishgacha yechganlar"
+    },
     "exampleLab": {
       "play": "Davom etish",
       "pause": "Pauza",

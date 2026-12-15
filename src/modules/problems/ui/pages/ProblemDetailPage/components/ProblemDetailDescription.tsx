@@ -12,18 +12,8 @@ type Props = {
     | 'showInitialSkeleton'
     | 'activeTab'
     | 'handleTabChange'
-    | 'myAttemptsOnly'
-    | 'handleToggleMyAttempts'
-    | 'attemptsLangFilter'
-    | 'attemptsVerdictFilter'
-    | 'handleAttemptsLangFilterChange'
-    | 'handleAttemptsVerdictFilterChange'
-    | 'attemptsPagination'
-    | 'onAttemptsPaginationChange'
-    | 'attemptsPage'
-    | 'mutateAttempts'
+    | 'attemptView'
     | 'mutateProblem'
-    | 'isAttemptsLoading'
     | 'handleFavoriteToggle'
     | 'handleLikeDislike'
   >;
@@ -36,17 +26,7 @@ export const ProblemDetailDescription = ({ model, isMobileDetail }: Props) => {
     showInitialSkeleton,
     activeTab,
     handleTabChange,
-    myAttemptsOnly,
-    handleToggleMyAttempts,
-    attemptsLangFilter,
-    attemptsVerdictFilter,
-    handleAttemptsLangFilterChange,
-    handleAttemptsVerdictFilterChange,
-    attemptsPagination,
-    onAttemptsPaginationChange,
-    attemptsPage,
-    mutateAttempts,
-    isAttemptsLoading,
+    attemptView,
     handleFavoriteToggle,
     handleLikeDislike,
   } = model;
@@ -59,18 +39,7 @@ export const ProblemDetailDescription = ({ model, isMobileDetail }: Props) => {
       activeTab={activeTab === 'code' ? 'description' : activeTab}
       onTabChange={handleTabChange}
       hideTabs={isMobileDetail}
-      myAttemptsOnly={myAttemptsOnly}
-      onToggleMyAttempts={handleToggleMyAttempts}
-      attemptsLangFilter={attemptsLangFilter}
-      onAttemptsLangFilterChange={handleAttemptsLangFilterChange}
-      attemptsVerdictFilter={attemptsVerdictFilter}
-      onAttemptsVerdictFilterChange={handleAttemptsVerdictFilterChange}
-      attempts={attemptsPage?.data ?? []}
-      attemptsTotal={attemptsPage?.total ?? 0}
-      attemptsPagination={attemptsPagination}
-      onAttemptsPaginationChange={onAttemptsPaginationChange}
-      isAttemptsLoading={isAttemptsLoading}
-      onAttemptsRefresh={() => mutateAttempts()}
+      attemptView={attemptView}
       onUnlock={async () => {
         await model.mutateProblem();
       }}

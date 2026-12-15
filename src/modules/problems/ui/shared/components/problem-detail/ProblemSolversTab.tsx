@@ -1,367 +1,257 @@
-import { MouseEvent, ReactNode, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Avatar,
-  Box,
-  Card,
-  CardContent,
-  Chip,
-  LinearProgress,
-  Stack,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from '@mui/material';
-import Grid from '@mui/material/Grid';
-import { DataGrid, GridColDef, GridPaginationModel } from '@mui/x-data-grid';
-import ContestantView from 'modules/contests/ui/shared/components/ContestantView';
-import { useProblemSolvers } from 'modules/problems/application/queries.ts';
-import {
-  ProblemSolver,
+import { Avatar, Box, Button, Stack, Tooltip, Typography } from '@mui/material';
+import { useAuth } from 'app/providers/AuthProvider';
+import { useProblemSolvers } from 'modules/problems/application/queries';
+import type {
+  ProblemDetail,
   ProblemSolversOrdering,
 } from 'modules/problems/domain/entities/problem.entity';
 import UserPopover from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
+import EmptyState from 'shared/components/common/EmptyState';
 import ContestsRatingChip from 'shared/components/rating/ContestsRatingChip';
-import useGridPagination from 'shared/hooks/useGridPagination';
+import { ListLoadError } from 'shared/components/sections/common/FramedListPage';
 import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
-import useStableGridRowCount from 'shared/hooks/useStableGridRowCount';
-import { formatMachineDateTime } from 'shared/lib/dateTime';
-import { stringParam } from 'shared/lib/queryParams';
+import { formatDateTime } from 'shared/lib/dateTime';
+import { createNumberFormatter } from 'shared/lib/numberFormat';
+import { enumParam, numberParam } from 'shared/lib/queryParams';
+import { ActivityPagination, ActivitySkeleton, ProblemActivityHeading } from './ProblemActivity';
 
-interface ProblemSolversTabProps {
-  problemId: number;
-}
-
-const solverOrderingOptions: Array<{ value: ProblemSolversOrdering; labelKey: string }> = [
-  { value: '-latest_solved_at', labelKey: 'problems.detail.solverSortLatest' },
-  { value: '-rating', labelKey: 'problems.detail.solverSortRating' },
-  { value: 'shortest_code_size', labelKey: 'problems.detail.solverSortShortestCode' },
-];
-
-const formatDateTime = (value?: string) => {
-  if (!value) {
-    return '--';
-  }
-
-  return formatMachineDateTime(value, 'isoDateTimeMinute');
+const orderingKeys = ['-latest_solved_at', '-rating', 'shortest_code_size'] as const;
+const orderingLabels: Record<ProblemSolversOrdering, [string, string]> = {
+  '-latest_solved_at': ['mdi:clock-outline', 'problems.activity.latest'],
+  '-rating': ['mdi:chart-line', 'problems.rating.columns.rating'],
+  shortest_code_size: ['mdi:code-tags', 'problems.activity.shortest'],
 };
 
-const SummaryCard = ({
-  title,
-  value,
-  subtitle,
-  icon,
-}: {
-  title: string;
-  value: ReactNode;
-  subtitle?: string;
-  icon: string;
-}) => (
-  <Card
-    variant="outlined"
-    sx={{
-      height: '100%',
-      transition: 'transform 120ms ease, box-shadow 120ms ease',
-      '&:hover': {
-        transform: 'translateY(-2px)',
-        boxShadow: 2,
-      },
-    }}
-  >
-    <CardContent>
-      <Stack spacing={1.25}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between">
-          <Chip icon={<IconifyIcon icon={icon} />} label={title} size="small" variant="soft" />
-        </Stack>
-        <Box sx={{ minWidth: 0 }}>{value}</Box>
-        {subtitle ? (
-          <Typography variant="body2" color="text.secondary">
-            {subtitle}
-          </Typography>
-        ) : null}
-      </Stack>
-    </CardContent>
-  </Card>
-);
+const listStyles = {
+  fontVariantNumeric: 'tabular-nums',
+  '& .solver-row': {
+    display: 'grid',
+    gridTemplateColumns: '28px minmax(0,1fr) 13% 12% 13% 19%',
+    alignItems: 'center',
+    gap: 1,
+    borderBottom: 1,
+    borderColor: 'divider',
+    py: 1.25,
+    px: 0.75,
+    fontSize: 13,
+    fontWeight: 600,
+    textAlign: 'right',
+  },
+  '& .solver-name': { textAlign: 'left', minWidth: 0 },
+  '& .solver-head': {
+    fontSize: 12,
+    color: 'text.secondary',
+    bgcolor: 'background.elevation1',
+    py: 1,
+    lineHeight: 1.3,
+  },
+  '& .solver-rank': { color: 'text.secondary', fontSize: 12, textAlign: 'left', fontWeight: 500 },
+  '& .mini-date': { display: 'none' },
+  '& article:hover': { bgcolor: 'action.hover' },
+  '@container (max-width: 514px)': {
+    '& .solver-row': { gridTemplateColumns: 'minmax(0,1fr) 63px 54px 70px', gap: 0.65, px: 0 },
+    '& .solver-rank, & .solver-date': { display: 'none' },
+    '& .mini-date': { display: 'block', fontSize: 11, lineHeight: 1.55, overflowWrap: 'anywhere' },
+    '& .solver-head': { fontSize: 11 },
+  },
+  '@container (max-width: 370px)': {
+    '& .solver-row': { gridTemplateColumns: 'minmax(0,1fr) 46px 49px 53px', fontSize: 12 },
+    '& .solver-head': { fontSize: 10, overflowWrap: 'anywhere' },
+    '& .rating-emblem, & .solver-avatar': { display: 'none' },
+  },
+};
 
-export const ProblemSolversTab = ({ problemId }: ProblemSolversTabProps) => {
-  const { t } = useTranslation();
-  const { state, setField } = useRouteQueryState({
+export const ProblemSolversTab = ({ problem }: { problem: ProblemDetail }) => {
+  const { t, i18n } = useTranslation();
+  const { currentUser } = useAuth();
+  const { format } = createNumberFormatter({}, i18n.language);
+  const { state, patchState } = useRouteQueryState({
     defaults: {
-      ordering: '-latest_solved_at',
+      solversOrdering: '-latest_solved_at' as ProblemSolversOrdering,
+      solversPage: 1,
+      solversPageSize: 10,
     },
     schema: {
-      ordering: {
-        ...stringParam(),
-        param: 'solversOrdering',
-      },
+      solversOrdering: enumParam(orderingKeys),
+      solversPage: numberParam({ min: 1 }),
+      solversPageSize: numberParam({ min: 1, max: 50 }),
     },
+    historyByKey: { solversPage: 'push' },
   });
-  const ordering = state.ordering as ProblemSolversOrdering;
-  const { paginationModel, onPaginationModelChange, pageParams, setPaginationModel } =
-    useGridPagination({
-      initialPageSize: 10,
-      querySync: {
-        pageKey: 'solversPage',
-        pageSizeKey: 'solversPageSize',
-      },
-    });
-
-  const { data, isLoading, error } = useProblemSolvers(problemId, {
+  const { solversOrdering: ordering, solversPage: page, solversPageSize: pageSize } = state;
+  const { data, error, isLoading, mutate } = useProblemSolvers(problem.id, {
     ordering,
-    page: pageParams.page,
-    pageSize: pageParams.pageSize,
+    page,
+    pageSize,
   });
-  useResolvedRoutePage(isLoading || error ? undefined : data?.page, 'solversPage');
-  const stableRowCount = useStableGridRowCount(data?.total, isLoading);
-  const { data: latestSolvers } = useProblemSolvers(problemId, {
-    ordering: '-latest_solved_at',
-    page: 1,
-    pageSize: 1,
-  });
-  const { data: shortestCodeSolvers } = useProblemSolvers(problemId, {
-    ordering: 'shortest_code_size',
-    page: 1,
-    pageSize: 1,
-  });
-
-  const latestSolver = latestSolvers?.data?.[0];
-  const shortestCodeOwner = shortestCodeSolvers?.data?.[0];
-  const renderSummarySolver = (solver?: ProblemSolver) =>
-    solver ? (
-      <ContestantView
-        contestant={solver}
-        imgSize={22}
-        showFullName={false}
+  useResolvedRoutePage(error || isLoading ? undefined : data?.page, 'solversPage');
+  return (
+    <Box data-list-start>
+      <ProblemActivityHeading problem={problem} count={data?.total ?? problem.solved} solvers />
+      <Stack
+        direction="row"
+        alignItems="center"
+        gap={0.5}
+        mb={1.75}
+        role="group"
+        aria-label={t('problems.activity.sort')}
         sx={{
-          minWidth: 0,
-          '& .MuiTypography-root': {
-            fontSize: { xs: 18, md: 22 },
-            fontWeight: 700,
+          bgcolor: 'action.hover',
+          borderRadius: 2.5,
+          p: 0.5,
+          width: 'fit-content',
+          maxWidth: '100%',
+          '@container (max-width: 410px)': {
+            width: '100%',
+            '& .MuiButton-root': { px: 0.5, flex: '1 1 auto', fontSize: 12 },
+            '& .MuiButton-startIcon': { display: 'none' },
           },
         }}
-      />
-    ) : (
-      <Typography variant="h5" fontWeight={700}>
-        --
-      </Typography>
-    );
-
-  const columns = useMemo<GridColDef<ProblemSolver>[]>(
-    () => [
-      {
-        field: 'username',
-        headerName: t('problems.detail.user'),
-        minWidth: 160,
-        flex: 1.1,
-        sortable: false,
-        renderCell: ({ row }) => {
+      >
+        {orderingKeys.map((value) => {
+          const [icon, key] = orderingLabels[value];
+          const active = ordering === value;
           return (
-            <UserPopover username={row.username} avatar={row.avatar}>
-              <Stack
-                direction="row"
-                spacing={1.25}
-                alignItems="center"
-                sx={{
-                  color: 'inherit',
-                  minWidth: 0,
-                  maxWidth: '100%',
-                  cursor: 'pointer',
-                }}
-              >
-                <Avatar src={row.avatar} alt={row.username} sx={{ width: 32, height: 32 }} />
-                <ContestantView
-                  contestant={row}
-                  imgSize={24}
-                  showFullName={false}
-                  showRating={false}
-                  sx={{ minWidth: 0 }}
-                />
-              </Stack>
-            </UserPopover>
-          );
-        },
-      },
-      {
-        field: 'rating',
-        headerName: t('problems.rating.columns.rating'),
-        minWidth: 105,
-        flex: 0.55,
-        sortable: false,
-        headerAlign: 'right',
-        align: 'right',
-        renderCell: ({ row }) => (
-          <Stack
-            direction="row"
-            spacing={0.5}
-            alignItems="center"
-            justifyContent="flex-end"
-            width="100%"
-          >
-            {row.ratingTitle ? <ContestsRatingChip title={row.ratingTitle} imgSize={18} /> : null}
-            <Typography variant="body2" fontWeight={700} color="secondary.main">
-              {row.rating ?? '--'}
-            </Typography>
-          </Stack>
-        ),
-      },
-      {
-        field: 'latestSolvedAt',
-        headerName: t('problems.detail.latestSolved'),
-        minWidth: 145,
-        flex: 0.75,
-        sortable: false,
-        renderCell: ({ row }) => (
-          <Chip label={formatDateTime(row.latestSolvedAt)} size="small" variant="outlined" />
-        ),
-      },
-      {
-        field: 'attemptsToSolve',
-        headerName: t('problems.detail.attemptsToSolve'),
-        minWidth: 112,
-        flex: 0.55,
-        sortable: false,
-        headerAlign: 'right',
-        align: 'right',
-        renderCell: ({ row }) => (
-          <Typography variant="body2" fontWeight={700} sx={{ width: '100%', textAlign: 'right' }}>
-            {row.attemptsToSolve ?? '--'}
-          </Typography>
-        ),
-      },
-      {
-        field: 'shortestCodeSize',
-        headerName: t('problems.detail.shortestCode'),
-        minWidth: 110,
-        flex: 0.55,
-        sortable: false,
-        headerAlign: 'right',
-        align: 'right',
-        renderCell: ({ row }) => (
-          <Typography
-            variant="body2"
-            fontWeight={700}
-            color="warning.main"
-            sx={{ width: '100%', textAlign: 'right' }}
-          >
-            {row.shortestCodeSize !== undefined ? `${row.shortestCodeSize} B` : '--'}
-          </Typography>
-        ),
-      },
-    ],
-    [t],
-  );
-
-  const handleOrderingChange = (
-    _: MouseEvent<HTMLElement>,
-    value: ProblemSolversOrdering | null,
-  ) => {
-    if (!value) {
-      return;
-    }
-
-    setField('ordering', value);
-    setPaginationModel((prev: GridPaginationModel) => ({ ...prev, page: 0 }));
-  };
-
-  return (
-    <Stack spacing={2.5} sx={{ mt: 2 }}>
-      <Grid container spacing={2.5}>
-        <Grid size={{ xs: 12, md: 4 }}>
-          <SummaryCard
-            title={t('problems.detail.solversTab')}
-            value={
-              <Typography variant="h4" fontWeight={800}>
-                {data?.total ?? 0}
-              </Typography>
-            }
-            subtitle={t('users.title')}
-            icon="mdi:account-group"
-          />
-        </Grid>
-        <Grid size={{ xs: 12, md: 4 }}>
-          <SummaryCard
-            title={t('problems.detail.latestSolved')}
-            value={renderSummarySolver(latestSolver)}
-            subtitle={
-              latestSolver?.latestSolvedAt ? formatDateTime(latestSolver.latestSolvedAt) : undefined
-            }
-            icon="mdi:clock-outline"
-          />
-        </Grid>
-        <Grid size={{ xs: 12, md: 4 }}>
-          <SummaryCard
-            title={t('problems.detail.shortestCode')}
-            value={renderSummarySolver(shortestCodeOwner)}
-            subtitle={
-              shortestCodeOwner?.shortestCodeSize !== undefined
-                ? `${shortestCodeOwner.shortestCodeSize} B`
-                : undefined
-            }
-            icon="mdi:code-tags"
-          />
-        </Grid>
-      </Grid>
-
-      <Card variant="outlined">
-        <CardContent>
-          <Stack spacing={2}>
-            <Stack
-              direction={{ xs: 'column', md: 'row' }}
-              spacing={1.5}
-              justifyContent="space-between"
-              alignItems={{ xs: 'stretch', md: 'center' }}
-            >
-              <Box>
-                <Typography variant="h6" fontWeight={800}>
-                  {t('problems.detail.solversTab')}
-                </Typography>
-              </Box>
-
-              <ToggleButtonGroup
-                exclusive
-                size="small"
-                color="primary"
-                value={ordering}
-                onChange={handleOrderingChange}
-              >
-                {solverOrderingOptions.map((option) => (
-                  <ToggleButton key={option.value} value={option.value}>
-                    {t(option.labelKey)}
-                  </ToggleButton>
-                ))}
-              </ToggleButtonGroup>
-            </Stack>
-
-            {isLoading ? <LinearProgress /> : null}
-
-            <DataGrid
-              autoHeight
-              rows={data?.data ?? []}
-              columns={columns}
-              localeText={{ noRowsLabel: t('common.dataGrid.noRows.problemSolvers') }}
-              loading={isLoading}
-              rowCount={stableRowCount}
-              paginationModel={paginationModel}
-              onPaginationModelChange={onPaginationModelChange}
-              pageSizeOptions={[10, 20, 50]}
-              paginationMode="server"
-              disableRowSelectionOnClick
-              disableColumnFilter
-              disableColumnMenu
-              disableColumnSelector
-              getRowHeight={() => 72}
-              getRowId={(row) => row.userId || row.username}
-              sx={{
-                '& .MuiDataGrid-columnHeaderTitle': { fontWeight: 700 },
-                '& .MuiDataGrid-cell': { outline: 'none' },
+            <Button
+              key={value}
+              size="small"
+              color={active ? 'primary' : 'inherit'}
+              variant={active ? 'soft' : 'text'}
+              onClick={() => {
+                if (!active) patchState({ solversOrdering: value, solversPage: 1 });
               }}
-            />
-          </Stack>
-        </CardContent>
-      </Card>
-    </Stack>
+              aria-pressed={active}
+              startIcon={<IconifyIcon icon={icon} />}
+              sx={{
+                px: 1.5,
+                minWidth: 0,
+                minHeight: 32,
+                borderRadius: 1.75,
+                fontSize: 13,
+                textTransform: 'none',
+                fontWeight: 600,
+                lineHeight: 1.25,
+                ...(!active && { color: 'text.secondary' }),
+              }}
+            >
+              {t(key)}
+            </Button>
+          );
+        })}
+      </Stack>
+      {error ? (
+        <ListLoadError onRetry={() => void mutate().catch(() => undefined)} />
+      ) : isLoading || !data ? (
+        <ActivitySkeleton />
+      ) : !data.data.length ? (
+        <EmptyState title={t('problems.detail.noSolvers')} compact />
+      ) : (
+        <>
+          <Box sx={listStyles}>
+            <Box className="solver-row solver-head">
+              <span className="solver-rank">#</span>
+              <span className="solver-name">{t('problems.detail.user')}</span>
+              <span>{t('problems.rating.columns.rating')}</span>
+              <Tooltip title={t('problems.detail.attemptsToSolve')}>
+                <span>{t('problems.activity.tries')}</span>
+              </Tooltip>
+              <Tooltip title={t('problems.activity.charCount')}>
+                <span>{t('problems.activity.chars')}</span>
+              </Tooltip>
+              <span className="solver-date">{t('problems.activity.lastAc')}</span>
+            </Box>
+            {data.data.map((row, index) => {
+              const me = row.username === currentUser?.username;
+              const timestamp = row.latestSolvedAt || row.firstSolvedAt;
+              const date = (
+                <Tooltip title={formatDateTime(timestamp, 'activityDateTime')}>
+                  <Box component="time" dateTime={timestamp}>
+                    {formatDateTime(timestamp, 'compactDateTime')}
+                  </Box>
+                </Tooltip>
+              );
+              return (
+                <Box
+                  component="article"
+                  className="solver-row"
+                  key={row.userId || row.username}
+                  sx={{ bgcolor: me ? 'action.selected' : undefined }}
+                >
+                  <span className="solver-rank">
+                    {format((data.page - 1) * pageSize + index + 1)}
+                  </span>
+                  <div className="solver-name">
+                    <UserPopover username={row.username} avatar={row.avatar} sx={{ gap: 1 }}>
+                      <Avatar
+                        className="solver-avatar"
+                        alt={row.username}
+                        src={row.avatar}
+                        sx={{ width: 30, height: 30, fontSize: 13 }}
+                      >
+                        {row.username.charAt(0).toUpperCase()}
+                      </Avatar>
+                      <Box minWidth={0}>
+                        <Typography
+                          noWrap
+                          sx={{
+                            fontWeight: 650,
+                            fontSize: 13,
+                            color: me ? 'primary.main' : 'text.primary',
+                          }}
+                        >
+                          {row.username}
+                        </Typography>
+                        <Box color="text.secondary" className="mini-date">
+                          {date}
+                        </Box>
+                      </Box>
+                    </UserPopover>
+                  </div>
+                  <Stack
+                    direction="row"
+                    gap={0.5}
+                    alignItems="center"
+                    justifyContent="flex-end"
+                    color={ordering === '-rating' ? 'primary.main' : 'text.primary'}
+                  >
+                    <ContestsRatingChip
+                      className="rating-emblem"
+                      title={row.ratingTitle}
+                      imgSize={17}
+                    />
+                    {row.rating ?? '—'}
+                  </Stack>
+                  <Box color={row.attemptsToSolve === 1 ? 'success.main' : 'text.primary'}>
+                    {row.attemptsToSolve == null ? '—' : format(row.attemptsToSolve)}
+                  </Box>
+                  <Box color={ordering === 'shortest_code_size' ? 'primary.main' : 'text.primary'}>
+                    {row.shortestCodeSize == null ? '—' : format(row.shortestCodeSize)}
+                  </Box>
+                  <Box
+                    className="solver-date"
+                    fontSize={12}
+                    color="text.secondary"
+                    fontWeight={500}
+                  >
+                    {date}
+                  </Box>
+                </Box>
+              );
+            })}
+          </Box>
+          <ActivityPagination
+            total={data.total}
+            model={{ page: page - 1, pageSize }}
+            pageKey="solversPage"
+            onChange={(model) =>
+              patchState({ solversPage: model.page + 1, solversPageSize: model.pageSize })
+            }
+          />
+        </>
+      )}
+    </Box>
   );
 };

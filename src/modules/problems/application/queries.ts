@@ -123,6 +123,16 @@ export const useAttemptsList = (params: AttemptsListParams) =>
     revalidateOnFocus: false,
   });
 
+export const useProblemAttempts = (params: AttemptsListParams | null) => {
+  const { currentUser } = useAuth();
+  const { i18n } = useTranslation();
+  return useSWR(
+    params ? ['problem-attempts', params, currentUser?.username ?? null, i18n.language] : null,
+    () => problemsRepository.listAttempts(params!),
+    { dedupingInterval: 0, revalidateOnFocus: false },
+  );
+};
+
 export const useContestantAttempts = (params: ContestantAttemptsParams, viewer: string) =>
   useSWR(
     ['contestant-attempts', viewer, params],
@@ -130,8 +140,10 @@ export const useContestantAttempts = (params: ContestantAttemptsParams, viewer: 
     { keepPreviousData: true, revalidateOnFocus: false },
   );
 
-export const useAttemptVerdicts = () =>
-  useSWR(['attempts-verdicts'], () => problemsRepository.listVerdicts());
+export const useAttemptVerdicts = () => {
+  const { i18n } = useTranslation();
+  return useSWR(['attempts-verdicts', i18n.language], () => problemsRepository.listVerdicts());
+};
 
 export const useProblemDetail = (problemId?: number) => {
   const { currentUser } = useAuth();
@@ -143,16 +155,18 @@ export const useProblemDetail = (problemId?: number) => {
   );
 };
 
-export const useProblemStatistics = (problemId?: number) =>
-  useSWR(problemId ? ['problem-statistics', problemId] : null, () =>
+export const useProblemStatistics = (problemId?: number) => {
+  const { i18n } = useTranslation();
+  return useSWR(problemId ? ['problem-statistics', problemId, i18n.language] : null, () =>
     problemsRepository.getProblemStatistics(problemId!),
   );
+};
 
 export const useProblemSolvers = (problemId?: number, params?: ProblemSolversParams) =>
   useSWR(
     problemId ? ['problem-solvers', problemId, params] : null,
     () => problemsRepository.listProblemSolvers(problemId!, params),
-    { keepPreviousData: true, revalidateOnFocus: false },
+    { revalidateOnFocus: false },
   );
 
 export const useProblemsUserStatistics = (username?: string, params?: ProblemsStatisticsParams) =>
