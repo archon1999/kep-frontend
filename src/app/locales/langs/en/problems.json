@@ -1,5 +1,37 @@
 {
   "problems": {
+    "ranking": {
+      "overall": "Overall",
+      "today": "Today",
+      "week": "Week",
+      "month": "Month",
+      "mine": "My rank",
+      "search": "Find a user",
+      "searchHint": "Enter at least 2 characters",
+      "notFound": "No users found",
+      "clear": "Clear search",
+      "locate": "Show on leaderboard",
+      "noRating": "No rating yet",
+      "period": "Period",
+      "sort": "Sort by",
+      "asc": "Sort ascending",
+      "desc": "Sort descending",
+      "breakdown": "Show {{username}}’s results by difficulty",
+      "levels": "Difficulties",
+      "top": "Most problems solved",
+      "explain": "Rating is the sum of the points for each distinct problem solved.",
+      "ofBest": "Best result · {{value}}",
+      "record": {
+        "today": "Daily record",
+        "week": "Weekly record",
+        "month": "Monthly record"
+      },
+      "recordError": "Could not load the record",
+      "winner": "Winner",
+      "latest": "Latest",
+      "best": "Top results",
+      "utc": "Periods in UTC"
+    },
     "activity": {
       "pageSize": "Rows per page",
       "clear": "Clear filters",
@@ -338,7 +370,7 @@
       "attempts": "Attempts {{value}}"
     },
     "rating": {
-      "title": "Problems rating",
+      "title": "Problem rankings",
       "ordering": {
         "solved": "Solved",
         "rating": "Rating"
@@ -364,7 +396,7 @@
       "backToProblems": "Back to problems"
     },
     "ratingHistory": {
-      "title": "Problems rating history",
+      "title": "Ranking history",
       "breadcrumb": "History",
       "period": {
         "daily": "Daily",

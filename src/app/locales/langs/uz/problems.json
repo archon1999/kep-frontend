@@ -1,5 +1,37 @@
 {
   "problems": {
+    "ranking": {
+      "overall": "Umumiy",
+      "today": "Bugun",
+      "week": "Bu hafta",
+      "month": "Bu oy",
+      "mine": "O‘rnim",
+      "search": "Foydalanuvchi izlash",
+      "searchHint": "Kamida 2 ta belgi kiriting",
+      "notFound": "Foydalanuvchi topilmadi",
+      "clear": "Izlashni tozalash",
+      "locate": "Reytingda ko‘rish",
+      "noRating": "Hali reytingga kirmagan",
+      "period": "Davr",
+      "sort": "Saralash",
+      "asc": "O‘sish tartibida",
+      "desc": "Kamayish tartibida",
+      "breakdown": "{{username}} natijalarini daraja bo‘yicha ko‘rish",
+      "levels": "Darajalar",
+      "top": "Eng ko‘p masala yechganlar",
+      "explain": "Reyting — yechilgan masalalar ballari yig‘indisi. Har bir masala bir marta hisoblanadi.",
+      "ofBest": "Eng yaxshi natija — {{value}}",
+      "record": {
+        "today": "Kunlik rekord",
+        "week": "Haftalik rekord",
+        "month": "Oylik rekord"
+      },
+      "recordError": "Rekordni yuklab bo‘lmadi",
+      "winner": "G‘olib",
+      "latest": "Eng yangi",
+      "best": "Eng yuqori",
+      "utc": "Davrlar UTC bo‘yicha"
+    },
     "activity": {
       "pageSize": "Sahifadagi qatorlar",
       "clear": "Filtrlarni tozalash",
