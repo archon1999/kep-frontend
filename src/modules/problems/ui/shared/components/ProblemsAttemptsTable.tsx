@@ -44,7 +44,16 @@ import { wsService } from 'shared/services/websocket';
 import AttemptDetailDialog from './AttemptDetailDialog.tsx';
 import AttemptProtocolDialog from './AttemptProtocolDialog.tsx';
 
+export interface AttemptRowsProps {
+  metrics: typeof attemptMetrics;
+  rows: AttemptListItem[];
+  openDetail: (attempt: AttemptListItem) => void;
+  renderVerdict: (attempt: AttemptListItem) => ReactNode;
+  rerun?: (id: number) => void;
+}
+
 interface ProblemsAttemptsTableProps {
+  renderRows?: (props: AttemptRowsProps) => ReactNode;
   attempts: AttemptListItem[];
   total: number;
   paginationModel: GridPaginationModel;
@@ -155,6 +164,7 @@ const AttemptMetricValue = ({
 );
 
 const ProblemsAttemptsTable = ({
+  renderRows,
   attempts,
   total,
   paginationModel,
@@ -345,7 +355,25 @@ const ProblemsAttemptsTable = ({
     [onRerun],
   );
 
+  const renderVerdict = useCallback(
+    (row: AttemptListItem) => (
+      <VerdictControl attempt={row} onOpen={handleOpenProtocol}>
+        <AttemptVerdict
+          verdict={row.verdict as VerdictKey | undefined}
+          title={row.verdictTitle || t('problems.attempts.unknownVerdict')}
+          testCaseNumber={row.testCaseNumber}
+          summary={row.judgeSummary}
+          balls={row.balls}
+          showBalls={['grader', 'ioi'].includes(row.judgeSummary?.mode ?? '')}
+          showVerdictWithScore
+        />
+      </VerdictControl>
+    ),
+    [handleOpenProtocol, t],
+  );
+
   const columns: GridColDef<AttemptListItem>[] = useMemo(() => {
+    if (renderRows) return [];
     const baseColumns: GridColDef<AttemptListItem>[] = [
       {
         field: 'id',
@@ -440,19 +468,7 @@ const ProblemsAttemptsTable = ({
         minWidth: 128,
         flex: 0.7,
         sortable: false,
-        renderCell: ({ row }) => (
-          <VerdictControl attempt={row} onOpen={handleOpenProtocol}>
-            <AttemptVerdict
-              verdict={row.verdict as VerdictKey | undefined}
-              title={row.verdictTitle || t('problems.attempts.unknownVerdict')}
-              testCaseNumber={row.testCaseNumber}
-              summary={row.judgeSummary}
-              balls={row.balls}
-              showBalls={['grader', 'ioi'].includes(row.judgeSummary?.mode ?? '')}
-              showVerdictWithScore
-            />
-          </VerdictControl>
-        ),
+        renderCell: ({ row }) => renderVerdict(row),
       },
       ...attemptMetrics.map<GridColDef<AttemptListItem>>(({ field, label, unit, flex }) => ({
         field,
@@ -504,13 +520,23 @@ const ProblemsAttemptsTable = ({
     formatMetric,
     canOpenAttemptDetail,
     handleOpenDetail,
+    renderVerdict,
+    renderRows,
     handleRerun,
     getProblemLink,
   ]);
 
   return (
     <>
-      {mobileCards && isPhone ? (
+      {renderRows ? (
+        renderRows({
+          metrics: attemptMetrics,
+          rows,
+          openDetail: handleOpenDetail,
+          renderVerdict,
+          rerun: currentUser?.isSuperuser ? handleRerun : undefined,
+        })
+      ) : mobileCards && isPhone ? (
         <Stack data-list-start spacing={0.75} sx={{ mb: 2 }}>
           {isLoading && rows.length === 0 ? (
             Array.from({ length: 3 }).map((_, index) => (

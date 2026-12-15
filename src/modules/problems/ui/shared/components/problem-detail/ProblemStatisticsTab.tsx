@@ -1,345 +1,462 @@
-import { useMemo } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Box, Button, Grid, LinearProgress, Stack, Typography } from '@mui/material';
-import { LineChart, PieChart } from 'echarts/charts';
-import { GridComponent, TitleComponent, TooltipComponent } from 'echarts/components';
-import * as echarts from 'echarts/core';
-import type { EChartsCoreOption } from 'echarts/core';
-import { CanvasRenderer } from 'echarts/renderers';
-import { useProblemStatistics } from 'modules/problems/application/queries';
-import { ProblemDetail, Verdicts } from 'modules/problems/domain/entities/problem.entity';
-import AttemptLanguage from 'shared/components/problems/AttemptLanguage';
-import StatisticsBreakdown from 'shared/components/statistics/StatisticsBreakdown';
-import StatisticsChart from 'shared/components/statistics/StatisticsChart';
-import StatisticsMetric from 'shared/components/statistics/StatisticsMetric';
-import StatisticsSection from 'shared/components/statistics/StatisticsSection';
 import {
-  StatisticsMetricSkeleton,
-  StatisticsSectionSkeleton,
-} from 'shared/components/statistics/StatisticsSkeleton';
+  Box,
+  Button,
+  ButtonBase,
+  CircularProgress,
+  Skeleton,
+  Stack,
+  Tooltip,
+  Typography,
+} from '@mui/material';
+import { LineChart } from 'echarts/charts';
+import { GridComponent, TooltipComponent } from 'echarts/components';
+import * as echarts from 'echarts/core';
+import { CanvasRenderer } from 'echarts/renderers';
+import type { AttemptSelection } from 'modules/problems/application/hooks/useProblemWorkspaceRoute';
+import { useProblemStatistics } from 'modules/problems/application/queries';
+import { type ProblemDetail, Verdicts } from 'modules/problems/domain/entities/problem.entity';
+import { summarizeProblemActivity } from 'modules/problems/domain/utils/problem-activity';
+import IconifyIcon from 'shared/components/base/IconifyIcon';
+import EmptyState from 'shared/components/common/EmptyState';
+import AttemptLanguage from 'shared/components/problems/AttemptLanguage';
+import {
+  verdictColorMap,
+  verdictShortTitle,
+} from 'shared/components/problems/attemptVerdict.utils';
+import { ListLoadError } from 'shared/components/sections/common/FramedListPage';
+import StatisticsChart from 'shared/components/statistics/StatisticsChart';
 import useChartPalette from 'shared/hooks/useChartPalette';
 import { getColor } from 'shared/lib/echart-utils';
+import { formatDecimal, formatInteger } from 'shared/lib/numberFormat';
+import { ProblemActivityHeading } from './ProblemActivity';
 
-echarts.use([GridComponent, TitleComponent, TooltipComponent, PieChart, LineChart, CanvasRenderer]);
+echarts.use([GridComponent, TooltipComponent, LineChart, CanvasRenderer]);
 
-interface ProblemStatisticsTabProps {
-  problemId: number;
-  problem?: ProblemDetail | null;
+type Props = {
+  problem: ProblemDetail;
+  onShowAttempts: (filters: AttemptSelection) => void;
+  onShowSolvers: () => void;
+};
+const clickable = {
+  '&:hover': { bgcolor: 'action.hover' },
+  '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: -2 },
+};
+function Ratio({
+  label,
+  value,
+  total,
+  color,
+  onClick,
+  detail,
+}: {
+  label: string;
+  value: number;
+  total: number;
+  color: 'primary' | 'success';
+  onClick: () => void;
+  detail: string;
+}) {
+  const { i18n } = useTranslation();
+  const percent = total ? (100 * value) / total : 0;
+  return (
+    <Tooltip describeChild title={detail}>
+      <ButtonBase
+        onClick={onClick}
+        sx={{
+          ...clickable,
+          p: 1.75,
+          display: 'flex',
+          gap: 1.4,
+          justifyContent: 'flex-start',
+          textAlign: 'left',
+          minWidth: 0,
+          '@container (max-width: 480px)': {
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            gap: 0.8,
+            p: 1.3,
+          },
+        }}
+      >
+        <Box
+          sx={{
+            position: 'relative',
+            display: 'grid',
+            placeItems: 'center',
+            width: 58,
+            height: 58,
+            flexShrink: 0,
+          }}
+        >
+          <CircularProgress
+            aria-hidden
+            variant="determinate"
+            value={100}
+            size={58}
+            thickness={3.5}
+            sx={{ position: 'absolute', color: 'action.selected' }}
+          />
+          <CircularProgress
+            aria-hidden
+            variant="determinate"
+            value={percent}
+            size={58}
+            thickness={3.5}
+            color={color}
+            sx={{ position: 'absolute', '& circle': { strokeLinecap: 'round' } }}
+          />
+          <Typography fontSize={14} fontWeight={700}>
+            {total ? Math.round(percent) + '%' : '—'}
+          </Typography>
+        </Box>
+        <Box>
+          <Typography sx={{ fontSize: 12, color: 'text.secondary', fontWeight: 500, mb: 0.25 }}>
+            {label}
+          </Typography>
+          <Typography component="span" fontSize={19} fontWeight={700} color={color + '.main'}>
+            {formatInteger(value, i18n.language)}
+          </Typography>
+          <Typography component="span" fontSize={13} color="text.secondary">
+            {' '}
+            / {formatInteger(total, i18n.language)}
+          </Typography>
+        </Box>
+        <IconifyIcon
+          icon="mdi:chevron-right"
+          color="text.secondary"
+          fontSize={17}
+          sx={{
+            ml: 'auto',
+            '@container (max-width: 500px)': { position: 'absolute', top: 14, right: 10 },
+          }}
+        />
+      </ButtonBase>
+    </Tooltip>
+  );
 }
 
-const usePaletteMap = () => {
-  const palette = useChartPalette();
-
-  return useMemo(
-    () => ({
-      primary: getColor(palette.primary.main),
-      secondary: getColor(palette.secondary.main),
-      success: getColor(palette.success.main),
-      info: getColor(palette.info.main),
-      warning: getColor(palette.warning.main),
-      danger: getColor(palette.error.main),
-      error: getColor(palette.error.main),
-      dark: getColor(palette.text.primary),
-      muted: getColor(palette.text.secondary),
-    }),
-    [palette],
-  );
+type DistributionRow = {
+  label: string;
+  title: string;
+  value: number;
+  color: string;
+  icon?: ReactNode;
+  filter: AttemptSelection;
 };
-
-export const ProblemStatisticsTab = ({ problemId, problem }: ProblemStatisticsTabProps) => {
-  const { t } = useTranslation();
-  const paletteMap = usePaletteMap();
-  const { data: stats, isLoading, error, mutate } = useProblemStatistics(problemId);
-
-  const solvedUsers = problem?.solved ?? 0;
-  const unsolvedUsers = problem?.notSolved ?? 0;
-  const totalUsers = solvedUsers + unsolvedUsers;
-  const successRate = totalUsers ? Math.round((100 * solvedUsers) / totalUsers) : 0;
-
-  const totalAttempts = useMemo(
-    () => (stats?.attemptStatistics ?? []).reduce((sum, item) => sum + item.value, 0),
-    [stats?.attemptStatistics],
-  );
-
-  const acceptedAttempts = useMemo(
-    () =>
-      (stats?.attemptStatistics ?? []).find((item) => item.verdict === Verdicts.Accepted)?.value ??
-      0,
-    [stats?.attemptStatistics],
-  );
-
-  const acceptanceShare = totalAttempts ? Math.round((100 * acceptedAttempts) / totalAttempts) : 0;
-
-  const dominantVerdict = useMemo(
-    () => [...(stats?.attemptStatistics ?? [])].sort((a, b) => b.value - a.value)[0],
-    [stats?.attemptStatistics],
-  );
-
-  const dominantVerdictShare = totalAttempts
-    ? Math.round((100 * (dominantVerdict?.value ?? 0)) / totalAttempts)
-    : 0;
-
-  const dominantLanguage = useMemo(
-    () => [...(stats?.languageStatistics ?? [])].sort((a, b) => b.value - a.value)[0],
-    [stats?.languageStatistics],
-  );
-
-  const languageTotal = useMemo(
-    () => (stats?.languageStatistics ?? []).reduce((sum, item) => sum + item.value, 0),
-    [stats?.languageStatistics],
-  );
-
-  const dominantLanguageShare = languageTotal
-    ? Math.round((100 * (dominantLanguage?.value ?? 0)) / languageTotal)
-    : 0;
-
-  const firstAttemptSolveRate = useMemo(() => {
-    const firstAttemptBucket = (stats?.attemptsForSolveStatistics ?? []).find(
-      (item) => item.attempts === 1,
-    );
-    return firstAttemptBucket?.value ?? 0;
-  }, [stats?.attemptsForSolveStatistics]);
-
-  const halfSolvePoint = useMemo(
-    () => (stats?.attemptsForSolveStatistics ?? []).find((item) => item.value >= 50)?.attempts,
-    [stats?.attemptsForSolveStatistics],
-  );
-
-  const ninetySolvePoint = useMemo(
-    () => (stats?.attemptsForSolveStatistics ?? []).find((item) => item.value >= 90)?.attempts,
-    [stats?.attemptsForSolveStatistics],
-  );
-
-  const submissionPressure = totalUsers ? (totalAttempts / totalUsers).toFixed(1) : '0.0';
-
-  const attemptsForSolveChart: EChartsCoreOption | null = useMemo(() => {
-    if (!stats?.attemptsForSolveStatistics?.length) {
-      return null;
-    }
-
-    return {
-      tooltip: { trigger: 'axis' },
-      grid: { left: 44, right: 18, top: 20, bottom: 24 },
-      xAxis: {
-        type: 'category',
-        data: stats.attemptsForSolveStatistics.map((item) => item.attempts),
-        boundaryGap: false,
-      },
-      yAxis: {
-        type: 'value',
-        minInterval: 1,
-        max: 100,
-        axisLabel: { formatter: '{value}%' },
-      },
-      series: [
-        {
-          type: 'line',
-          data: stats.attemptsForSolveStatistics.map((item) => item.value),
-          smooth: false,
-          areaStyle: {
-            opacity: 0.08,
-            color: paletteMap.primary,
-          },
-          lineStyle: { width: 2, color: paletteMap.primary },
-          itemStyle: { color: paletteMap.primary },
-          name: t('problems.detail.solved'),
-        },
-      ],
-    };
-  }, [paletteMap.primary, stats?.attemptsForSolveStatistics, t]);
-
-  if (isLoading)
-    return (
-      <Grid container spacing={0} aria-busy="true" aria-label={t('common.loading')}>
-        {['usersSolved', 'usersUnsolved', 'successRate', 'totalAttempts'].map((key) => (
-          <Grid key={key} size={{ xs: 6, md: 3 }}>
-            <StatisticsMetricSkeleton label={t('problems.detail.' + key)} />
-          </Grid>
-        ))}
-        <Grid size={{ xs: 12, lg: 6 }}>
-          <StatisticsSection title={t('problems.detail.attemptStatistics')}>
-            <StatisticsBreakdown
-              loading
-              label={t('problems.detail.attemptStatistics')}
-              items={[]}
-            />
-          </StatisticsSection>
-        </Grid>
-        <Grid size={{ xs: 12, lg: 6 }}>
-          <StatisticsSectionSkeleton title={t('problems.detail.languageStatistics')} rows={4} />
-        </Grid>
-        <Grid size={12}>
-          <StatisticsSectionSkeleton title={t('problems.detail.numberAttemptsSolve')} />
-        </Grid>
-      </Grid>
-    );
-  if (error)
-    return (
-      <Alert
-        severity="error"
-        action={<Button onClick={() => void mutate()}>{t('common.statistics.retry')}</Button>}
-      >
-        {t('common.statistics.error')}
-      </Alert>
-    );
-  if (!stats)
-    return (
-      <StatisticsSection>
-        <Typography color="text.secondary">{t('problems.detail.noStatistics')}</Typography>
-      </StatisticsSection>
-    );
-
+function Distribution({
+  title,
+  rows,
+  total,
+  onSelect,
+}: {
+  title: string;
+  rows: DistributionRow[];
+  total: number;
+  onSelect: Props['onShowAttempts'];
+}) {
+  const { t, i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const limit = 5;
+  if (!rows.length) return null;
   return (
-    <Grid container spacing={0}>
-      {[
-        {
-          label: t('problems.detail.usersSolved'),
-          value: String(solvedUsers),
-          valueColor: 'success.main',
-        },
-        { label: t('problems.detail.usersUnsolved'), value: String(unsolvedUsers) },
-        { label: t('problems.detail.successRate'), value: `${successRate}%` },
-        { label: t('problems.detail.totalAttempts'), value: String(totalAttempts) },
-      ].map((metric) => (
-        <Grid key={metric.label} size={{ xs: 6, md: 3 }}>
-          <StatisticsMetric {...metric} />
-        </Grid>
-      ))}
-      <Grid size={{ xs: 12, lg: 6 }}>
-        <StatisticsSection title={t('problems.detail.attemptStatistics')}>
-          <StatisticsBreakdown
-            label={t('problems.detail.attemptStatistics')}
-            totalLabel={t('problems.detail.totalAttempts')}
-            items={stats.attemptStatistics.map((item) => ({
-              label: item.verdictTitle || String(item.verdict),
-              value: item.value,
-              color:
-                paletteMap[(item.color as keyof typeof paletteMap) ?? 'primary'] ??
-                paletteMap.primary,
-            }))}
-          />
-        </StatisticsSection>
-      </Grid>
-      <Grid size={{ xs: 12, lg: 6 }}>
-        <StatisticsSection title={t('problems.detail.languageStatistics')}>
-          <Stack spacing={2.5}>
-            {stats.languageStatistics.map((item) => {
-              const share = languageTotal ? Math.round((100 * item.value) / languageTotal) : 0;
-              return (
-                <Box key={item.lang}>
-                  <Stack
-                    direction="row"
-                    justifyContent="space-between"
-                    alignItems="center"
-                    gap={1}
-                    sx={{ mb: 1 }}
-                  >
-                    <Stack direction="row" gap={1} alignItems="center" minWidth={0}>
-                      <AttemptLanguage lang={item.lang} langFull={item.langFull} size={24} />
-                      <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
-                        {item.langFull}
-                      </Typography>
-                    </Stack>
-                    <Typography variant="body2" color="text.secondary" sx={{ flexShrink: 0 }}>
-                      {item.value} · {share}%
-                    </Typography>
-                  </Stack>
-                  <LinearProgress
-                    variant="determinate"
-                    value={share}
-                    aria-label={item.langFull}
-                    sx={{ height: 4, borderRadius: 0, bgcolor: 'action.hover' }}
-                  />
-                </Box>
-              );
-            })}
-          </Stack>
-          {!stats.languageStatistics.length && (
-            <Typography variant="body2" color="text.secondary">
-              {t('problems.detail.noStatistics')}
-            </Typography>
-          )}
-        </StatisticsSection>
-      </Grid>
-      <Grid size={12}>
-        <StatisticsSection
-          title={t('problems.detail.numberAttemptsSolve')}
-          subtitle={t('problems.detail.dataCockpitAttemptsSubtitle')}
-        >
-          <StatisticsChart
-            label={t('problems.detail.numberAttemptsSolve')}
-            option={attemptsForSolveChart}
-          />
-        </StatisticsSection>
-      </Grid>
-      {[
-        { label: t('problems.detail.firstAttemptSolveRate'), value: `${firstAttemptSolveRate}%` },
-        {
-          label: t('problems.detail.halfSolvePoint'),
-          value: halfSolvePoint ?? '—',
-          subtitle: t('problems.detail.halfSolvePointSubtitle'),
-        },
-        {
-          label: t('problems.detail.ninetySolvePoint'),
-          value: ninetySolvePoint ?? '—',
-          subtitle: t('problems.detail.ninetySolvePointSubtitle'),
-        },
-      ].map((metric) => (
-        <Grid key={metric.label} size={{ xs: 12, md: 4 }}>
-          <StatisticsMetric {...metric} />
-        </Grid>
-      ))}
-      <Grid size={12}>
-        <StatisticsSection title={t('problems.detail.quickInsights')}>
-          <Stack spacing={2}>
-            {[
-              {
-                label: t('problems.detail.acceptanceShare'),
-                value: `${acceptanceShare}%`,
-                detail: t('problems.detail.acceptanceShareSubtitle', {
-                  accepted: acceptedAttempts,
-                  total: totalAttempts,
-                }),
-              },
-              {
-                label: t('problems.detail.verdictPressure'),
-                value: dominantVerdict
-                  ? `${dominantVerdict.verdictTitle} · ${dominantVerdictShare}%`
-                  : '—',
-              },
-              {
-                label: t('problems.detail.languageLeaderShare'),
-                value: dominantLanguage
-                  ? `${dominantLanguage.langFull} · ${dominantLanguageShare}%`
-                  : '—',
-              },
-              { label: t('problems.detail.submissionPressure'), value: submissionPressure },
-            ].map((row) => (
-              <Stack
-                key={row.label}
-                direction={{ xs: 'column', sm: 'row' }}
-                justifyContent="space-between"
-                gap={1}
-                sx={{ pb: 1.5, borderBottom: 1, borderColor: 'divider' }}
-              >
-                <Box>
-                  <Typography variant="body2" color="text.secondary">
-                    {row.label}
-                  </Typography>
-                  {row.detail && (
-                    <Typography variant="caption" color="text.secondary">
-                      {row.detail}
-                    </Typography>
-                  )}
-                </Box>
-                <Typography variant="body2" fontWeight={600}>
-                  {row.value}
+    <Box component="section" minWidth={0}>
+      <Typography component="h3" fontWeight={700} fontSize={15} mb={1}>
+        {title}
+      </Typography>
+      {rows.slice(0, open ? undefined : limit).map((item) => {
+        const share = (100 * item.value) / total;
+        return (
+          <Tooltip key={JSON.stringify(item.filter)} title={item.title} placement="top">
+            <ButtonBase
+              onClick={() => onSelect(item.filter)}
+              aria-label={item.title + ' · ' + item.value}
+              sx={{
+                ...clickable,
+                display: 'grid',
+                gridTemplateColumns: 'minmax(0,1fr) auto 53px',
+                columnGap: 0.75,
+                rowGap: 0.8,
+                width: '100%',
+                py: 1,
+                px: 0.5,
+                borderRadius: 1.25,
+                fontSize: 13,
+                fontVariantNumeric: 'tabular-nums',
+                textAlign: 'left',
+              }}
+            >
+              <Stack direction="row" gap={0.75} alignItems="center" minWidth={0}>
+                {item.icon}
+                <Typography
+                  fontSize={13}
+                  noWrap
+                  fontWeight={650}
+                  sx={{ color: item.icon ? 'text.primary' : item.color }}
+                >
+                  {item.label}
                 </Typography>
               </Stack>
-            ))}
+              <Box fontWeight={650} textAlign="right">
+                {formatInteger(item.value, i18n.language)}
+              </Box>
+              <Box color="text.secondary" textAlign="right" fontSize={12}>
+                {share < 0.1
+                  ? '<' + formatDecimal(0.1, 1, i18n.language)
+                  : formatDecimal(share, 1, i18n.language)}
+                %
+              </Box>
+              <Box
+                sx={{
+                  gridColumn: '1 / -1',
+                  borderRadius: 4,
+                  bgcolor: 'action.hover',
+                  height: 4,
+                  overflow: 'hidden',
+                }}
+              >
+                <Box
+                  sx={{
+                    height: 1,
+                    bgcolor: item.color,
+                    width: share + '%',
+                    minWidth: 2,
+                    borderRadius: 4,
+                  }}
+                />
+              </Box>
+            </ButtonBase>
+          </Tooltip>
+        );
+      })}
+      {rows.length > limit && (
+        <Button
+          size="small"
+          aria-expanded={open}
+          endIcon={<IconifyIcon icon={open ? 'mdi:chevron-up' : 'mdi:chevron-down'} />}
+          onClick={() => setOpen(!open)}
+          sx={{ fontSize: 12, textTransform: 'none', px: 0.5, mt: 0.5 }}
+        >
+          {open
+            ? t('problems.activity.less')
+            : t('problems.activity.more', { count: rows.length - limit })}
+        </Button>
+      )}
+    </Box>
+  );
+}
+
+export const ProblemStatisticsTab = ({ problem, onShowAttempts, onShowSolvers }: Props) => {
+  const { t, i18n } = useTranslation();
+  const palette = useChartPalette();
+  const { data, error, isLoading, mutate } = useProblemStatistics(problem.id);
+  if (error || isLoading || !data) {
+    return (
+      <Box>
+        <ProblemActivityHeading problem={problem} />
+        {error ? (
+          <ListLoadError onRetry={() => void mutate().catch(() => undefined)} />
+        ) : (
+          <Stack gap={2.5} aria-busy="true" aria-label={t('common.loading')}>
+            <Skeleton
+              variant="rounded"
+              sx={{ height: 88, '@container (max-width: 480px)': { height: 136 } }}
+            />
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: 2.75,
+                '@container (max-width: 455px)': { gridTemplateColumns: '1fr' },
+              }}
+            >
+              {['attemptStatistics', 'languages'].map((key) => (
+                <Stack key={key} gap={2}>
+                  <Skeleton width="55%" height={22} />
+                  {[90, 65, 45, 32, 20].map((width) => (
+                    <Box key={width}>
+                      <Skeleton width="35%" height={22} />
+                      <Skeleton variant="rounded" width={width + '%'} height={4} />
+                    </Box>
+                  ))}
+                </Stack>
+              ))}
+            </Box>
           </Stack>
-        </StatisticsSection>
-      </Grid>
-    </Grid>
+        )}
+      </Box>
+    );
+  }
+  const solved = problem.solved ?? 0;
+  const unsolved = problem.notSolved ?? 0;
+  const {
+    participants,
+    attempts,
+    accepted,
+    verdicts,
+    languages,
+    languageTotal,
+    curve,
+    first,
+    median,
+    p90,
+  } = summarizeProblemActivity(data, solved, unsolved);
+  const primary = getColor(palette.primary.main);
+  return (
+    <Box>
+      <ProblemActivityHeading problem={problem} />
+      {!participants && !attempts && !curve.length && !languageTotal ? (
+        <EmptyState compact title={t('problems.detail.noStatistics')} />
+      ) : (
+        <Stack gap={2.5}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2,minmax(0,1fr))',
+              bgcolor: 'background.elevation1',
+              border: 1,
+              borderColor: 'divider',
+              borderRadius: 2.5,
+              overflow: 'hidden',
+              '& > button + button': { borderLeft: 1, borderColor: 'divider' },
+            }}
+          >
+            <Ratio
+              label={t('problems.activity.solvers')}
+              value={solved}
+              total={participants}
+              color="success"
+              onClick={onShowSolvers}
+              detail={t('problems.activity.unsolved', {
+                count: unsolved,
+                number: formatInteger(unsolved, i18n.language),
+              })}
+            />
+            <Ratio
+              label={t('problems.activity.accepted')}
+              value={accepted}
+              total={attempts}
+              color="primary"
+              detail={t('problems.activity.acceptedHint')}
+              onClick={() => onShowAttempts({ verdict: Verdicts.Accepted })}
+            />
+          </Box>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns:
+                verdicts.length && languages.length ? 'repeat(2,minmax(0,1fr))' : '1fr',
+              gap: 2.75,
+              '@container (max-width: 455px)': { gridTemplateColumns: '1fr' },
+            }}
+          >
+            <Distribution
+              title={t('problems.detail.attemptStatistics')}
+              total={attempts}
+              onSelect={onShowAttempts}
+              rows={verdicts.map((row) => {
+                const tone = verdictColorMap[row.verdict as Verdicts];
+                const short = verdictShortTitle[row.verdict as Verdicts];
+                return {
+                  label: short || row.verdictTitle,
+                  title: row.verdictTitle || short || String(row.verdict),
+                  value: row.value,
+                  color: tone && tone !== 'default' ? tone + '.main' : 'text.secondary',
+                  filter: { verdict: row.verdict },
+                };
+              })}
+            />
+            <Distribution
+              title={t('problems.activity.languages')}
+              total={languageTotal}
+              onSelect={onShowAttempts}
+              rows={languages.map((row) => ({
+                icon: <AttemptLanguage lang={row.lang} langFull={row.langFull} size={17} />,
+                label: row.langFull || row.lang,
+                title: row.langFull || row.lang,
+                value: row.value,
+                color: 'primary.main',
+                filter: { lang: row.lang, verdict: Verdicts.Accepted },
+              }))}
+            />
+          </Box>
+          {curve.length > 0 && (
+            <Box component="section" sx={{ borderTop: 1, borderColor: 'divider', pt: 2 }}>
+              <Typography component="h3" fontWeight={700} fontSize={15}>
+                {t('problems.activity.toAc')}
+              </Typography>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3,minmax(0,1fr))',
+                  mt: 1.5,
+                  gap: 1,
+                }}
+              >
+                {[
+                  [t('problems.activity.first'), first + '%'],
+                  [t('problems.activity.byShare', { share: 50 }), median ?? '—'],
+                  [t('problems.activity.byShare', { share: 90 }), p90 ?? '—'],
+                ].map(([label, value]) => (
+                  <Box key={label}>
+                    <Typography color="text.secondary" fontSize={12}>
+                      {label}
+                    </Typography>
+                    <Typography fontWeight={700} fontSize={18}>
+                      {value}
+                    </Typography>
+                  </Box>
+                ))}
+              </Box>
+              {curve.length > 1 && (
+                <StatisticsChart
+                  height={135}
+                  label={t('problems.activity.curve')}
+                  option={{
+                    tooltip: {
+                      trigger: 'axis',
+                      confine: true,
+                      valueFormatter: (v: unknown) => (Array.isArray(v) ? v[1] : v) + '%',
+                    },
+                    grid: { left: 42, right: 16, top: 14, bottom: 24 },
+                    xAxis: {
+                      type: 'value',
+                      min: 1,
+                      minInterval: 1,
+                      max: curve[curve.length - 1].attempts,
+                      splitNumber: 5,
+                      axisLabel: { hideOverlap: true },
+                    },
+                    yAxis: {
+                      type: 'value',
+                      min: 0,
+                      max: 100,
+                      interval: 50,
+                      axisLabel: { formatter: '{value}%' },
+                    },
+                    series: [
+                      {
+                        name: t('problems.activity.curve'),
+                        type: 'line',
+                        step: 'end',
+                        showSymbol: false,
+                        data: [
+                          ...(curve[0].attempts > 1 ? [[1, 0]] : []),
+                          ...curve.map((point) => [point.attempts, point.value]),
+                        ],
+                        lineStyle: { width: 2, color: primary },
+                        itemStyle: { color: primary },
+                        areaStyle: { opacity: 0.12, color: primary },
+                      },
+                    ],
+                  }}
+                />
+              )}
+            </Box>
+          )}
+        </Stack>
+      )}
+    </Box>
   );
 };

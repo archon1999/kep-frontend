@@ -45,6 +45,28 @@ test('workspace filters and pagination update atomically and preserve navigation
     await act(async () => router.navigate(-1));
     assert.equal(model.activeTab, 'attempts');
     assert.equal(model.myAttemptsOnly, false);
+    await act(async () => model.handleTabChange('stats'));
+    await act(async () => model.showAttempts({ lang: 'cpp', verdict: 1 }));
+    assert.equal(model.activeTab, 'attempts');
+    assert.equal(model.attemptsLangFilter, 'cpp');
+    assert.equal(model.attemptsVerdictFilter, '1');
+    assert.equal(model.myAttemptsOnly, false);
+    await act(async () => router.navigate(-1));
+    assert.equal(model.activeTab, 'stats');
+    await act(async () => model.showAttempts({ verdict: 0 }));
+    assert.equal(model.attemptsVerdictFilter, '0');
+    assert.equal(model.attemptsLangFilter, '');
+    await act(async () => model.clearAttemptFilters());
+    assert.equal(model.attemptsVerdictFilter, '');
+    assert.equal(model.myAttemptsOnly, false);
+    await act(async () => model.handleAttemptsLangFilterChange('cpp'));
+    await act(async () => model.onAttemptsPaginationChange({ page: 3, pageSize: 20 }));
+    await act(async () => model.showAttempts({ mine: true }));
+    assert.equal(model.myAttemptsOnly, true);
+    assert.equal(model.attemptsLangFilter, '');
+    assert.equal(model.attemptsVerdictFilter, '');
+    assert.deepEqual(model.attemptsPagination, { page: 0, pageSize: 20 });
+    assert.equal(new URLSearchParams(router.state.location.search).get('study-plan'), '5');
   } finally {
     act(() => root.unmount());
     router.dispose();

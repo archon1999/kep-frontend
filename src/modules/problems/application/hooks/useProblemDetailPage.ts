@@ -13,7 +13,7 @@ import {
   removeFavoriteProblem,
   submitProblemSolution,
 } from '../mutations';
-import { useAttemptsList, useProblemDetail } from '../queries';
+import { useProblemAttempts, useProblemDetail } from '../queries';
 import { rememberSubmittedAttempt } from '../recent-submissions';
 import { getWorkspaceErrorMessage } from '../workspace-error';
 import { useProblemNavigation } from './useProblemNavigation';
@@ -44,19 +44,19 @@ export const useProblemDetailPage = () => {
   const navigation = useProblemNavigation(problemId, Boolean(problem), scope);
   const favorite = useScopedAsyncTask(scope);
   const vote = useScopedAsyncTask(scope);
-  const {
-    data: attemptsPage,
-    mutate: mutateAttempts,
-    isLoading: isAttemptsLoading,
-  } = useAttemptsList({
-    problemId: problemId || undefined,
-    username: route.myAttemptsOnly ? currentUser?.username : undefined,
-    lang: route.attemptsLangFilter || undefined,
-    verdict: route.attemptsVerdictFilter ? Number(route.attemptsVerdictFilter) : undefined,
-    page: route.attemptsPagination.page + 1,
-    pageSize: route.attemptsPagination.pageSize,
-    ordering: '-id',
-  });
+  const attemptsQuery = useProblemAttempts(
+    problem && route.activeTab === 'attempts'
+      ? {
+          problemId: problem.id,
+          username: route.myAttemptsOnly ? currentUser?.username : undefined,
+          lang: route.attemptsLangFilter || undefined,
+          verdict: route.attemptsVerdictFilter ? Number(route.attemptsVerdictFilter) : undefined,
+          page: route.attemptsPagination.page + 1,
+          pageSize: route.attemptsPagination.pageSize,
+          ordering: '-id',
+        }
+      : null,
+  );
   useDocumentTitle(
     problem ? 'pageTitles.problem' : undefined,
     problem ? { problemId: problem.id, problemTitle: problem.title ?? '' } : undefined,
@@ -88,8 +88,16 @@ export const useProblemDetailPage = () => {
       {
         onSuccess: async () => {
           toast.success(t('problems.detail.submitSuccess'));
-          route.handleTabChange('attempts');
-          await Promise.allSettled([mutateAttempts()]);
+          route.showAttempts({ mine: true });
+          if (
+            route.activeTab === 'attempts' &&
+            route.myAttemptsOnly &&
+            !route.attemptsLangFilter &&
+            !route.attemptsVerdictFilter &&
+            route.attemptsPagination.page === 0
+          ) {
+            await Promise.allSettled([attemptsQuery.mutate()]);
+          }
         },
         onError,
       },
@@ -131,9 +139,7 @@ export const useProblemDetailPage = () => {
     problemId,
     currentUser,
     ...navigation,
-    attemptsPage,
-    mutateAttempts,
-    isAttemptsLoading,
+    attemptView: { route, query: attemptsQuery },
     mutateProblem: detail.mutate,
     isProblemLoading: detail.isLoading,
     isRevalidating: Boolean(problem) && detail.isValidating,

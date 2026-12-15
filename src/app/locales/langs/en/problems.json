@@ -1,5 +1,28 @@
 {
   "problems": {
+    "activity": {
+      "pageSize": "Rows per page",
+      "clear": "Clear filters",
+      "allAttempts": "All attempts",
+      "sort": "Sort solvers",
+      "latest": "Latest AC",
+      "shortest": "Shortest code",
+      "tries": "Attempts",
+      "chars": "Chars",
+      "lastAc": "Last AC",
+      "charCount": "Characters in the shortest accepted solution",
+      "less": "Show less",
+      "more": "Show {{count}} more",
+      "solvers": "Users who solved",
+      "unsolved": "Tried without solving — {{number}}",
+      "accepted": "Accepted attempts",
+      "acceptedHint": "All accepted attempts",
+      "languages": "Languages of accepted solutions",
+      "toAc": "Attempts to first AC",
+      "first": "On the first try",
+      "byShare": "For {{share}}% of solvers",
+      "curve": "Share solved by this attempt"
+    },
     "exampleLab": {
       "play": "Play",
       "pause": "Pause",
