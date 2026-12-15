@@ -1,8 +1,13 @@
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, ButtonBase, IconButton, MenuItem, Select, Stack, Tooltip } from '@mui/material';
+import { yellow } from '@mui/material/colors';
 import type { RatingModel } from 'modules/problems/application/hooks/useProblemsRatingPage';
-import { difficultyColorByKey, difficultyOptions } from 'modules/problems/config/difficulty';
+import {
+  type DifficultyKey,
+  difficultyColorByKey,
+  difficultyOptions,
+} from 'modules/problems/config/difficulty';
 import type { ProblemsRatingRow } from 'modules/problems/domain/entities/problem.entity';
 import { type RatingMetric, ratingMetrics } from 'modules/problems/domain/utils/problem-rating';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
@@ -10,10 +15,16 @@ import { RouteListPagination } from 'shared/components/sections/common/FramedLis
 import { createNumberFormatter } from 'shared/lib/numberFormat';
 import { RankingFeedback, RankingPlace, RankingTotal, RankingUser } from './ProblemRanking';
 
+const difficultyAccent = (key: DifficultyKey) =>
+  key === 'advanced' ? 'var(--rating-yellow)' : difficultyColorByKey[key] + '.main';
+
 const styles = {
+  '--rating-yellow': yellow[600],
+  '[data-kep-color-scheme="light"] &': { '--rating-yellow': 'var(--kep-gold)' },
   width: '100%',
   borderSpacing: 0,
-  tableLayout: 'auto',
+  // Fixed columns come first. The seven difficulty columns share the rest equally.
+  tableLayout: 'fixed',
   fontVariantNumeric: 'tabular-nums',
   '& th,& td': {
     textAlign: 'right',
@@ -37,10 +48,20 @@ const styles = {
     pr: 1.5,
   },
   '& .rank': { width: 94 },
-  '& .name': { textAlign: 'left', width: '18%' },
-  '& .score': { width: '10%' },
-  '& .solved': { width: '8%' },
-  '& .last': { pr: 'var(--kep-content-inset)' },
+  '& .name': { textAlign: 'left', width: '16%' },
+  '& .score': { width: '9%' },
+  '& .solved': { width: '7.5%' },
+  '@container (min-width: 1121px)': {
+    '& .score,& .solved,& .difficulty': { textAlign: 'center' },
+    '& th .metric-sort': { justifyContent: 'center', textAlign: 'center' },
+    '& .difficulty': { px: 0.125 },
+    '& .difficulty .metric-sort': {
+      fontSize: 'clamp(10.5px, 0.88cqi, 12px)',
+      gap: 0.25,
+      letterSpacing: '-0.015em',
+    },
+    '& .difficulty .metric-sort svg': { fontSize: '1em' },
+  },
   '& tbody tr:hover': { bgcolor: 'action.hover' },
   '& tbody tr[data-highlight=true]': { bgcolor: 'action.selected' },
   '& .compact,& .narrow': { display: 'none' },
@@ -61,13 +82,12 @@ const styles = {
     textUnderlineOffset: '4px',
   },
   '& td': { height: 57 },
-  '@container (min-width: 1121px) and (max-width: 1240px)': {
-    '& .name': { width: '21%' },
-    '& th,& td': { px: 0.65 },
+  '@container (min-width: 1121px) and (max-width: 1270px)': {
+    '& .rank': { width: 84 },
+    '& th,& td': { px: 0.5 },
     '& .name .MuiTypography-root': { fontSize: 14 },
   },
   '@container (max-width: 1120px)': {
-    tableLayout: 'fixed',
     '& .difficulty': { display: 'none' },
     '& .compact': { display: 'table-cell' },
     '& .name': { width: 'auto' },
@@ -117,7 +137,7 @@ function DifficultyDetails({ row }: { row: ProblemsRatingRow }) {
           <Box component="dt" color="text.secondary" fontSize={12}>
             {t(label)}
           </Box>
-          <Box component="dd" m={0} fontWeight={650} color={difficultyColorByKey[key] + '.main'}>
+          <Box component="dd" m={0} fontWeight={650} color={difficultyAccent(key)}>
             {row[key] == null ? '—' : format(row[key])}
           </Box>
         </Box>
@@ -139,6 +159,12 @@ const ProblemsRatingDataGrid = ({
   const { data, error, isLoading, mutate } = query;
   const [expanded, toggle] = useState<string | null>(null);
   const extra = sort.metric !== 'rating' && sort.metric !== 'solved';
+  const metricColor =
+    sort.metric === 'rating'
+      ? 'secondary.main'
+      : sort.metric === 'solved'
+        ? 'success.main'
+        : difficultyAccent(sort.metric);
   const metricLabel = (key: RatingMetric) =>
     t(
       key === 'rating' || key === 'solved'
@@ -161,7 +187,7 @@ const ProblemsRatingDataGrid = ({
           className="metric-sort"
           aria-label={metricLabel(key)}
           onClick={() => sortBy(key)}
-          sx={{ color: active ? 'primary.main' : 'inherit' }}
+          sx={{ color: active ? (difficulty ? difficultyAccent(key) : 'primary.main') : 'inherit' }}
         >
           {active ? (
             <IconifyIcon icon={arrow} fontSize={15} sx={{ flexShrink: 0 }} />
@@ -172,7 +198,7 @@ const ProblemsRatingDataGrid = ({
                 width: 6,
                 height: 6,
                 flexShrink: 0,
-                bgcolor: difficultyColorByKey[key] + '.main',
+                bgcolor: difficultyAccent(key),
                 borderRadius: '50%',
               }}
             />
@@ -227,11 +253,11 @@ const ProblemsRatingDataGrid = ({
             <Box
               key={key}
               component="td"
-              className={'difficulty' + (key === 'extremal' ? ' last' : '')}
+              className="difficulty"
               sx={{
                 color:
                   sort.metric === key
-                    ? difficultyColorByKey[key] + '.main'
+                    ? difficultyAccent(key)
                     : row[key]
                       ? 'text.primary'
                       : 'text.disabled',
@@ -242,12 +268,7 @@ const ProblemsRatingDataGrid = ({
             </Box>
           ))}
           {extra && (
-            <Box
-              component="td"
-              className="compact wide extra"
-              color="primary.main"
-              fontWeight={700}
-            >
+            <Box component="td" className="compact wide extra" color={metricColor} fontWeight={700}>
               {value(sort.metric)}
             </Box>
           )}
@@ -256,7 +277,7 @@ const ProblemsRatingDataGrid = ({
             className="narrow"
             sx={{
               fontWeight: 750,
-              color: sort.metric === 'rating' ? 'secondary.main' : 'primary.main',
+              color: metricColor,
             }}
           >
             {value(sort.metric)}
@@ -383,9 +404,7 @@ const ProblemsRatingDataGrid = ({
                 </th>
                 {header('rating', 'score wide')}
                 {header('solved', 'solved wide')}
-                {difficultyOptions.map(({ key }) =>
-                  header(key, 'difficulty' + (key === 'extremal' ? ' last' : '')),
-                )}
+                {difficultyOptions.map(({ key }) => header(key, 'difficulty'))}
                 {extra && header(sort.metric, 'compact wide extra')}
                 {header(
                   sort.metric,
