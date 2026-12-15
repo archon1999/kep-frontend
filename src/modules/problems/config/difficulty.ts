@@ -21,27 +21,18 @@ export const difficultyOptions: DifficultyOption[] = [
   { value: 7, key: 'extremal', label: 'problems.difficulty.extremal' },
 ];
 
-export const difficultyColorByValue: Record<number, DifficultyColor> = {
-  1: 'success',
-  2: 'info',
-  3: 'info',
-  4: 'primary',
-  5: 'warning',
-  6: 'error',
-  7: 'secondary',
+export const difficultyColorByKey: Record<DifficultyKey, DifficultyColor> = {
+  beginner: 'success',
+  basic: 'info',
+  normal: 'info',
+  medium: 'primary',
+  advanced: 'secondary',
+  hard: 'warning',
+  extremal: 'error',
 };
 
-export const difficultyColorByKey = difficultyOptions.reduce<Record<DifficultyKey, DifficultyColor>>(
-  (acc, option) => ({ ...acc, [option.key]: difficultyColorByValue[option.value] }),
-  {
-    beginner: 'success',
-    basic: 'info',
-    normal: 'info',
-    medium: 'primary',
-    advanced: 'warning',
-    hard: 'error',
-    extremal: 'secondary',
-  },
+export const difficultyColorByValue: Record<number, DifficultyColor> = Object.fromEntries(
+  difficultyOptions.map(({ value, key }) => [value, difficultyColorByKey[key]]),
 );
 
 export const getDifficultyLabelKey = (difficulty?: number) =>

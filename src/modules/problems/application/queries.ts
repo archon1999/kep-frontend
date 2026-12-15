@@ -105,15 +105,20 @@ export const useUserProblemsRating = (username?: string) =>
     problemsRepository.getUserRating(username!),
   );
 
-export const useProblemsRating = (params: ProblemsRatingParams) =>
-  useSWR(['problems-rating', params], () => problemsRepository.listRating(params));
+export const useProblemsRating = (params: ProblemsRatingParams | null) => {
+  const { currentUser } = useAuth();
+  return useSWR(
+    params ? ['problems-rating', params, currentUser?.username] : null,
+    () => problemsRepository.listRating(params!),
+    { revalidateOnFocus: false },
+  );
+};
 
 export const useProblemsPeriodRating = (period: 'today' | 'week' | 'month') =>
   useSWR(['problems-period-rating', period], () => problemsRepository.listPeriodRating(period));
 
 export const useProblemsRatingHistory = (params: ProblemsRatingHistoryParams) =>
   useSWR(['problems-rating-history', params], () => problemsRepository.listRatingHistory(params), {
-    keepPreviousData: true,
     revalidateOnFocus: false,
   });
 

@@ -1,121 +1,71 @@
-import { useMemo } from 'react';
+import { useSearchParams } from 'react-router';
 import { useAuth } from 'app/providers/AuthProvider';
 import { useProblemsRatingHistory } from 'modules/problems/application/queries';
-import { ProblemsRatingHistoryType } from 'modules/problems/domain/entities/problem.entity';
+import {
+  type RatingPeriod,
+  historyPeriodFromSearch,
+  historyPeriods,
+  ratingPeriods,
+} from 'modules/problems/domain/utils/problem-rating';
+import useResolvedRoutePage from 'shared/hooks/useResolvedRoutePage';
 import useRouteQueryState from 'shared/hooks/useRouteQueryState';
-import { numberParam } from 'shared/lib/queryParams';
-
-const historyPageSize = 10;
+import { enumParam, numberParam } from 'shared/lib/queryParams';
 
 export const useProblemsRatingHistoryPage = () => {
   const { currentUser } = useAuth();
-
-  const { state, setField } = useRouteQueryState({
+  const [search] = useSearchParams();
+  const period = historyPeriodFromSearch(search);
+  const { state, patchState, setField } = useRouteQueryState({
     defaults: {
+      period: '' as RatingPeriod | '',
       dailyPage: 1,
       weeklyPage: 1,
       monthlyPage: 1,
+      ordering: '' as '' | '-result',
     },
     schema: {
-      dailyPage: {
-        ...numberParam({ min: 1 }),
-        param: 'dailyPage',
-      },
-      weeklyPage: {
-        ...numberParam({ min: 1 }),
-        param: 'weeklyPage',
-      },
-      monthlyPage: {
-        ...numberParam({ min: 1 }),
-        param: 'monthlyPage',
-      },
+      period: enumParam(['', ...ratingPeriods]),
+      dailyPage: numberParam({ min: 1 }),
+      weeklyPage: numberParam({ min: 1 }),
+      monthlyPage: numberParam({ min: 1 }),
+      ordering: enumParam(['', '-result']),
     },
     historyByKey: {
+      period: 'push',
       dailyPage: 'push',
       weeklyPage: 'push',
       monthlyPage: 'push',
+      ordering: 'push',
     },
   });
-
-  const dailyParams = useMemo(
-    () => ({ type: 1, page: state.dailyPage, pageSize: historyPageSize }),
-    [state.dailyPage],
+  const { type, pageKey } = historyPeriods[period];
+  const history = useProblemsRatingHistory({
+    type,
+    page: state[pageKey],
+    pageSize: 10,
+    ordering: state.ordering || undefined,
+  });
+  const record = useProblemsRatingHistory({ type, ordering: '-result', page: 1, pageSize: 1 });
+  useResolvedRoutePage(
+    history.isLoading || history.error ? undefined : history.data?.page,
+    pageKey,
   );
-
-  const weeklyParams = useMemo(
-    () => ({ type: 2, page: state.weeklyPage, pageSize: historyPageSize }),
-    [state.weeklyPage],
-  );
-
-  const monthlyParams = useMemo(
-    () => ({ type: 3, page: state.monthlyPage, pageSize: historyPageSize }),
-    [state.monthlyPage],
-  );
-
-  const dailyHistory = useProblemsRatingHistory(dailyParams);
-
-  const weeklyHistory = useProblemsRatingHistory(weeklyParams);
-
-  const monthlyHistory = useProblemsRatingHistory(monthlyParams);
-
-  const dailyBestParams = useMemo(
-    () => ({ type: 1, ordering: '-result', page: 1, pageSize: 1 }),
-    [],
-  );
-
-  const weeklyBestParams = useMemo(
-    () => ({ type: 2, ordering: '-result', page: 1, pageSize: 1 }),
-    [],
-  );
-
-  const monthlyBestParams = useMemo(
-    () => ({ type: 3, ordering: '-result', page: 1, pageSize: 1 }),
-    [],
-  );
-
-  const dailyBest = useProblemsRatingHistory(dailyBestParams);
-
-  const weeklyBest = useProblemsRatingHistory(weeklyBestParams);
-
-  const monthlyBest = useProblemsRatingHistory(monthlyBestParams);
-
-  const isLoading =
-    dailyHistory.isLoading ||
-    weeklyHistory.isLoading ||
-    monthlyHistory.isLoading ||
-    dailyHistory.isValidating ||
-    weeklyHistory.isValidating ||
-    monthlyHistory.isValidating ||
-    dailyBest.isLoading ||
-    weeklyBest.isLoading ||
-    monthlyBest.isLoading ||
-    dailyBest.isValidating ||
-    weeklyBest.isValidating ||
-    monthlyBest.isValidating;
-
-  const handlePageChange = (type: ProblemsRatingHistoryType, page: number) => {
-    if (type === 1) {
-      setField('dailyPage', page);
-      return;
-    }
-
-    if (type === 2) {
-      setField('weeklyPage', page);
-      return;
-    }
-
-    setField('monthlyPage', page);
-  };
   return {
-    currentUser,
-    state,
-    dailyHistory,
-    weeklyHistory,
-    monthlyHistory,
-    dailyBest,
-    weeklyBest,
-    monthlyBest,
-    isLoading,
-    handlePageChange,
+    username: currentUser?.username,
+    history,
+    record,
+    pageKey,
+    period,
+    byResult: Boolean(state.ordering),
+    changePage: (page: number) => patchState({ period, [pageKey]: page }),
+    changePeriod: (next: RatingPeriod) => setField('period', next),
+    changeSort: (byResult: boolean) =>
+      patchState({
+        period,
+        ordering: byResult ? '-result' : '',
+        dailyPage: 1,
+        weeklyPage: 1,
+        monthlyPage: 1,
+      }),
   };
 };
