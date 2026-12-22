@@ -25,7 +25,7 @@ export const newestFirst = <T extends { fromYear: number | null; toYear: number 
 };
 
 export const percentage = (value: number, total = 100) =>
-  Number.isFinite(value) && total > 0 ? Math.min(100, Math.max(0, (value / total) * 100)) : 0;
+  Number.isFinite(value) && total > 0 ? Math.min(100, Math.max(0, (value * 100) / total)) : 0;
 
 export const ratingValue = (raw?: string | number) => {
   if (raw == null || (typeof raw === 'string' && !raw.trim())) return undefined;

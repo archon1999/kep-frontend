@@ -395,7 +395,7 @@ export const ProblemStatisticsTab = ({ problem, onShowAttempts, onShowSolvers }:
                 }}
               >
                 {[
-                  [t('problems.activity.first'), first + '%'],
+                  [t('problems.activity.first'), formatDecimal(first, 2, i18n.language) + '%'],
                   [t('problems.activity.byShare', { share: 50 }), median ?? '—'],
                   [t('problems.activity.byShare', { share: 90 }), p90 ?? '—'],
                 ].map(([label, value]) => (
@@ -417,7 +417,8 @@ export const ProblemStatisticsTab = ({ problem, onShowAttempts, onShowSolvers }:
                     tooltip: {
                       trigger: 'axis',
                       confine: true,
-                      valueFormatter: (v: unknown) => (Array.isArray(v) ? v[1] : v) + '%',
+                      valueFormatter: (v: unknown) =>
+                        formatDecimal(Number(Array.isArray(v) ? v[1] : v), 2, i18n.language) + '%',
                     },
                     grid: { left: 42, right: 16, top: 14, bottom: 24 },
                     xAxis: {

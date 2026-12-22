@@ -35,6 +35,14 @@ test('profile links allow web addresses and ignore non-web schemes or embedded c
     assert.equal(profileWebsite(raw), undefined);
 });
 
+test('profile percentages preserve every whole skill level and fractional problem progress', () => {
+  for (let level = 0; level <= 100; level += 1) {
+    assert.equal(percentage(level), level);
+  }
+  assert.equal(percentage(11, 20), 55);
+  assert.equal(percentage(1, 8), 12.5);
+});
+
 test('progress stays within its scale for incomplete or inconsistent data', () => {
   assert.equal(percentage(12, 48), 25);
   assert.equal(percentage(9, 0), 0);
