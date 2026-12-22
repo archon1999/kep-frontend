@@ -44,6 +44,15 @@ for route in /favicon.ico /favicon-96x96.png /favicon.svg /apple-touch-icon.png 
     printf 'Brand asset OK: %s\n' "$route"
 done
 
+for lang in EN RU UZ; do
+    archive="/revo-cup-2026/editorials/REVO-CUP-2026-Editorials-$lang.zip"
+    for suffix in '' '?v=77' '?v=77&download=1'; do
+        wget -q -O "$response" "http://127.0.0.1$archive$suffix"
+        cmp "$response" "/usr/share/nginx/html$archive"
+    done
+    printf 'Editorial download OK: %s\n' "$lang"
+done
+
 check_redirect() {
     headers=$(wget -S -O /dev/null "http://127.0.0.1$1" 2>&1)
     printf '%s\n' "$headers" | grep -q 'HTTP/1.1 301'
@@ -60,7 +69,7 @@ check_redirect '/practice/projects/project/12' '/projects/12'
 wget -S -O /dev/null http://127.0.0.1/site.webmanifest 2>&1 | grep -iq 'Content-Type: application/manifest+json'
 printf 'Manifest content type OK\n'
 
-for route in /no-such-kep-page /contests/502/not-a-tab /settings/not-a-setting; do
+for route in '/revo-cup-2026/editorials/missing.zip?v=77' /no-such-kep-page /contests/502/not-a-tab /settings/not-a-setting; do
     if wget -q -O "$response" "http://127.0.0.1$route"; then
         printf 'Unexpected success for unknown route: %s\n' "$route"
         exit 1
