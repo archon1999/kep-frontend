@@ -1,88 +1,85 @@
 # KEP.uz Frontend
 
-Production web client for [KEP.uz](https://kep.uz), an Uzbek competitive-programming and learning platform. The application covers problems and submissions, contests, courses, tests, projects, duels, arena, challenges, tournaments, hackathons, community content, profiles, and KEPcoin features.
+**English** · [O‘zbekcha](README.uz.md) · [Русский](README.ru.md)
 
-## Stack
+[![KEP.uz programming workspace and an accepted KEPLang solution](docs/images/kep-workspace.webp)](https://kep.uz/)
 
-- React 19, TypeScript 5, and Vite 7
-- Material UI 7 for the component system
-- React Router 7 for routing
-- TanStack Query and SWR for server state
-- Axios with cookie-based authentication and CSRF protection
-- Orval-generated API clients from the backend OpenAPI schema
-- Native WebSocket client for authenticated real-time updates
-- Nginx for the production container
+[Open KEP.uz](https://kep.uz/) · [Try the playground](https://kep.uz/playground) · [Explore KEPLang](https://lang.kep.uz/) · [How judging works](https://github.com/archon1999/engineering-portfolio/blob/main/projects/kep.md)
 
-## Requirements
+On KEP.uz you can solve programming problems, test your code and compete in live contests. This repository contains the React app for the editor, submissions, standings and learning materials.
 
-- Node.js 22.12 or newer
-- npm with the lockfile committed in this repository
-- A running KEP backend for API and WebSocket features
+## Follow a submission
 
-## Local setup
+| What you do | Where the frontend handles it |
+| --- | --- |
+| Open a problem and edit a solution | [Problem workspace](src/modules/problems/ui/pages/ProblemDetailPage) |
+| Run a custom test or submit code | [`runProblemCustomTest` and `submitProblemSolution`](src/modules/problems/application/mutations.ts) |
+| Check the verdict and previous attempts | [Submission history](src/modules/problems/ui/pages/ProblemsAttemptsPage) |
+| Compare scores in a contest | [Contest standings](src/modules/contests/ui/pages/ContestStandingsPage) |
 
-```bash
+The backend runs the judge. To try the editor without a local setup, select [KEPLang](https://lang.kep.uz/) in the [playground](https://kep.uz/playground). This line prints `5`.
+
+```text
+chiqar(2 + 3);
+```
+
+## Run locally
+
+Use Node.js **22.12 or newer** and npm. Run these commands from the repository root. For submissions and live updates, you also need access to a running KEP.uz backend.
+
+```sh
 cp .env.example .env.local
 npm ci --legacy-peer-deps
 npm run dev
 ```
 
-The development server listens on `http://localhost:4200`.
+Open [localhost:4200](http://localhost:4200). If you change `.env.local`, restart Vite to load the new values. See [.env.example](.env.example) for supported settings.
 
-### Environment variables
+| Variable | Local use |
+| --- | --- |
+| `VITE_API_URL` | REST API base URL, for example `http://localhost:8000/api` |
+| `VITE_WS_URL` | WebSocket endpoint, for example `ws://localhost:8000/ws/` |
+| `VITE_DEV_API_PROXY` | Set to `true` to route requests through the Vite development proxy. |
+| `VITE_BASIC_AUTH_LOGIN`, `VITE_BASIC_AUTH_PASSWORD` | Optional development proxy settings. Leave blank by default. |
 
-| Variable | Purpose | Local example |
-| --- | --- | --- |
-| `VITE_API_URL` | REST API base URL | `http://localhost:8000/api` |
-| `VITE_WS_URL` | WebSocket base URL | `ws://localhost:8000/ws/` |
-| `VITE_BASIC_AUTH_LOGIN` | Optional development-only proxy credential | empty |
-| `VITE_BASIC_AUTH_PASSWORD` | Optional development-only proxy credential | empty |
+Treat every `VITE_*` value as public. Keep production credentials out of client configuration. The production build removes the development proxy credentials.
 
-Every `VITE_*` value is public at build time. Never place production passwords, tokens, or private keys in these variables. The production build explicitly removes the development basic-auth values.
+## Find your way around
 
-## Project structure
+- [`src/app`](src/app) sets up React 19, React Router 7, providers, layouts, themes and translations.
+- [`src/modules`](src/modules) groups code by feature. In [problems](src/modules/problems), `ui` renders the workspace, `application` coordinates queries and mutations, `domain` defines the types and `data-access` adapts API responses.
+- [`src/shared`](src/shared) contains reusable components, hooks and API utilities. See the [design system](docs/design-system.md) for Material UI 7 conventions.
+- [`src/assets`](src/assets) contains static assets. Vite 7 builds the TypeScript 5 application.
 
-```text
-src/
-  app/       application bootstrap, providers, layouts, and routes
-  modules/   product domains and their UI/data-access code
-  shared/    reusable API, components, hooks, services, and utilities
-  assets/    application-specific static assets
-```
+The client uses TanStack Query and SWR for server data. Axios sends cookies and obtains a CSRF token for requests that change data. Authenticated sessions use WebSockets for live updates. The application sanitizes server-provided HTML before rendering it.
 
-Code under `src/shared/api/orval/generated` is generated. Change the backend schema or Orval configuration instead of editing generated files by hand.
+## Verify a change
 
-## Quality gates
+Run the checks that match your edit. The full release script also builds the app, checks bundle size, lazy loading and SEO, and runs the npm audit.
 
-Run the same checks used by CI before merging:
-
-```bash
+```sh
 npm run lint
 npm run typecheck
 npm run test:unit
-npm audit --audit-level=high
-npm run build
 ```
 
-To preview a production build locally:
-
-```bash
+```sh
+npm run check:release
 npm run preview
 ```
 
-## API client generation
+<details>
+<summary>Regenerating API types</summary>
 
-`npm run orval:gen-api` regenerates the typed API client from the configured OpenAPI endpoint. Review generated changes together with the backend API change and rerun lint, typecheck, tests, and build afterward.
+Update the OpenAPI schema or [Orval configuration](orval.config.ts), then run `npm run orval:gen-api`. Review changes under [generated clients](src/shared/api/orval/generated) with the API change. Avoid hand edits to generated files. Run the checks again after regeneration.
 
-## Authentication and real-time behavior
+</details>
 
-- REST requests use secure cookies; unsafe methods obtain and send a CSRF token.
-- WebSockets use the same-origin production endpoint unless `VITE_WS_URL` is provided for local development.
-- Anonymous sessions do not open authenticated real-time connections.
-- Server-provided rich HTML is sanitized before rendering.
+<details>
+<summary>Build and deployment</summary>
 
-## Delivery
+The [frontend workflow](.github/workflows/deploy.yaml) runs checks on pull requests targeting `production` and on pushes to that branch. It verifies Nginx routes and static assets in Docker. After a push to `production`, a successful build triggers a deployment. The deployment includes health checks and automatic rollback.
 
-Pushes to `production` run lint, typecheck, unit tests, dependency audit, and a production build in GitHub Actions. A successful build is uploaded as an immutable artifact, copied to the server, packaged in the Nginx image, health-checked, and rolled back automatically if deployment fails.
+Use [.env.production.example](.env.production.example) as the template for public production endpoints.
 
-Production configuration should be copied from `.env.production.example`; only public endpoint values belong in that file.
+</details>
