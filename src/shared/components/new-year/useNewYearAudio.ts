@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { type NewYearEffect, getNewYear } from './newYearPreferences';
 
+const snowmanChimeEvent = 'kep:new-year:snowman-chime';
+export function playSnowmanChime() {
+  window.dispatchEvent(new Event(snowmanChimeEvent));
+}
+
 type Tone = readonly [pitch: number, delay: number, duration: number, endPitch?: number];
 const phrases: Record<NewYearEffect, { timbre: OscillatorType; notes: Tone[]; repeat?: number }> = {
   tree: {
@@ -64,7 +69,12 @@ class NewYearAudio {
     this.revision = -1;
   };
 
-  private play(context: AudioContext, output: GainNode, effect: NewYearEffect) {
+  private play(
+    context: AudioContext,
+    output: GainNode,
+    effect: NewYearEffect,
+    scheduleRepeat = true,
+  ) {
     if (document.hidden || context !== this.context || output !== this.output) return;
     const { timbre, notes, repeat } = phrases[effect];
     const now = context.currentTime;
@@ -86,8 +96,18 @@ class NewYearAudio {
       oscillator.start(start);
       oscillator.stop(start + duration + 0.01);
     }
-    if (repeat) this.timer = window.setTimeout(() => this.play(context, output, effect), repeat);
+    if (repeat && scheduleRepeat)
+      this.timer = window.setTimeout(() => this.play(context, output, effect), repeat);
   }
+
+  chime = () => {
+    const { effect, sound, volume } = getNewYear();
+    if (effect !== 'snow' || !sound || !volume || document.hidden) return;
+    const previousOutput = this.output;
+    this.sync(true);
+    if (previousOutput && previousOutput === this.output && this.context?.state === 'running')
+      this.play(this.context, previousOutput, effect, false);
+  };
 
   sync(gesture = false) {
     const { effect, sound, volume, revision } = getNewYear();
@@ -138,11 +158,13 @@ export function useNewYearAudio(sound: boolean, volume: number, revision: number
     window.addEventListener('pointerdown', unlock, { passive: true });
     window.addEventListener('keydown', unlock);
     window.addEventListener('pagehide', audio.stop);
+    window.addEventListener(snowmanChimeEvent, audio.chime);
     document.addEventListener('visibilitychange', visibility);
     return () => {
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
       window.removeEventListener('pagehide', audio.stop);
+      window.removeEventListener(snowmanChimeEvent, audio.chime);
       document.removeEventListener('visibilitychange', visibility);
       audio.stop();
     };

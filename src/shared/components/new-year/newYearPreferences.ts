@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 export const newYearEffects = ['tree', 'snow', 'lights', 'frost', 'fireworks'] as const;
 export type NewYearEffect = (typeof newYearEffects)[number];
 export type NewYearMode = NewYearEffect | 'random' | 'off';
+export type SnowmanPosition = { x: number; y: number };
 
 interface Preferences {
   mode: NewYearMode;
@@ -10,15 +11,24 @@ interface Preferences {
   volume: number;
   music: boolean;
   musicVolume: number;
+  snowMotion: boolean | null;
+  snowman: boolean;
+  surprises: boolean;
+  snowmanPosition: SnowmanPosition | null;
 }
 
-const storageKey = 'kep:new-year';
+export const newYearStorageKey = 'kep:new-year';
+const storageKey = newYearStorageKey;
 const defaults: Preferences = {
   mode: 'snow',
   sound: false,
   volume: 45,
   music: false,
   musicVolume: 30,
+  snowMotion: null,
+  snowman: true,
+  surprises: true,
+  snowmanPosition: null,
 };
 
 function readVolume(value: unknown, fallback: number) {
@@ -32,12 +42,29 @@ export function readNewYearPreferences(value: string | null): Preferences {
     const input = JSON.parse(value ?? 'null');
     if (!input || typeof input !== 'object') return defaults;
     const modes: readonly NewYearMode[] = [...newYearEffects, 'random', 'off'];
+    const point = input.snowmanPosition;
+    const position =
+      point &&
+      [point.x, point.y].every(
+        (coordinate) => Number.isFinite(coordinate) && coordinate >= 0 && coordinate <= 1,
+      )
+        ? { x: point.x, y: point.y }
+        : null;
     return {
       mode: modes.includes(input.mode) ? input.mode : defaults.mode,
       sound: input.sound === true,
       volume: readVolume(input.volume, defaults.volume),
       music: input.music === true,
       musicVolume: readVolume(input.musicVolume, defaults.musicVolume),
+      snowMotion:
+        typeof input.snowMotion === 'boolean'
+          ? input.snowMotion
+          : input.animateSnow === true
+            ? true
+            : null,
+      snowman: input.snowman !== false,
+      surprises: input.surprises !== false,
+      snowmanPosition: position,
     };
   } catch {
     return defaults;
@@ -79,7 +106,12 @@ function update(next: Preferences, replay = false) {
     next.sound === snapshot.sound &&
     next.volume === snapshot.volume &&
     next.music === snapshot.music &&
-    next.musicVolume === snapshot.musicVolume
+    next.musicVolume === snapshot.musicVolume &&
+    next.snowMotion === snapshot.snowMotion &&
+    next.snowman === snapshot.snowman &&
+    next.surprises === snapshot.surprises &&
+    next.snowmanPosition?.x === snapshot.snowmanPosition?.x &&
+    next.snowmanPosition?.y === snapshot.snowmanPosition?.y
   )
     return;
   snapshot = {
@@ -110,8 +142,31 @@ export const getNewYear = () => snapshot;
 export const useNewYear = () => useSyncExternalStore(subscribe, getNewYear, () => serverSnapshot);
 
 export function setNewYearPreferences(changes: Partial<Preferences>) {
-  const { mode, sound, volume, music, musicVolume } = { ...snapshot, ...changes };
-  const next = { mode, sound, volume, music, musicVolume };
+  const {
+    mode,
+    sound,
+    volume,
+    music,
+    musicVolume,
+    snowMotion,
+    snowman,
+    surprises,
+    snowmanPosition,
+  } = {
+    ...snapshot,
+    ...changes,
+  };
+  const next = {
+    mode,
+    sound,
+    volume,
+    music,
+    musicVolume,
+    snowMotion,
+    snowman,
+    surprises,
+    snowmanPosition,
+  };
   update(next, changes.mode !== undefined);
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(next));

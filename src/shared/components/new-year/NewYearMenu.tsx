@@ -15,6 +15,7 @@ import {
   SvgIcon,
   Switch,
   Typography,
+  useMediaQuery,
 } from '@mui/material';
 import { useNewYearMusic } from './NewYearMusicProvider';
 import NewYearScene from './NewYearScene';
@@ -158,7 +159,19 @@ function AudioControl({
 
 export default function NewYearMenu() {
   const { t } = useTranslation();
-  const { mode, effect, sound, volume, music, musicVolume, revision } = useNewYear();
+  const {
+    mode,
+    effect,
+    sound,
+    volume,
+    music,
+    musicVolume,
+    revision,
+    snowMotion,
+    snowman,
+    surprises,
+  } = useNewYear();
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const syncAudio = useNewYearAudio(sound, volume, revision);
   const player = useNewYearMusic();
   const id = useId();
@@ -305,6 +318,57 @@ export default function NewYearMenu() {
             </MenuItem>
           ))}
         </MenuList>
+        <Divider />
+        <Stack gap={0.5} sx={{ px: 2.25, py: 1 }}>
+          {effect === 'snow' && (
+            <>
+              <FormControlLabel
+                label={t('menu.newYear.animateSnow')}
+                labelPlacement="start"
+                sx={{ m: 0, justifyContent: 'space-between' }}
+                control={
+                  <Switch
+                    size="small"
+                    checked={snowMotion ?? !reducedMotion}
+                    onChange={(_, checked) => update({ snowMotion: checked })}
+                  />
+                }
+              />
+              <FormControlLabel
+                label={t('menu.newYear.snowmanShow')}
+                labelPlacement="start"
+                sx={{ m: 0, justifyContent: 'space-between' }}
+                control={
+                  <Switch
+                    size="small"
+                    checked={snowman}
+                    onChange={(_, checked) => update({ snowman: checked })}
+                  />
+                }
+              />
+            </>
+          )}
+          <FormControlLabel
+            label={
+              <Box>
+                <Typography variant="body2">{t('menu.newYear.surprises')}</Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {t('menu.newYear.surpriseTimes')}
+                </Typography>
+              </Box>
+            }
+            labelPlacement="start"
+            sx={{ m: 0, justifyContent: 'space-between' }}
+            control={
+              <Switch
+                size="small"
+                disabled={!effect}
+                checked={surprises}
+                onChange={(_, checked) => update({ surprises: checked })}
+              />
+            }
+          />
+        </Stack>
         <Divider />
         <AudioControl
           label={t('menu.newYear.sound')}

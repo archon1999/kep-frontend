@@ -1,12 +1,13 @@
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, Suspense, lazy, useEffect, useRef } from 'react';
 import { useTheme } from '@mui/material';
 import './new-year.css';
 import type { Colors, SceneBox } from './newYearDrawing';
 import { accents, paints, revealTime } from './newYearPaint';
-import { useNewYear } from './newYearPreferences';
+import { type NewYearEffect, useNewYear } from './newYearPreferences';
 import { viewportAccents, viewportPaints } from './newYearViewport';
 
 type Placement = 'viewport' | 'landing' | 'dashboard' | 'detail' | 'preview';
+const InteractiveViewport = lazy(() => import('./NewYearInteractiveViewport'));
 
 function sceneBox(w: number, h: number, placement: Placement): SceneBox {
   if (placement === 'landing') {
@@ -25,6 +26,31 @@ export default function NewYearScene({
   children?: ReactNode;
 }) {
   const { effect, revision } = useNewYear();
+  if (!effect || (effect === 'lights' && placement !== 'viewport' && placement !== 'preview'))
+    return children ?? null;
+
+  const painted = effect !== 'snow' || placement !== 'viewport';
+  return (
+    <>
+      {painted && <PaintedScene placement={placement} effect={effect} revision={revision} />}
+      {placement === 'viewport' && (
+        <Suspense fallback={null}>
+          <InteractiveViewport />
+        </Suspense>
+      )}
+    </>
+  );
+}
+
+function PaintedScene({
+  placement,
+  effect,
+  revision,
+}: {
+  placement: Placement;
+  effect: NewYearEffect;
+  revision: number;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const theme = useTheme();
 
@@ -161,8 +187,6 @@ export default function NewYearScene({
     };
   }, [effect, revision, placement, theme]);
 
-  if (!effect || (effect === 'lights' && placement !== 'viewport' && placement !== 'preview'))
-    return children ?? null;
   return (
     <canvas
       className={'kep-new-year-art kep-new-year-' + placement}

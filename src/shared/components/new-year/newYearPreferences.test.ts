@@ -9,7 +9,8 @@ import {
 } from './newYearPreferences.ts';
 
 test('missing or malformed holiday preferences default to pixel snow and accept valid saved fields independently', () => {
-  const musicDefaults = { music: false, musicVolume: 30 };
+  const snowDefaults = { snowMotion: null, snowman: true, surprises: true, snowmanPosition: null };
+  const musicDefaults = { music: false, musicVolume: 30, ...snowDefaults };
   for (const raw of [null, '{', 'null', '"tree"', '{}']) {
     assert.deepEqual(readNewYearPreferences(raw), {
       mode: 'snow',
@@ -41,8 +42,27 @@ test('missing or malformed holiday preferences default to pixel snow and accept 
       volume: 0,
       music: true,
       musicVolume: 27,
+      ...snowDefaults,
     },
   );
+});
+
+test('snow controls migrate and persist without replaying the chosen scene', () => {
+  const previous = readNewYearPreferences(
+    '{"animateSnow":true,"snowman":false,"snowmanPosition":{"x":0.2,"y":0.7},"surprises":false}',
+  );
+  assert.equal(previous.snowMotion, true);
+  assert.equal(previous.snowman, false);
+  assert.equal(previous.surprises, false);
+  assert.deepEqual(previous.snowmanPosition, { x: 0.2, y: 0.7 });
+  assert.equal(readNewYearPreferences('{"snowmanPosition":{"x":2,"y":0}}').snowmanPosition, null);
+  assert.equal(readNewYearPreferences('{"snowMotion":false,"animateSnow":true}').snowMotion, false);
+  const original = setNewYearPreferences({ mode: 'snow' });
+  const moved = setNewYearPreferences({ snowmanPosition: { x: 0.4, y: 0.3 }, snowMotion: false });
+  assert.equal(moved.effect, 'snow');
+  assert.equal(moved.revision, original.revision);
+  assert.deepEqual(moved.snowmanPosition, { x: 0.4, y: 0.3 });
+  setNewYearPreferences({ mode: 'off', snowMotion: null, snowmanPosition: null });
 });
 
 test('random always selects a different real decoration and volume changes keep that selection', () => {

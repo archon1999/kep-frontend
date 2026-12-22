@@ -21,6 +21,11 @@
   height: clamp(30px, 3vw, 44px);
   opacity: 1;
 }
+.kep-new-year-viewport[data-new-year-effect='snow'] {
+  image-rendering: pixelated;
+  opacity: 1;
+  color: var(--kep-text);
+}
 .kep-new-year-art[data-new-year-effect='lights'] {
   --kep-lamp-amber: color-mix(in srgb, var(--kep-logo-sand) 50%, #ffc66e);
   --kep-lamp-aqua: color-mix(in srgb, var(--kep-logo-ice) 50%, #85e4d4);
