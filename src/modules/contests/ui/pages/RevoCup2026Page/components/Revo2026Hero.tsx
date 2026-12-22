@@ -4,12 +4,12 @@ import { getResourceById, resources } from 'app/routes/resources';
 import type { CompetitionEventModel } from 'modules/contests/application/hooks/useCompetitionEvent';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import MixedText from 'shared/components/common/MixedText';
-import PatternArtwork from 'shared/components/common/PatternArtwork';
 import { PageHeroSurface } from 'shared/components/sections/common/PageHeader';
 
 export const Revo2026Hero = ({ model }: { model: CompetitionEventModel }) => {
-  const { event, common, copy, live, currentStage, countdown, formatters } = model;
+  const { event, common, copy, formatters } = model;
   const finalId = event.stages.find((stage) => stage.key === 'final')?.contestId;
+  const totalProblems = event.stages.reduce((sum, stage) => sum + stage.problems, 0);
   return (
     <Box
       component={PageHeroSurface}
@@ -34,27 +34,32 @@ export const Revo2026Hero = ({ model }: { model: CompetitionEventModel }) => {
             {copy('summary')}
           </Typography>
           <Stack direction="row" gap={1.5} className="event-actions" sx={{ mt: 3 }} flexWrap="wrap">
+            <Button
+              component={RouterLink}
+              to={resources.RevoFinalWinners}
+              variant="contained"
+              startIcon={<IconifyIcon icon="mdi:trophy-outline" />}
+            >
+              {copy('openWinners')}
+            </Button>
+            <Button
+              component="a"
+              href="#editorials"
+              variant="outlined"
+              startIcon={<IconifyIcon icon="mdi:download-outline" />}
+            >
+              {copy('sections.editorials')}
+            </Button>
             {finalId && (
               <Button
                 component={RouterLink}
-                to={getResourceById(resources.Contest, finalId)}
-                variant="contained"
+                to={getResourceById(resources.ContestStandings, finalId)}
+                variant="text"
                 endIcon={<IconifyIcon icon="mdi:arrow-top-right" />}
               >
                 {copy('openFinal')}
               </Button>
             )}
-            <Button
-              component="a"
-              href="#schedule"
-              variant="outlined"
-              endIcon={<IconifyIcon icon="mdi:arrow-right" />}
-            >
-              {common('viewSchedule')}
-            </Button>
-            <Button component="a" href="#rules" variant="text">
-              {common('readRules')}
-            </Button>
           </Stack>
         </Box>
         <Box className="event-revo26-signal">
@@ -73,41 +78,31 @@ export const Revo2026Hero = ({ model }: { model: CompetitionEventModel }) => {
           <Typography component="p" variant="h6" sx={{ mt: 1 }}>
             {common('currency')}
           </Typography>
-          <Box sx={{ borderTop: 1, borderColor: 'divider', mt: 3, pt: 3 }}>
-            {currentStage ? (
-              <>
-                <Typography className="event-kicker">
-                  {common(live ? 'endsIn' : 'startsIn')} · {common(`stages.${currentStage.key}`)}
+          <Box
+            sx={{
+              borderTop: 1,
+              borderColor: 'divider',
+              mt: 3,
+              pt: 2.5,
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: 1.5,
+            }}
+          >
+            {[
+              { label: copy('finalistsLabel'), count: event.finalists },
+              { label: copy('problemsLabel'), count: totalProblems },
+            ].map(({ label, count }) => (
+              <Stack key={label} spacing={0.75}>
+                <Typography variant="metric" sx={{ fontSize: { xs: 28, md: 34 }, lineHeight: 1 }}>
+                  {count}
                 </Typography>
-                <Stack
-                  direction="row"
-                  gap={{ xs: 2, md: 3 }}
-                  sx={{ mt: 2 }}
-                  aria-label={common('countdown')}
-                  aria-live="off"
-                >
-                  {countdown.map((part) => (
-                    <Box key={part.key}>
-                      <Typography
-                        variant="metric"
-                        sx={{ fontSize: { xs: 26, md: 34 }, fontVariantNumeric: 'tabular-nums' }}
-                      >
-                        {String(part.value).padStart(2, '0')}
-                      </Typography>
-                      <Typography className="event-kicker" sx={{ mt: 0.5 }}>
-                        {common(part.key)}
-                      </Typography>
-                    </Box>
-                  ))}
-                </Stack>
-              </>
-            ) : (
-              <PatternArtwork kind="competitions" sx={{ width: 180 }} />
-            )}
+                <Typography variant="body2" color="text.secondary">
+                  {label}
+                </Typography>
+              </Stack>
+            ))}
           </Box>
-          <Typography variant="body2" sx={{ mt: 3 }}>
-            <strong>{event.finalists}</strong> · {copy('finalistsLabel')}
-          </Typography>
         </Box>
       </Box>
     </Box>

@@ -3,6 +3,9 @@
     "venue": {
       "finalists": "Finalists",
       "attendance": "Attendance",
+      "signedIn": "Signed in",
+      "signedInYes": "Yes",
+      "signedInNo": "No",
       "unknown": "Unconfirmed",
       "present": "Present",
       "absent": "Absent",
@@ -22,7 +25,7 @@
       "enter": "Sign in",
       "download": "Download your wallpaper again",
       "contest": "Open the final",
-      "error": "Check the number and use the venue network. If you have already signed in, ask an organizer.",
+      "error": "Check your number. An organizer must mark you as present before you can sign in. If you already signed in, ask an organizer for help.",
       "numberFirst": "Assign a number to print a ticket",
       "seatNumber": "Finalist number",
       "printOnSave": "Print the ticket",

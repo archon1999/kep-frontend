@@ -81,6 +81,7 @@ function FinalRoster() {
                 <TableCell sx={{ width: 64, pl: { xs: 1.5, sm: 3 } }}>#</TableCell>
                 <TableCell>{t('contests.standings.contestant')}</TableCell>
                 <TableCell>{t('contests.venue.attendance')}</TableCell>
+                <TableCell align="center">{t('contests.venue.signedIn')}</TableCell>
                 <TableCell align="right">{t('contests.venue.actions')}</TableCell>
               </TableRow>
             </TableHead>
@@ -110,6 +111,36 @@ function FinalRoster() {
                       color={attendanceColors[row.attendance]}
                       label={t('contests.venue.' + row.attendance)}
                     />
+                  </TableCell>
+                  <TableCell align="center">
+                    {row.status === 'claimed' ? (
+                      <Box
+                        component="span"
+                        sx={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 0.5,
+                          color: 'success.main',
+                          fontWeight: 600,
+                        }}
+                      >
+                        <SvgIcon sx={{ fontSize: 18 }}>
+                          <path
+                            d="m5 12 4 4L19 6"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </SvgIcon>
+                        {t('contests.venue.signedInYes')}
+                      </Box>
+                    ) : (
+                      <Box component="span" sx={{ color: 'text.secondary' }}>
+                        {t('contests.venue.signedInNo')}
+                      </Box>
+                    )}
                   </TableCell>
                   <TableCell align="right">
                     <Stack direction="row" justifyContent="flex-end" spacing={0.5}>

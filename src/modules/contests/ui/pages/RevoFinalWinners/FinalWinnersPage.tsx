@@ -5,6 +5,8 @@ import { useFinalWinnersPage } from 'modules/contests/application/finalAwards';
 import type { AwardEntry } from 'modules/contests/domain/entities/final-awards';
 import ContestPageHeader from 'modules/contests/ui/shared/components/ContestPageHeader';
 import ContestPageLayout from 'modules/contests/ui/shared/components/ContestPageLayout';
+import { RevoEditorials } from 'modules/contests/ui/shared/components/competition-events/RevoEditorials';
+import { RevoNominations } from 'modules/contests/ui/shared/components/competition-events/RevoNominations';
 import Page403 from 'modules/errors/ui/pages/Page403/Page403';
 import AwardEditor from './AwardEditor';
 import Nominations from './Nominations';
@@ -44,7 +46,24 @@ export default function FinalWinnersPage() {
             )}
           </Stack>
           <PrizePlaces places={data.places} edit={edit} />
-          <Nominations entries={data.nominations} edit={edit} />
+          {data.public ? (
+            <>
+              <Stack component="section" spacing={2}>
+                <Typography component="h2" variant="h4">
+                  {t('competitionEvents.events.revo2026.sections.nominations')}
+                </Typography>
+                <RevoNominations entries={data.nominations} />
+              </Stack>
+              <Stack component="section" spacing={2}>
+                <Typography variant="h4" component="h2">
+                  {t('competitionEvents.events.revo2026.sections.editorials')}
+                </Typography>
+                <RevoEditorials />
+              </Stack>
+            </>
+          ) : (
+            <Nominations entries={data.nominations} edit={edit} />
+          )}
           {data.canEdit && editing && (
             <AwardEditor
               key={editing.item.key}

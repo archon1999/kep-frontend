@@ -169,15 +169,17 @@
       "revo2026": {
         "title": "REVO CUP 2026",
         "context": "GDG Urgench DevFest 2026",
-        "summary": "On 12 December, 120 finalists will tackle 13 problems in Urgench. The final starts at 13:35 Tashkent time.",
-        "openFinal": "Open the final",
+        "summary": "Jahongir Avazxonov won the final in Urgench on 12 December. Yury Pisarchyk finished second and Asilbek Sunnatov took third place.",
+        "openFinal": "Final standings",
         "sections": {
-          "nominations": "Special gifts"
+          "nominations": "Special awards",
+          "editorials": "Problem editorials",
+          "results": "Final winners"
         },
         "venue": "Urgench · On-site final on 12 December",
         "fundLabel": "Total prize fund",
-        "finalistsLabel": "On-site finalists",
-        "eligibility": "The individual on-site final takes place in Urgench on 12 December, from 13:35 to 16:35. All 120 finalists compete in person. All times are in Tashkent time.",
+        "finalistsLabel": "Finalists",
+        "eligibility": "The individual final took place in Urgench on 12 December. Contestants worked on 13 problems from 14:00 to 17:06. All times are in Tashkent time.",
         "nominations": {
           "firstBlood": {
             "title": "First Blood",
@@ -188,23 +190,23 @@
             "body": "The highest-ranked female finalist with at least one accepted solution, including those in the top 20."
           },
           "youngest": {
-            "title": "Youngest Rising Star",
+            "title": "Youngest contestant",
             "body": "The youngest finalist with at least one AC. Equal birth dates are resolved by higher final rank."
           },
           "veteran": {
-            "title": "Veteran Coder",
+            "title": "Oldest contestant",
             "body": "The oldest finalist with at least one AC. Equal birth dates are resolved by higher final rank."
           },
           "solution": {
-            "title": "Best Solution",
+            "title": "Best solution",
             "body": "Judges choose an accepted solution to J, K or L based on algorithmic complexity, runtime, memory and code quality."
           },
           "lastMinute": {
-            "title": "Last Minute Hero",
-            "body": "The finalist who gains the most places with an accepted submission in the last 15 minutes (16:20–16:35). Higher final rank breaks ties."
+            "title": "Last Accepted",
+            "body": "The contestant with the last accepted solution in the final."
           },
           "persistent": {
-            "title": "Persistent Coder",
+            "title": "Most persistent contestant",
             "body": "The finalist who reaches AC after the most failed attempts on one problem. Artificial submission spam leads to disqualification."
           }
         },
@@ -222,8 +224,8 @@
             "body": "Compilation errors (CE) and submissions that fail on a sample test carry no penalty."
           },
           "freeze": {
-            "title": "Standings freeze at 16:05",
-            "body": "You can still see your own verdicts during the last 30 minutes. Changes to the public standings are hidden. Results will be revealed on stage, and the public standings will reopen at 19:00."
+            "title": "Standings freeze",
+            "body": "From 16:35, contestants could see only their own new verdicts. The final standings became public at 19:00."
           },
           "fairPlay": {
             "title": "Independent work and plagiarism checks",
@@ -231,7 +233,7 @@
           },
           "identity": {
             "title": "Identity verification at the final",
-            "body": "Bring a passport, ID card or birth certificate to the 13:00–13:30 briefing. Your profile details must match your document."
+            "body": "Finalists verified their identity with a passport, ID card or birth certificate."
           },
           "payment": {
             "title": "Payment within five banking days",
@@ -256,7 +258,7 @@
             "place": "Seminar rooms in the teaching building"
           },
           "competition": {
-            "title": "On-site final · 13 problems · standings freeze at 16:05",
+            "title": "On-site final · 13 problems · Standings frozen at 16:35",
             "place": "Seminar rooms in the teaching building"
           },
           "awards": {
@@ -264,7 +266,18 @@
             "place": "Sports hall"
           }
         },
-        "nominationRules": "Best Female Coder is open to all female finalists. The other awards are for finalists who place 21st or lower. Each finalist can win one special award, with an exception for First Blood on different problems."
+        "nominationRules": "Best Female Coder is open to all female finalists. The other awards are for finalists who place 21st or lower. Each finalist can win one special award, with an exception for First Blood on different problems.",
+        "openWinners": "Winners",
+        "allWinners": "Top 20 and special awards",
+        "editorials": {
+          "summary": "Each ZIP contains three PDFs covering all 42 problems. The first qualifier had 15 problems, the second had 14 and the final had 13.",
+          "download": "Download editorials in {{language}} (ZIP)",
+          "format": "3 PDFs · ZIP",
+          "uz": "O‘zbekcha",
+          "en": "English",
+          "ru": "Русский"
+        },
+        "problemsLabel": "Problems across three rounds"
       }
     },
     "editionTitles": {

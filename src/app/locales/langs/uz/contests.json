@@ -3,6 +3,9 @@
     "venue": {
       "finalists": "Finalchilar",
       "attendance": "Kelishi",
+      "signedIn": "Kirildi",
+      "signedInYes": "Ha",
+      "signedInNo": "Yo‘q",
       "unknown": "Kutilmoqda",
       "present": "Keldi",
       "absent": "Kelmaydi",
@@ -22,7 +25,7 @@
       "enter": "Kirish",
       "download": "Shaxsiy fonni qayta olish",
       "contest": "Finalga o‘tish",
-      "error": "Raqamni tekshiring va final tarmog‘iga ulaning. Oldin kirgan bo‘lsangiz, tashkilotchiga murojaat qiling.",
+      "error": "Raqamingizni tekshiring. Kirish uchun tashkilotchi kelganingizni tasdiqlashi kerak. Avval kirgan bo‘lsangiz, tashkilotchiga murojaat qiling.",
       "numberFirst": "Chiptani chiqarish uchun avval raqam bering",
       "seatNumber": "Finalchi raqami",
       "printOnSave": "Chiptani chop etish",

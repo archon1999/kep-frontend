@@ -169,18 +169,20 @@
       "revo2026": {
         "title": "REVO CUP 2026",
         "context": "GDG Urgench DevFest 2026",
-        "summary": "12-dekabr kuni Urganchda 120 nafar finalchi 13 ta masalani yechish uchun bellashadi. Final Toshkent vaqti bilan 13:35 da boshlanadi.",
-        "openFinal": "Finalga o‘tish",
+        "summary": "12-dekabr kuni Urganchda o‘tgan finalda Jahongir Avazxonov g‘olib bo‘ldi. Yury Pisarchyk ikkinchi, Asilbek Sunnatov uchinchi o‘rinni egalladi.",
+        "openFinal": "Yakuniy jadval",
         "sections": {
-          "nominations": "Maxsus sovg‘alar"
+          "nominations": "Maxsus nominatsiyalar",
+          "editorials": "Masalalar tahlili",
+          "results": "Final g‘oliblari"
         },
         "venue": "Urganch · Oflayn final 12-dekabr",
         "fundLabel": "Umumiy mukofot jamg‘armasi",
-        "finalistsLabel": "Oflayn final ishtirokchilari",
-        "eligibility": "12-dekabr kuni Urganchda bo‘lib o‘tadigan finalda 120 nafar ishtirokchi yakka tartibda bellashadi. Final 13:35 dan 16:35 gacha davom etadi. Barcha vaqtlar Toshkent vaqti bilan ko‘rsatilgan.",
+        "finalistsLabel": "Final ishtirokchilari",
+        "eligibility": "Final 12-dekabr kuni Urganchda yakka tartibda o‘tkazildi. Ishtirokchilar 14:00 dan 17:06 gacha 13 ta masala ustida ishlashdi. Vaqtlar Toshkent vaqti bilan berilgan.",
         "nominations": {
           "firstBlood": {
-            "title": "Birinchi qabul qilingan yechim",
+            "title": "First Blood",
             "body": "Har bir masala uchun alohida sovg‘a beriladi. Uni shu masalani da’vogarlar orasida birinchi bo‘lib yechgan ishtirokchi oladi."
           },
           "female": {
@@ -188,11 +190,11 @@
             "body": "Kamida bitta masalani yechgan qizlar orasida eng yuqori o‘rinni egallagan finalchi. Top-20 dagilar ham qatnashadi."
           },
           "youngest": {
-            "title": "Eng yosh iste’dod",
+            "title": "Eng yosh ishtirokchi",
             "body": "Kamida bitta AC olgan eng yosh finalchi. Tug‘ilgan sana teng bo‘lsa, yuqori o‘rin ustun."
           },
           "veteran": {
-            "title": "Tajribali dasturchi",
+            "title": "Eng katta yoshli ishtirokchi",
             "body": "Kamida bitta AC olgan eng katta yoshli finalchi. Tug‘ilgan sana teng bo‘lsa, yuqori o‘rin ustun."
           },
           "solution": {
@@ -200,8 +202,8 @@
             "body": "J, K yoki L masalasining AC yechimlari orasidan murakkablik, vaqt, xotira va kod tozaligi bo‘yicha hakamlar tanlaydi."
           },
           "lastMinute": {
-            "title": "So‘nggi daqiqa qahramoni",
-            "body": "Oxirgi 15 daqiqada (16:20–16:35) yuborgan AC yechimi bilan eng ko‘p pog‘ona ko‘tarilgan finalchi. Tenglikda yakuniy o‘rni yuqoriroq ishtirokchi g‘olib bo‘ladi."
+            "title": "So‘nggi qabul qilingan yechim",
+            "body": "Finalda eng oxirgi qabul qilingan yechim muallifi."
           },
           "persistent": {
             "title": "Eng tirishqoq ishtirokchi",
@@ -222,8 +224,8 @@
             "body": "Kompilyatsiya xatosi (CE) va namuna testlaridan o‘ta olmagan urinishlar uchun jarima qo‘shilmaydi."
           },
           "freeze": {
-            "title": "16:05 da jadval muzlatiladi",
-            "body": "Oxirgi 30 daqiqada o‘z urinishlaringiz natijasini ko‘rasiz. Umumiy jadvaldagi o‘zgarishlar yashiriladi. Natijalar sahnada e’lon qilinadi va jadval 19:00 da ochiladi."
+            "title": "Jadvalning muzlatilishi",
+            "body": "16:35 dan boshlab ishtirokchilar faqat o‘z urinishlarining natijalarini ko‘rishdi. Yakuniy jadval 19:00 da ochildi."
           },
           "fairPlay": {
             "title": "Mustaqil ishlash va anti-plagiat",
@@ -231,7 +233,7 @@
           },
           "identity": {
             "title": "Finalda shaxsni tasdiqlash",
-            "body": "13:00–13:30 dagi brifingga pasport, ID-karta yoki tug‘ilganlik haqidagi guvohnomani olib keling. Profilingizdagi ma’lumotlar hujjatga mos bo‘lishi kerak."
+            "body": "Finalchilar shaxsini pasport, ID-karta yoki tug‘ilganlik haqidagi guvohnoma bilan tasdiqlashdi."
           },
           "payment": {
             "title": "Pul mukofotlari 5 bank ish kunida",
@@ -256,7 +258,7 @@
             "place": "O‘quv binosidagi seminar xonalari"
           },
           "competition": {
-            "title": "Oflayn final · 13 ta masala · 16:05 da jadval muzlatiladi",
+            "title": "Oflayn final · 13 ta masala · 16:35 da jadval muzlatildi",
             "place": "O‘quv binosidagi seminar xonalari"
           },
           "awards": {
@@ -264,7 +266,18 @@
             "place": "Sport zali"
           }
         },
-        "nominationRules": "Best Female Coder uchun barcha qizlar, qolgan nominatsiyalar uchun esa 21-o‘rin va undan keyingi o‘rinlarni egallagan finalchilar da’vogarlik qiladi. Har bir ishtirokchi bittadan nominatsiyada g‘olib bo‘lishi mumkin. Turli masalalar uchun First Blood bundan mustasno."
+        "nominationRules": "Best Female Coder uchun barcha qizlar, qolgan nominatsiyalar uchun esa 21-o‘rin va undan keyingi o‘rinlarni egallagan finalchilar da’vogarlik qiladi. Har bir ishtirokchi bittadan nominatsiyada g‘olib bo‘lishi mumkin. Turli masalalar uchun First Blood bundan mustasno.",
+        "openWinners": "G‘oliblar",
+        "allWinners": "Top-20 va nominatsiyalar",
+        "editorials": {
+          "summary": "Har bir ZIP arxivda uchta PDF bor. Ularda birinchi saralashdagi 15 ta, ikkinchi saralashdagi 14 ta va finaldagi 13 ta masalaning yechimlari tushuntirilgan.",
+          "download": "Yechimlarni yuklab olish ({{language}}, ZIP)",
+          "format": "3 ta PDF · ZIP",
+          "uz": "O‘zbekcha",
+          "en": "English",
+          "ru": "Русский"
+        },
+        "problemsLabel": "Jami masalalar"
       }
     },
     "editionTitles": {

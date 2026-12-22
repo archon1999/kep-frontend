@@ -128,12 +128,6 @@ const RevoCup2025Page = lazy(
 const FinalWinnersPage = lazy(
   () => import('modules/contests/ui/pages/RevoFinalWinners/FinalWinnersPage'),
 );
-const FinalAdminPage = lazy(
-  () => import('modules/contests/ui/pages/RevoFinalVenue/FinalAdminPage'),
-);
-const FinalCheckinPage = lazy(
-  () => import('modules/contests/ui/pages/RevoFinalVenue/FinalCheckinPage'),
-);
 const RevoCup2026Page = lazy(
   () => import('modules/contests/ui/pages/RevoCup2026Page/RevoCup2026Page'),
 );
@@ -451,13 +445,11 @@ export const routes: RouteObject[] = [
           },
           {
             path: resources.RevoFinalAdmin,
-            element: <FinalAdminPage />,
-            handle: { titleKey: 'contests.venue.admin' },
+            element: <Navigate to={resources.RevoFinalWinners} replace />,
           },
           {
             path: resources.RevoFinalCheckIn,
-            element: <FinalCheckinPage />,
-            handle: { titleKey: 'contests.venue.signIn' },
+            element: <Navigate to={resources.RevoCup2026} replace />,
           },
           {
             path: resources.RevoCup2026,

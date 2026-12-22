@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 import {
@@ -199,19 +199,44 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
   const isLoading = isFetching || (Boolean(currentUsername) && loadedLanguage !== language);
 
   const open = Boolean(anchorEl);
+  const lastNotice = useRef<{ username: string; id: number } | null>(null);
 
   const hasUnread = useMemo(() => !showAll && total > 0, [showAll, total]);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
+    setRetryCount((value) => value + 1);
   };
 
   const handleClose = () => {
     setAnchorEl(null);
   };
 
+  const showSystemNotification = useCallback(
+    (notification: ApiNotification) => {
+      const fallbackMessage = t('notifications.systemNotificationFallback');
+      const message = notification.message ?? '';
+      const apiAction = (notification as ApiNotificationWithAction).action;
+      const labelKey = apiAction?.kind ? notificationActionLabelKeys[apiAction.kind] : undefined;
+
+      setSystemNotificationMessage(message.trim() ? message : fallbackMessage);
+      setSystemNotificationAction(
+        apiAction?.path?.startsWith('/')
+          ? {
+              label: t(labelKey ?? 'notifications.openDuels'),
+              to: apiAction.path,
+              notificationId: notification.id,
+            }
+          : null,
+      );
+      setIsSystemDialogOpen(true);
+    },
+    [t],
+  );
+
   useEffect(() => {
     if (!currentUsername) {
+      lastNotice.current = null;
       setNotifications([]);
       setTotal(0);
       setPagesCount(0);
@@ -267,40 +292,28 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
     };
   }, [currentUsername, language, pageNumber, showAll, retryCount]);
 
-  const showSystemNotification = useCallback(
-    (notification: ApiNotification) => {
-      const fallbackMessage = t('notifications.systemNotificationFallback');
-      const message = notification.message ?? '';
-      const apiAction = (notification as ApiNotificationWithAction).action;
-      const labelKey = apiAction?.kind ? notificationActionLabelKeys[apiAction.kind] : undefined;
-
-      setSystemNotificationMessage(message.trim() ? message : fallbackMessage);
-      setSystemNotificationAction(
-        apiAction?.path?.startsWith('/')
-          ? {
-              label: t(labelKey ?? 'notifications.openDuels'),
-              to: apiAction.path,
-              notificationId: notification.id,
-            }
-          : null,
-      );
-      setIsSystemDialogOpen(true);
-    },
-    [t],
-  );
-
   useEffect(() => {
     const username = currentUsername;
 
     if (!username) return undefined;
 
     wsService.send('notification-add', username);
+    const offReconnect = wsService.onReconnect(() => {
+      wsService.send('notification-add', username);
+      setRetryCount((value) => value + 1);
+    });
 
     const unsubscribe = wsService.on<ApiNotification>(
       `notification-${username}`,
       (notification) => {
         if (!notification) return;
 
+        const previous = lastNotice.current;
+        if (notification.id && previous?.username === username && notification.id <= previous.id) {
+          setRetryCount((value) => value + 1);
+          return;
+        }
+        if (notification.id) lastNotice.current = { username, id: notification.id };
         if (Number(notification.type) === 1) {
           showSystemNotification(notification);
         }
@@ -309,6 +322,7 @@ const NotificationMenu = ({ type = 'default' }: NotificationMenuProps) => {
     );
 
     return () => {
+      offReconnect();
       wsService.send('notification-delete', username);
       unsubscribe();
     };

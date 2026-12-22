@@ -10,7 +10,7 @@ export function useFinalAwards() {
   const scope = currentUser?.isSuperuser ? String(currentUser.id) : 'public';
   return useSWR(isAuthLoading ? null : ['final-507-awards', scope], fetchFinalAwards, {
     keepPreviousData: false,
-    refreshInterval: 30_000,
+    refreshInterval: 0,
     shouldRetryOnError: (error) => error?.status !== 403,
   });
 }

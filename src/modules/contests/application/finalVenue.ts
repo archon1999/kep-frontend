@@ -18,6 +18,7 @@ export function useFinalRoster() {
   return useSWR(
     currentUser?.isSuperuser ? ['revo507-roster', currentUser.id] : null,
     loadFinalRoster,
+    { refreshInterval: 5000, revalidateOnFocus: true, revalidateOnReconnect: true },
   );
 }
 export function useFinalAdminPage() {

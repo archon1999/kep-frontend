@@ -105,13 +105,6 @@ const ContestTabs = ({
         visible: !standingsFrozen && canViewProblems && status !== ContestStatus.NotStarted,
       },
       {
-        key: 'final-admin',
-        label: t('contests.venue.admin'),
-        icon: 'users',
-        to: resources.RevoFinalAdmin,
-        visible: Number(contestId) === 507 && Boolean(currentUser?.isSuperuser),
-      },
-      {
         key: 'winners',
         label: t('contests.awards.title'),
         icon: 'ranking',
@@ -129,7 +122,6 @@ const ContestTabs = ({
     [
       canViewProblems,
       contestId,
-      currentUser?.isSuperuser,
       finalistsEnabled,
       isRated,
       showWinners,

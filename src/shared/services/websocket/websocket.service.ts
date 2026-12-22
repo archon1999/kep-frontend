@@ -31,6 +31,13 @@ class WebsocketService {
 
   private pendingMessages: string[] = [];
 
+  private reconnectListeners = new Set<() => void>();
+
+  onReconnect(listener: () => void) {
+    this.reconnectListeners.add(listener);
+    return () => this.reconnectListeners.delete(listener);
+  }
+
   constructor(url?: string, options: WebsocketServiceOptions = {}) {
     this.url = url;
     this.reconnectAttempts = options.reconnectAttempts ?? 10;
@@ -52,6 +59,7 @@ class WebsocketService {
     this.reconnectCount = 0;
     this.pendingMessages = [];
     this.listeners.clear();
+    this.reconnectListeners.clear();
 
     const socket = this.socket;
     this.socket = null;
@@ -73,8 +81,10 @@ class WebsocketService {
     socket.onopen = () => {
       if (this.socket !== socket || !this.enabled) return;
 
+      const reconnected = this.reconnectCount > 0;
       this.reconnectCount = 0;
       this.flushPendingMessages();
+      if (reconnected) this.reconnectListeners.forEach((listener) => listener());
     };
 
     socket.onmessage = (event) => {
