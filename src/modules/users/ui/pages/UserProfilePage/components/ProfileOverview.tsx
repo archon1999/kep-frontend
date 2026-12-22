@@ -11,6 +11,7 @@ import IconifyIcon from 'shared/components/base/IconifyIcon';
 import SectionHeader from 'shared/components/sections/common/SectionHeader';
 import { kepIcons } from 'shared/config/icons';
 import { decodeHtmlEntities } from 'shared/lib/html';
+import { formatDecimal } from 'shared/lib/numberFormat';
 import ProfileDetails from './ProfileDetails';
 import { newestFirst, percentage } from './profileDisplay';
 import UserFollowersCard from './user-profile/UserFollowersCard';
@@ -162,7 +163,7 @@ const ProfileOverview = ({
                           variant="metric"
                           sx={{ fontSize: 18, color: 'primary.main', whiteSpace: 'nowrap' }}
                         >
-                          {level}%
+                          {formatDecimal(level, 2, i18n.language)}%
                         </Typography>
                       </Stack>
                       <LinearProgress
