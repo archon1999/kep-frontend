@@ -209,6 +209,7 @@ export default function NewYearInteractiveViewport() {
     extrasRef.current?.sync(labels);
   }, [effect, snowman, snowmanPosition, surprises, labels]);
 
-  if (matchPath(resources.TestPass, pathname)) return null;
+  if (matchPath(resources.TestPass, pathname) || matchPath(resources.TestReview, pathname))
+    return null;
   return effect === 'snow' ? <PixelSnowCanvas motion={snowMotion} revision={revision} /> : null;
 }

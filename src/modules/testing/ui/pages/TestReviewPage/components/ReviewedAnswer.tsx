@@ -1,13 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
-import { Box, Chip, Link, Stack, Typography } from '@mui/material';
+import { Box, IconButton, Link, Stack, Tooltip, Typography } from '@mui/material';
 import type { ReviewedQuestion } from 'modules/testing/domain/entities/test-review.types';
 import { QuestionType } from 'modules/testing/domain/enums/question-type.enum';
-import { reviewStatus } from 'modules/testing/domain/utils/test-review';
+import { compareAnswers, reviewStatus } from 'modules/testing/domain/utils/test-review';
 import QuestionHeader from 'modules/testing/ui/shared/components/QuestionHeader';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
-
-const tones = { correct: 'success', incorrect: 'error', skipped: 'default' } as const;
+import { type ReviewModel, reviewTones } from './ReviewNavigation';
 
 const AnswerText = ({
   values,
@@ -19,7 +18,7 @@ const AnswerText = ({
   code?: boolean;
 }) => (
   <Stack gap={0.75} sx={{ minWidth: 0 }}>
-    <Typography variant="label" color="text.secondary">
+    <Typography variant="body2" fontWeight={600} color="text.secondary">
       {label}
     </Typography>
     {values.map((value, i) => (
@@ -47,13 +46,18 @@ const ReviewedAnswer = ({
   item,
   total,
   trainingUrl,
+  review,
 }: {
   item: ReviewedQuestion;
   total: number;
   trainingUrl?: string;
+  review: ReviewModel;
 }) => {
   const { t } = useTranslation();
   const state = reviewStatus(item);
+  const { index, visible, linkTo } = review;
+  const comparison = compareAnswers(item);
+  const tone = reviewTones[state];
   const code = item.type === QuestionType.CodeInput || item.type === QuestionType.Problem;
   return (
     <Stack
@@ -63,44 +67,145 @@ const ReviewedAnswer = ({
       sx={{
         minWidth: 0,
         overflowWrap: 'anywhere',
-        py: { xs: 3, md: 4 },
-        borderTop: '1px solid var(--kep-line)',
+        '--test-prompt-size': { xs: '1.125rem', sm: '1.375rem' },
+        '--test-prompt-weight': 600,
       }}
     >
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        gap={1}
-        flexWrap="wrap"
-      >
-        <Typography
+      <Stack direction="row" alignItems="center" gap={1.5} flexWrap="wrap">
+        <Stack
           component="h2"
           id={'answer-' + item.number}
-          variant="label"
-          color="text.secondary"
+          direction="row"
+          alignItems="baseline"
+          gap={0.75}
+          aria-label={t('tests.questionLabel', { index: item.number, total })}
+          sx={{ m: 0 }}
         >
-          {t('tests.questionLabel', { index: item.number, total })}
-        </Typography>
-        <Chip size="small" color={tones[state]} label={t(`tests.review.${state}`)} />
+          <Typography
+            component="span"
+            variant="metric"
+            color="primary.main"
+            sx={{ fontSize: 27, lineHeight: 1 }}
+          >
+            {String(item.number).padStart(2, '0')}
+          </Typography>
+          <Typography
+            component="span"
+            variant="metric"
+            color="text.secondary"
+            sx={{ fontSize: 17 }}
+          >
+            / {total}
+          </Typography>
+        </Stack>
+        <Stack direction="row" gap={0.75} color={tone.color} alignItems="center">
+          <IconifyIcon icon={tone.icon} sx={{ fontSize: 19 }} />
+          <Typography variant="body1" fontWeight={600}>
+            {t('tests.review.' + state)}
+          </Typography>
+        </Stack>
+        <Stack direction="row" gap={0.75} sx={{ ml: 'auto' }}>
+          {[-1, 1].map((step) => {
+            const next = visible[index + step];
+            const label = t(step < 0 ? 'tests.previous' : 'tests.next');
+            return (
+              <Tooltip key={step} title={label}>
+                <span>
+                  <IconButton
+                    component={RouterLink}
+                    aria-label={label}
+                    disabled={!next}
+                    to={linkTo(next?.number ?? item.number)}
+                    sx={{
+                      width: 40,
+                      height: 40,
+                      border: 1,
+                      borderColor: 'divider',
+                      color: 'text.primary',
+                    }}
+                  >
+                    <IconifyIcon
+                      icon={step < 0 ? 'mdi:chevron-left' : 'mdi:chevron-right'}
+                      sx={{ fontSize: 24 }}
+                    />
+                  </IconButton>
+                </span>
+              </Tooltip>
+            );
+          })}
+        </Stack>
       </Stack>
-      {trainingUrl && item.lesson && !item.correct && (
-        <Link
-          component={RouterLink}
-          to={trainingUrl + '&lesson=' + item.lesson}
-          variant="body2"
-          sx={{ alignSelf: 'start' }}
-        >
-          {t('individual.reviewLessons')} · {t('individual.lesson', { number: item.lesson })} →
-        </Link>
-      )}
       {item.revised && (
         <Typography variant="body2" color="text.secondary">
           {t('tests.review.revised')}
         </Typography>
       )}
       <QuestionHeader question={item} />
-      {item.options.length > 0 ? (
+      {comparison ? (
+        <Stack gap={0} sx={{ borderBottom: 1, borderColor: 'divider' }}>
+          {comparison.map((row, i) => (
+            <Box
+              key={i}
+              sx={{
+                display: 'grid',
+                alignItems: 'start',
+                gridTemplateColumns: {
+                  xs: 'minmax(0,1fr)',
+                  sm:
+                    item.type === QuestionType.Ordering
+                      ? '32px minmax(0,1fr)'
+                      : 'minmax(0,1.1fr) minmax(0,1fr)',
+                },
+                gap: { xs: 0.75, sm: 2 },
+                py: 1.65,
+                borderTop: 1,
+                borderColor: 'divider',
+              }}
+            >
+              <Typography
+                variant={item.type === QuestionType.Ordering ? 'metric' : 'body1'}
+                sx={{
+                  fontSize: item.type === QuestionType.Ordering ? 18 : 16,
+                  fontWeight: 500,
+                  lineHeight: 1.55,
+                }}
+              >
+                {row.label}
+              </Typography>
+              <Stack gap={0.75} sx={{ minWidth: 0 }}>
+                {!row.matches && row.mine !== undefined && (
+                  <Stack direction="row" alignItems="flex-start" gap={1} color="error.main">
+                    <IconifyIcon
+                      icon="mdi:close-circle-outline"
+                      sx={{ fontSize: 18, mt: '3px', flexShrink: 0 }}
+                    />
+                    <Typography>
+                      <Box component="span" sx={{ fontSize: '0.875rem', mr: 0.875 }}>
+                        {t('tests.review.yours')} ·
+                      </Box>
+                      {row.mine}
+                    </Typography>
+                  </Stack>
+                )}
+                <Stack direction="row" alignItems="flex-start" gap={1} color="success.main">
+                  <IconifyIcon
+                    icon="mdi:check-circle-outline"
+                    sx={{ fontSize: 18, mt: '3px', flexShrink: 0 }}
+                  />
+                  <Typography>
+                    {!row.matches && (
+                      <Box component="span" sx={{ fontSize: '0.875rem', mr: 0.875 }}>
+                        {t('tests.review.expected')} ·
+                      </Box>
+                    )}
+                    {row.expected}
+                  </Typography>
+                </Stack>
+              </Stack>
+            </Box>
+          ))}
+        </Stack>
+      ) : item.options.length > 0 ? (
         <Stack component="ul" gap={0.75} sx={{ listStyle: 'none', p: 0, m: 0 }}>
           {item.options.map((option, i) => {
             const tone = option.correct
@@ -154,7 +259,7 @@ const ReviewedAnswer = ({
                       sx={{ fontSize: 18 }}
                       aria-hidden
                     />
-                    <Typography variant="caption" fontWeight={600}>
+                    <Typography variant="body2" fontWeight={600}>
                       {t(
                         option.correct
                           ? option.selected
@@ -170,20 +275,25 @@ const ReviewedAnswer = ({
           })}
         </Stack>
       ) : (
-        <Stack gap={1.5}>
+        <Stack
+          gap={1.5}
+          direction={{ xs: 'column', sm: code ? 'column' : 'row' }}
+          sx={{ '& > *': { flex: 1 } }}
+        >
           {item.submitted.length > 0 && (
             <AnswerText values={item.submitted} label={t('tests.review.yours')} code={code} />
           )}
-          {item.expected.length > 0 && (
-            <AnswerText
-              values={item.expected}
-              label={t(
-                item.type === QuestionType.TextInput
-                  ? 'tests.review.accepted'
-                  : 'tests.review.expected',
-              )}
-            />
-          )}
+          {item.expected.length > 0 &&
+            (!item.correct || item.expected.join('\n') !== item.submitted.join('\n')) && (
+              <AnswerText
+                values={item.expected}
+                label={t(
+                  item.type === QuestionType.TextInput
+                    ? 'tests.review.accepted'
+                    : 'tests.review.expected',
+                )}
+              />
+            )}
           {item.example && (
             <AnswerText values={[item.example]} label={t('tests.review.example')} code />
           )}
@@ -194,7 +304,7 @@ const ReviewedAnswer = ({
           gap={0.75}
           sx={{ borderInlineStart: '3px solid', borderColor: 'primary.main', pl: 2, py: 0.25 }}
         >
-          <Typography variant="label" color="primary.main">
+          <Typography variant="body1" fontWeight={650} color="primary.main">
             {t('tests.review.why')}
           </Typography>
           <Typography sx={{ lineHeight: 1.75, whiteSpace: 'pre-wrap' }}>
@@ -205,6 +315,24 @@ const ReviewedAnswer = ({
         <Typography variant="body2" color="text.secondary">
           {t('tests.review.missing')}
         </Typography>
+      )}
+      {trainingUrl && item.lesson && !item.correct && (
+        <Link
+          component={RouterLink}
+          to={trainingUrl + '&lesson=' + item.lesson}
+          underline="hover"
+          variant="body1"
+          sx={{
+            alignSelf: 'start',
+            display: 'inline-flex',
+            gap: 1,
+            alignItems: 'center',
+            fontWeight: 550,
+          }}
+        >
+          <IconifyIcon icon="mdi:book-open-page-variant-outline" width={20} />
+          {t('individual.reviewLessons')} · {t('individual.lesson', { number: item.lesson })} →
+        </Link>
       )}
     </Stack>
   );

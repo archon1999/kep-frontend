@@ -1,26 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink } from 'react-router';
-import { Alert, Box, Button, Skeleton, Stack, Tab, Tabs, Typography } from '@mui/material';
+import { Alert, Box, Button, Skeleton, Stack, Typography } from '@mui/material';
 import { useTestReviewPage } from 'modules/testing/application/hooks/useTestReviewPage';
 import FramedPage from 'shared/components/sections/common/FramedPage';
 import PageHeader from 'shared/components/sections/common/PageHeader';
+import ReviewNavigation from './components/ReviewNavigation';
 import ReviewedAnswer from './components/ReviewedAnswer';
 
 const TestReviewPage = () => {
   const { t } = useTranslation();
-  const {
-    data,
-    error,
-    isLoading,
-    mutate,
-    setOnlyErrors,
-    back,
-    questions,
-    counts,
-    mistakes,
-    filtered,
-    visible,
-  } = useTestReviewPage();
+  const review = useTestReviewPage();
+  const { data, error, isLoading, mutate, back, current } = review;
+  const score = data?.total ? Math.round((data.solved / data.total) * 100) : 0;
   return (
     <FramedPage>
       <PageHeader
@@ -36,108 +26,84 @@ const TestReviewPage = () => {
         )}
         subtitle={data?.title}
       />
-      <Box
-        sx={{
-          px: 'var(--kep-content-inset)',
-          maxWidth: 1024,
-          mx: 'auto',
-          width: '100%',
-          minWidth: 0,
-          pb: 4,
-        }}
-      >
-        {isLoading ? (
-          <Stack gap={2} py={3} aria-busy="true" aria-label={t('tests.loading')}>
-            <Skeleton height={72} width="46%" />
-            <Skeleton height={50} />
-            <Skeleton variant="rectangular" height={220} />
-          </Stack>
-        ) : error || !data ? (
-          <Alert
-            severity="error"
-            action={<Button onClick={() => void mutate()}>{t('tests.retry')}</Button>}
+      {isLoading ? (
+        <Stack
+          gap={2}
+          p="var(--kep-content-inset)"
+          aria-busy="true"
+          aria-label={t('tests.loading')}
+        >
+          <Skeleton height={42} width="46%" />
+          <Skeleton height={50} />
+          <Skeleton variant="rectangular" height={220} />
+        </Stack>
+      ) : error || !data ? (
+        <Alert
+          severity="error"
+          action={<Button onClick={() => void mutate()}>{t('tests.retry')}</Button>}
+        >
+          {t('tests.review.error')}
+        </Alert>
+      ) : (
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) 320px' },
+            gridTemplateAreas: { xs: '"summary" "answer"', md: '"answer summary"' },
+            minWidth: 0,
+          }}
+        >
+          <Box
+            component="aside"
+            sx={{
+              gridArea: 'summary',
+              minWidth: 0,
+              borderInlineStart: { md: '1px solid var(--kep-line)' },
+              borderBottom: { xs: 1, md: 0 },
+              borderColor: 'divider',
+            }}
           >
-            {t('tests.review.error')}
-          </Alert>
-        ) : (
-          <>
-            <Stack
-              direction="row"
-              alignItems="center"
-              gap={{ xs: 2, md: 5 }}
-              flexWrap="wrap"
-              sx={{ py: 3 }}
-            >
-              <Box>
-                <Typography variant="label" color="text.secondary">
+            <Stack gap={2.25} sx={{ p: 'var(--kep-content-inset)', py: { xs: 2, md: 3.5 } }}>
+              <Stack
+                direction="row"
+                alignItems="baseline"
+                justifyContent="space-between"
+                flexWrap="wrap"
+                gap={1}
+              >
+                <Typography variant="body1" fontWeight={600}>
                   {t('tests.resultsColumns.score')}
                 </Typography>
-                <Typography variant="metric" display="block" sx={{ fontSize: 44, lineHeight: 1.1 }}>
-                  {data.solved}
-                  <Box component="span" color="text.secondary" sx={{ fontSize: 24 }}>
-                    {' '}
+                <Stack direction="row" alignItems="baseline" gap={0.75}>
+                  <Typography variant="metric" sx={{ fontSize: 30, lineHeight: 1 }}>
+                    {data.solved}
+                  </Typography>
+                  <Typography variant="metric" color="text.secondary" sx={{ fontSize: 18 }}>
                     / {data.total}
-                  </Box>
-                </Typography>
-              </Box>
-              {questions.length > 0 && (
-                <Stack direction="row" gap={{ xs: 2, sm: 4 }} flexWrap="wrap">
-                  {(['correct', 'incorrect', 'skipped'] as const).map((k, i) => (
-                    <Stack key={k}>
-                      <Typography variant="caption" color="text.secondary">
-                        {t(`tests.review.${k}`)}
-                      </Typography>
-                      <Typography
-                        variant="metric"
-                        color={['success.main', 'error.main', 'text.secondary'][i]}
-                        sx={{ fontSize: 24 }}
-                      >
-                        {counts[k]}
-                      </Typography>
-                    </Stack>
-                  ))}
+                  </Typography>
+                  <Typography variant="metric" color="primary.main" sx={{ fontSize: 24, ml: 1.25 }}>
+                    {score}%
+                  </Typography>
                 </Stack>
-              )}
+              </Stack>
+              {current && <ReviewNavigation review={review} />}
             </Stack>
-            {!questions.length ? (
-              <Alert severity="info">{t('tests.review.unavailable')}</Alert>
+          </Box>
+          <Box sx={{ gridArea: 'answer', minWidth: 0, p: 'var(--kep-content-inset)' }}>
+            {current ? (
+              <ReviewedAnswer
+                key={current.number}
+                item={current}
+                total={data.total}
+                trainingUrl={data.journal ? back : undefined}
+                review={review}
+              />
             ) : (
-              <>
-                <Tabs
-                  aria-label={t('tests.review.title')}
-                  value={filtered ? 1 : 0}
-                  onChange={(_, v: number) => setOnlyErrors(v === 1)}
-                  variant="scrollable"
-                  scrollButtons="auto"
-                >
-                  <Tab label={t('tests.review.all', { total: questions.length })} />
-                  <Tab
-                    label={t('tests.review.mistakes', { total: mistakes })}
-                    disabled={!mistakes}
-                  />
-                </Tabs>
-                {visible.map((item) => (
-                  <ReviewedAnswer
-                    key={item.number}
-                    item={item}
-                    total={data.total}
-                    trainingUrl={data.journal ? back : undefined}
-                  />
-                ))}
-              </>
+              <Alert severity="info">{t('tests.review.unavailable')}</Alert>
             )}
-          </>
-        )}
-        <Button component={RouterLink} to={back} variant="outlined" sx={{ mt: 2 }}>
-          {t(
-            data?.journal
-              ? 'individual.backToTests'
-              : data && !data.hidden
-                ? 'tests.returnToTest'
-                : 'tests.backToList',
-          )}
-        </Button>
-      </Box>
+          </Box>
+        </Box>
+      )}
     </FramedPage>
   );
 };
