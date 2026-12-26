@@ -1,3 +1,9 @@
+// The server and router share the URL pattern. Student names stay out of the app bundle.
+export const individualAliasPattern = '^/[a-z0-9][a-z0-9-]*-individual/?$';
+const aliasRoute = new RegExp(individualAliasPattern);
+export const getIndividualAlias = (path: string) =>
+  aliasRoute.test(path) ? path.slice(1).replace(/\/$/, '') : '';
+
 export const resources = {
   Home: '/',
   Individual: '/individual/:token',

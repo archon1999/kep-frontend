@@ -13,10 +13,9 @@
     "timeline": "Darslar tarixi",
     "tasks": "Vazifalar",
     "dictionary": "Lug‘at",
-    "current": "Joriy vazifa",
+    "current": "Joriy vazifalar",
     "reminder": "{{date}} kuni qayta berildi",
     "assigned": "{{date}} kuni berildi",
-    "visit": "{{title}} saytini ochish",
     "open": "Bajarish kerak",
     "done": "Bajarildi",
     "unknown": "Tasdiqlanmagan",
@@ -31,9 +30,6 @@
     "final": "Final",
     "qualifier": "Saralash",
     "competitionName": "Revo Cup 2026",
-    "award": "Yutuq",
-    "awards": "Nominatsiyalar",
-    "close": "Yopish",
     "terms": "Atamalar",
     "moreTerms": "Yana {{n}} ta atama",
     "links": "Materiallar",
@@ -54,6 +50,7 @@
     "exercises": "Masalalarni ko‘rish",
     "exerciseProgress": "{{done}} / {{all}} bajarildi",
     "noTasks": "Vazifalar hali berilmagan",
-    "termHint": "Izohni ko‘rish uchun atamani bosing."
+    "termHint": "Izohni ko‘rish uchun atamani bosing.",
+    "problemsLabel": "Masalalar"
   }
 }

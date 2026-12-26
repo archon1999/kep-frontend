@@ -13,10 +13,9 @@
     "timeline": "Timeline",
     "tasks": "Homework",
     "dictionary": "Glossary",
-    "current": "Current task",
+    "current": "Current tasks",
     "reminder": "Reassigned {{date}}",
     "assigned": "Assigned {{date}}",
-    "visit": "Open {{title}}",
     "open": "To do",
     "done": "Completed",
     "unknown": "Unconfirmed",
@@ -31,9 +30,6 @@
     "final": "Final",
     "qualifier": "Qualifier",
     "competitionName": "Revo Cup 2026",
-    "award": "Achievement",
-    "awards": "Awards",
-    "close": "Close",
     "terms": "Terms",
     "moreTerms": "{{n}} more terms",
     "links": "Resources",
@@ -54,6 +50,7 @@
     "exercises": "View problems",
     "exerciseProgress": "{{done}} / {{all}} completed",
     "noTasks": "No tasks assigned yet",
-    "termHint": "Select a term to see its definition."
+    "termHint": "Select a term to see its definition.",
+    "problemsLabel": "Solved"
   }
 }

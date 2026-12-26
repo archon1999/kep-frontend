@@ -14,6 +14,16 @@ export function summarize(entries: Entry[]) {
   const active = tasks.filter((t) => taskStatus(t) === 'open');
   const done = tasks.filter((t) => taskStatus(t) === 'done').length;
   const unknown = tasks.length - active.length - done;
+  // Like a daily set, keep finished items from the newest assignment visible.
+  // Older work stays here only while still outstanding. Reminders never duplicate a row.
+  const latest = [...entries].reverse().find((entry) => entry.tasks.length)?.tasks ?? [];
+  const current = [
+    ...[...active].sort((a, b) =>
+      (b.remindedOn || b.assignedOn).localeCompare(a.remindedOn || a.assignedOn),
+    ),
+    ...tasks.filter((task) => taskStatus(task) === 'unknown'),
+    ...latest.filter((task) => taskStatus(task) === 'done'),
+  ];
   const results = entries.filter((e) => e.result);
-  return { lessons, timed, minutes, tasks, active, done, unknown, results };
+  return { lessons, timed, minutes, tasks, active, done, unknown, current, results };
 }

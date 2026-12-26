@@ -1,9 +1,10 @@
-import { Dialog, DialogContent, DialogTitle, IconButton } from '@mui/material';
+import { Box, Dialog, DialogContent, Link, Stack, Typography } from '@mui/material';
 import { getResourceById, resources } from 'app/routes/resources';
 import type { Entry } from 'modules/individual/domain';
 import { Terms, useJournalText } from 'modules/individual/ui/shared';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import ClipboardButton from 'shared/components/common/ClipboardButton';
+import DialogHeader from 'shared/components/common/DialogHeader';
 import { TaskList } from '../components/Homework';
 import { Meta } from '../components/Timeline';
 
@@ -17,95 +18,112 @@ export function LessonDialog({ entry, onClose }: { entry: Entry; onClose: () => 
       maxWidth="sm"
       onClose={onClose}
       aria-labelledby="ij-dialog-title"
-      slotProps={{
-        paper: {
-          className: 'ij ij-dialog',
-          sx: { m: { xs: 1.5, sm: 3 }, width: '100%', maxHeight: '90dvh' },
-        },
-      }}
+      slotProps={{ paper: { sx: { m: { xs: 1.5, sm: 3 }, width: 1, maxHeight: '90dvh' } } }}
     >
-      <DialogTitle component="div">
-        <div>
-          <Meta entry={entry} />
-          <h2 id="ij-dialog-title">{entry.title}</h2>
-        </div>
-        <IconButton aria-label={t('close')} onClick={onClose}>
-          <IconifyIcon icon="lucide:x" width={22} />
-        </IconButton>
-      </DialogTitle>
+      <DialogHeader
+        id="ij-dialog-title"
+        title={entry.title}
+        subtitle={<Meta entry={entry} />}
+        onClose={onClose}
+      />
       <DialogContent dividers>
-        {result && (
-          <div className="ij-result">
-            <strong>
-              {t('solves', { n: result.solved })}
-              {result.rank && ' · ' + t('rank', { n: result.rank })}
-            </strong>
-            {result.youngest && <span>{t('youngest')}</span>}
-            <a
-              className="ij-link"
-              href={getResourceById(resources.ContestStandings, result.id)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t('standings')}
-              <IconifyIcon icon="lucide:arrow-up-right" width={16} />
-            </a>
-          </div>
-        )}
-        <p className="ij-summary">{entry.summary}</p>
-        {entry.notes.map((note) => (
-          <p key={note}>{note}</p>
-        ))}
-        {entry.code && (
-          <div className="ij-code">
-            <div>
-              {t('sample')}
-              <ClipboardButton iconOnly text={entry.code} />
-            </div>
-            <pre>
-              <code>{entry.code}</code>
-            </pre>
-          </div>
-        )}
-        {!!entry.tasks.length && (
-          <section>
-            <h3>{t('homework')}</h3>
-            <TaskList tasks={entry.tasks} />
-          </section>
-        )}
-        {!!entry.reminders.length && (
-          <section>
-            <h3>{t('reminded')}</h3>
-            <TaskList tasks={entry.reminders} />
-          </section>
-        )}
-        {!!entry.terms.length && (
-          <section>
-            <h3>{t('terms')}</h3>
-            <small>{t('termHint')}</small>
-            <Terms terms={entry.terms} />
-          </section>
-        )}
-        {!!entry.links.length && (
-          <section>
-            <h3>{t('links')}</h3>
-            {entry.links.map((link) => (
-              <a
-                className="ij-link"
-                href={link.url}
-                key={link.url}
+        <Stack direction="column" gap={2}>
+          {result && (
+            <Stack direction="row" alignItems="center" flexWrap="wrap" gap={2}>
+              {result.youngest && (
+                <Typography color="warning.main" variant="body2" fontWeight={600}>
+                  {t('youngest')}
+                </Typography>
+              )}
+              <Link
+                href={getResourceById(resources.ContestStandings, result.id)}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noreferrer"
+                underline="hover"
+                variant="body2"
               >
-                {link.title}
-                <IconifyIcon icon="lucide:arrow-up-right" width={16} />
-              </a>
-            ))}
-          </section>
-        )}
-        {entry.imageUrl && (
-          <img src={entry.imageUrl} alt={t('image')} referrerPolicy="no-referrer" loading="lazy" />
-        )}
+                {t('standings')} <IconifyIcon icon="mdi:arrow-top-right" />
+              </Link>
+            </Stack>
+          )}
+          <Typography fontWeight={500}>{entry.summary}</Typography>
+          {entry.notes.map((note) => (
+            <Typography key={note} color="text.secondary" sx={{ lineHeight: 1.65 }}>
+              {note}
+            </Typography>
+          ))}
+          {entry.code && (
+            <Box
+              sx={{ border: 1, borderColor: 'divider', bgcolor: 'background.level1', minWidth: 0 }}
+            >
+              <Stack
+                direction="row"
+                alignItems="center"
+                justifyContent="space-between"
+                sx={{ px: 2, py: 0.5, borderBottom: 1, borderColor: 'divider' }}
+              >
+                <Typography variant="body2" fontWeight={600}>
+                  {t('sample')}
+                </Typography>
+                <ClipboardButton iconOnly text={entry.code} />
+              </Stack>
+              <Box
+                component="pre"
+                sx={{ p: 2, m: 0, overflowX: 'auto', fontSize: 13, lineHeight: 1.6 }}
+              >
+                <code>{entry.code}</code>
+              </Box>
+            </Box>
+          )}
+          {!!entry.tasks.length && (
+            <section>
+              <Typography variant="h6">{t('homework')}</Typography>
+              <TaskList tasks={entry.tasks} />
+            </section>
+          )}
+          {!!entry.reminders.length && (
+            <section>
+              <Typography variant="h6">{t('reminded')}</Typography>
+              <TaskList tasks={entry.reminders} />
+            </section>
+          )}
+          {!!entry.terms.length && (
+            <section>
+              <Typography variant="h6">{t('terms')}</Typography>
+              <Typography variant="caption" color="text.secondary">
+                {t('termHint')}
+              </Typography>
+              <Terms terms={entry.terms} />
+            </section>
+          )}
+          {!!entry.links.length && (
+            <Stack component="section" direction="column" gap={1} alignItems="flex-start">
+              <Typography variant="h6">{t('links')}</Typography>
+              {entry.links.map((link) => (
+                <Link
+                  href={link.url}
+                  key={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="body2"
+                  underline="hover"
+                >
+                  {link.title} <IconifyIcon icon="mdi:arrow-top-right" />
+                </Link>
+              ))}
+            </Stack>
+          )}
+          {entry.imageUrl && (
+            <Box
+              component="img"
+              src={entry.imageUrl}
+              alt={t('image')}
+              referrerPolicy="no-referrer"
+              loading="lazy"
+              sx={{ width: 1, height: 'auto' }}
+            />
+          )}
+        </Stack>
       </DialogContent>
     </Dialog>
   );

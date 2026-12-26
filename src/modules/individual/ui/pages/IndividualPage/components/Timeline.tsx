@@ -1,129 +1,149 @@
 import { useState } from 'react';
-import { Button, InputAdornment, TextField } from '@mui/material';
+import { Box, InputAdornment, Link, Stack, TextField, Typography } from '@mui/material';
+import { contentGridSx, contentInsetSx, interactiveContentSx } from 'app/theme/styles/content';
 import { type Entry, type Term, taskStatus } from 'modules/individual/domain';
 import { Terms, useJournalText } from 'modules/individual/ui/shared';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
+import KepIcon from 'shared/components/base/KepIcon';
 
 export function Meta({ entry }: { entry: Entry }) {
   const { t, label, date } = useJournalText();
+  const solved = entry.result?.solved ?? entry.solved;
+  const progress = entry.tasks.length
+    ? entry.tasks.filter((task) => taskStatus(task) === 'done').length + '/' + entry.tasks.length
+    : '';
   return (
-    <div className="ij-meta">
-      <strong>{label(entry)}</strong>
+    <Stack
+      direction="row"
+      alignItems="center"
+      flexWrap="wrap"
+      columnGap={2}
+      rowGap={0.5}
+      sx={{
+        typography: 'body2',
+        color: 'text.secondary',
+        '& > span': { display: 'inline-flex', alignItems: 'center', gap: 0.75 },
+      }}
+    >
+      <Box component="span" sx={{ color: 'primary.main', fontWeight: 600 }}>
+        <KepIcon
+          name={
+            entry.kind === 'lesson'
+              ? 'course'
+              : entry.kind === 'assignment'
+                ? 'todo'
+                : 'competition'
+          }
+          fontSize={18}
+        />
+        {label(entry)}
+      </Box>
       <span>{date(entry.date)}</span>
       {entry.time && (
         <span>
-          <IconifyIcon icon="lucide:clock-3" width={14} />
+          <KepIcon name="challenge-time" fontSize={16} />
           {entry.time}
         </span>
       )}
       {entry.place && (
         <span>
           <IconifyIcon
-            icon={entry.place === 'Google Meet' ? 'lucide:video' : 'lucide:map-pin'}
-            width={15}
+            icon={entry.place === 'Google Meet' ? 'mdi:video-outline' : 'mdi:map-marker-outline'}
+            width={17}
           />
           {entry.place}
         </span>
       )}
-      {!!entry.solved && !entry.result && (
-        <span className="ij-done">
-          <IconifyIcon icon="lucide:check-check" width={16} />
-          {t('solves', { n: entry.solved })}
+      {!!solved && (
+        <Box component="span" sx={{ color: 'success.main' }}>
+          <KepIcon name="check" fontSize={16} />
+          {t('solves', { n: solved })}
+          {entry.result?.rank && ' · ' + t('rank', { n: entry.result.rank })}
+        </Box>
+      )}
+      {progress && (
+        <span>
+          <KepIcon name="todo" fontSize={17} />
+          {t('homework')} · {progress}
         </span>
       )}
-    </div>
+      {!!entry.reminders.length && (
+        <span>
+          <IconifyIcon icon="mdi:history" width={16} />
+          {t('reminded')}
+        </span>
+      )}
+    </Stack>
   );
 }
 
 export function Timeline({
   entries,
   onSelect,
+  newest,
 }: {
   entries: Entry[];
   onSelect: (e: Entry) => void;
+  newest: boolean;
 }) {
-  const { t } = useJournalText();
-  const [newest, setNewest] = useState(true);
   const ordered = newest ? [...entries].reverse() : entries;
   return (
-    <>
-      <div className="ij-order">
-        <Button
-          size="small"
-          color="neutral"
-          aria-label={t('order')}
-          onClick={() => setNewest(!newest)}
-          startIcon={
-            <IconifyIcon
-              icon={newest ? 'lucide:arrow-down-wide-narrow' : 'lucide:arrow-up-wide-narrow'}
-              width={16}
-            />
-          }
+    <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none' }}>
+      {ordered.map((entry) => (
+        <Box
+          component="li"
+          key={entry.date + entry.title}
+          sx={{
+            ...contentInsetSx,
+            ...interactiveContentSx,
+            position: 'relative',
+            borderBottom: 1,
+            borderColor: 'divider',
+          }}
         >
-          {t(newest ? 'newFirst' : 'oldFirst')}
-        </Button>
-      </div>
-      <ol className="ij-line">
-        {ordered.map((entry, index) => {
-          const tasks = entry.tasks;
-          return (
-            <li key={entry.date + entry.title} className={'ij-point ij-' + entry.kind}>
-              <span aria-hidden="true" className="ij-marker">
-                <IconifyIcon
-                  icon={
-                    entry.kind === 'lesson'
-                      ? 'lucide:book-open'
-                      : entry.kind === 'assignment'
-                        ? 'lucide:list-checks'
-                        : 'lucide:trophy'
-                  }
-                  width={16}
-                />
-              </span>
-              <article className="ij-paper ij-lesson-card">
-                <Meta entry={entry} />
-                <h2>
-                  <button type="button" className="ij-open-card" onClick={() => onSelect(entry)}>
-                    {entry.title}
-                    <IconifyIcon icon="lucide:chevron-right" width={20} />
-                  </button>
-                </h2>
-                <p>{entry.summary}</p>
-                <Terms
-                  terms={entry.terms}
-                  limit={index === 0 ? 5 : 4}
-                  onMore={() => onSelect(entry)}
-                />
-                {(!!tasks.length || entry.result || !!entry.reminders.length) && (
-                  <div className="ij-brief">
-                    {entry.result && (
-                      <span className="ij-done">
-                        <IconifyIcon icon="lucide:trophy" width={15} />
-                        {t('solves', { n: entry.result.solved })}
-                        {entry.result.rank && ' · ' + t('rank', { n: entry.result.rank })}
-                      </span>
-                    )}
-                    {!!tasks.length && (
-                      <span>
-                        <IconifyIcon icon="lucide:list-checks" width={17} />
-                        {t('homework')} ·{' '}
-                        {tasks.filter((task) => taskStatus(task) === 'done').length}/{tasks.length}
-                      </span>
-                    )}
-                    {!!entry.reminders.length && (
-                      <span>
-                        <IconifyIcon icon="lucide:rotate-ccw" width={14} />
-                        {t('reminded')}
-                      </span>
-                    )}
-                  </div>
-                )}
-              </article>
-            </li>
-          );
-        })}
-      </ol>
-    </>
+          <Meta entry={entry} />
+          <Typography
+            component="h2"
+            variant="h5"
+            sx={{ mt: 1.25, mb: 0.75, lineHeight: 1.3, fontSize: { xs: 19, md: 22 } }}
+          >
+            <Link
+              component="button"
+              type="button"
+              onClick={() => onSelect(entry)}
+              underline="none"
+              color="inherit"
+              variant="inherit"
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 1,
+                width: 1,
+                textAlign: 'left',
+                '&::after': { content: '""', position: 'absolute', inset: 0 },
+                '&:hover': { color: 'primary.main' },
+              }}
+            >
+              {entry.title}
+              <IconifyIcon
+                icon="mdi:chevron-right"
+                width={21}
+                sx={{ flexShrink: 0, color: 'text.secondary' }}
+              />
+            </Link>
+          </Typography>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ lineHeight: 1.65, maxWidth: '78ch' }}
+          >
+            {entry.summary}
+          </Typography>
+          <Terms terms={entry.terms} limit={6} onMore={() => onSelect(entry)} />
+        </Box>
+      ))}
+    </Box>
   );
 }
 
@@ -138,34 +158,56 @@ export function Glossary({ terms }: { terms: Term[] }) {
     )
     .sort((a, b) => a.name.localeCompare(b.name));
   return (
-    <div className="ij-dictionary">
-      <TextField
-        fullWidth
-        value={query}
-        size="small"
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder={t('search')}
-        slotProps={{
-          htmlInput: { 'aria-label': t('search') },
-          input: {
-            startAdornment: (
-              <InputAdornment position="start">
-                <IconifyIcon icon="lucide:search" width={19} />
-              </InputAdornment>
-            ),
-            endAdornment: <InputAdornment position="end">{matches.length}</InputAdornment>,
-          },
+    <>
+      <Box sx={{ ...contentInsetSx, borderBottom: 1, borderColor: 'divider' }}>
+        <TextField
+          fullWidth
+          value={query}
+          size="small"
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('search')}
+          slotProps={{
+            htmlInput: { 'aria-label': t('search') },
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <KepIcon name="search" fontSize={20} />
+                </InputAdornment>
+              ),
+              endAdornment: <InputAdornment position="end">{matches.length}</InputAdornment>,
+            },
+          }}
+        />
+      </Box>
+      {!matches.length && (
+        <Typography sx={contentInsetSx} role="status">
+          {t('empty')}
+        </Typography>
+      )}
+      <Box
+        component="dl"
+        sx={{
+          ...contentGridSx,
+          m: 0,
+          gridTemplateColumns: { xs: 'minmax(0,1fr)', sm: 'repeat(2,minmax(0,1fr))' },
         }}
-      />
-      {!matches.length && <p role="status">{t('empty')}</p>}
-      <dl>
+      >
         {matches.map((term) => (
-          <div className="ij-paper" key={term.name}>
-            <dt>{term.name}</dt>
-            <dd>{term.meaning}</dd>
-          </div>
+          <Box key={term.name} sx={contentInsetSx}>
+            <Typography component="dt" fontWeight={600} color="primary.main" sx={{ mb: 0.75 }}>
+              {term.name}
+            </Typography>
+            <Typography
+              component="dd"
+              variant="body2"
+              color="text.secondary"
+              sx={{ m: 0, lineHeight: 1.6 }}
+            >
+              {term.meaning}
+            </Typography>
+          </Box>
         ))}
-      </dl>
-    </div>
+      </Box>
+    </>
   );
 }

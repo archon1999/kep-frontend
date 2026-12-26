@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { resources } from '../../src/app/routes/resources.ts';
+import { individualAliasPattern, resources } from '../../src/app/routes/resources.ts';
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -27,15 +27,17 @@ export const getLegacyPaths = (source) => {
   return paths;
 };
 
-export const getServerRoutePatterns = (paths = []) =>
-  [...new Set([...Object.values(resources), ...paths].map((route) => route.split(/[?#]/)[0]))].map(
-    (route) => {
-      const segments = route
-        .split('/')
-        .map((segment) => (segment.startsWith(':') ? '[^/]+' : escapeRegex(segment)));
-      return `^${segments.join('/')}${route === '/' ? '' : '/?'}$`;
-    },
-  );
+export const getServerRoutePatterns = (paths = []) => [
+  individualAliasPattern,
+  ...[
+    ...new Set([...Object.values(resources), ...paths].map((route) => route.split(/[?#]/)[0])),
+  ].map((route) => {
+    const segments = route
+      .split('/')
+      .map((segment) => (segment.startsWith(':') ? '[^/]+' : escapeRegex(segment)));
+    return `^${segments.join('/')}${route === '/' ? '' : '/?'}$`;
+  }),
+];
 
 export const createServerRouteMap = (patterns) =>
   `# Generated from resources.ts and legacy-routes.tsx; do not maintain a separate allowlist.\nmap $uri $known_spa_route {\n    default 0;\n${patterns.map((pattern) => `    ~*${pattern} 1;`).join('\n')}\n}\n`;

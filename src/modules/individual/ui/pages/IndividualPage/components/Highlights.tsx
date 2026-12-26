@@ -1,68 +1,156 @@
-import { Button } from '@mui/material';
+import { useState } from 'react';
+import { Box, Button, Link, Stack, Typography } from '@mui/material';
 import { resources } from 'app/routes/resources';
-import type { Entry, summarize } from 'modules/individual/domain';
+import { contentInsetSx, interactiveContentSx } from 'app/theme/styles/content';
+import type { Entry, Task } from 'modules/individual/domain';
+import { taskStatus } from 'modules/individual/domain';
 import { useJournalText } from 'modules/individual/ui/shared';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
-import { ProgressBar } from './Homework';
+import KepIcon from 'shared/components/base/KepIcon';
+import PatternArtwork from 'shared/components/common/PatternArtwork';
+import { TaskList } from './Homework';
 
-export function CurrentTask({
-  summary,
+export function CurrentTasks({
+  tasks,
   onTasks,
+  onDetails,
 }: {
-  summary: ReturnType<typeof summarize>;
+  tasks: Task[];
   onTasks: () => void;
+  onDetails: (t: Task) => void;
 }) {
-  const { t, date } = useJournalText();
-  const { active, tasks, unknown, done } = summary;
-  const current = active[active.length - 1];
+  const { t } = useJournalText();
+  const [expanded, setExpanded] = useState(false);
+  const pending = tasks.filter((task) => taskStatus(task) === 'unknown');
+  const tracked = tasks.filter((task) => taskStatus(task) !== 'unknown');
+  const done = tasks.filter((task) => taskStatus(task) === 'done').length;
   return (
-    <section className="ij-paper ij-current">
-      <div className="ij-kicker">
-        <span className="ij-signal" />
-        {t('current')}
-      </div>
-      {current ? (
+    <Box
+      component="section"
+      aria-labelledby="individual-current"
+      sx={{ borderBottom: 1, borderColor: 'divider' }}
+    >
+      <Box
+        sx={{
+          position: 'relative',
+          overflow: 'hidden',
+          px: 2.5,
+          py: 2.5,
+          borderBottom: 1,
+          borderColor: 'divider',
+        }}
+      >
+        <PatternArtwork
+          kind="daily-tasks"
+          sx={{
+            position: 'absolute',
+            width: 120,
+            right: 8,
+            bottom: 0,
+            opacity: 0.85,
+            pointerEvents: 'none',
+            '& .kep-pattern-signal': { animation: 'none', opacity: 1 },
+          }}
+        />
+        <Typography
+          component="h2"
+          id="individual-current"
+          variant="h5"
+          sx={{ fontSize: 24, lineHeight: 1.25, position: 'relative' }}
+        >
+          {t('current')}
+        </Typography>
+      </Box>
+      {tasks.length ? (
         <>
-          <h2>{current.title}</h2>
-          <p>{current.description}</p>
-          <ProgressBar task={current} />
-          {current.remindedOn && (
-            <small>
-              <IconifyIcon icon="lucide:rotate-ccw" width={14} />
-              {t('reminder', { date: date(current.remindedOn) })}
-            </small>
+          {!!tracked.length && (
+            <Box sx={{ px: 2.5 }}>
+              <TaskList tasks={tracked} onDetails={onDetails} compact />
+            </Box>
           )}
-          {current.link && (
-            <Button
-              variant="contained"
-              fullWidth
-              component="a"
-              target="_blank"
-              rel="noopener noreferrer"
-              href={current.link.url}
-              endIcon={<IconifyIcon icon="lucide:arrow-up-right" width={18} />}
+          {!!pending.length && (
+            <Box sx={{ px: 2.5, borderTop: tracked.length ? 1 : 0, borderColor: 'divider' }}>
+              <Typography
+                variant="label"
+                component="h3"
+                color="text.secondary"
+                sx={{ pt: 2, display: { xs: tracked.length ? 'none' : 'block', md: 'block' } }}
+              >
+                {t('unknown')} · {pending.length}
+              </Typography>
+              {!!tracked.length && (
+                <Button
+                  size="small"
+                  color="neutral"
+                  aria-expanded={expanded}
+                  aria-controls="unconfirmed-tasks"
+                  onClick={() => setExpanded(!expanded)}
+                  sx={{
+                    display: { xs: 'flex', md: 'none' },
+                    py: 1.5,
+                    px: 0,
+                    width: 1,
+                    justifyContent: 'space-between',
+                  }}
+                  endIcon={<IconifyIcon icon={expanded ? 'mdi:chevron-up' : 'mdi:chevron-down'} />}
+                >
+                  {t('unknown')} · {pending.length}
+                </Button>
+              )}
+              <Box
+                id="unconfirmed-tasks"
+                sx={{
+                  display: { xs: expanded || !tracked.length ? 'block' : 'none', md: 'block' },
+                }}
+              >
+                <TaskList tasks={pending} onDetails={onDetails} compact />
+              </Box>
+            </Box>
+          )}
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            gap={1.5}
+            sx={{
+              px: 2.5,
+              py: 2,
+              borderTop: 1,
+              borderColor: 'divider',
+              bgcolor: 'background.level1',
+            }}
+          >
+            <Link
+              component="button"
+              type="button"
+              onClick={onTasks}
+              underline="hover"
+              color="inherit"
+              variant="body2"
+              sx={{ fontWeight: 600, display: 'inline-flex', gap: 1, alignItems: 'center' }}
             >
-              {t('visit', { title: current.link.title })}
-            </Button>
-          )}
+              <KepIcon name="todo" color="primary.main" fontSize={19} />
+              {t('review')}
+              <IconifyIcon
+                icon="material-symbols:arrow-forward-rounded"
+                sx={{ color: 'primary.main' }}
+              />
+            </Link>
+            <Typography
+              variant="pixel"
+              aria-label={t('exerciseProgress', { done, all: tasks.length })}
+              sx={{ fontSize: 19, whiteSpace: 'nowrap' }}
+            >
+              {done} / {tasks.length}
+            </Typography>
+          </Stack>
         </>
       ) : (
-        <p>{t('noActive')}</p>
+        <Typography variant="body2" sx={contentInsetSx}>
+          {t('noActive')}
+        </Typography>
       )}
-      <button className="ij-progress-link" type="button" onClick={onTasks}>
-        <span>
-          {t('review')} <IconifyIcon icon="lucide:arrow-right" width={16} />
-        </span>
-        <span className="ij-count">
-          {done}/{tasks.length}
-        </span>
-      </button>
-      {unknown > 0 && (
-        <small>
-          {t('unknown')} · {unknown}
-        </small>
-      )}
-    </section>
+    </Box>
   );
 }
 
@@ -73,51 +161,71 @@ export function Achievement({
   entries: Entry[];
   onSelect: (e: Entry) => void;
 }) {
-  const { t, date } = useJournalText();
+  const { t } = useJournalText();
   const final = entries.find((e) => e.result?.youngest);
   if (!final) return null;
   return (
-    <section className="ij-paper ij-revo">
-      <div className="ij-kicker">
-        <IconifyIcon icon="lucide:award" width={18} />
-        {t('award')}
-      </div>
-      <div className="ij-cup" aria-hidden="true">
-        <svg viewBox="0 0 84 72" fill="currentColor" shapeRendering="crispEdges">
-          <path
-            fill="#bc7c32"
-            d="M29 14H12v17h5v6h5v5h14v-7H24v-5h-5V20h10zm26 0h17v17h-5v6h-5v5H48v-7h12v-5h5V20H55zM37 39h10v15h8v5H29v-5h8z"
-          />
-          <path
-            fill="#ffce76"
-            d="M22 8h40v19h-4v9h-5v5h-6v5H37v-5h-6v-5h-5v-9h-4zM27 54h30v5H27z"
-          />
-          <path fill="#ffe9ab" d="M21 8h42v5H21zM27 15h6v13h-6zm4 13h5v6h-5zM39 46h4v8h-4z" />
-          <path fill="#e5a348" d="M54 14h8v13h-4v9h-5v5h-7v-6h5v-7h3z" />
-          <path fill="#83502b" d="M24 59h36v7H24zM39 20h5v4h5v4h-3v5l-5-3-5 3v-5h-3v-4h6z" />
-          <path d="M8 40h3v4h4v3h-4v4H8v-4H4v-3h4zM72 4h3v3h3v3h-3v3h-3v-3h-3V7h3zM68 49h4v4h-4z" />
-        </svg>
-      </div>
-      <h2>{t('youngest')}</h2>
-      <p>
-        {t('competitionName')} · {date(final.date)}
-      </p>
-      <div className="ij-results">
-        {entries.map(
-          (e) =>
-            e.result && (
-              <button type="button" key={e.result.id} onClick={() => onSelect(e)}>
-                <span>{t(e === final ? 'final' : 'qualifier')}</span>
-                <strong>{t('solves', { n: e.result.solved })}</strong>
-                <IconifyIcon icon="lucide:chevron-right" width={16} />
-              </button>
-            ),
-        )}
-      </div>
-      <a className="ij-link" href={resources.RevoFinalWinners} target="_blank" rel="noreferrer">
-        {t('awards')}
-        <IconifyIcon icon="lucide:arrow-up-right" width={16} />
-      </a>
-    </section>
+    <Box component="section" sx={{ borderBottom: 1, borderColor: 'divider' }}>
+      <Stack
+        direction="row"
+        alignItems="center"
+        gap={1.25}
+        sx={{ p: 2.5, borderBottom: 1, borderColor: 'divider' }}
+      >
+        <KepIcon name="competition" fontSize={22} color="primary.main" />
+        <Typography component="h2" variant="h6">
+          {t('competitionName')}
+        </Typography>
+      </Stack>
+      {entries.map(
+        (e) =>
+          e.result && (
+            <Link
+              key={e.date}
+              component="button"
+              type="button"
+              color="inherit"
+              underline="none"
+              onClick={() => onSelect(e)}
+              sx={{
+                ...interactiveContentSx,
+                width: 1,
+                display: 'flex',
+                px: 2.5,
+                py: 1.75,
+                alignItems: 'center',
+                gap: 1.25,
+                borderBottom: 1,
+                borderColor: 'divider',
+              }}
+            >
+              <Typography component="span" variant="body2" sx={{ mr: 'auto' }}>
+                {t(e === final ? 'final' : 'qualifier')}
+              </Typography>
+              <Typography component="span" variant="body2" fontWeight={600}>
+                {t('solves', { n: e.result.solved })}
+              </Typography>
+              {e.result.rank && (
+                <Typography component="span" variant="caption" color="text.secondary">
+                  #{e.result.rank}
+                </Typography>
+              )}
+              <IconifyIcon icon="mdi:chevron-right" />
+            </Link>
+          ),
+      )}
+      <Link
+        href={resources.RevoFinalWinners}
+        underline="hover"
+        target="_blank"
+        rel="noreferrer"
+        color="inherit"
+        variant="body2"
+        sx={{ display: 'flex', alignItems: 'center', gap: 1.25, p: 2.5 }}
+      >
+        <KepIcon name="tournament" fontSize={21} color="warning.main" />
+        {t('youngest')} <IconifyIcon icon="mdi:arrow-top-right" sx={{ color: 'primary.main' }} />
+      </Link>
+    </Box>
   );
 }

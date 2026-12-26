@@ -112,7 +112,7 @@ import SuperuserGuard from 'shared/components/guard/SuperuserGuard';
 import PageLoader from 'shared/components/loading/PageLoader';
 import { adminLegacyAliases } from './admin-routes';
 import { legacyRedirectRoutes } from './legacy-routes';
-import { resources } from './resources';
+import { getIndividualAlias, resources } from './resources';
 import { authPaths, rootPaths } from './route-config';
 
 const IS_PROD = import.meta.env.PROD;
@@ -131,6 +131,9 @@ const FinalWinnersPage = lazy(
 const RevoCup2026Page = lazy(
   () => import('modules/contests/ui/pages/RevoCup2026Page/RevoCup2026Page'),
 );
+// Only register the exact short address used to enter the site. A general
+// top-level :slug would intercept unrelated URLs and the site's 404 page.
+const individualAlias = getIndividualAlias(window.location.pathname);
 const IndividualPage = lazy(
   () => import('modules/individual/ui/pages/IndividualPage/IndividualPage'),
 );
@@ -426,6 +429,15 @@ export const routes: RouteObject[] = [
             element: <HomePage />,
             handle: { titleKey: 'pageTitles.home' },
           },
+          ...(individualAlias
+            ? [
+                {
+                  path: individualAlias,
+                  element: <IndividualPage />,
+                  handle: { titleKey: 'individual.title' },
+                },
+              ]
+            : []),
           {
             path: resources.Individual,
             element: <IndividualPage />,

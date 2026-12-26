@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 import { getPageHref } from '../../shared/lib/paginationLinks.ts';
+import { getIndividualAlias } from '../routes/resources.ts';
 import { brandAssets } from './brand.ts';
 import { applyDocumentMetadata } from './documentMetadata.ts';
 import { publicSeoRoutes, resolveSeoRoute, websiteStructuredData } from './routes.ts';
@@ -78,11 +79,27 @@ test('canonical pagination preserves page two instead of collapsing it into page
   }
 });
 
+test('short journal URLs match one segment and do not capture other pages', () => {
+  for (const path of ['/learner-individual', '/learner-individual/']) {
+    assert.equal(getIndividualAlias(path), 'learner-individual');
+  }
+  for (const path of [
+    '/users/learner-individual',
+    '/learner-individual/notes',
+    '/individual',
+    '/-individual',
+    '/not-a-real-page',
+  ]) {
+    assert.equal(getIndividualAlias(path), '');
+  }
+});
+
 test('private, editing, execution and unknown pages are not indexable', () => {
   for (const path of [
     '/settings',
     '/settings/teams',
     '/individual/44c8c0a2-3f4e-422f-91fc-ba99f318b122',
+    '/learner-individual',
     '/admin/problems',
     '/login',
     '/blog/new',

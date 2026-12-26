@@ -61,5 +61,10 @@ test('only timed lessons contribute minutes and reminders are counted once', () 
   assert.equal(result.unknown, 1);
   assert.equal(result.done, 1);
   assert.deepEqual(result.active, [reminder]);
+  assert.deepEqual(result.current.map(taskStatus), ['open', 'unknown', 'done']);
+  const extra = { ...reminder, title: 'Write', remindedOn: null, completed: 5 };
+  const next = summarize([...entries, { ...lesson, tasks: [extra] }]);
+  assert.deepEqual(next.current, [reminder, extra, entries[1].tasks[1]]);
+  assert.deepEqual(summarize([]).current, []);
   assert.equal(result.results.length, 1);
 });

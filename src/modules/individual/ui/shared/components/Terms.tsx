@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Tooltip } from '@mui/material';
+import { Link, Stack, Tooltip } from '@mui/material';
 import type { Term } from '../../../domain';
 import { useJournalText } from '../helpers/useJournalText';
 
@@ -16,44 +16,73 @@ export const Terms = ({
   const [open, setOpen] = useState<string | null>(null);
   if (!terms.length) return null;
   return (
-    <div className="ij-terms" aria-label={t('terms')}>
+    <Stack
+      direction="row"
+      flexWrap="wrap"
+      columnGap={2.25}
+      rowGap={1}
+      sx={{ mt: 1.5 }}
+      aria-label={t('terms')}
+    >
       {terms.slice(0, limit).map((term) => (
         <Tooltip
+          key={term.name}
           arrow
           describeChild
           placement="top"
-          key={term.name}
           title={term.meaning}
           open={open === term.name}
           disableTouchListener
           enterDelay={120}
           onOpen={() => setOpen(term.name)}
           onClose={() => setOpen((current) => (current === term.name ? null : current))}
-          slotProps={{ tooltip: { sx: { fontSize: 13, lineHeight: 1.55, p: 1.5, maxWidth: 310 } } }}
         >
-          <button
+          <Link
+            component="button"
             type="button"
-            className="ij-term"
+            variant="body2"
+            underline="none"
             onClick={() => setOpen(term.name)}
             onBlur={() => setOpen(null)}
             onKeyDown={(event) => {
               if (event.key === 'Escape') setOpen(null);
             }}
+            sx={{
+              position: 'relative',
+              fontWeight: 500,
+              pb: 0.65,
+              '&::after': {
+                content: '""',
+                position: 'absolute',
+                bottom: 0,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                width: 2,
+                height: 2,
+                borderRadius: '50%',
+                bgcolor: 'currentColor',
+                boxShadow: '-4px 0 currentColor, 4px 0 currentColor',
+              },
+            }}
           >
             {term.name}
-          </button>
+          </Link>
         </Tooltip>
       ))}
       {terms.length > limit && (
-        <button
-          className="ij-more"
+        <Link
+          component="button"
           type="button"
+          color="text.secondary"
+          underline="hover"
           onClick={onMore}
           aria-label={t('moreTerms', { n: terms.length - limit })}
+          variant="body2"
+          sx={{ position: 'relative', pb: 0.65 }}
         >
           +{terms.length - limit}
-        </button>
+        </Link>
       )}
-    </div>
+    </Stack>
   );
 };

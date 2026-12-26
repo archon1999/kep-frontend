@@ -83,6 +83,7 @@ for (const url of [
   '/admin/manage/problems/problem/2',
   '/admin/advanced/contests/505',
   '/settings/teams',
+  '/learner-individual',
   '/users/admin/followers',
   '/competitions/contests/contest/502',
   '/updates/',

@@ -1,18 +1,20 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
-import { Button, Skeleton, Tab, Tabs } from '@mui/material';
-import { resources } from 'app/routes/resources';
+import { Link, useLocation, useParams } from 'react-router';
+import { Box, Button, IconButton, Skeleton, Stack, Tooltip } from '@mui/material';
+import { getIndividualAlias, resources } from 'app/routes/resources';
+import { contentInsetSx } from 'app/theme/styles/content';
 import { useJournal } from 'modules/individual/application';
 import { type Entry, type Journal, summarize } from 'modules/individual/domain';
 import { useJournalText } from 'modules/individual/ui/shared';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
-import Kepper from 'shared/components/common/Kepper';
+import EmptyState from 'shared/components/common/EmptyState';
+import ResponsiveTabs from 'shared/components/common/ResponsiveTabs';
+import FramedPage from 'shared/components/sections/common/FramedPage';
 import { Header } from './components/Header';
-import { Achievement, CurrentTask } from './components/Highlights';
+import { Achievement, CurrentTasks } from './components/Highlights';
 import { Homework } from './components/Homework';
 import { Glossary, Timeline } from './components/Timeline';
 import { LessonDialog } from './dialogs/LessonDialog';
-import './individual.css';
 
 const sections = ['timeline', 'tasks', 'dictionary'] as const;
 type Section = (typeof sections)[number];
@@ -20,91 +22,138 @@ type Section = (typeof sections)[number];
 const JournalView = ({ journal }: { journal: Journal }) => {
   const { t } = useJournalText();
   const [section, setSection] = useState<Section>('timeline');
+  const [newest, setNewest] = useState(true);
   const [selected, setSelected] = useState<Entry | null>(null);
   const summary = summarize(journal.entries);
-  const selectSection = (value: Section) => {
-    setSection(value);
-    const panel = document.getElementById('journal-sections');
-    if (panel && panel.getBoundingClientRect().top > window.innerHeight / 2) {
-      panel.scrollIntoView({ block: 'start' });
-    }
+  const showTasks = () => {
+    setSection('tasks');
+    requestAnimationFrame(() =>
+      document.getElementById('journal-sections')?.scrollIntoView({ block: 'start' }),
+    );
   };
   return (
-    <div className="ij ij-page">
-      <Header journal={journal} summary={summary} />
-      <div className="ij-content">
-        <div className="ij-focus">
-          <CurrentTask summary={summary} onTasks={() => selectSection('tasks')} />
-        </div>
-        <section className="ij-main" id="journal-sections">
-          <Tabs
-            aria-label={t('title')}
-            value={section}
-            onChange={(_, value: Section) => selectSection(value)}
-            className="ij-tabs"
-            variant="scrollable"
-            scrollButtons={false}
+    <>
+      <Header journal={journal} summary={summary} onSelect={setSelected} />
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(344px,32%)' },
+          gridTemplateAreas: {
+            xs: section === 'timeline' ? '"tasks" "main" "results"' : '"main" "results"',
+            md: section === 'timeline' ? '"main tasks" "main results"' : '"main results"',
+          },
+          gridTemplateRows: { md: section === 'timeline' ? 'auto 1fr' : 'auto' },
+          alignItems: 'stretch',
+        }}
+      >
+        <Box
+          component="section"
+          id="journal-sections"
+          sx={{
+            gridArea: 'main',
+            minWidth: 0,
+            borderRight: { md: 1 },
+            borderColor: { md: 'divider' },
+          }}
+        >
+          <Stack
+            direction="row"
+            alignItems="center"
+            gap={1.5}
+            component="nav"
+            sx={{
+              ...contentInsetSx,
+              py: { xs: 1.5, sm: 0 },
+              borderBottom: 1,
+              borderColor: 'divider',
+            }}
           >
-            {sections.map((key, index) => (
-              <Tab
-                key={key}
-                id={'ij-tab-' + key}
-                value={key}
-                aria-controls="ij-panel"
-                icon={
-                  <IconifyIcon
-                    icon={['lucide:book-open', 'lucide:list-checks', 'lucide:book-a'][index]}
-                    width={18}
-                  />
-                }
-                iconPosition="start"
-                label={t(key)}
-              />
-            ))}
-          </Tabs>
-          <div id="ij-panel" role="tabpanel" aria-labelledby={'ij-tab-' + section}>
+            <ResponsiveTabs<Section>
+              value={section}
+              onChange={setSection}
+              ariaLabel={t('title')}
+              containerSx={{ flex: 1, minWidth: 0 }}
+              items={sections.map((key) => ({
+                value: key,
+                label: t(key) + (key === 'dictionary' ? ' · ' + journal.glossary.length : ''),
+                tabProps: { id: 'ij-tab-' + key, 'aria-controls': 'ij-panel' },
+              }))}
+            />
             {section === 'timeline' && (
-              <Timeline entries={journal.entries} onSelect={setSelected} />
+              <Tooltip title={t(newest ? 'newFirst' : 'oldFirst')}>
+                <IconButton
+                  aria-label={t('order') + ' · ' + t(newest ? 'newFirst' : 'oldFirst')}
+                  onClick={() => setNewest(!newest)}
+                  size="small"
+                  sx={{ color: 'text.secondary' }}
+                >
+                  <IconifyIcon
+                    icon={newest ? 'mdi:sort-calendar-descending' : 'mdi:sort-calendar-ascending'}
+                    width={20}
+                  />
+                </IconButton>
+              </Tooltip>
+            )}
+          </Stack>
+          <Box id="ij-panel" role="tabpanel" aria-label={t(section)}>
+            {section === 'timeline' && (
+              <Timeline entries={journal.entries} onSelect={setSelected} newest={newest} />
             )}
             {section === 'tasks' && <Homework entries={journal.entries} onSelect={setSelected} />}
             {section === 'dictionary' && <Glossary terms={journal.glossary} />}
-          </div>
-        </section>
-        <aside className="ij-award">
+          </Box>
+        </Box>
+        {section === 'timeline' && (
+          <Box component="aside" sx={{ gridArea: 'tasks', minWidth: 0 }}>
+            <CurrentTasks
+              tasks={summary.current}
+              onTasks={showTasks}
+              onDetails={(task) =>
+                setSelected(journal.entries.find((e) => e.tasks.includes(task)) ?? null)
+              }
+            />
+          </Box>
+        )}
+        <Box component="aside" sx={{ gridArea: 'results', minWidth: 0 }}>
           <Achievement entries={summary.results} onSelect={setSelected} />
-        </aside>
-      </div>
+        </Box>
+      </Box>
       {selected && <LessonDialog entry={selected} onClose={() => setSelected(null)} />}
-    </div>
+    </>
   );
 };
 
 export default function IndividualPage() {
-  const { token = '' } = useParams();
+  const { pathname } = useLocation();
+  const { token = getIndividualAlias(pathname) } = useParams();
   const { t } = useJournalText();
   const { data, error, isLoading, mutate } = useJournal(token);
-  if (error || (!data && !isLoading)) {
-    const missing = error?.status === 404;
-    return (
-      <div className="ij ij-empty" role="alert">
-        <Kepper pose="confused" size={140} />
-        <h2>{t(missing ? 'notFound' : 'error')}</h2>
-        {missing ? (
-          <Button component={Link} to={resources.Home}>
-            {t('home')}
-          </Button>
-        ) : (
-          <Button onClick={() => void mutate()}>{t('retry')}</Button>
-        )}
-      </div>
-    );
-  }
-  if (!data)
-    return (
-      <div className="ij ij-page" role="status" aria-label={t('load')}>
-        <Skeleton variant="rounded" height={240} />
-        <Skeleton variant="rounded" height={320} sx={{ mt: 3 }} />
-      </div>
-    );
-  return <JournalView key={token} journal={data} />;
+  const missing = error?.status === 404;
+  return (
+    <FramedPage>
+      {error || (!data && !isLoading) ? (
+        <EmptyState
+          kind="error"
+          title={t(missing ? 'notFound' : 'error')}
+          action={
+            missing ? (
+              <Button component={Link} to={resources.Home}>
+                {t('home')}
+              </Button>
+            ) : (
+              <Button onClick={() => void mutate()}>{t('retry')}</Button>
+            )
+          }
+        />
+      ) : !data ? (
+        <Box role="status" aria-label={t('load')} sx={contentInsetSx}>
+          <Skeleton variant="rectangular" height={128} />
+          <Skeleton height={96} />
+          <Skeleton height={360} />
+        </Box>
+      ) : (
+        <JournalView key={token} journal={data} />
+      )}
+    </FramedPage>
+  );
 }

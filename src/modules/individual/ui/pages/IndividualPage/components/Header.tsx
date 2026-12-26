@@ -1,83 +1,257 @@
-import { Link } from 'react-router';
-import { Tooltip } from '@mui/material';
+import { Link as RouterLink } from 'react-router';
+import { Box, Link, Stack, Tooltip, Typography } from '@mui/material';
 import { getResourceByUsername, resources } from 'app/routes/resources';
-import type { Journal, summarize } from 'modules/individual/domain';
+import { contentGridSx, contentInsetSx } from 'app/theme/styles/content';
+import type { Entry, Journal, summarize } from 'modules/individual/domain';
 import { useJournalText } from 'modules/individual/ui/shared';
-import IconifyIcon from 'shared/components/base/IconifyIcon';
-import Kepper from 'shared/components/common/Kepper';
+import { useUserDetails } from 'modules/users/application/queries';
+import KepIcon from 'shared/components/base/KepIcon';
+import StatusAvatar from 'shared/components/base/StatusAvatar';
+import MixedText from 'shared/components/common/MixedText';
+import type { KepIconName } from 'shared/config/icons';
 
 export function Header({
   journal,
   summary,
+  onSelect,
 }: {
   journal: Journal;
   summary: ReturnType<typeof summarize>;
+  onSelect: (entry: Entry) => void;
 }) {
   const { t, date, duration } = useJournalText();
-  const { lessons, minutes, timed } = summary;
+  const { username, entries } = journal;
+  const { data } = useUserDetails(username);
+  const user = data?.username === username ? data : undefined;
+  const { lessons, minutes, timed, done, tasks, results } = summary;
+  const final = results.find((e) => e.result?.youngest);
+  const metrics: { icon: KepIconName; label: string; value: string | number; hint?: string }[] = [
+    { icon: 'course', label: t('lessons'), value: lessons.length },
+    {
+      icon: 'challenge-time',
+      label: t('durationLabel'),
+      value: timed.length ? duration(minutes) : '—',
+      hint: t('timed', { timed: timed.length }),
+    },
+    { icon: 'problems', label: t('solved'), value: journal.solved },
+    {
+      icon: 'todo',
+      label: t('homework'),
+      value: done + ' / ' + tasks.length,
+      hint: t('exerciseProgress', { done, all: tasks.length }),
+    },
+  ];
   return (
-    <header className="ij-hero">
-      <div className="ij-intro">
-        <div className="ij-kicker">
-          <IconifyIcon icon="lucide:graduation-cap" width={19} />
-          {t('title')}
-        </div>
-        <h1>
-          <Link
-            to={getResourceByUsername(resources.UserProfile, encodeURIComponent(journal.username))}
-            aria-label={t('profile', { username: journal.username })}
+    <Box component="header" sx={{ position: 'relative', isolation: 'isolate', overflow: 'hidden' }}>
+      {user?.coverPhoto && (
+        <Box
+          component="img"
+          alt=""
+          src={user.coverPhoto}
+          sx={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: -2,
+            width: 1,
+            height: 1,
+            objectFit: 'cover',
+            opacity: 0.12,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
+      <Box
+        aria-hidden
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: -1,
+          opacity: 0.18,
+          backgroundImage: 'radial-gradient(var(--kep-logo-ice) 1px, transparent 1px)',
+          backgroundSize: '12px 12px',
+          maskImage: 'linear-gradient(120deg, transparent 15%, black 100%)',
+          pointerEvents: 'none',
+        }}
+      />
+      <Stack
+        direction="row"
+        gap={{ xs: 2, md: 3 }}
+        alignItems="center"
+        sx={contentInsetSx}
+        flexWrap="wrap"
+      >
+        <Link
+          component={RouterLink}
+          to={getResourceByUsername(resources.UserProfile, encodeURIComponent(username))}
+          aria-label={t('profile', { username })}
+          color="inherit"
+          underline="none"
+          sx={{
+            display: 'flex',
+            gap: { xs: 2, md: 3 },
+            alignItems: 'center',
+            minWidth: 0,
+            flex: 1,
+          }}
+        >
+          <StatusAvatar
+            festive
+            src={user?.avatar}
+            alt={username}
+            status={user?.isOnline ? 'online' : 'offline'}
+            sx={{ width: { xs: 64, md: 80 }, height: { xs: 64, md: 80 } }}
           >
-            {journal.username}
-            <IconifyIcon icon="lucide:arrow-up-right" width={22} />
+            {username.slice(0, 1).toUpperCase()}
+          </StatusAvatar>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              component="h1"
+              sx={{
+                fontFamily: 'var(--kep-reading-font)',
+                fontSize: { xs: 30, md: 44 },
+                fontWeight: 500,
+                letterSpacing: '-.04em',
+                lineHeight: 1.15,
+                overflowWrap: 'anywhere',
+                width: 'fit-content',
+                background: 'linear-gradient(100deg, var(--kep-logo-sand), var(--kep-logo-ice))',
+                backgroundClip: 'text',
+                color: 'transparent',
+              }}
+            >
+              <MixedText>{username}</MixedText>
+            </Typography>
+            <Stack
+              direction="row"
+              alignItems="center"
+              flexWrap="wrap"
+              columnGap={1.5}
+              rowGap={0.4}
+              sx={{ mt: 1 }}
+            >
+              <Typography variant="body2" color="text.secondary">
+                {t('title')}
+              </Typography>
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{ display: { xs: 'none', sm: 'block' } }}
+              >
+                ·
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {date(entries[0].date, false, true)} –{' '}
+                {date(entries[entries.length - 1].date, true, true)}
+              </Typography>
+            </Stack>
+          </Box>
+        </Link>
+        {final && (
+          <Link
+            component="button"
+            type="button"
+            color="inherit"
+            underline="hover"
+            onClick={() => onSelect(final)}
+            sx={{
+              textAlign: 'left',
+              display: { xs: 'none', md: 'flex' },
+              gap: 1.5,
+              alignItems: 'center',
+            }}
+          >
+            <KepIcon name="competition" fontSize={30} color="warning.main" />
+            <Box component="span">
+              <Typography component="span" variant="body2" fontWeight={600} display="block">
+                {t('youngest')}
+              </Typography>
+              <Typography component="span" variant="caption" color="text.secondary">
+                {t('competitionName')} · {date(final.date)}
+              </Typography>
+            </Box>
           </Link>
-        </h1>
-        <div className="ij-period">
-          <IconifyIcon icon="lucide:calendar-days" width={16} />
-          {date(journal.entries[0].date, false, true)} –{' '}
-          {date(journal.entries[journal.entries.length - 1].date, true, true)}
-        </div>
-      </div>
-      <div className="ij-art" aria-hidden="true">
-        <svg viewBox="0 0 420 260" fill="none">
-          <g stroke="currentColor" opacity=".4" strokeDasharray="4 6">
-            <ellipse cx="211" cy="132" rx="186" ry="73" transform="rotate(-17 211 132)" />
-            <circle cx="215" cy="131" r="118" />
-          </g>
-          <g stroke="currentColor" strokeWidth="2">
-            <path d="M80 69v14m-7-7h14m238 115v12m-6-6h12M125 216v8m-4-4h8M288 30v8m-4-4h8" />
-            <path
-              strokeWidth="3"
-              d="M108 97l-12 9 12 9m19-18 12 9-12 9m-6-22-7 26M339 158h20l-10 16z"
-            />
-          </g>
-          <path
-            fill="var(--kep-sand)"
-            d="M366 76h5v6h6v5h-6v6h-5v-6h-6v-5h6zM65 155h4v4h-4zM248 232h7v7h-7z"
-          />
-          <circle cx="158" cy="30" r="4" fill="currentColor" />
-        </svg>
-        <Kepper pose="coding" size={{ xs: 140, sm: 226, md: 274 }} />
-      </div>
-      <dl className="ij-stats">
-        <div>
-          <dt>{t('lessons')}</dt>
-          <dd>{lessons.length}</dd>
-        </div>
-        {timed.length > 0 && (
-          <Tooltip title={t('timed', { timed: timed.length })} describeChild>
-            <div tabIndex={0}>
-              <dt>
-                {t('durationLabel')} <IconifyIcon icon="lucide:info" width={13} />
-              </dt>
-              <dd>{duration(minutes)}</dd>
-            </div>
-          </Tooltip>
         )}
-        <div>
-          <dt>{t('solved')}</dt>
-          <dd>{journal.solved}</dd>
-        </div>
-      </dl>
-    </header>
+      </Stack>
+      <Box
+        sx={[
+          contentGridSx,
+          {
+            bgcolor: 'transparent',
+            '& > *': { bgcolor: 'transparent' },
+            borderTopWidth: 1,
+            borderTopStyle: 'solid',
+            borderColor: 'divider',
+            gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(4,minmax(0,1fr))' },
+          },
+        ]}
+      >
+        {metrics.map(({ icon, label, value, hint }) => (
+          <Box
+            key={icon}
+            component="dl"
+            sx={{ ...contentInsetSx, m: 0, py: { xs: 1.5, sm: 2, md: 2.5 } }}
+          >
+            <Stack component="dt" direction="row" gap={1} alignItems="center">
+              <KepIcon name={icon} color="primary.main" fontSize={17} />
+              <Typography
+                component="span"
+                variant="label"
+                color="text.secondary"
+                sx={{ fontSize: { xs: 10.5, sm: 12 } }}
+              >
+                {icon === 'problems' || icon === 'todo' ? (
+                  <>
+                    <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
+                      {t(icon === 'todo' ? 'tasks' : 'problemsLabel')}
+                    </Box>
+                    <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                      {label}
+                    </Box>
+                  </>
+                ) : (
+                  label
+                )}
+              </Typography>
+            </Stack>
+            <Tooltip title={hint || ''} describeChild>
+              <Typography
+                component="dd"
+                tabIndex={hint ? 0 : undefined}
+                variant="metric"
+                sx={{
+                  m: 0,
+                  mt: 1.25,
+                  fontSize: { xs: 23, sm: 25, md: 30, lg: 32 },
+                  lineHeight: 1.15,
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {icon === 'challenge-time' && timed.length
+                  ? String(value)
+                      .split(/(\d+)/)
+                      .map((part, index) =>
+                        index % 2 ? (
+                          part
+                        ) : (
+                          <Box
+                            key={part + index}
+                            component="span"
+                            sx={{
+                              typography: 'body2',
+                              color: 'text.secondary',
+                              fontSize: { xs: 11, sm: 14 },
+                            }}
+                          >
+                            {part}
+                          </Box>
+                        ),
+                      )
+                  : value}
+              </Typography>
+            </Tooltip>
+          </Box>
+        ))}
+      </Box>
+    </Box>
   );
 }

@@ -18,7 +18,7 @@
     <!-- /kep:metadata -->
     <script>
       // Keep private journal links (including login return URLs) out of analytics.
-      if (/(?:\/|%2f)individual(?:\/|%2f)/i.test(location.pathname + location.search)) {
+      if (/(?:\/|%2f)(?:individual(?:\/|%2f)|[a-z0-9-]+-individual(?:$|[/?&%]))/i.test(location.pathname + location.search)) {
         const referrer = document.createElement('meta');
         referrer.name = 'referrer';
         referrer.content = 'no-referrer';
