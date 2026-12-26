@@ -2,13 +2,53 @@ import { useState } from 'react';
 import { Box, Button, Link, Stack, Typography } from '@mui/material';
 import { resources } from 'app/routes/resources';
 import { contentInsetSx, interactiveContentSx } from 'app/theme/styles/content';
-import type { Entry, Task } from 'modules/individual/domain';
+import type { Entry, Reading, Task } from 'modules/individual/domain';
 import { taskStatus } from 'modules/individual/domain';
-import { useJournalText } from 'modules/individual/ui/shared';
+import { Count, useJournalText } from 'modules/individual/ui/shared';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepIcon from 'shared/components/base/KepIcon';
 import PatternArtwork from 'shared/components/common/PatternArtwork';
 import { TaskList } from './Homework';
+
+export function Project({ project }: { project: Reading }) {
+  const { t } = useJournalText();
+  return (
+    <Link
+      href={project.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      color="inherit"
+      underline="none"
+      sx={{
+        ...interactiveContentSx,
+        display: 'flex',
+        alignItems: 'center',
+        px: 2.5,
+        py: { xs: 1.75, md: 2.25 },
+        gap: 1.5,
+        borderBottom: 1,
+        borderColor: 'divider',
+      }}
+    >
+      <KepIcon name="shop" fontSize={24} color="primary.main" />
+      <Box component="span" sx={{ flex: 1, minWidth: 0 }}>
+        <Typography
+          component="span"
+          variant="label"
+          color="text.secondary"
+          display="block"
+          sx={{ mb: 0.4 }}
+        >
+          {t('projectLabel')}
+        </Typography>
+        <Typography component="span" variant="h6" sx={{ overflowWrap: 'anywhere' }}>
+          {project.title}
+        </Typography>
+      </Box>
+      <IconifyIcon icon="mdi:arrow-top-right" width={20} sx={{ color: 'primary.main' }} />
+    </Link>
+  );
+}
 
 export function CurrentTasks({
   tasks,
@@ -59,6 +99,7 @@ export function CurrentTasks({
           sx={{ fontSize: 24, lineHeight: 1.25, position: 'relative' }}
         >
           {t('current')}
+          <Count value={tasks.length} />
         </Typography>
       </Box>
       {tasks.length ? (
@@ -76,7 +117,8 @@ export function CurrentTasks({
                 color="text.secondary"
                 sx={{ pt: 2, display: { xs: tracked.length ? 'none' : 'block', md: 'block' } }}
               >
-                {t('unknown')} · {pending.length}
+                {t('unknown')}
+                <Count value={pending.length} />
               </Typography>
               {!!tracked.length && (
                 <Button
@@ -94,7 +136,8 @@ export function CurrentTasks({
                   }}
                   endIcon={<IconifyIcon icon={expanded ? 'mdi:chevron-up' : 'mdi:chevron-down'} />}
                 >
-                  {t('unknown')} · {pending.length}
+                  {t('unknown')}
+                  <Count value={pending.length} />
                 </Button>
               )}
               <Box

@@ -1,11 +1,12 @@
 import { Box, Dialog, DialogContent, Link, Stack, Typography } from '@mui/material';
 import { getResourceById, resources } from 'app/routes/resources';
 import type { Entry } from 'modules/individual/domain';
-import { Terms, useJournalText } from 'modules/individual/ui/shared';
+import { Count, Terms, useJournalText } from 'modules/individual/ui/shared';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import ClipboardButton from 'shared/components/common/ClipboardButton';
 import DialogHeader from 'shared/components/common/DialogHeader';
 import { TaskList } from '../components/Homework';
+import { SolutionRows } from '../components/Solutions';
 import { Meta } from '../components/Timeline';
 
 export function LessonDialog({ entry, onClose }: { entry: Entry; onClose: () => void }) {
@@ -75,9 +76,21 @@ export function LessonDialog({ entry, onClose }: { entry: Entry; onClose: () => 
               </Box>
             </Box>
           )}
+          {!!entry.solutions.length && (
+            <section>
+              <Typography variant="h6">
+                {t(entry.number ? 'inClass' : 'solved')}
+                <Count value={entry.solutions.length} />
+              </Typography>
+              <SolutionRows solutions={entry.solutions} compact />
+            </section>
+          )}
           {!!entry.tasks.length && (
             <section>
-              <Typography variant="h6">{t('homework')}</Typography>
+              <Typography variant="h6">
+                {t('homework')}
+                <Count value={entry.tasks.length} />
+              </Typography>
               <TaskList tasks={entry.tasks} />
             </section>
           )}
@@ -89,16 +102,19 @@ export function LessonDialog({ entry, onClose }: { entry: Entry; onClose: () => 
           )}
           {!!entry.terms.length && (
             <section>
-              <Typography variant="h6">{t('terms')}</Typography>
-              <Typography variant="caption" color="text.secondary">
-                {t('termHint')}
+              <Typography variant="h6">
+                {t('terms')}
+                <Count value={entry.terms.length} />
               </Typography>
               <Terms terms={entry.terms} />
             </section>
           )}
           {!!entry.links.length && (
             <Stack component="section" direction="column" gap={1} alignItems="flex-start">
-              <Typography variant="h6">{t('links')}</Typography>
+              <Typography variant="h6">
+                {t('links')}
+                <Count value={entry.links.length} />
+              </Typography>
               {entry.links.map((link) => (
                 <Link
                   href={link.url}

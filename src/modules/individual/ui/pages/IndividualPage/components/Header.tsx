@@ -20,7 +20,7 @@ export function Header({
   onSelect: (entry: Entry) => void;
 }) {
   const { t, date, duration } = useJournalText();
-  const { username, entries } = journal;
+  const { username } = journal;
   const { data } = useUserDetails(username);
   const user = data?.username === username ? data : undefined;
   const { lessons, minutes, timed, done, tasks, results } = summary;
@@ -121,29 +121,9 @@ export function Header({
             >
               <MixedText>{username}</MixedText>
             </Typography>
-            <Stack
-              direction="row"
-              alignItems="center"
-              flexWrap="wrap"
-              columnGap={1.5}
-              rowGap={0.4}
-              sx={{ mt: 1 }}
-            >
-              <Typography variant="body2" color="text.secondary">
-                {t('title')}
-              </Typography>
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ display: { xs: 'none', sm: 'block' } }}
-              >
-                ·
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {date(entries[0].date, false, true)} –{' '}
-                {date(entries[entries.length - 1].date, true, true)}
-              </Typography>
-            </Stack>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+              {t('title')}
+            </Typography>
           </Box>
         </Link>
         {final && (

@@ -1,7 +1,17 @@
 import type { TrainingJournal } from 'shared/api/orval/generated/individual/index.schemas';
-import type { Entry, Journal, Task } from '../../domain';
+import type { Entry, Journal, Solution, Task } from '../../domain';
 
 export const mapJournal = (data: TrainingJournal, token: string): Journal => {
+  const solutions: Solution[] = data.solutions.map((s) => ({
+    id: s.id,
+    title: s.title,
+    date: s.date,
+    time: s.time,
+    contestId: s.contestId ?? null,
+    symbol: s.symbol,
+    homework: s.homework,
+    lesson: s.lesson ?? null,
+  }));
   const glossary = data.glossary.map(({ name, meaning }) => ({ name, meaning }));
   const terms = new Map(glossary.map((term) => [term.name, term]));
   const entries: Entry[] = data.entries.map((item) => {
@@ -27,6 +37,14 @@ export const mapJournal = (data: TrainingJournal, token: string): Journal => {
       minutes: item.minutes ?? null,
       time: item.start && item.end ? item.start + '–' + item.end : '',
       place: item.place || '',
+      mode: item.mode,
+      project: item.project ? { ...item.project } : undefined,
+      solutions: solutions.filter((s) =>
+        item.number != null
+          ? s.lesson === item.number
+          : item.result != null && s.contestId === item.result.id,
+      ),
+
       title: item.title,
       summary: item.summary,
       notes: item.notes ?? [],
@@ -52,5 +70,5 @@ export const mapJournal = (data: TrainingJournal, token: string): Journal => {
     if (entry.kind === 'lesson')
       entry.reminders = reminders.filter((task) => task.remindedOn === entry.date);
   }
-  return { entries, glossary, solved: data.solved, username: data.username };
+  return { entries, solutions, glossary, solved: data.solved, username: data.username };
 };

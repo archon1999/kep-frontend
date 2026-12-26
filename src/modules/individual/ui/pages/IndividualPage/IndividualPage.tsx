@@ -5,18 +5,20 @@ import { getIndividualAlias, resources } from 'app/routes/resources';
 import { contentInsetSx } from 'app/theme/styles/content';
 import { useJournal } from 'modules/individual/application';
 import { type Entry, type Journal, summarize } from 'modules/individual/domain';
-import { useJournalText } from 'modules/individual/ui/shared';
+import { Count, useJournalText } from 'modules/individual/ui/shared';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import EmptyState from 'shared/components/common/EmptyState';
 import ResponsiveTabs from 'shared/components/common/ResponsiveTabs';
 import FramedPage from 'shared/components/sections/common/FramedPage';
+import { Glossary } from './components/Glossary';
 import { Header } from './components/Header';
-import { Achievement, CurrentTasks } from './components/Highlights';
+import { Achievement, CurrentTasks, Project } from './components/Highlights';
 import { Homework } from './components/Homework';
-import { Glossary, Timeline } from './components/Timeline';
+import { Solutions } from './components/Solutions';
+import { Timeline } from './components/Timeline';
 import { LessonDialog } from './dialogs/LessonDialog';
 
-const sections = ['timeline', 'tasks', 'dictionary'] as const;
+const sections = ['timeline', 'tasks', 'solutions', 'dictionary'] as const;
 type Section = (typeof sections)[number];
 
 const JournalView = ({ journal }: { journal: Journal }) => {
@@ -25,6 +27,13 @@ const JournalView = ({ journal }: { journal: Journal }) => {
   const [newest, setNewest] = useState(true);
   const [selected, setSelected] = useState<Entry | null>(null);
   const summary = summarize(journal.entries);
+  const project = [...journal.entries].reverse().find((e) => e.project)?.project;
+  const counts = {
+    timeline: summary.lessons.length,
+    tasks: summary.tasks.length,
+    solutions: journal.solutions.length,
+    dictionary: journal.glossary.length,
+  };
   const showTasks = () => {
     setSection('tasks');
     requestAnimationFrame(() =>
@@ -75,8 +84,17 @@ const JournalView = ({ journal }: { journal: Journal }) => {
               containerSx={{ flex: 1, minWidth: 0 }}
               items={sections.map((key) => ({
                 value: key,
-                label: t(key) + (key === 'dictionary' ? ' · ' + journal.glossary.length : ''),
-                tabProps: { id: 'ij-tab-' + key, 'aria-controls': 'ij-panel' },
+                label: (
+                  <span>
+                    {t(key)}
+                    <Count value={counts[key]} />
+                  </span>
+                ),
+                tabProps: {
+                  id: 'ij-tab-' + key,
+                  'aria-controls': 'ij-panel',
+                  'aria-label': t(key) + ' ' + counts[key],
+                },
               }))}
             />
             {section === 'timeline' && (
@@ -97,14 +115,21 @@ const JournalView = ({ journal }: { journal: Journal }) => {
           </Stack>
           <Box id="ij-panel" role="tabpanel" aria-label={t(section)}>
             {section === 'timeline' && (
-              <Timeline entries={journal.entries} onSelect={setSelected} newest={newest} />
+              <Timeline
+                entries={journal.entries}
+                solutions={journal.solutions}
+                onSelect={setSelected}
+                newest={newest}
+              />
             )}
             {section === 'tasks' && <Homework entries={journal.entries} onSelect={setSelected} />}
+            {section === 'solutions' && <Solutions solutions={journal.solutions} />}
             {section === 'dictionary' && <Glossary terms={journal.glossary} />}
           </Box>
         </Box>
         {section === 'timeline' && (
           <Box component="aside" sx={{ gridArea: 'tasks', minWidth: 0 }}>
+            {project && <Project project={project} />}
             <CurrentTasks
               tasks={summary.current}
               onTasks={showTasks}
@@ -115,6 +140,7 @@ const JournalView = ({ journal }: { journal: Journal }) => {
           </Box>
         )}
         <Box component="aside" sx={{ gridArea: 'results', minWidth: 0 }}>
+          {project && section !== 'timeline' && <Project project={project} />}
           <Achievement entries={summary.results} onSelect={setSelected} />
         </Box>
       </Box>

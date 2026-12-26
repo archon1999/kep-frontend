@@ -4,6 +4,18 @@
  * Training API
  * OpenAPI spec version: v1
  */
+export interface TrainingSolve {
+  id: number;
+  /** @minLength 1 */
+  title: string;
+  date: string;
+  time: string;
+  lesson: number;
+  homework: boolean;
+  contestId: number;
+  symbol: string;
+}
+
 export interface Reading {
   /**
    * @minLength 1
@@ -64,12 +76,21 @@ export const TrainingEntryKind = {
   competition: 'competition',
 } as const;
 
+export type TrainingEntryMode = (typeof TrainingEntryMode)[keyof typeof TrainingEntryMode];
+
+export const TrainingEntryMode = {
+  online: 'online',
+  onsite: 'onsite',
+} as const;
+
 export interface TrainingEntry {
   kind: TrainingEntryKind;
   date: string;
   start?: string;
   end?: string;
   place?: string;
+  mode?: TrainingEntryMode;
+  project?: Reading;
   /**
    * @minLength 1
    * @maxLength 180
@@ -82,7 +103,7 @@ export interface TrainingEntry {
   code?: string;
   /** @items.minLength 1 */
   terms?: string[];
-  links?: Reading[];
+  links: Reading[];
   /** @pattern ^[-a-zA-Z0-9_]+$ */
   image?: string;
   /** @minimum 1 */
@@ -108,6 +129,7 @@ export interface Term {
 }
 
 export interface TrainingJournal {
+  solutions: TrainingSolve[];
   /** @minLength 1 */
   username: string;
   solved: number;

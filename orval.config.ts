@@ -21,6 +21,7 @@ export default defineConfig({
         schemas: [
           'Reading',
           'TrainingProblem',
+          'TrainingSolve',
           'TrainingTask',
           'CompetitionResult',
           'TrainingEntry',

@@ -40,6 +40,7 @@ test('only timed lessons contribute minutes and reminders are counted once', () 
     result: null,
     tasks: [],
     reminders: [],
+    solutions: [],
   };
   const entries: Entry[] = [
     lesson,

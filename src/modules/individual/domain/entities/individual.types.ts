@@ -21,7 +21,20 @@ export type Task = {
   problems: Exercise[];
 };
 export type Result = { id: number; solved: number; rank: number | null; youngest: boolean };
+export type Solution = {
+  id: number;
+  title: string;
+  date: string;
+  time: string;
+  lesson: number | null;
+  homework: boolean;
+  contestId: number | null;
+  symbol: string;
+};
 export interface Entry {
+  mode?: 'onsite' | 'online';
+  project?: Reading;
+  solutions: Solution[];
   kind: EntryKind;
   number: number | null;
   date: string;
@@ -40,4 +53,10 @@ export interface Entry {
   tasks: Task[];
   reminders: Task[];
 }
-export type Journal = { username: string; solved: number; entries: Entry[]; glossary: Term[] };
+export type Journal = {
+  solutions: Solution[];
+  username: string;
+  solved: number;
+  entries: Entry[];
+  glossary: Term[];
+};

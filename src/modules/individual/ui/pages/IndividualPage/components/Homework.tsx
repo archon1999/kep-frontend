@@ -2,7 +2,7 @@ import { Box, LinearProgress, Link, Stack, Typography } from '@mui/material';
 import { getResourceById, getResourceByParams, resources } from 'app/routes/resources';
 import { contentInsetSx, interactiveContentSx } from 'app/theme/styles/content';
 import { type Entry, type Task, summarize, taskStatus } from 'modules/individual/domain';
-import { useJournalText } from 'modules/individual/ui/shared';
+import { Count, useJournalText } from 'modules/individual/ui/shared';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepIcon from 'shared/components/base/KepIcon';
 
@@ -17,7 +17,10 @@ function Exercises({ task }: { task: Task }) {
         '&[open] summary': { mb: 1 },
       }}
     >
-      <summary>{t('exercises')}</summary>
+      <summary>
+        {t('exercises')}
+        <Count value={task.problems.length} />
+      </summary>
       {task.problems.map((p) => {
         const href = p.contestId
           ? getResourceByParams(resources.ContestProblem, { id: p.contestId, symbol: p.symbol })
@@ -263,7 +266,8 @@ export function Homework({
               name === 'done' ? 'success.main' : name === 'open' ? 'primary.main' : 'text.secondary'
             }
           >
-            {t(name)} · {n}
+            {t(name)}
+            <Count value={n} />
           </Typography>
         ))}
       </Stack>

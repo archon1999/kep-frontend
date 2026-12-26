@@ -1,28 +1,80 @@
 import { useState } from 'react';
-import { Box, InputAdornment, Link, Stack, TextField, Typography } from '@mui/material';
-import { contentGridSx, contentInsetSx, interactiveContentSx } from 'app/theme/styles/content';
-import { type Entry, type Term, taskStatus } from 'modules/individual/domain';
-import { Terms, useJournalText } from 'modules/individual/ui/shared';
+import { Box, Link, Stack, Tooltip, Typography } from '@mui/material';
+import { contentInsetSx, interactiveContentSx } from 'app/theme/styles/content';
+import {
+  type Entry,
+  type Solution,
+  byDay,
+  isIndependent,
+  taskStatus,
+} from 'modules/individual/domain';
+import { Count, Terms, useJournalText } from 'modules/individual/ui/shared';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepIcon from 'shared/components/base/KepIcon';
+import { IndependentSession } from './Solutions';
+
+function LessonMode({ entry }: { entry: Entry }) {
+  const { t } = useJournalText();
+  const [open, setOpen] = useState(false);
+  if (!entry.mode) return null;
+  const title = [t(entry.mode), entry.place].filter(Boolean).join(' · ');
+  return (
+    <Tooltip
+      arrow
+      title={title}
+      open={open}
+      onOpen={() => setOpen(true)}
+      onClose={() => setOpen(false)}
+      disableTouchListener
+    >
+      <Box
+        component="button"
+        type="button"
+        aria-label={title}
+        onClick={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') setOpen(false);
+        }}
+        sx={{
+          p: 0.5,
+          m: -0.5,
+          border: 0,
+          display: 'inline-flex',
+          position: 'relative',
+          zIndex: 1,
+          bgcolor: 'transparent',
+          cursor: 'help',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: 'text.secondary',
+          '&:hover,&:focus-visible': { color: 'primary.main' },
+        }}
+      >
+        <IconifyIcon
+          icon={entry.mode === 'online' ? 'mdi:video-outline' : 'mdi:map-marker-outline'}
+          width={20}
+          height={20}
+          sx={{ fontSize: 20, width: 20, height: 20 }}
+        />
+      </Box>
+    </Tooltip>
+  );
+}
 
 export function Meta({ entry }: { entry: Entry }) {
-  const { t, label, date } = useJournalText();
-  const solved = entry.result?.solved ?? entry.solved;
-  const progress = entry.tasks.length
-    ? entry.tasks.filter((task) => taskStatus(task) === 'done').length + '/' + entry.tasks.length
-    : '';
+  const { label, date } = useJournalText();
   return (
     <Stack
       direction="row"
       alignItems="center"
       flexWrap="wrap"
-      columnGap={2}
-      rowGap={0.5}
+      columnGap={{ xs: 1.75, sm: 2.5 }}
+      rowGap={1.25}
       sx={{
         typography: 'body2',
         color: 'text.secondary',
-        '& > span': { display: 'inline-flex', alignItems: 'center', gap: 0.75 },
+        '& > span': { display: 'inline-flex', alignItems: 'center', gap: 0.85 },
       }}
     >
       <Box component="span" sx={{ color: 'primary.main', fontWeight: 600 }}>
@@ -41,30 +93,60 @@ export function Meta({ entry }: { entry: Entry }) {
       <span>{date(entry.date)}</span>
       {entry.time && (
         <span>
-          <KepIcon name="challenge-time" fontSize={16} />
+          <KepIcon name="challenge-time" fontSize={17} />
           {entry.time}
         </span>
       )}
-      {entry.place && (
-        <span>
-          <IconifyIcon
-            icon={entry.place === 'Google Meet' ? 'mdi:video-outline' : 'mdi:map-marker-outline'}
-            width={17}
-          />
-          {entry.place}
-        </span>
+      {entry.kind === 'lesson' ? (
+        <LessonMode entry={entry} />
+      ) : (
+        entry.place && (
+          <span>
+            <IconifyIcon icon="mdi:map-marker-outline" width={18} />
+            {entry.place}
+          </span>
+        )
       )}
+    </Stack>
+  );
+}
+
+function Outcomes({ entry }: { entry: Entry }) {
+  const { t } = useJournalText();
+  const solved = entry.result?.solved ?? entry.solved;
+  const done = entry.tasks.filter((task) => taskStatus(task) === 'done').length;
+  if (!solved && !entry.tasks.length && !entry.reminders.length) return null;
+  return (
+    <Stack
+      direction="row"
+      flexWrap="wrap"
+      alignItems="center"
+      columnGap={3}
+      rowGap={1.5}
+      sx={{
+        mt: 2.75,
+        typography: 'body2',
+        color: 'text.secondary',
+        '& > span': { display: 'inline-flex', alignItems: 'center', gap: 0.75 },
+      }}
+    >
       {!!solved && (
         <Box component="span" sx={{ color: 'success.main' }}>
-          <KepIcon name="check" fontSize={16} />
-          {t('solves', { n: solved })}
+          <KepIcon name="check" fontSize={17} />
+          <span>
+            {t(entry.kind === 'lesson' ? 'inClass' : 'solved')}
+            <Count value={solved} />
+          </span>
           {entry.result?.rank && ' · ' + t('rank', { n: entry.result.rank })}
         </Box>
       )}
-      {progress && (
+      {!!entry.tasks.length && (
         <span>
           <KepIcon name="todo" fontSize={17} />
-          {t('homework')} · {progress}
+          <span>
+            {t('homework')}
+            <Count value={done + '/' + entry.tasks.length} />
+          </span>
         </span>
       )}
       {!!entry.reminders.length && (
@@ -79,135 +161,87 @@ export function Meta({ entry }: { entry: Entry }) {
 
 export function Timeline({
   entries,
+  solutions,
   onSelect,
   newest,
 }: {
   entries: Entry[];
+  solutions: Solution[];
   onSelect: (e: Entry) => void;
   newest: boolean;
 }) {
-  const ordered = newest ? [...entries].reverse() : entries;
+  const independent = byDay(solutions.filter(isIndependent));
+  const ordered = [
+    ...entries.map((entry) => ({ stamp: entry.date + (entry.time.slice(0, 5) || '00:00'), entry })),
+    ...independent.map(([day, list]) => ({ stamp: day + list[0].time, list })),
+  ].sort((a, b) => (newest ? -1 : 1) * a.stamp.localeCompare(b.stamp));
   return (
     <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none' }}>
-      {ordered.map((entry) => (
-        <Box
-          component="li"
-          key={entry.date + entry.title}
-          sx={{
-            ...contentInsetSx,
-            ...interactiveContentSx,
-            position: 'relative',
-            borderBottom: 1,
-            borderColor: 'divider',
-          }}
-        >
-          <Meta entry={entry} />
-          <Typography
-            component="h2"
-            variant="h5"
-            sx={{ mt: 1.25, mb: 0.75, lineHeight: 1.3, fontSize: { xs: 19, md: 22 } }}
+      {ordered.map((item) => {
+        if ('list' in item)
+          return (
+            <li key={'self' + item.stamp}>
+              <IndependentSession solutions={item.list} />
+            </li>
+          );
+        const { entry } = item;
+        return (
+          <Box
+            component="li"
+            key={entry.date + entry.title}
+            sx={{
+              ...contentInsetSx,
+              ...interactiveContentSx,
+              py: { xs: 3.25, md: 4.25 },
+              position: 'relative',
+              borderBottom: 1,
+              borderColor: 'divider',
+            }}
           >
-            <Link
-              component="button"
-              type="button"
-              onClick={() => onSelect(entry)}
-              underline="none"
-              color="inherit"
-              variant="inherit"
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 1,
-                width: 1,
-                textAlign: 'left',
-                '&::after': { content: '""', position: 'absolute', inset: 0 },
-                '&:hover': { color: 'primary.main' },
-              }}
+            <Meta entry={entry} />
+            <Typography
+              component="h2"
+              variant="h5"
+              sx={{ mt: 2, mb: 1.5, lineHeight: 1.35, fontSize: { xs: 20, md: 23 } }}
             >
-              {entry.title}
-              <IconifyIcon
-                icon="mdi:chevron-right"
-                width={21}
-                sx={{ flexShrink: 0, color: 'text.secondary' }}
-              />
-            </Link>
-          </Typography>
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ lineHeight: 1.65, maxWidth: '78ch' }}
-          >
-            {entry.summary}
-          </Typography>
-          <Terms terms={entry.terms} limit={6} onMore={() => onSelect(entry)} />
-        </Box>
-      ))}
-    </Box>
-  );
-}
-
-export function Glossary({ terms }: { terms: Term[] }) {
-  const { t } = useJournalText();
-  const [query, setQuery] = useState('');
-  const matches = terms
-    .filter((term) =>
-      (term.name + ' ' + term.meaning)
-        .toLocaleLowerCase()
-        .includes(query.trim().toLocaleLowerCase()),
-    )
-    .sort((a, b) => a.name.localeCompare(b.name));
-  return (
-    <>
-      <Box sx={{ ...contentInsetSx, borderBottom: 1, borderColor: 'divider' }}>
-        <TextField
-          fullWidth
-          value={query}
-          size="small"
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('search')}
-          slotProps={{
-            htmlInput: { 'aria-label': t('search') },
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <KepIcon name="search" fontSize={20} />
-                </InputAdornment>
-              ),
-              endAdornment: <InputAdornment position="end">{matches.length}</InputAdornment>,
-            },
-          }}
-        />
-      </Box>
-      {!matches.length && (
-        <Typography sx={contentInsetSx} role="status">
-          {t('empty')}
-        </Typography>
-      )}
-      <Box
-        component="dl"
-        sx={{
-          ...contentGridSx,
-          m: 0,
-          gridTemplateColumns: { xs: 'minmax(0,1fr)', sm: 'repeat(2,minmax(0,1fr))' },
-        }}
-      >
-        {matches.map((term) => (
-          <Box key={term.name} sx={contentInsetSx}>
-            <Typography component="dt" fontWeight={600} color="primary.main" sx={{ mb: 0.75 }}>
-              {term.name}
+              <Link
+                component="button"
+                type="button"
+                onClick={() => onSelect(entry)}
+                underline="none"
+                color="inherit"
+                variant="inherit"
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 1.5,
+                  width: 1,
+                  textAlign: 'left',
+                  '&::after': { content: '""', position: 'absolute', inset: 0 },
+                  '&:hover': { color: 'primary.main' },
+                }}
+              >
+                {entry.title}
+                <IconifyIcon
+                  icon="mdi:chevron-right"
+                  width={21}
+                  sx={{ flexShrink: 0, color: 'text.secondary' }}
+                />
+              </Link>
             </Typography>
             <Typography
-              component="dd"
               variant="body2"
               color="text.secondary"
-              sx={{ m: 0, lineHeight: 1.6 }}
+              sx={{ lineHeight: 1.75, maxWidth: '78ch' }}
             >
-              {term.meaning}
+              {entry.summary}
             </Typography>
+            <Terms terms={entry.terms} limit={6} onMore={() => onSelect(entry)} />
+            <Outcomes entry={entry} />
           </Box>
-        ))}
-      </Box>
-    </>
+        );
+      })}
+    </Box>
   );
 }

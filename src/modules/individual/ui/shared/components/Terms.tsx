@@ -19,9 +19,9 @@ export const Terms = ({
     <Stack
       direction="row"
       flexWrap="wrap"
-      columnGap={2.25}
-      rowGap={1}
-      sx={{ mt: 1.5 }}
+      columnGap={2.5}
+      rowGap={1.5}
+      sx={{ mt: 2 }}
       aria-label={t('terms')}
     >
       {terms.slice(0, limit).map((term) => (

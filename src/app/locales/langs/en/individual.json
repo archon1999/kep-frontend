@@ -35,7 +35,7 @@
     "links": "Resources",
     "image": "Lesson attachment",
     "sample": "JavaScript",
-    "search": "Find a term or definition",
+    "search": "Search terms or definitions",
     "empty": "No matching terms",
     "order": "Change order",
     "newFirst": "Newest first",
@@ -50,7 +50,19 @@
     "exercises": "View problems",
     "exerciseProgress": "{{done}} / {{all}} completed",
     "noTasks": "No tasks assigned yet",
-    "termHint": "Select a term to see its definition.",
-    "problemsLabel": "Solved"
+    "problemsLabel": "Solved",
+    "solutions": "Problems",
+    "all": "All",
+    "inClass": "In class",
+    "independent": "Independent",
+    "assignedSet": "Homework",
+    "inContest": "Contest",
+    "selfStudy": "Independent practice",
+    "online": "Online lesson",
+    "onsite": "On-site lesson",
+    "projectLabel": "Online store",
+    "searchSolutions": "Search by number or title",
+    "emptySolutions": "No problems found",
+    "matches": "Results"
   }
 }

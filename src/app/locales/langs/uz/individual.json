@@ -35,7 +35,7 @@
     "links": "Materiallar",
     "image": "Darsga ilova qilingan rasm",
     "sample": "JavaScript",
-    "search": "Atama yoki izohdan qidirish",
+    "search": "Atama yoki izohni qidirish",
     "empty": "Mos atama topilmadi",
     "order": "Darslar tartibi",
     "newFirst": "Yangilari avval",
@@ -50,7 +50,19 @@
     "exercises": "Masalalarni ko‘rish",
     "exerciseProgress": "{{done}} / {{all}} bajarildi",
     "noTasks": "Vazifalar hali berilmagan",
-    "termHint": "Izohni ko‘rish uchun atamani bosing.",
-    "problemsLabel": "Masalalar"
+    "problemsLabel": "Masalalar",
+    "solutions": "Masalalar",
+    "all": "Hammasi",
+    "inClass": "Darsda",
+    "independent": "Mustaqil",
+    "assignedSet": "Uy vazifasi",
+    "inContest": "Musobaqada",
+    "selfStudy": "Mustaqil yechilgan masalalar",
+    "online": "Onlayn dars",
+    "onsite": "Joyida o‘tilgan dars",
+    "projectLabel": "Onlayn do‘kon",
+    "searchSolutions": "Raqam yoki nom bo‘yicha qidirish",
+    "emptySolutions": "Masala topilmadi",
+    "matches": "Natijalar"
   }
 }
