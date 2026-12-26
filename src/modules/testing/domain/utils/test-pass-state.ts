@@ -31,7 +31,14 @@ export const randomShuffle = <T>(items: T[]): T[] => {
   return shuffled;
 };
 
+const sameItems = (items: unknown, expected: string[]): items is string[] => {
+  if (!Array.isArray(items) || items.length !== expected.length) return false;
+  const values = [...items].sort();
+  return [...expected].sort().every((value, i) => values[i] === value);
+};
+
 export const buildInitialState = (question: TestPassQuestion): QuestionState => {
+  const saved = question.savedArrangement;
   switch (question.type) {
     case QuestionType.SingleChoice:
       return {
@@ -57,23 +64,40 @@ export const buildInitialState = (question: TestPassQuestion): QuestionState => 
       };
     case QuestionType.Conformity: {
       const options = question.options ?? [];
-      const groupOne = randomShuffle(options.map((option) => option.optionMain ?? ''));
-      const groupTwo = randomShuffle(options.map((option) => option.optionSecondary ?? ''));
-      return { type: QuestionType.Conformity, groupOne, groupTwo };
+      const left = options.map((option) => option.optionMain ?? '');
+      const right = options.map((option) => option.optionSecondary ?? '');
+      if (sameItems(saved?.groupOne, left) && sameItems(saved?.groupTwo, right)) {
+        return { type: question.type, groupOne: saved.groupOne, groupTwo: saved.groupTwo };
+      }
+      return { type: question.type, groupOne: randomShuffle(left), groupTwo: randomShuffle(right) };
     }
     case QuestionType.Ordering: {
-      const ordering = randomShuffle(
-        (question.options ?? []).map(
-          (option, index) =>
-            option.option ?? option.optionSecondary ?? option.optionMain ?? `#${index + 1}`,
-        ),
+      const values = (question.options ?? []).map(
+        (option, index) =>
+          option.option ?? option.optionSecondary ?? option.optionMain ?? `#${index + 1}`,
       );
+      const ordering = sameItems(saved?.ordering, values) ? saved.ordering : randomShuffle(values);
       return { type: QuestionType.Ordering, ordering };
     }
     case QuestionType.Classification: {
       const optionKeys = Array.from(
         new Set((question.options ?? []).map((option) => option.optionMain ?? '').filter(Boolean)),
       );
+      const stored = saved?.groups;
+      if (
+        Array.isArray(stored) &&
+        stored.every((group) => Array.isArray(group?.values)) &&
+        sameItems(
+          stored.map(({ key }) => key),
+          optionKeys,
+        ) &&
+        sameItems(
+          stored.flatMap(({ values }) => values),
+          (question.options ?? []).map((option) => option.optionSecondary ?? ''),
+        )
+      ) {
+        return { type: question.type, groups: stored };
+      }
       const groupsMap = new Map<string, string[]>();
 
       optionKeys.forEach((key) => groupsMap.set(key, []));

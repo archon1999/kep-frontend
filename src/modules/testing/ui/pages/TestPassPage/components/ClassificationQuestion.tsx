@@ -19,11 +19,17 @@ import { DragLocation, moveClassificationItem } from '../dragAndDrop';
 
 interface ClassificationQuestionProps {
   question: TestPassQuestion;
+  showHint?: boolean;
   groups: ClassificationGroup[];
   onChange: (groups: ClassificationGroup[]) => void;
 }
 
-const ClassificationQuestion = ({ question, groups, onChange }: ClassificationQuestionProps) => {
+const ClassificationQuestion = ({
+  showHint = true,
+  question,
+  groups,
+  onChange,
+}: ClassificationQuestionProps) => {
   const { t } = useTranslation();
   const theme = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'));
@@ -72,9 +78,11 @@ const ClassificationQuestion = ({ question, groups, onChange }: ClassificationQu
       <QuestionHeader question={question} />
       {useGroupSelectors ? (
         <Stack spacing={1.5}>
-          <Typography variant="body2" color="text.secondary">
-            {t('tests.classificationHint')}
-          </Typography>
+          {showHint && (
+            <Typography variant="body2" color="text.secondary">
+              {t('tests.classificationHint')}
+            </Typography>
+          )}
           {entries.map(({ key, value, source }) => (
             <Stack
               key={key}

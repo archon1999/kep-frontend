@@ -53,6 +53,7 @@ export const useTestPassPage = () => {
   const [questionsOpen, setQuestionsOpen] = useState(false);
 
   const autoFinishRef = useRef(false);
+  const hydratedPassId = useRef<number | undefined>(undefined);
 
   const getQuestionKey = (question: TestPassQuestion) =>
     (question.id ?? question.number).toString();
@@ -183,12 +184,16 @@ export const useTestPassPage = () => {
 
     setQuestions(hydrated);
     setQuestionStates(initialStates);
-    setCurrentIndex(0);
-    setTimerReady(false);
-    setIsFinished(false);
-    setFinishResult(null);
-    autoFinishRef.current = false;
-  }, [testPass?.test?.questions]);
+    if (hydratedPassId.current !== testPass.id) {
+      hydratedPassId.current = testPass.id;
+      setCurrentIndex(0);
+      setIsFinished(false);
+      setFinishResult(null);
+      autoFinishRef.current = false;
+    } else {
+      setCurrentIndex((index) => Math.min(index, hydrated.length - 1));
+    }
+  }, [testPass?.id, testPass?.test?.questions]);
 
   useEffect(() => {
     if (!testPass) {
@@ -218,7 +223,7 @@ export const useTestPassPage = () => {
 
     setRemainingMs(Math.max(totalMs - elapsed, 0));
     setTimerReady(true);
-  }, [testPass?.started, testPass?.test.duration]);
+  }, [testPass?.id, testPass?.started, testPass?.test.duration]);
 
   useEffect(() => {
     if (!timerReady) {

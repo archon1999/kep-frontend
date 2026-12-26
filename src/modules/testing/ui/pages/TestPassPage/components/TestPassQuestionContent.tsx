@@ -2,11 +2,11 @@ import { useTestPassPage } from 'modules/testing/application/hooks/useTestPassPa
 import { QuestionType } from 'modules/testing/domain';
 import ClassificationQuestion from 'modules/testing/ui/pages/TestPassPage/components/ClassificationQuestion.tsx';
 import CodeInputQuestion from 'modules/testing/ui/pages/TestPassPage/components/CodeInputQuestion.tsx';
-import ConformityQuestion from 'modules/testing/ui/pages/TestPassPage/components/ConformityQuestion.tsx';
 import MultipleChoiceQuestion from 'modules/testing/ui/pages/TestPassPage/components/MultipleChoiceQuestion.tsx';
 import OrderingQuestion from 'modules/testing/ui/pages/TestPassPage/components/OrderingQuestion.tsx';
 import SingleChoiceQuestion from 'modules/testing/ui/pages/TestPassPage/components/SingleChoiceQuestion.tsx';
 import TextInputQuestion from 'modules/testing/ui/pages/TestPassPage/components/TextInputQuestion.tsx';
+import TestMatchingRows from './TestMatchingRows';
 
 type Props = Pick<
   ReturnType<typeof useTestPassPage>,
@@ -24,6 +24,7 @@ export const TestPassQuestionContent = ({ currentQuestion, ensureState, updateSt
       const selected = state.type === QuestionType.SingleChoice ? state.selectedOption : -1;
       return (
         <SingleChoiceQuestion
+          showHint={false}
           question={currentQuestion}
           selectedOption={selected}
           onChange={(value) =>
@@ -40,6 +41,7 @@ export const TestPassQuestionContent = ({ currentQuestion, ensureState, updateSt
         state.type === QuestionType.MultipleChoice ? state.selectedOptions : [];
       return (
         <MultipleChoiceQuestion
+          showHint={false}
           question={currentQuestion}
           selectedOptions={selectedOptions}
           onToggle={(index) =>
@@ -91,15 +93,16 @@ export const TestPassQuestionContent = ({ currentQuestion, ensureState, updateSt
       const groupOne = state.type === QuestionType.Conformity ? state.groupOne : [];
       const groupTwo = state.type === QuestionType.Conformity ? state.groupTwo : [];
       return (
-        <ConformityQuestion
+        <TestMatchingRows
+          key={currentQuestion.number}
           question={currentQuestion}
           groupOne={groupOne}
           groupTwo={groupTwo}
-          onChange={(payload) =>
+          onChange={(next) =>
             updateState(currentQuestion, () => ({
               type: QuestionType.Conformity,
-              groupOne: payload.groupOne ?? groupOne,
-              groupTwo: payload.groupTwo ?? groupTwo,
+              groupOne,
+              groupTwo: next,
             }))
           }
         />
@@ -109,6 +112,7 @@ export const TestPassQuestionContent = ({ currentQuestion, ensureState, updateSt
       const ordering = state.type === QuestionType.Ordering ? state.ordering : [];
       return (
         <OrderingQuestion
+          showHint={false}
           question={currentQuestion}
           ordering={ordering}
           onChange={(items) =>
@@ -124,6 +128,7 @@ export const TestPassQuestionContent = ({ currentQuestion, ensureState, updateSt
       const groups = state.type === QuestionType.Classification ? state.groups : [];
       return (
         <ClassificationQuestion
+          showHint={false}
           question={currentQuestion}
           groups={groups}
           onChange={(nextGroups) =>

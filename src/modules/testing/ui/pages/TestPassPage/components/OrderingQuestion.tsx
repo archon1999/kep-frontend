@@ -6,11 +6,17 @@ import SortableList from './SortableList';
 
 interface OrderingQuestionProps {
   question: TestPassQuestion;
+  showHint?: boolean;
   ordering: string[];
   onChange: (items: string[]) => void;
 }
 
-const OrderingQuestion = ({ question, ordering, onChange }: OrderingQuestionProps) => {
+const OrderingQuestion = ({
+  showHint = true,
+  question,
+  ordering,
+  onChange,
+}: OrderingQuestionProps) => {
   const { t } = useTranslation();
   const theme = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'));
@@ -20,9 +26,11 @@ const OrderingQuestion = ({ question, ordering, onChange }: OrderingQuestionProp
     <Stack direction="column" spacing={3}>
       <QuestionHeader question={question} />
       <Stack spacing={1.5}>
-        <Typography variant="body2" color="text.secondary">
-          {t(isSmallScreen || isTouchDevice ? 'tests.reorderTouchHint' : 'tests.reorderHint')}
-        </Typography>
+        {showHint && (
+          <Typography variant="body2" color="text.secondary">
+            {t(isSmallScreen || isTouchDevice ? 'tests.reorderTouchHint' : 'tests.reorderHint')}
+          </Typography>
+        )}
         <SortableList items={ordering} onChange={onChange} />
       </Stack>
     </Stack>

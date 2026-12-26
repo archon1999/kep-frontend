@@ -30,7 +30,16 @@ const QuestionHeader = ({ question }: QuestionHeaderProps) => (
       />
     )}
     {question.body ? (
-      <MathJaxView rawHtml={question.body} sx={{ fontSize: '1rem', lineHeight: 1.8 }} />
+      <MathJaxView
+        rawHtml={question.body}
+        sx={{
+          fontSize: 'var(--test-prompt-size, 1rem)',
+          fontWeight: 'var(--test-prompt-weight, inherit)',
+          lineHeight: 1.55,
+          '& :is(pre, code, table)': { fontSize: '1rem', fontWeight: 400 },
+          '& p + img': { mt: 2 },
+        }}
+      />
     ) : (
       <Typography variant="h6" fontWeight={500} lineHeight={1.6}>
         {question.text}

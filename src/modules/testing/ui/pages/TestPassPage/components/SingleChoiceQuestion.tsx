@@ -5,11 +5,13 @@ import QuestionHeader from 'modules/testing/ui/shared/components/QuestionHeader'
 
 interface SingleChoiceQuestionProps {
   question: TestPassQuestion;
+  showHint?: boolean;
   selectedOption: number;
   onChange: (index: number) => void;
 }
 
 const SingleChoiceQuestion = ({
+  showHint = true,
   question,
   selectedOption,
   onChange,
@@ -20,9 +22,11 @@ const SingleChoiceQuestion = ({
     <Stack direction="column" spacing={3}>
       <QuestionHeader question={question} />
       <Stack spacing={1.5}>
-        <Typography variant="body2" color="text.secondary">
-          {t('tests.singleChoiceHint')}
-        </Typography>
+        {showHint && (
+          <Typography variant="body2" color="text.secondary">
+            {t('tests.singleChoiceHint')}
+          </Typography>
+        )}
         <RadioGroup
           aria-labelledby={`test-question-${question.number}`}
           value={selectedOption}

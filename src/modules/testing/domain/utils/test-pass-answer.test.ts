@@ -70,3 +70,31 @@ test('submitted matching, ordering and classification answers retain their exist
     { answer: { classification_groups: groups }, isEmpty: false },
   );
 });
+
+test('reopening a question restores saved pairs, order and groups in the selected language', () => {
+  const savedArrangement = {
+    groupOne: ['Б', 'А'],
+    groupTwo: ['1', '2'],
+    ordering: ['2', '1'],
+    groups: [
+      { key: 'А', values: ['2'] },
+      { key: 'Б', values: ['1'] },
+    ],
+  };
+  const options = [
+    { option: '1', optionMain: 'А', optionSecondary: '1' },
+    { option: '2', optionMain: 'Б', optionSecondary: '2' },
+  ];
+  const restored = (type: QuestionType) => {
+    const q = question(type, { options, savedArrangement, answered: true });
+    return buildAnswerResult(q, buildInitialState(q)).answer;
+  };
+  assert.deepEqual(restored(QuestionType.Conformity), {
+    group_one: ['Б', 'А'],
+    group_two: ['1', '2'],
+  });
+  assert.deepEqual(restored(QuestionType.Ordering), { ordering_list: ['2', '1'] });
+  assert.deepEqual(restored(QuestionType.Classification), {
+    classification_groups: savedArrangement.groups,
+  });
+});

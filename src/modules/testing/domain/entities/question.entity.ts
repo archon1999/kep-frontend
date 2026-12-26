@@ -29,6 +29,12 @@ export interface Question {
   audio?: string;
   options?: QuestionOption[];
   input?: string;
+  savedArrangement?: {
+    groupOne?: string[];
+    groupTwo?: string[];
+    ordering?: string[];
+    groups?: { key: string; values: string[] }[];
+  };
   answered?: boolean;
   chapter?: Chapter;
   payload?: ChessPuzzlePayload | Record<string, unknown>;

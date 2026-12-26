@@ -52,7 +52,17 @@ export const mapQuestion = (question: any): Question => ({
   body: question?.body ?? question?.text_html ?? question?.body_html ?? '',
   audio: question?.audio ?? question?.audio_url ?? '',
   options: (question?.options ?? []).map(normalizeOption),
-  input: question?.input ?? '',
+  input: typeof question?.input === 'string' ? question.input : '',
+  ...(question?.input && typeof question.input === 'object'
+    ? {
+        savedArrangement: {
+          groupOne: question.input.groupOne ?? question.input.group_one,
+          groupTwo: question.input.groupTwo ?? question.input.group_two,
+          ordering: question.input.orderingList ?? question.input.ordering_list,
+          groups: question.input.classificationGroups ?? question.input.classification_groups,
+        },
+      }
+    : {}),
   answered: question?.answered ?? false,
   chapter: question?.chapter ? normalizeChapter(question.chapter) : undefined,
   payload: normalizeQuestionPayload(question),

@@ -5,11 +5,13 @@ import QuestionHeader from 'modules/testing/ui/shared/components/QuestionHeader'
 
 interface MultipleChoiceQuestionProps {
   question: TestPassQuestion;
+  showHint?: boolean;
   selectedOptions: number[];
   onToggle: (index: number) => void;
 }
 
 const MultipleChoiceQuestion = ({
+  showHint = true,
   question,
   selectedOptions,
   onToggle,
@@ -20,9 +22,11 @@ const MultipleChoiceQuestion = ({
     <Stack direction="column" spacing={3}>
       <QuestionHeader question={question} />
       <Stack spacing={1.5}>
-        <Typography variant="body2" color="text.secondary">
-          {t('tests.multipleChoiceHint')}
-        </Typography>
+        {showHint && (
+          <Typography variant="body2" color="text.secondary">
+            {t('tests.multipleChoiceHint')}
+          </Typography>
+        )}
         <FormGroup aria-labelledby={`test-question-${question.number}`} sx={{ gap: 1.25 }}>
           {question.options?.map((option, index) => {
             const isSelected = selectedOptions.includes(index);

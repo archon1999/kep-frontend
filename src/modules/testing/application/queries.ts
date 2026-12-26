@@ -49,8 +49,11 @@ export const useTestReview = (id?: string) => {
 
 export const useTestPass = (testPassId?: string) => {
   const { currentUser } = useAuth();
+  const { i18n } = useTranslation();
   return useSWR<TestPass>(
-    testPassId && currentUser ? ['test-pass', testPassId, currentUser.username] : null,
+    testPassId && currentUser
+      ? ['test-pass', testPassId, currentUser.username, i18n.language]
+      : null,
     () => testingRepository.getTestPass(testPassId!),
     { keepPreviousData: false },
   );

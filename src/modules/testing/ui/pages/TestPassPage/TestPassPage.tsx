@@ -1,6 +1,15 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Button, Drawer, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
+import {
+  Box,
+  Button,
+  Drawer,
+  Portal,
+  Stack,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material';
 import { useNavContext } from 'app/layouts/main-layout/NavProvider';
 import { useTestPassPage } from 'modules/testing/application/hooks/useTestPassPage';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
@@ -13,6 +22,7 @@ import TestPassMobileToolbar from './components/TestPassMobileToolbar';
 import { TestPassQuestionContent } from './components/TestPassQuestionContent';
 import TestPassSidebar from './components/TestPassSidebar';
 import TestPassSkeleton from './components/TestPassSkeleton';
+import TestQuestionMeta from './components/TestQuestionMeta';
 
 const TestPassPage = () => {
   const m = useTestPassPage(),
@@ -59,26 +69,32 @@ const TestPassPage = () => {
     <FramedPage>
       <PageHeader
         title={title}
-        subtitle={m.testPass.test.chapter?.title || t('tests.passTitle')}
+        subtitle={m.testPass.test.chapter?.title}
         actionComponent={
           !mobile ? (
             <Stack
-              direction="row"
-              gap={1.5}
-              alignItems="center"
+              alignItems="flex-end"
+              gap={0.75}
               role="timer"
               aria-label={t('tests.timeLeft')}
-              sx={{ color: m.remainingMs < 60000 ? 'warning.main' : 'primary.main' }}
+              sx={{ flexShrink: 0, color: m.remainingMs < 60000 ? 'warning.main' : 'primary.main' }}
             >
-              <IconifyIcon icon="mdi:timer-outline" sx={{ fontSize: 24 }} />
-              <Stack gap={0.5}>
-                <Typography variant="label" color="text.secondary">
+              <Stack direction="row" alignItems="center" gap={0.875}>
+                <IconifyIcon icon="mdi:timer-outline" sx={{ fontSize: 19 }} />
+                <Typography
+                  variant="body1"
+                  color="text.secondary"
+                  sx={{ fontWeight: 550, lineHeight: 1.4 }}
+                >
                   {t('tests.timeLeft')}
                 </Typography>
-                <Typography variant="metric" sx={{ fontSize: 30 }}>
-                  {m.timeLeft.hours}:{m.timeLeft.minutes}:{m.timeLeft.seconds}
-                </Typography>
               </Stack>
+              <Typography
+                variant="metric"
+                sx={{ fontSize: 34, lineHeight: 1.05, whiteSpace: 'nowrap' }}
+              >
+                {m.timeLeft.hours}:{m.timeLeft.minutes}:{m.timeLeft.seconds}
+              </Typography>
             </Stack>
           ) : undefined
         }
@@ -105,7 +121,7 @@ const TestPassPage = () => {
       >
         <Stack
           ref={anchor}
-          gap={3}
+          gap={{ xs: 1.5, sm: 2 }}
           sx={{
             p: 'var(--kep-content-inset)',
             pb: mobile ? 'calc(88px + env(safe-area-inset-bottom))' : 4,
@@ -114,51 +130,30 @@ const TestPassPage = () => {
               topbarHeight ?? theme.mixins.topbar.default,
               76,
             ),
+            '--test-prompt-size': { xs: '1.125rem', sm: '1.375rem' },
+            '--test-prompt-weight': 600,
+            '& [data-test-pass-actions]': { mt: 1 },
             '& input, & textarea': {
               scrollMarginBottom: 'calc(88px + env(safe-area-inset-bottom))',
             },
           }}
         >
-          <Stack
-            direction="row"
-            gap={2}
-            alignItems="center"
-            justifyContent="space-between"
-            sx={{ pb: 2, borderBottom: '1px solid var(--kep-line)' }}
-          >
-            <Typography variant="label" color="text.secondary">
-              {t('tests.questionLabel', {
-                index: m.currentQuestion.number,
-                total: m.questions.length,
-              })}
-            </Typography>
-            <Stack
-              direction="row"
-              gap={0.75}
-              alignItems="center"
-              color={m.currentQuestion.answered ? 'success.main' : 'text.secondary'}
-            >
-              {m.currentQuestion.answered && (
-                <IconifyIcon icon="mdi:check-circle-outline" sx={{ fontSize: 16 }} />
-              )}
-              <Typography variant="caption">
-                {t(m.currentQuestion.answered ? 'tests.answered' : 'tests.notAnswered')}
-              </Typography>
-            </Stack>
-          </Stack>
+          <TestQuestionMeta question={m.currentQuestion} total={m.questions.length} />
           <TestPassQuestionContent
             currentQuestion={m.currentQuestion}
             ensureState={m.ensureState}
             updateState={m.updateState}
           />
-          <TestPassActions
-            mobile={mobile}
-            previousDisabled={m.currentIndex === 0}
-            disabled={disabled}
-            submitting={m.isSubmitting}
-            onPrevious={() => void m.handleQuestionSelect(m.currentIndex - 1)}
-            onSubmit={() => void m.handleSubmitAnswer()}
-          />
+          <Portal disablePortal={!mobile}>
+            <TestPassActions
+              mobile={mobile}
+              previousDisabled={m.currentIndex === 0}
+              disabled={disabled}
+              submitting={m.isSubmitting}
+              onPrevious={() => void m.handleQuestionSelect(m.currentIndex - 1)}
+              onSubmit={() => void m.handleSubmitAnswer()}
+            />
+          </Portal>
         </Stack>
         {!mobile && (
           <Box

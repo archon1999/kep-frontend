@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router';
+import { matchPath, useLocation } from 'react-router';
 import { useAuth } from 'app/providers/AuthProvider';
+import { resources } from 'app/routes/resources';
 import {
   getNewYear,
   newYearStorageKey,
@@ -208,5 +209,6 @@ export default function NewYearInteractiveViewport() {
     extrasRef.current?.sync(labels);
   }, [effect, snowman, snowmanPosition, surprises, labels]);
 
+  if (matchPath(resources.TestPass, pathname)) return null;
   return effect === 'snow' ? <PixelSnowCanvas motion={snowMotion} revision={revision} /> : null;
 }

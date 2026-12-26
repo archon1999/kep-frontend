@@ -46,18 +46,6 @@ const TestPassSidebar = ({
         id={mobile ? 'test-mobile-questions-title' : undefined}
         action={
           <Stack direction="row" gap={1} alignItems="center">
-            <Typography variant="metric" color="primary.main" sx={{ fontSize: 22 }}>
-              {answered}
-              <Typography
-                component="span"
-                variant="metric"
-                color="text.secondary"
-                sx={{ fontSize: 14 }}
-              >
-                {' '}
-                / {questions.length}
-              </Typography>
-            </Typography>
             {mobile ? (
               <IconButton onClick={onClose} aria-label={t('tests.closeQuestions')} size="small">
                 <IconifyIcon icon="mdi:close" />
@@ -69,15 +57,29 @@ const TestPassSidebar = ({
         }
       />
       <Stack gap={2.5} sx={{ p: 'var(--kep-content-inset)', minHeight: 0, overflowY: 'auto' }}>
-        <Stack gap={1}>
-          <Typography variant="body2" color="text.secondary">
-            {t('tests.savedAnswers', { count: answered, total: questions.length })}
-          </Typography>
+        <Stack gap={1.25}>
+          <Stack direction="row" gap={1.5} alignItems="center" justifyContent="space-between">
+            <Typography variant="body1" sx={{ fontWeight: 550, lineHeight: 1.4 }}>
+              {t('tests.savedLabel')}
+            </Typography>
+            <Stack direction="row" gap={0.75} alignItems="baseline" sx={{ flexShrink: 0 }}>
+              <Typography
+                variant="metric"
+                color="primary.main"
+                sx={{ fontSize: 24, lineHeight: 1 }}
+              >
+                {answered}
+              </Typography>
+              <Typography variant="metric" color="text.secondary" sx={{ fontSize: 17 }}>
+                / {questions.length}
+              </Typography>
+            </Stack>
+          </Stack>
           <LinearProgress
             variant="determinate"
             value={questions.length ? (answered / questions.length) * 100 : 0}
             aria-label={t('tests.savedAnswers', { count: answered, total: questions.length })}
-            sx={{ height: 3, bgcolor: 'action.selected' }}
+            sx={{ height: 4, bgcolor: 'action.selected' }}
           />
         </Stack>
         <Box
@@ -123,15 +125,34 @@ const TestPassSidebar = ({
             </Button>
           ))}
         </Box>
-        <Stack direction="row" gap={2} flexWrap="wrap">
+        <Stack gap={1.25}>
           {[
-            { key: 'tests.answered', color: 'success.main' },
-            { key: 'tests.notAnswered', color: 'text.disabled' },
+            {
+              key: 'tests.answered',
+              icon: 'mdi:check-circle-outline',
+              color: 'success.main',
+              count: answered,
+            },
+            {
+              key: 'tests.notAnswered',
+              icon: 'mdi:circle-outline',
+              color: 'text.secondary',
+              count: questions.length - answered,
+            },
           ].map((s) => (
-            <Stack key={s.key} direction="row" gap={0.75} alignItems="center">
-              <Box sx={{ width: 5, height: 5, bgcolor: s.color }} />
-              <Typography variant="caption" color="text.secondary">
+            <Stack key={s.key} direction="row" gap={1.25} alignItems="center">
+              <IconifyIcon icon={s.icon} sx={{ fontSize: 18, color: s.color, flexShrink: 0 }} />
+              <Typography
+                variant="body1"
+                sx={{ fontSize: '0.9375rem', lineHeight: 1.45, fontWeight: 500 }}
+              >
                 {t(s.key)}
+              </Typography>
+              <Typography
+                variant="metric"
+                sx={{ ml: 'auto', color: s.color, fontSize: 19, lineHeight: 1 }}
+              >
+                {s.count}
               </Typography>
             </Stack>
           ))}
