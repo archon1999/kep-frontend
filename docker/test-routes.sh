@@ -34,7 +34,10 @@ printf 'SPA document cache policy OK\n'
 wget -S -O /dev/null http://127.0.0.1/settings/teams 2>&1 | grep -iq 'X-Robots-Tag: noindex, follow'
 printf 'Private route indexing policy OK\n'
 
-wget -S -O "$response" http://127.0.0.1/individual/44c8c0a2-3f4e-422f-91fc-ba99f318b122 2>&1 | grep -iq 'X-Robots-Tag: noindex, nofollow, noarchive'
+# Read the entire body before inspecting the headers. Piping wget into grep -q
+# can close the pipe early and interrupt the download before cmp runs.
+headers=$(wget -S -O "$response" http://127.0.0.1/individual/44c8c0a2-3f4e-422f-91fc-ba99f318b122 2>&1)
+printf '%s\n' "$headers" | grep -iq 'X-Robots-Tag: noindex, nofollow, noarchive'
 cmp "$response" /usr/share/nginx/html/app.html
 printf 'Individual training route and indexing policy OK\n'
 
