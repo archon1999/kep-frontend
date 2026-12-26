@@ -85,6 +85,7 @@ export const mapTest = (payload: any): Test => ({
 });
 
 export const mapTestPass = (payload: any): TestPass => ({
+  journal: payload?.journal,
   id: payload?.id,
   finished: payload?.finished ?? undefined,
   started: payload?.started ?? payload?.started_at ?? '',

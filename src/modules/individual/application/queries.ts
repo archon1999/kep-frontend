@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { individualRepository } from '../data-access';
-import { journalKey } from './keys';
+import { assessmentsKey, journalKey } from './keys';
 
 export const useJournal = (token: string) => {
   const { i18n } = useTranslation();
@@ -11,4 +11,19 @@ export const useJournal = (token: string) => {
     keepPreviousData: false,
     shouldRetryOnError: false,
   });
+};
+
+export const useAssignedTests = (token: string, username?: string) => {
+  const { i18n } = useTranslation();
+  return useSWR(
+    username ? assessmentsKey(token, username, i18n.language) : null,
+    () => individualRepository.tests(token),
+    {
+      shouldRetryOnError: false,
+      keepPreviousData: false,
+      dedupingInterval: 0,
+      revalidateOnFocus: true,
+      refreshInterval: 60000,
+    },
+  );
 };

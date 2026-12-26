@@ -27,7 +27,13 @@ const TestReviewPage = () => {
         variant="detail"
         title={t('tests.review.title')}
         backTo={back}
-        backLabel={t(data && !data.hidden ? 'tests.returnToTest' : 'tests.backToList')}
+        backLabel={t(
+          data?.journal
+            ? 'individual.backToTests'
+            : data && !data.hidden
+              ? 'tests.returnToTest'
+              : 'tests.backToList',
+        )}
         subtitle={data?.title}
       />
       <Box
@@ -111,14 +117,25 @@ const TestReviewPage = () => {
                   />
                 </Tabs>
                 {visible.map((item) => (
-                  <ReviewedAnswer key={item.number} item={item} total={data.total} />
+                  <ReviewedAnswer
+                    key={item.number}
+                    item={item}
+                    total={data.total}
+                    trainingUrl={data.journal ? back : undefined}
+                  />
                 ))}
               </>
             )}
           </>
         )}
         <Button component={RouterLink} to={back} variant="outlined" sx={{ mt: 2 }}>
-          {t(data && !data.hidden ? 'tests.returnToTest' : 'tests.backToList')}
+          {t(
+            data?.journal
+              ? 'individual.backToTests'
+              : data && !data.hidden
+                ? 'tests.returnToTest'
+                : 'tests.backToList',
+          )}
         </Button>
       </Box>
     </FramedPage>

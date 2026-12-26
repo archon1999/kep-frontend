@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Box, Chip, Stack, Typography } from '@mui/material';
+import { Link as RouterLink } from 'react-router';
+import { Box, Chip, Link, Stack, Typography } from '@mui/material';
 import type { ReviewedQuestion } from 'modules/testing/domain/entities/test-review.types';
 import { QuestionType } from 'modules/testing/domain/enums/question-type.enum';
 import { reviewStatus } from 'modules/testing/domain/utils/test-review';
@@ -42,7 +43,15 @@ const AnswerText = ({
   </Stack>
 );
 
-const ReviewedAnswer = ({ item, total }: { item: ReviewedQuestion; total: number }) => {
+const ReviewedAnswer = ({
+  item,
+  total,
+  trainingUrl,
+}: {
+  item: ReviewedQuestion;
+  total: number;
+  trainingUrl?: string;
+}) => {
   const { t } = useTranslation();
   const state = reviewStatus(item);
   const code = item.type === QuestionType.CodeInput || item.type === QuestionType.Problem;
@@ -75,6 +84,16 @@ const ReviewedAnswer = ({ item, total }: { item: ReviewedQuestion; total: number
         </Typography>
         <Chip size="small" color={tones[state]} label={t(`tests.review.${state}`)} />
       </Stack>
+      {trainingUrl && item.lesson && !item.correct && (
+        <Link
+          component={RouterLink}
+          to={trainingUrl + '&lesson=' + item.lesson}
+          variant="body2"
+          sx={{ alignSelf: 'start' }}
+        >
+          {t('individual.reviewLessons')} · {t('individual.lesson', { number: item.lesson })} →
+        </Link>
+      )}
       {item.revised && (
         <Typography variant="body2" color="text.secondary">
           {t('tests.review.revised')}

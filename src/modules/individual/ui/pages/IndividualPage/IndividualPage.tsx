@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { Box, Button, IconButton, Skeleton, Stack, Tooltip } from '@mui/material';
+import { useAuth } from 'app/providers/AuthProvider';
 import { getIndividualAlias, resources } from 'app/routes/resources';
 import { contentInsetSx } from 'app/theme/styles/content';
-import { useJournal } from 'modules/individual/application';
+import { useAssignedTests, useJournal } from 'modules/individual/application';
 import { type Entry, type Journal, summarize } from 'modules/individual/domain';
 import { Count, useJournalText } from 'modules/individual/ui/shared';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import EmptyState from 'shared/components/common/EmptyState';
 import ResponsiveTabs from 'shared/components/common/ResponsiveTabs';
 import FramedPage from 'shared/components/sections/common/FramedPage';
+import { Assessments } from './components/Assessments';
 import { Glossary } from './components/Glossary';
 import { Header } from './components/Header';
 import { Achievement, CurrentTasks, Project } from './components/Highlights';
@@ -18,17 +20,26 @@ import { Solutions } from './components/Solutions';
 import { Timeline } from './components/Timeline';
 import { LessonDialog } from './dialogs/LessonDialog';
 
-const sections = ['timeline', 'tasks', 'solutions', 'dictionary'] as const;
+const sections = ['timeline', 'tasks', 'tests', 'solutions', 'dictionary'] as const;
 type Section = (typeof sections)[number];
 
-const JournalView = ({ journal }: { journal: Journal }) => {
+const JournalView = ({ journal, token }: { journal: Journal; token: string }) => {
   const { t } = useJournalText();
-  const [section, setSection] = useState<Section>('timeline');
+  const [params, setParams] = useSearchParams();
+  const section = sections.find((key) => key === params.get('tab')) ?? 'timeline';
+  const setSection = (key: Section) =>
+    setParams(key === 'timeline' ? {} : { tab: key }, { replace: true, preventScrollReset: true });
+  const { currentUser, isAuthLoading } = useAuth();
+  const tests = useAssignedTests(token, currentUser?.username);
   const [newest, setNewest] = useState(true);
   const [selected, setSelected] = useState<Entry | null>(null);
   const summary = summarize(journal.entries);
   const project = [...journal.entries].reverse().find((e) => e.project)?.project;
+  const linkedLesson = journal.entries.find(
+    (e) => e.kind === 'lesson' && e.number === Number(params.get('lesson')),
+  );
   const counts = {
+    tests: tests.data?.tests.length,
     timeline: summary.lessons.length,
     tasks: summary.tasks.length,
     solutions: journal.solutions.length,
@@ -87,13 +98,13 @@ const JournalView = ({ journal }: { journal: Journal }) => {
                 label: (
                   <span>
                     {t(key)}
-                    <Count value={counts[key]} />
+                    {counts[key] !== undefined && <Count value={counts[key]} />}
                   </span>
                 ),
                 tabProps: {
                   id: 'ij-tab-' + key,
                   'aria-controls': 'ij-panel',
-                  'aria-label': t(key) + ' ' + counts[key],
+                  'aria-label': counts[key] === undefined ? t(key) : t(key) + ' ' + counts[key],
                 },
               }))}
             />
@@ -124,6 +135,17 @@ const JournalView = ({ journal }: { journal: Journal }) => {
               />
             )}
             {section === 'tasks' && <Homework entries={journal.entries} onSelect={setSelected} />}
+            {section === 'tests' && (
+              <Assessments
+                key={currentUser?.username}
+                token={token}
+                data={tests.data}
+                busy={isAuthLoading || tests.isLoading}
+                signedIn={!!currentUser}
+                error={tests.error}
+                retry={() => void tests.mutate()}
+              />
+            )}
             {section === 'solutions' && <Solutions solutions={journal.solutions} />}
             {section === 'dictionary' && <Glossary terms={journal.glossary} />}
           </Box>
@@ -143,7 +165,11 @@ const JournalView = ({ journal }: { journal: Journal }) => {
           )}
         </Box>
       </Box>
-      {selected && <LessonDialog entry={selected} onClose={() => setSelected(null)} />}
+      {linkedLesson ? (
+        <LessonDialog entry={linkedLesson} onClose={() => setSection(section)} />
+      ) : (
+        selected && <LessonDialog entry={selected} onClose={() => setSelected(null)} />
+      )}
     </>
   );
 };
@@ -177,7 +203,7 @@ export default function IndividualPage() {
           <Skeleton height={360} />
         </Box>
       ) : (
-        <JournalView key={token} journal={data} />
+        <JournalView key={token} token={token} journal={data} />
       )}
     </FramedPage>
   );

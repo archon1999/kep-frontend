@@ -47,10 +47,14 @@ export const useTestReview = (id?: string) => {
   );
 };
 
-export const useTestPass = (testPassId?: string) =>
-  useSWR<TestPass>(testPassId ? ['test-pass', testPassId] : null, () =>
-    testingRepository.getTestPass(testPassId!),
+export const useTestPass = (testPassId?: string) => {
+  const { currentUser } = useAuth();
+  return useSWR<TestPass>(
+    testPassId && currentUser ? ['test-pass', testPassId, currentUser.username] : null,
+    () => testingRepository.getTestPass(testPassId!),
+    { keepPreviousData: false },
   );
+};
 
 export const useTestResults = (testId?: string) =>
   useSWR<{ bestResults: TestResultRow[]; lastResults: TestResultRow[] }>(

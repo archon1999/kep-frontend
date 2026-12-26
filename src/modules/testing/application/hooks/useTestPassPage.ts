@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { useDocumentTitle } from 'app/providers/DocumentTitleProvider';
-import { getResourceById, resources } from 'app/routes/resources';
+import { getResourceById, resources, trainingTestsUrl } from 'app/routes/resources';
 import { finishTest, submitAnswer } from 'modules/testing/application/mutations.ts';
 import { useTestPass } from 'modules/testing/application/queries.ts';
 import { QuestionState, TestPassQuestion } from 'modules/testing/domain/entities/test-pass.types';
@@ -256,7 +256,12 @@ export const useTestPassPage = () => {
 
   const handleNavigateToTest = () => {
     if (testPass) {
-      navigate(getResourceById(resources.Test, testPass.test.id), { replace: true });
+      navigate(
+        testPass.journal
+          ? trainingTestsUrl(testPass.journal)
+          : getResourceById(resources.Test, testPass.test.id),
+        { replace: true },
+      );
     }
   };
 

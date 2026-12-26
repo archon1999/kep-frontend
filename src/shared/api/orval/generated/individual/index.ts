@@ -5,7 +5,13 @@
  * OpenAPI spec version: v1
  */
 import { axiosMutator } from '../../../http/axiosMutator.ts';
-import type { TrainingJournal } from './index.schemas.ts';
+import type { BodyType } from '../../../http/axiosMutator.ts';
+import type {
+  TrainingJournal,
+  TrainingPass,
+  TrainingStart,
+  TrainingTests,
+} from './index.schemas.ts';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -20,8 +26,40 @@ export const getTraining = () => {
     );
   };
 
-  return { individualJournal };
+  const individualTests = (
+    token: string,
+    options?: SecondParameter<typeof axiosMutator<TrainingTests>>,
+  ) => {
+    return axiosMutator<TrainingTests>(
+      { url: `/api/individual/${token}/tests/`, method: 'GET' },
+      options,
+    );
+  };
+
+  const startIndividualTest = (
+    token: string,
+    trainingStart: BodyType<TrainingStart>,
+    options?: SecondParameter<typeof axiosMutator<TrainingPass>>,
+  ) => {
+    return axiosMutator<TrainingPass>(
+      {
+        url: `/api/individual/${token}/tests/`,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        data: trainingStart,
+      },
+      options,
+    );
+  };
+
+  return { individualJournal, individualTests, startIndividualTest };
 };
 export type IndividualJournalResult = NonNullable<
   Awaited<ReturnType<ReturnType<typeof getTraining>['individualJournal']>>
+>;
+export type IndividualTestsResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getTraining>['individualTests']>>
+>;
+export type StartIndividualTestResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getTraining>['startIndividualTest']>>
 >;

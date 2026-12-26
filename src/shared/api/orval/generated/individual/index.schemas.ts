@@ -136,3 +136,40 @@ export interface TrainingJournal {
   entries: TrainingEntry[];
   glossary: Term[];
 }
+
+export interface TrainingResult {
+  id: number;
+  solved: number;
+  seconds: number;
+  finished: string;
+  missed: number[];
+}
+
+export interface TrainingTest {
+  id: number;
+  /** @minLength 1 */
+  title: string;
+  /** @minLength 1 */
+  description: string;
+  minutes: number;
+  total: number;
+  active: number;
+  retest: boolean;
+  available: string;
+  attempts: TrainingResult[];
+}
+
+export interface TrainingTests {
+  student: boolean;
+  tests: TrainingTest[];
+}
+
+export interface TrainingStart {
+  /** @minimum 1 */
+  assessment: number;
+  retest?: boolean;
+}
+
+export interface TrainingPass {
+  id: number;
+}

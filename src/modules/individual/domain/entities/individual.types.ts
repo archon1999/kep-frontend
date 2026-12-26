@@ -60,3 +60,25 @@ export type Journal = {
   entries: Entry[];
   glossary: Term[];
 };
+
+export interface AssessmentAttempt {
+  id: number;
+  finished: string;
+  solved: number;
+  seconds: number;
+  missed: number[];
+}
+
+export interface Assessment {
+  id: number;
+  title: string;
+  description: string;
+  minutes: number;
+  total: number;
+  active: number | null;
+  available: string | null;
+  retest: boolean;
+  attempts: AssessmentAttempt[];
+}
+
+export type AssignedTests = { student: boolean; tests: Assessment[] };

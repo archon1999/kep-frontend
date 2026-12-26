@@ -4,6 +4,10 @@ const aliasRoute = new RegExp(individualAliasPattern);
 export const getIndividualAlias = (path: string) =>
   aliasRoute.test(path) ? path.slice(1).replace(/\/$/, '') : '';
 
+export const trainingTestsUrl = (key: string) =>
+  (getIndividualAlias('/' + key) ? '/' + key : '/individual/' + encodeURIComponent(key)) +
+  '?tab=tests';
+
 export const resources = {
   Home: '/',
   Individual: '/individual/:token',

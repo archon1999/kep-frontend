@@ -7,6 +7,7 @@ export interface ReviewChoice {
 }
 
 export interface ReviewedQuestion {
+  lesson?: number;
   number: number;
   type: QuestionType;
   body: string;
@@ -22,6 +23,7 @@ export interface ReviewedQuestion {
 }
 
 export interface TestReview {
+  journal?: string;
   id: number;
   testId: number;
   title: string;

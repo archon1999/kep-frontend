@@ -1,1 +1,2 @@
-export { useJournal } from './queries';
+export { useJournal, useAssignedTests } from './queries';
+export { startAssessment } from './mutations';

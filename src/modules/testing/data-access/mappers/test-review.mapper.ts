@@ -3,6 +3,7 @@ import type { TestReview } from '../../domain/entities/test-review.types.ts';
 import type { QuestionType } from '../../domain/enums/question-type.enum.ts';
 
 interface ReviewDto {
+  journal?: string;
   id: number;
   testId?: number;
   test_id?: number;
@@ -12,6 +13,7 @@ interface ReviewDto {
   solved: number;
   total: number;
   questions: {
+    lesson?: number;
     number: number;
     type: QuestionType;
     body: string;
@@ -29,6 +31,7 @@ interface ReviewDto {
 
 export const mapTestReview = (dto: ReviewDto): TestReview => ({
   id: dto.id,
+  journal: dto.journal,
   testId: dto.testId ?? dto.test_id!,
   title: dto.title,
   hidden: dto.hidden,
@@ -37,6 +40,7 @@ export const mapTestReview = (dto: ReviewDto): TestReview => ({
   total: dto.total,
   questions: dto.questions.map((q) => ({
     number: q.number,
+    lesson: q.lesson,
     type: q.type,
     body: q.body,
     audio: q.audio || undefined,
