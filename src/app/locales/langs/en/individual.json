@@ -65,9 +65,13 @@
     "searchSolutions": "Search by number or title",
     "emptySolutions": "No problems found",
     "matches": "Results",
+    "projectsLeft": "Projects remaining — {{n}}",
+    "perfectScores": "Perfect scores",
     "tests": "Tests",
     "history": "Attempts",
-    "firstScore": "First",
+    "attemptNumber": "Attempt {{n}}",
+    "score": "Score",
+    "firstScore": "First attempt",
     "bestScore": "Best",
     "excellent": "Excellent",
     "good": "Good understanding",
@@ -90,7 +94,6 @@
     "ongoing": "In progress",
     "unstarted": "Not started",
     "startRetest": "Follow-up on mistakes",
-    "retestAt": "Follow-up · {{date}}",
     "startError": "Could not start test",
     "backToTests": "Back to private tests"
   }

@@ -65,9 +65,13 @@
     "searchSolutions": "Raqam yoki nom bo‘yicha qidirish",
     "emptySolutions": "Masala topilmadi",
     "matches": "Natijalar",
+    "projectsLeft": "Yana {{n}} ta loyiha qoldi",
+    "perfectScores": "100% olingan testlar",
     "tests": "Testlar",
     "history": "Urinishlar",
-    "firstScore": "Birinchi",
+    "attemptNumber": "{{n}}-urinish",
+    "score": "Natija",
+    "firstScore": "Birinchi urinish",
     "bestScore": "Eng yaxshi",
     "excellent": "A’lo",
     "good": "Yaxshi o‘zlashtirilgan",
@@ -90,7 +94,6 @@
     "ongoing": "Jarayonda",
     "unstarted": "Boshlanmagan",
     "startRetest": "Xatolar bo‘yicha yangi sinov",
-    "retestAt": "Yangi sinov · {{date}}",
     "startError": "Testni boshlab bo‘lmadi",
     "backToTests": "Shaxsiy testlarga qaytish"
   }

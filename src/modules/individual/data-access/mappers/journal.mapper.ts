@@ -1,5 +1,28 @@
+import { getIndividualAlias, resources } from 'app/routes/resources';
+import { SITE_URL } from 'app/seo/routes';
 import type { TrainingJournal } from 'shared/api/orval/generated/individual/index.schemas';
-import type { Entry, Journal, Solution, Task } from '../../domain';
+import {
+  type Entry,
+  type Journal,
+  type Solution,
+  type Task,
+  type TaskGoal,
+  perfectTestIds,
+} from '../../domain';
+
+// A mentor opts a manual goal into live counts via its KEP destination.
+// Plain links (including links to the project list) keep their manual status.
+function linkedGoal(href: string | undefined, target: number): TaskGoal | undefined {
+  if (!href || !href.startsWith(SITE_URL + '/')) return;
+  const { pathname, searchParams } = new URL(href);
+  if (pathname === resources.Projects && searchParams.get('goal') === 'completed') {
+    return { kind: 'projects' };
+  }
+  if (getIndividualAlias(pathname) && searchParams.get('tab') === 'tests') {
+    const ids = perfectTestIds(searchParams.get('perfect'));
+    if (ids.length === target) return { kind: 'perfect', ids };
+  }
+}
 
 export const mapJournal = (data: TrainingJournal, token: string): Journal => {
   const solutions: Solution[] = data.solutions.map((s) => ({
@@ -19,6 +42,7 @@ export const mapJournal = (data: TrainingJournal, token: string): Journal => {
       title: task.title,
       description: task.description,
       kind: task.kind,
+      goal: task.kind === 'manual' ? linkedGoal(task.link?.url, task.target) : undefined,
       assignedOn: item.date,
       target: task.target,
       completed: task.completed ?? null,

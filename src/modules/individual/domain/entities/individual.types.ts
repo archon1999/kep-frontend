@@ -9,7 +9,9 @@ export type Exercise = {
   contestId: number | null;
   solvedOn: string | null;
 };
+export type TaskGoal = { kind: 'projects' } | { kind: 'perfect'; ids: number[] };
 export type Task = {
+  goal?: TaskGoal;
   title: string;
   description: string;
   kind: TaskKind;

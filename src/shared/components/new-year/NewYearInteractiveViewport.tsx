@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { matchPath, useLocation } from 'react-router';
 import { useAuth } from 'app/providers/AuthProvider';
-import { resources } from 'app/routes/resources';
+import { getIndividualAlias, resources } from 'app/routes/resources';
 import {
   getNewYear,
   newYearStorageKey,
@@ -142,7 +142,10 @@ function PixelSnowCanvas({ motion, revision }: { motion: boolean | null; revisio
 export default function NewYearInteractiveViewport() {
   const { effect, snowMotion, revision, snowman, snowmanPosition, surprises } = useNewYear();
   const { currentUser } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const journalTests =
+    Boolean(getIndividualAlias(pathname) || matchPath(resources.Individual, pathname)) &&
+    new URLSearchParams(search).get('tab') === 'tests';
   const { t, i18n } = useTranslation();
   const extrasRef = useRef<ExtrasController | null>(null);
   const userId = currentUser?.id ?? currentUser?.username;
@@ -159,6 +162,7 @@ export default function NewYearInteractiveViewport() {
   );
 
   useEffect(() => {
+    if (journalTests) return;
     const events = new AbortController();
     const button = document.querySelector<HTMLElement>('.kep-new-year-trigger');
     const attributes: Record<string, string> = {
@@ -203,13 +207,17 @@ export default function NewYearInteractiveViewport() {
       extrasRef.current = null;
       events.abort();
     };
-  }, [pathname, userId, language, labels]);
+  }, [pathname, userId, language, labels, journalTests]);
 
   useEffect(() => {
     extrasRef.current?.sync(labels);
   }, [effect, snowman, snowmanPosition, surprises, labels]);
 
-  if (matchPath(resources.TestPass, pathname) || matchPath(resources.TestReview, pathname))
+  if (
+    journalTests ||
+    matchPath(resources.TestPass, pathname) ||
+    matchPath(resources.TestReview, pathname)
+  )
     return null;
   return effect === 'snow' ? <PixelSnowCanvas motion={snowMotion} revision={revision} /> : null;
 }

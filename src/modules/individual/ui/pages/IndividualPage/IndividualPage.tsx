@@ -4,7 +4,7 @@ import { Box, Button, IconButton, Skeleton, Stack, Tooltip } from '@mui/material
 import { useAuth } from 'app/providers/AuthProvider';
 import { getIndividualAlias, resources } from 'app/routes/resources';
 import { contentInsetSx } from 'app/theme/styles/content';
-import { useAssignedTests, useJournal } from 'modules/individual/application';
+import { useJournal, useJournalProgress } from 'modules/individual/application';
 import { type Entry, type Journal, summarize } from 'modules/individual/domain';
 import { Count, useJournalText } from 'modules/individual/ui/shared';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
@@ -30,12 +30,14 @@ const JournalView = ({ journal, token }: { journal: Journal; token: string }) =>
   const setSection = (key: Section) =>
     setParams(key === 'timeline' ? {} : { tab: key }, { replace: true, preventScrollReset: true });
   const { currentUser, isAuthLoading } = useAuth();
-  const tests = useAssignedTests(token, currentUser?.username);
+  const { tests, entries } = useJournalProgress(journal, token, currentUser?.username);
   const [newest, setNewest] = useState(true);
   const [selected, setSelected] = useState<Entry | null>(null);
-  const summary = summarize(journal.entries);
-  const project = [...journal.entries].reverse().find((e) => e.project)?.project;
-  const linkedLesson = journal.entries.find(
+  const summary = summarize(entries);
+  const selectedEntry =
+    selected && entries.find((e) => e.date === selected.date && e.title === selected.title);
+  const project = [...entries].reverse().find((e) => e.project)?.project;
+  const linkedLesson = entries.find(
     (e) => e.kind === 'lesson' && e.number === Number(params.get('lesson')),
   );
   const counts = {
@@ -127,14 +129,14 @@ const JournalView = ({ journal, token }: { journal: Journal; token: string }) =>
           <Box id="ij-panel" role="tabpanel" aria-label={t(section)}>
             {section === 'timeline' && (
               <Timeline
-                entries={journal.entries}
+                entries={entries}
                 solutions={journal.solutions}
                 onSelect={setSelected}
                 newest={newest}
                 latestLesson={summary.latestLesson}
               />
             )}
-            {section === 'tasks' && <Homework entries={journal.entries} onSelect={setSelected} />}
+            {section === 'tasks' && <Homework entries={entries} onSelect={setSelected} />}
             {section === 'tests' && (
               <Assessments
                 key={currentUser?.username}
@@ -156,9 +158,7 @@ const JournalView = ({ journal, token }: { journal: Journal; token: string }) =>
             <CurrentTasks
               tasks={summary.current}
               onTasks={showTasks}
-              onDetails={(task) =>
-                setSelected(journal.entries.find((e) => e.tasks.includes(task)) ?? null)
-              }
+              onDetails={(task) => setSelected(entries.find((e) => e.tasks.includes(task)) ?? null)}
             />
           ) : (
             <Achievement entries={summary.results} onSelect={setSelected} />
@@ -175,7 +175,7 @@ const JournalView = ({ journal, token }: { journal: Journal; token: string }) =>
           }}
         />
       ) : (
-        selected && <LessonDialog entry={selected} onClose={() => setSelected(null)} />
+        selectedEntry && <LessonDialog entry={selectedEntry} onClose={() => setSelected(null)} />
       )}
     </>
   );

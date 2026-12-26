@@ -4,87 +4,17 @@ import { Box, Button, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { getResourceById, resources } from 'app/routes/resources';
 import { contentInsetSx } from 'app/theme/styles/content';
 import { startAssessment } from 'modules/individual/application';
-import type { Assessment, AssignedTests } from 'modules/individual/domain';
-import { Count, useJournalText } from 'modules/individual/ui/shared';
+import {
+  type Assessment,
+  type AssignedTests,
+  hasPerfectScore,
+  perfectTestIds,
+} from 'modules/individual/domain';
+import { useJournalText } from 'modules/individual/ui/shared';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
+import KepIcon from 'shared/components/base/KepIcon';
 import EmptyState from 'shared/components/common/EmptyState';
-
-function History({ exam }: { exam: Assessment }) {
-  const { t, date } = useJournalText();
-  const attempts = exam.attempts;
-  const best = Math.max(...attempts.map((a) => a.solved));
-  const score = best / exam.total;
-  const band =
-    score >= 0.9 ? 'excellent' : score >= 0.8 ? 'good' : score >= 0.6 ? 'revise' : 'relearn';
-  return (
-    <Box
-      component="details"
-      sx={{ mt: 2, '& summary': { cursor: 'pointer', typography: 'body2', color: 'primary.main' } }}
-    >
-      <summary>
-        {t('history')}
-        <Count value={attempts.length} />
-        <Box component="span" sx={{ ml: 2, color: 'text.secondary' }}>
-          {t('firstScore')} {attempts[0].solved}/{exam.total} · {t('bestScore')} {best}/{exam.total}
-        </Box>
-      </summary>
-      <Typography
-        variant="body2"
-        color={score >= 0.8 ? 'success.main' : 'warning.main'}
-        sx={{ my: 1.25 }}
-      >
-        {Math.round(score * 100)}% · {t(band)}
-      </Typography>
-      {[...attempts].reverse().map((a) => (
-        <Stack
-          key={a.id}
-          direction="row"
-          flexWrap="wrap"
-          alignItems="center"
-          gap={1.5}
-          sx={{ borderTop: 1, borderColor: 'divider', py: 1.5 }}
-        >
-          <Typography variant="pixel" sx={{ fontSize: 18 }}>
-            {a.solved}/{exam.total}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {date(a.finished.slice(0, 10))} · {Math.floor(a.seconds / 60)}:
-            {String(a.seconds % 60).padStart(2, '0')}
-          </Typography>
-          <Link
-            component={RouterLink}
-            to={getResourceById(resources.TestReview, a.id)}
-            underline="hover"
-            variant="body2"
-            sx={{ ml: 'auto' }}
-          >
-            {t('analysis')} →
-          </Link>
-          {!!a.missed.length && (
-            <Stack
-              direction="row"
-              gap={1.5}
-              flexWrap="wrap"
-              sx={{ width: 1, typography: 'caption', color: 'text.secondary' }}
-            >
-              {t('reviewLessons')}
-              {a.missed.map((n) => (
-                <Link
-                  key={n}
-                  component={RouterLink}
-                  to={'?tab=tests&test=' + exam.id + '&lesson=' + n}
-                  underline="hover"
-                >
-                  {t('lesson', { number: n })}
-                </Link>
-              ))}
-            </Stack>
-          )}
-        </Stack>
-      ))}
-    </Box>
-  );
-}
+import { AssessmentHistory } from './AssessmentHistory';
 
 type Props = {
   token: string;
@@ -96,10 +26,11 @@ type Props = {
 };
 
 export function Assessments({ token, data, busy, signedIn, error, retry }: Props) {
-  const { t, date } = useJournalText();
+  const { t } = useJournalText();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
-  const selected = new URLSearchParams(search).get('test');
+  const params = new URLSearchParams(search);
+  const selected = params.get('test');
   const [starting, setStarting] = useState<number>();
   const [failed, setFailed] = useState<number>();
   const start = async (exam: Assessment, retest = false) => {
@@ -149,7 +80,12 @@ export function Assessments({ token, data, busy, signedIn, error, retry }: Props
   if (error || !data?.tests.length) return <EmptyState kind="empty" title={t('noTests')} />;
   const { student, tests } = data;
   const focus = tests.find((exam) => String(exam.id) === selected);
-  const completed = tests.filter((e) => e.attempts.length).length;
+  const ids = perfectTestIds(params.get('perfect'));
+  const goalTests = tests.filter((test) => ids.includes(test.id));
+  const goal = !focus && goalTests.length > 0;
+  const completed = goal
+    ? goalTests.filter(hasPerfectScore).length
+    : tests.filter((e) => e.attempts.length).length;
   return (
     <>
       <Stack
@@ -160,7 +96,7 @@ export function Assessments({ token, data, busy, signedIn, error, retry }: Props
         sx={{ ...contentInsetSx, borderBottom: 1, borderColor: 'divider' }}
       >
         <Stack direction="row" alignItems="center" gap={1}>
-          {focus ? (
+          {focus || goal ? (
             <Link
               component={RouterLink}
               to="?tab=tests"
@@ -179,47 +115,75 @@ export function Assessments({ token, data, busy, signedIn, error, retry }: Props
           )}
         </Stack>
         <Typography variant="body2" color="text.secondary">
-          {t('done')}
-          <Count value={completed + '/' + tests.length} />
+          {t(goal ? 'perfectScores' : 'done')}{' '}
+          <Box
+            component="strong"
+            sx={{
+              ml: 0.5,
+              color: 'text.primary',
+              whiteSpace: 'nowrap',
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {completed} / {goal ? goalTests.length : tests.length}
+          </Box>
         </Typography>
       </Stack>
       {tests.map((exam, i) => {
-        if (focus && focus.id !== exam.id) return null;
+        if ((focus && focus.id !== exam.id) || (goal && !ids.includes(exam.id))) return null;
         const past = !!exam.attempts.length;
-        const ready = exam.available && Date.parse(exam.available) <= Date.now();
         const resume = Boolean(exam.active);
+        const done = goal ? hasPerfectScore(exam) : past;
+        const canRetest = student && exam.available && Date.parse(exam.available) <= Date.now();
         return (
           <Box
             key={exam.id}
             component="article"
-            sx={{ ...contentInsetSx, borderBottom: 1, borderColor: 'divider' }}
+            sx={{
+              ...contentInsetSx,
+              borderBottom: 1,
+              borderColor: 'divider',
+              py: { xs: 3, md: 3.5 },
+            }}
           >
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              alignItems={{ xs: 'start', sm: 'center' }}
-              gap={2}
+            <Box
+              sx={{
+                display: { xs: 'flex', sm: 'grid' },
+                flexWrap: 'wrap',
+                justifyContent: 'space-between',
+                gridTemplateColumns: 'minmax(0, 1fr) auto',
+                gridTemplateAreas: '"title action" "description action" "meta action"',
+                alignItems: 'center',
+                columnGap: { xs: 1, sm: 3 },
+                rowGap: 1,
+              }}
             >
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Stack
-                  direction="row"
-                  flexWrap="wrap"
-                  gap={1.25}
-                  alignItems="center"
-                  sx={{ color: 'text.secondary', typography: 'body2' }}
+              <Stack
+                direction="row"
+                gap={1.5}
+                alignItems="flex-start"
+                sx={{ gridArea: 'title', width: 1 }}
+              >
+                <Typography
+                  component="span"
+                  variant="metric"
+                  color="primary.main"
+                  sx={{ fontSize: '1.25rem', lineHeight: 1.35, width: '1.25em', flexShrink: 0 }}
                 >
-                  <Typography variant="pixel" color="primary.main" sx={{ fontSize: 17 }}>
-                    {String(i + 1).padStart(2, '0')}
-                  </Typography>
-                  <span>{t('questionsTotal', { n: exam.total })}</span>
-                  <span>·</span>
-                  <span>{t('timeLimit', { n: exam.minutes })}</span>
-                  {exam.retest && (
-                    <Typography variant="label" color="primary.main">
-                      {t('retest')}
-                    </Typography>
-                  )}
-                </Stack>
-                <Typography component="h2" variant="h6" sx={{ my: 0.75, overflowWrap: 'anywhere' }}>
+                  {String(i + 1).padStart(2, '0')}
+                </Typography>
+                <Typography
+                  component="h2"
+                  variant="h6"
+                  sx={{
+                    fontSize: { xs: '1.125rem', sm: '1.3125rem' },
+                    fontWeight: 600,
+                    lineHeight: 1.35,
+                    letterSpacing: '-.01em',
+                    overflowWrap: 'anywhere',
+                    textWrap: 'balance',
+                  }}
+                >
                   {focus ? (
                     exam.title
                   ) : (
@@ -229,46 +193,113 @@ export function Assessments({ token, data, busy, signedIn, error, retry }: Props
                       color="inherit"
                       variant="inherit"
                       underline="hover"
-                      sx={{ '&:hover': { color: 'primary.main' } }}
+                      sx={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 0.5,
+                        '&:hover': { color: 'primary.main' },
+                      }}
                     >
                       {exam.title}
                       <IconifyIcon
-                        icon="mdi:link-variant"
-                        width={16}
-                        sx={{ ml: 1, color: 'text.secondary', verticalAlign: 'middle' }}
+                        icon="mdi:chevron-right"
+                        width={20}
+                        sx={{ flexShrink: 0, color: 'text.secondary' }}
                       />
                     </Link>
                   )}
                 </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
-                  {exam.description}
-                </Typography>
-              </Box>
+              </Stack>
+              <Typography
+                variant="body1"
+                color="text.secondary"
+                sx={{
+                  gridArea: 'description',
+                  width: 1,
+                  fontSize: '0.9375rem',
+                  lineHeight: 1.6,
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {exam.description}
+              </Typography>
+              <Stack
+                direction="row"
+                flexWrap="wrap"
+                alignItems="center"
+                columnGap={{ xs: 1.25, sm: 2 }}
+                rowGap={0.75}
+                sx={{
+                  gridArea: 'meta',
+                  mt: 0.5,
+                  typography: 'body2',
+                  color: 'text.secondary',
+                  fontVariantNumeric: 'tabular-nums',
+                  '& > span': { display: 'inline-flex', alignItems: 'center', gap: 0.75 },
+                }}
+              >
+                <span>
+                  <KepIcon name="test" fontSize={17} />
+                  {t('questionsTotal', { n: exam.total })}
+                </span>
+                <span>
+                  <KepIcon name="challenge-time" fontSize={17} />
+                  {t('timeLimit', { n: exam.minutes })}
+                </span>
+                {exam.retest && (
+                  <Typography component="span" variant="subtitle2" color="primary.main">
+                    {t('retest')}
+                  </Typography>
+                )}
+              </Stack>
               {student ? (
                 <Button
                   variant={resume || focus || (!past && !i) ? 'contained' : 'outlined'}
                   disabled={!!starting}
                   onClick={() => void start(exam)}
+                  sx={{
+                    gridArea: 'action',
+                    ml: 'auto',
+                    mt: { xs: 0.5, sm: 0 },
+                    width: { xs: 1, sm: 'auto' },
+                  }}
                 >
                   {t(resume ? 'resume' : past ? 'repeat' : 'start')}
                 </Button>
               ) : (
-                <Typography variant="body2" color={past ? 'success.main' : 'text.secondary'}>
-                  {t(resume ? 'ongoing' : past ? 'done' : 'unstarted')}
+                <Typography
+                  variant="subtitle2"
+                  color={resume ? 'primary.main' : done ? 'success.main' : 'text.secondary'}
+                  sx={{
+                    gridArea: 'action',
+                    ml: { sm: 'auto' },
+                    alignSelf: { sm: 'start' },
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 0.75,
+                    mt: 0.5,
+                  }}
+                >
+                  <IconifyIcon
+                    icon={
+                      resume
+                        ? 'mdi:progress-clock'
+                        : done
+                          ? 'mdi:check-circle-outline'
+                          : 'mdi:circle-outline'
+                    }
+                    width={17}
+                  />
+                  {t(resume ? 'ongoing' : done ? 'done' : past ? 'open' : 'unstarted')}
                 </Typography>
               )}
-            </Stack>
-            {past && <History exam={exam} />}
-            {exam.available &&
-              (ready && student ? (
-                <Button sx={{ mt: 1 }} onClick={() => void start(exam, true)} disabled={!!starting}>
-                  {t('startRetest')}
-                </Button>
-              ) : (
-                <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1 }}>
-                  {t('retestAt', { date: date(exam.available.slice(0, 10)) })}
-                </Typography>
-              ))}
+            </Box>
+            {past && <AssessmentHistory exam={exam} showDate={!canRetest} />}
+            {canRetest && (
+              <Button sx={{ mt: 1.5 }} onClick={() => void start(exam, true)} disabled={!!starting}>
+                {t('startRetest')}
+              </Button>
+            )}
             {failed === exam.id && (
               <Typography role="alert" color="error.main" variant="body2">
                 {t('startError')}

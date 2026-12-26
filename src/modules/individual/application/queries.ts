@@ -1,6 +1,9 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useProjectUserRating } from 'modules/projects/application/queries';
 import useSWR from 'swr';
 import { individualRepository } from '../data-access';
+import { type Journal, withGoalProgress } from '../domain';
 import { assessmentsKey, journalKey } from './keys';
 
 export const useJournal = (token: string) => {
@@ -27,3 +30,16 @@ export const useAssignedTests = (token: string, username?: string) => {
     },
   );
 };
+
+export function useJournalProgress(journal: Journal, token: string, username?: string) {
+  const tests = useAssignedTests(token, username);
+  const projectsGoal = journal.entries.some((entry) =>
+    entry.tasks.some((task) => task.goal?.kind === 'projects'),
+  );
+  const { data: rating } = useProjectUserRating(projectsGoal ? journal.username : undefined);
+  const entries = useMemo(
+    () => withGoalProgress(journal.entries, rating?.completedProjects, tests.data?.tests),
+    [journal.entries, rating?.completedProjects, tests.data],
+  );
+  return { tests, entries };
+}

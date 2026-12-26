@@ -271,6 +271,11 @@ export function TaskList({
                   </Typography>
                 </Stack>
               )}
+              {!brief && task.goal?.kind === 'projects' && !done && task.completed !== null && (
+                <Typography variant="body2" sx={{ mt: 1, fontWeight: 500 }}>
+                  {t('projectsLeft', { n: task.target - task.completed })}
+                </Typography>
+              )}
               {!brief && <TaskProgress task={task} />}
               {!compact && !!task.problems.length && <Exercises task={task} />}
             </Box>
