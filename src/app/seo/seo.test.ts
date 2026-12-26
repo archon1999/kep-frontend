@@ -82,6 +82,7 @@ test('private, editing, execution and unknown pages are not indexable', () => {
   for (const path of [
     '/settings',
     '/settings/teams',
+    '/individual/44c8c0a2-3f4e-422f-91fc-ba99f318b122',
     '/admin/problems',
     '/login',
     '/blog/new',

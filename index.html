@@ -16,16 +16,25 @@
     />
     <title>Programming Practice &amp; Contests - KEP.uz</title>
     <!-- /kep:metadata -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-MBQPKFTEWV"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-
-      function gtag() {
-        dataLayer.push(arguments);
+      // Keep private journal links (including login return URLs) out of analytics.
+      if (/(?:\/|%2f)individual(?:\/|%2f)/i.test(location.pathname + location.search)) {
+        const referrer = document.createElement('meta');
+        referrer.name = 'referrer';
+        referrer.content = 'no-referrer';
+        document.head.append(referrer);
+      } else {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          window.dataLayer.push(arguments);
+        };
+        window.gtag('js', new Date());
+        window.gtag('config', 'G-MBQPKFTEWV');
+        const analytics = document.createElement('script');
+        analytics.async = true;
+        analytics.src = 'https://www.googletagmanager.com/gtag/js?id=G-MBQPKFTEWV';
+        document.head.append(analytics);
       }
-
-      gtag('js', new Date());
-      gtag('config', 'G-MBQPKFTEWV');
     </script>
     <link
       rel="preload"

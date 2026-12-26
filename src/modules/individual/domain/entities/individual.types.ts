@@ -1,0 +1,43 @@
+import type { EntryKind, TaskKind } from '../enums';
+
+export type Term = { name: string; meaning: string };
+export type Reading = { title: string; url: string };
+export type Exercise = {
+  id: number;
+  title: string;
+  symbol: string;
+  contestId: number | null;
+  solvedOn: string | null;
+};
+export type Task = {
+  title: string;
+  description: string;
+  kind: TaskKind;
+  assignedOn: string;
+  remindedOn: string | null;
+  target: number;
+  completed: number | null;
+  link: Reading | null;
+  problems: Exercise[];
+};
+export type Result = { id: number; solved: number; rank: number | null; youngest: boolean };
+export interface Entry {
+  kind: EntryKind;
+  number: number | null;
+  date: string;
+  time: string;
+  minutes: number | null;
+  place: string;
+  title: string;
+  summary: string;
+  notes: string[];
+  terms: Term[];
+  links: Reading[];
+  imageUrl: string;
+  code: string;
+  solved: number;
+  result: Result | null;
+  tasks: Task[];
+  reminders: Task[];
+}
+export type Journal = { username: string; solved: number; entries: Entry[]; glossary: Term[] };

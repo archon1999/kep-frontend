@@ -34,6 +34,10 @@ printf 'SPA document cache policy OK\n'
 wget -S -O /dev/null http://127.0.0.1/settings/teams 2>&1 | grep -iq 'X-Robots-Tag: noindex, follow'
 printf 'Private route indexing policy OK\n'
 
+wget -S -O "$response" http://127.0.0.1/individual/44c8c0a2-3f4e-422f-91fc-ba99f318b122 2>&1 | grep -iq 'X-Robots-Tag: noindex, nofollow, noarchive'
+cmp "$response" /usr/share/nginx/html/app.html
+printf 'Individual training route and indexing policy OK\n'
+
 wget -q -O "$response" http://127.0.0.1/games/bug-hunt-preview.svg
 cmp "$response" /usr/share/nginx/html/games/bug-hunt-preview.svg
 printf 'Static game asset OK\n'

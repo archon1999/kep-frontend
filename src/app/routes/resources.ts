@@ -1,5 +1,6 @@
 export const resources = {
   Home: '/',
+  Individual: '/individual/:token',
   Playground: '/playground',
   Giveaway: '/giveaways/:id',
   Updates: '/updates',

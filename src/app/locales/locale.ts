@@ -1,5 +1,6 @@
 import { SupportedLocales, initialConfig } from 'app/config.ts';
 import { getItemFromStore } from 'shared/lib/utils';
+import { resources } from '../routes/resources';
 
 export type I18nLanguage = SupportedLocales;
 export type BackendLanguage = 'en' | 'ru' | 'uz';
@@ -26,8 +27,15 @@ export const normalizeSupportedLocale = (value?: string | null): SupportedLocale
   return initialConfig.locale;
 };
 
+// Match the language of the mentor's notes on a guest's first direct visit.
+const entryLocale =
+  typeof window !== 'undefined' &&
+  window.location?.pathname?.startsWith(resources.Individual.split(':')[0])
+    ? 'uz-UZ'
+    : initialConfig.locale;
+
 export const getStoredLocale = (): SupportedLocales =>
-  normalizeSupportedLocale(getItemFromStore('locale', initialConfig.locale) as string | null);
+  normalizeSupportedLocale(getItemFromStore('locale', entryLocale) as string | null);
 
 export const toI18nLanguage = (value?: string | null): I18nLanguage =>
   I18N_LANGUAGE_BY_LOCALE[normalizeSupportedLocale(value)];

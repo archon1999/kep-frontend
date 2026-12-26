@@ -131,6 +131,9 @@ const FinalWinnersPage = lazy(
 const RevoCup2026Page = lazy(
   () => import('modules/contests/ui/pages/RevoCup2026Page/RevoCup2026Page'),
 );
+const IndividualPage = lazy(
+  () => import('modules/individual/ui/pages/IndividualPage/IndividualPage'),
+);
 const JudgePage = lazy(() => import('modules/judge/ui/pages/JudgePage/JudgePage'));
 const GamesPage = lazy(() => import('modules/games/ui/pages/GamesPage/GamesPage'));
 const KeppyWorldPage = lazy(
@@ -422,6 +425,11 @@ export const routes: RouteObject[] = [
             index: true,
             element: <HomePage />,
             handle: { titleKey: 'pageTitles.home' },
+          },
+          {
+            path: resources.Individual,
+            element: <IndividualPage />,
+            handle: { titleKey: 'individual.title' },
           },
           {
             path: resources.Updates,
