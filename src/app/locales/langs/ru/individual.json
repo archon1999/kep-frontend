@@ -10,6 +10,7 @@
     "lesson": "Урок {{number}}",
     "assignment": "Самостоятельная работа",
     "competition": "Соревнование",
+    "latestLesson": "Последнее занятие",
     "timeline": "История занятий",
     "tasks": "Задания",
     "dictionary": "Словарь",

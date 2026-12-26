@@ -48,10 +48,9 @@ const JournalView = ({ journal }: { journal: Journal }) => {
           display: 'grid',
           gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(344px,32%)' },
           gridTemplateAreas: {
-            xs: section === 'timeline' ? '"tasks" "main" "results"' : '"main" "results"',
-            md: section === 'timeline' ? '"main tasks" "main results"' : '"main results"',
+            xs: section === 'timeline' ? '"side" "main"' : '"main" "side"',
+            md: '"main side"',
           },
-          gridTemplateRows: { md: section === 'timeline' ? 'auto 1fr' : 'auto' },
           alignItems: 'stretch',
         }}
       >
@@ -60,6 +59,7 @@ const JournalView = ({ journal }: { journal: Journal }) => {
           id="journal-sections"
           sx={{
             gridArea: 'main',
+            scrollMarginTop: 'var(--kep-header-height)',
             minWidth: 0,
             borderRight: { md: 1 },
             borderColor: { md: 'divider' },
@@ -120,6 +120,7 @@ const JournalView = ({ journal }: { journal: Journal }) => {
                 solutions={journal.solutions}
                 onSelect={setSelected}
                 newest={newest}
+                latestLesson={summary.latestLesson}
               />
             )}
             {section === 'tasks' && <Homework entries={journal.entries} onSelect={setSelected} />}
@@ -127,9 +128,9 @@ const JournalView = ({ journal }: { journal: Journal }) => {
             {section === 'dictionary' && <Glossary terms={journal.glossary} />}
           </Box>
         </Box>
-        {section === 'timeline' && (
-          <Box component="aside" sx={{ gridArea: 'tasks', minWidth: 0 }}>
-            {project && <Project project={project} />}
+        <Box component="aside" sx={{ gridArea: 'side', minWidth: 0 }}>
+          {project && <Project project={project} />}
+          {section === 'timeline' ? (
             <CurrentTasks
               tasks={summary.current}
               onTasks={showTasks}
@@ -137,11 +138,9 @@ const JournalView = ({ journal }: { journal: Journal }) => {
                 setSelected(journal.entries.find((e) => e.tasks.includes(task)) ?? null)
               }
             />
-          </Box>
-        )}
-        <Box component="aside" sx={{ gridArea: 'results', minWidth: 0 }}>
-          {project && section !== 'timeline' && <Project project={project} />}
-          <Achievement entries={summary.results} onSelect={setSelected} />
+          ) : (
+            <Achievement entries={summary.results} onSelect={setSelected} />
+          )}
         </Box>
       </Box>
       {selected && <LessonDialog entry={selected} onClose={() => setSelected(null)} />}

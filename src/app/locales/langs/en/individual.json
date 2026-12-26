@@ -10,6 +10,7 @@
     "lesson": "Lesson {{number}}",
     "assignment": "Homework",
     "competition": "Competition",
+    "latestLesson": "Latest lesson",
     "timeline": "Timeline",
     "tasks": "Homework",
     "dictionary": "Glossary",

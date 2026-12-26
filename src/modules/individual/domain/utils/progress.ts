@@ -8,6 +8,7 @@ export function taskStatus(task: Pick<Task, 'completed' | 'target'>): TaskStatus
 
 export function summarize(entries: Entry[]) {
   const lessons = entries.filter((e) => e.kind === 'lesson');
+  const latestLesson = lessons[lessons.length - 1];
   const timed = lessons.filter((e) => e.minutes !== null);
   const minutes = timed.reduce((total, e) => total + (e.minutes ?? 0), 0);
   const tasks = entries.flatMap((e) => e.tasks);
@@ -25,5 +26,5 @@ export function summarize(entries: Entry[]) {
     ...latest.filter((task) => taskStatus(task) === 'done'),
   ];
   const results = entries.filter((e) => e.result);
-  return { lessons, timed, minutes, tasks, active, done, unknown, current, results };
+  return { lessons, latestLesson, timed, minutes, tasks, active, done, unknown, current, results };
 }

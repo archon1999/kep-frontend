@@ -71,6 +71,67 @@ function Exercises({ task }: { task: Task }) {
   );
 }
 
+function TaskProgress({ task }: { task: Task }) {
+  const { t } = useJournalText();
+  const status = taskStatus(task);
+  const done = status === 'done';
+  const { target, completed } = task;
+  if (completed === null || target === 1) {
+    return (
+      <Typography
+        variant="caption"
+        display="block"
+        color={done ? 'success.main' : completed === null ? 'text.secondary' : 'primary.main'}
+        sx={{ mt: 0.75 }}
+      >
+        {t(status)}
+      </Typography>
+    );
+  }
+  const segments = target <= 20;
+  return (
+    <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mt: 1.25 }}>
+      {segments ? (
+        <Box
+          role="progressbar"
+          aria-label={task.title}
+          aria-valuemin={0}
+          aria-valuemax={target}
+          aria-valuenow={completed}
+          sx={{ flex: 1, display: 'flex', gap: 0.5 }}
+        >
+          {Array.from({ length: target }, (_, i) => (
+            <Box
+              key={i}
+              sx={{
+                height: 5,
+                flex: 1,
+                bgcolor:
+                  i >= completed ? 'action.selected' : done ? 'success.main' : 'primary.main',
+              }}
+            />
+          ))}
+        </Box>
+      ) : (
+        <LinearProgress
+          aria-label={task.title}
+          variant="determinate"
+          value={Math.min(100, (100 * completed) / target)}
+          color={done ? 'success' : 'primary'}
+          sx={{ flex: 1, height: 5, borderRadius: 0, bgcolor: 'action.selected' }}
+        />
+      )}
+      <Typography
+        variant="pixel"
+        color={done ? 'success.main' : 'primary.main'}
+        sx={{ flexShrink: 0, fontSize: 17, lineHeight: 1.2, whiteSpace: 'nowrap' }}
+      >
+        {completed}/{target}
+      </Typography>
+    </Stack>
+  );
+}
+
 export function TaskList({
   tasks,
   compact = false,
@@ -86,66 +147,75 @@ export function TaskList({
       {tasks.map((task) => {
         const status = taskStatus(task);
         const done = status === 'done';
-        const known = task.completed !== null;
+        const brief = compact && (status !== 'open' || task.target === 1);
+        const featured = compact && !brief;
         const external = task.link;
         const arrow = (
           <IconifyIcon
-            icon="material-symbols:arrow-forward-rounded"
-            sx={{ color: 'primary.main', flexShrink: 0 }}
+            icon={external ? 'mdi:arrow-top-right' : 'mdi:chevron-right'}
+            width={external ? 17 : 19}
+            sx={{ color: external ? 'primary.main' : 'text.secondary', flexShrink: 0 }}
           />
         );
-        const showDetails = compact && (task.description || task.problems.length);
+        const showDetails = compact && onDetails && (task.description || task.problems.length > 0);
         return (
           <Stack
             component="li"
             key={task.assignedOn + task.title}
             direction="row"
             spacing={1.5}
-            alignItems={compact && !known ? 'center' : 'flex-start'}
+            alignItems={brief ? 'center' : 'flex-start'}
             sx={{
-              py: compact && !known ? 1.5 : 2.25,
+              py: brief ? 1.5 : 2.25,
               borderBottom: 1,
               borderColor: 'divider',
               '&:last-child': { borderBottom: 0 },
             }}
           >
-            <Box
-              sx={{
-                width: 32,
-                height: 32,
-                flexShrink: 0,
-                display: 'grid',
-                placeItems: 'center',
-                border: 1,
-                borderColor: 'divider',
-                color: done ? 'success.main' : 'primary.main',
-              }}
-            >
-              <IconifyIcon
-                icon={
-                  done
-                    ? 'material-symbols:check-rounded'
-                    : task.kind !== 'manual'
-                      ? 'material-symbols:code'
-                      : task.remindedOn
-                        ? 'material-symbols:replay-rounded'
-                        : 'material-symbols:assignment-outline-rounded'
-                }
-                sx={{ fontSize: 19 }}
-              />
-            </Box>
+            {!featured && (
+              <Box
+                role={brief ? 'img' : undefined}
+                aria-label={brief ? t(status) : undefined}
+                sx={{
+                  width: 32,
+                  height: 32,
+                  flexShrink: 0,
+                  display: 'grid',
+                  placeItems: 'center',
+                  border: 1,
+                  borderColor: 'divider',
+                  color: done ? 'success.main' : 'primary.main',
+                }}
+              >
+                <IconifyIcon
+                  icon={
+                    done
+                      ? 'material-symbols:check-rounded'
+                      : task.kind !== 'manual'
+                        ? 'material-symbols:code'
+                        : task.remindedOn
+                          ? 'material-symbols:replay-rounded'
+                          : 'material-symbols:assignment-outline-rounded'
+                  }
+                  sx={{ fontSize: 19 }}
+                />
+              </Box>
+            )}
             <Box sx={{ minWidth: 0, flex: 1 }}>
               <Typography
                 component="div"
                 variant="body2"
                 sx={{
-                  fontWeight: 500,
-                  lineHeight: 1.55,
+                  fontWeight: featured ? 600 : 500,
+                  fontSize: featured ? 16 : 14,
+                  lineHeight: 1.5,
                   overflowWrap: 'anywhere',
                   '& a, & button': {
-                    display: 'inline-flex',
+                    display: compact ? 'flex' : 'inline-flex',
                     alignItems: 'center',
-                    gap: 0.5,
+                    justifyContent: 'space-between',
+                    gap: 1,
+                    width: compact ? 1 : 'auto',
                     maxWidth: 1,
                   },
                 }}
@@ -178,52 +248,30 @@ export function TaskList({
                   task.title
                 )}
               </Typography>
-              {task.description && (!compact || status === 'open') && (
+              {task.description && !brief && (
                 <Typography
-                  variant={compact ? 'caption' : 'body2'}
+                  variant="body2"
                   color="text.secondary"
-                  sx={{ mt: 0.5, display: 'block', lineHeight: 1.55 }}
+                  sx={{ mt: featured ? 1 : 0.5, fontSize: featured ? 13 : 14, lineHeight: 1.65 }}
                 >
                   {task.description}
                 </Typography>
               )}
-              {task.remindedOn && (
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  display="block"
-                  sx={{ mt: 0.5 }}
+              {task.remindedOn && !brief && (
+                <Stack
+                  direction="row"
+                  gap={0.75}
+                  alignItems="center"
+                  sx={{ mt: 1.25, color: 'text.secondary' }}
                 >
-                  {!compact && t('assigned', { date: date(task.assignedOn) }) + ' · '}
-                  {t('reminder', { date: date(task.remindedOn) })}
-                </Typography>
-              )}
-              {known ? (
-                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mt: 1.5 }}>
-                  <LinearProgress
-                    aria-label={task.title}
-                    variant="determinate"
-                    value={Math.min(100, (100 * (task.completed ?? 0)) / task.target)}
-                    color={done ? 'success' : 'primary'}
-                    sx={{ flex: 1, height: 3, borderRadius: 0, bgcolor: 'divider' }}
-                  />
-                  <Typography
-                    variant={done ? 'caption' : 'pixel'}
-                    color={done ? 'success.main' : 'text.secondary'}
-                    sx={{ flexShrink: 0, fontSize: done ? 12 : 15, lineHeight: 1 }}
-                  >
-                    {done && t('done')}
-                    {done && task.target > 1 && ' · '}
-                    {(!done || task.target > 1) && task.completed + '/' + task.target}
+                  <IconifyIcon icon="mdi:history" width={16} sx={{ flexShrink: 0 }} />
+                  <Typography variant="caption">
+                    {!compact && t('assigned', { date: date(task.assignedOn) }) + ' · '}
+                    {t('reminder', { date: date(task.remindedOn) })}
                   </Typography>
                 </Stack>
-              ) : (
-                !compact && (
-                  <Typography variant="caption" display="block" color="text.secondary">
-                    {t('unknown')}
-                  </Typography>
-                )
               )}
+              {!brief && <TaskProgress task={task} />}
               {!compact && !!task.problems.length && <Exercises task={task} />}
             </Box>
           </Stack>

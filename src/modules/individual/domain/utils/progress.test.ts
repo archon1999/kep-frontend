@@ -56,6 +56,9 @@ test('only timed lessons contribute minutes and reminders are counted once', () 
   ];
   const result = summarize(entries);
   assert.equal(result.lessons.length, 3);
+  assert.equal(result.latestLesson, entries[4]);
+  assert.equal(summarize(entries.slice(0, 4)).latestLesson, entries[1]);
+  assert.equal(summarize([entries[2], entries[3]]).latestLesson, undefined);
   assert.equal(result.timed.length, 2);
   assert.equal(result.minutes, 210);
   assert.equal(result.tasks.length, 3);
