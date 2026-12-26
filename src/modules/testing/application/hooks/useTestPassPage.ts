@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useDocumentTitle } from 'app/providers/DocumentTitleProvider';
 import { getResourceById, resources, trainingTestsUrl } from 'app/routes/resources';
 import { finishTest, submitAnswer } from 'modules/testing/application/mutations.ts';
@@ -11,6 +11,7 @@ import { buildAnswerResult } from 'modules/testing/domain/utils/test-pass-answer
 import {
   buildInitialState,
   formatRemainingTime,
+  resolveQuestionIndex,
 } from 'modules/testing/domain/utils/test-pass-state';
 import { toast } from 'sonner';
 
@@ -36,7 +37,35 @@ export const useTestPassPage = () => {
 
   const [questionStates, setQuestionStates] = useState<Record<string, QuestionState>>({});
 
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('question');
+  const currentIndex = resolveQuestionIndex(questions, requested);
+  const currentQuestion = questions[currentIndex];
+
+  const openQuestion = useCallback(
+    (number: number) => {
+      setParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          next.set('question', String(number));
+          return next;
+        },
+        { replace: true, preventScrollReset: true },
+      );
+    },
+    [setParams],
+  );
+
+  useEffect(() => {
+    if (
+      testPass &&
+      !testPass.finished &&
+      currentQuestion &&
+      requested !== String(currentQuestion.number)
+    ) {
+      openQuestion(currentQuestion.number);
+    }
+  }, [currentQuestion?.number, requested, testPass?.id, testPass?.finished, openQuestion]);
 
   const [remainingMs, setRemainingMs] = useState(0);
 
@@ -57,8 +86,6 @@ export const useTestPassPage = () => {
 
   const getQuestionKey = (question: TestPassQuestion) =>
     (question.id ?? question.number).toString();
-
-  const currentQuestion = useMemo(() => questions[currentIndex], [questions, currentIndex]);
 
   const ensureState = (question: TestPassQuestion): QuestionState =>
     questionStates[getQuestionKey(question)] ?? buildInitialState(question);
@@ -142,9 +169,7 @@ export const useTestPassPage = () => {
       }
 
       if (autoAdvance && questions.length) {
-        const nextQuestionNumber = (currentQuestion.number % questions.length) + 1;
-        const nextIndex = questions.findIndex((question) => question.number === nextQuestionNumber);
-        setCurrentIndex(nextIndex === -1 ? (currentIndex + 1) % questions.length : nextIndex);
+        openQuestion(questions[(currentIndex + 1) % questions.length].number);
       }
       return true;
     } catch {
@@ -156,7 +181,7 @@ export const useTestPassPage = () => {
   };
 
   const handleQuestionSelect = async (index: number) => {
-    if (isFinished) {
+    if (isFinished || !questions[index]) {
       return;
     }
 
@@ -164,7 +189,7 @@ export const useTestPassPage = () => {
     if (saved === false) {
       return false;
     }
-    setCurrentIndex(index);
+    openQuestion(questions[index].number);
     return true;
   };
 
@@ -186,12 +211,9 @@ export const useTestPassPage = () => {
     setQuestionStates(initialStates);
     if (hydratedPassId.current !== testPass.id) {
       hydratedPassId.current = testPass.id;
-      setCurrentIndex(0);
       setIsFinished(false);
       setFinishResult(null);
       autoFinishRef.current = false;
-    } else {
-      setCurrentIndex((index) => Math.min(index, hydrated.length - 1));
     }
   }, [testPass?.id, testPass?.test?.questions]);
 

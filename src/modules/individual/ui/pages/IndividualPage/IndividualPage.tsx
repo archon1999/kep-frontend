@@ -166,7 +166,14 @@ const JournalView = ({ journal, token }: { journal: Journal; token: string }) =>
         </Box>
       </Box>
       {linkedLesson ? (
-        <LessonDialog entry={linkedLesson} onClose={() => setSection(section)} />
+        <LessonDialog
+          entry={linkedLesson}
+          onClose={() => {
+            const next = new URLSearchParams(params);
+            next.delete('lesson');
+            setParams(next, { replace: true, preventScrollReset: true });
+          }}
+        />
       ) : (
         selected && <LessonDialog entry={selected} onClose={() => setSelected(null)} />
       )}

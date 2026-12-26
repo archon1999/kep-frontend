@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useParams } from 'react-router';
 import {
   Box,
   Button,
@@ -24,7 +25,7 @@ import TestPassSidebar from './components/TestPassSidebar';
 import TestPassSkeleton from './components/TestPassSkeleton';
 import TestQuestionMeta from './components/TestQuestionMeta';
 
-const TestPassPage = () => {
+const TestPassContent = () => {
   const m = useTestPassPage(),
     { t } = useTranslation(),
     theme = useTheme();
@@ -207,4 +208,7 @@ const TestPassPage = () => {
     </FramedPage>
   );
 };
-export default TestPassPage;
+export default function TestPassPage() {
+  const { id } = useParams();
+  return <TestPassContent key={id} />;
+}

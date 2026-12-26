@@ -136,3 +136,17 @@ export const formatRemainingTime = (milliseconds: number) => {
     seconds: seconds.toString().padStart(2, '0'),
   };
 };
+
+// Links use the public question number, not the array offset or the question bank ID.
+export const resolveQuestionIndex = (
+  questions: Pick<TestPassQuestion, 'number' | 'answered'>[],
+  requested: string | null,
+) => {
+  const position = questions.findIndex((q) => String(q.number) === requested);
+  if (position >= 0) return position;
+  if (requested !== null) return 0;
+  return Math.max(
+    0,
+    questions.findIndex((q) => !q.answered),
+  );
+};

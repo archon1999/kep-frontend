@@ -72,7 +72,7 @@ function History({ exam }: { exam: Assessment }) {
                 <Link
                   key={n}
                   component={RouterLink}
-                  to={'?tab=tests&lesson=' + n}
+                  to={'?tab=tests&test=' + exam.id + '&lesson=' + n}
                   underline="hover"
                 >
                   {t('lesson', { number: n })}
@@ -98,7 +98,8 @@ type Props = {
 export function Assessments({ token, data, busy, signedIn, error, retry }: Props) {
   const { t, date } = useJournalText();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const selected = new URLSearchParams(search).get('test');
   const [starting, setStarting] = useState<number>();
   const [failed, setFailed] = useState<number>();
   const start = async (exam: Assessment, retest = false) => {
@@ -130,7 +131,7 @@ export function Assessments({ token, data, busy, signedIn, error, retry }: Props
         action={
           <Button
             component={RouterLink}
-            to={resources.Login + '?returnUrl=' + encodeURIComponent(pathname + '?tab=tests')}
+            to={resources.Login + '?returnUrl=' + encodeURIComponent(pathname + search)}
           >
             {t('signIn')}
           </Button>
@@ -147,6 +148,7 @@ export function Assessments({ token, data, busy, signedIn, error, retry }: Props
     );
   if (error || !data?.tests.length) return <EmptyState kind="empty" title={t('noTests')} />;
   const { student, tests } = data;
+  const focus = tests.find((exam) => String(exam.id) === selected);
   const completed = tests.filter((e) => e.attempts.length).length;
   return (
     <>
@@ -158,8 +160,23 @@ export function Assessments({ token, data, busy, signedIn, error, retry }: Props
         sx={{ ...contentInsetSx, borderBottom: 1, borderColor: 'divider' }}
       >
         <Stack direction="row" alignItems="center" gap={1}>
-          <IconifyIcon icon="mdi:lock-outline" width={18} sx={{ color: 'primary.main' }} />
-          <Typography variant="body2">{t(student ? 'assignedTests' : 'mentorView')}</Typography>
+          {focus ? (
+            <Link
+              component={RouterLink}
+              to="?tab=tests"
+              underline="hover"
+              variant="body2"
+              sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}
+            >
+              <IconifyIcon icon="mdi:arrow-left" width={18} />
+              {t('backToTests')}
+            </Link>
+          ) : (
+            <>
+              <IconifyIcon icon="mdi:lock-outline" width={18} sx={{ color: 'primary.main' }} />
+              <Typography variant="body2">{t(student ? 'assignedTests' : 'mentorView')}</Typography>
+            </>
+          )}
         </Stack>
         <Typography variant="body2" color="text.secondary">
           {t('done')}
@@ -167,6 +184,7 @@ export function Assessments({ token, data, busy, signedIn, error, retry }: Props
         </Typography>
       </Stack>
       {tests.map((exam, i) => {
+        if (focus && focus.id !== exam.id) return null;
         const past = !!exam.attempts.length;
         const ready = exam.available && Date.parse(exam.available) <= Date.now();
         const resume = Boolean(exam.active);
@@ -202,7 +220,25 @@ export function Assessments({ token, data, busy, signedIn, error, retry }: Props
                   )}
                 </Stack>
                 <Typography component="h2" variant="h6" sx={{ my: 0.75, overflowWrap: 'anywhere' }}>
-                  {exam.title}
+                  {focus ? (
+                    exam.title
+                  ) : (
+                    <Link
+                      component={RouterLink}
+                      to={'?tab=tests&test=' + exam.id}
+                      color="inherit"
+                      variant="inherit"
+                      underline="hover"
+                      sx={{ '&:hover': { color: 'primary.main' } }}
+                    >
+                      {exam.title}
+                      <IconifyIcon
+                        icon="mdi:link-variant"
+                        width={16}
+                        sx={{ ml: 1, color: 'text.secondary', verticalAlign: 'middle' }}
+                      />
+                    </Link>
+                  )}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
                   {exam.description}
@@ -210,7 +246,7 @@ export function Assessments({ token, data, busy, signedIn, error, retry }: Props
               </Box>
               {student ? (
                 <Button
-                  variant={resume || (!past && !i) ? 'contained' : 'outlined'}
+                  variant={resume || focus || (!past && !i) ? 'contained' : 'outlined'}
                   disabled={!!starting}
                   onClick={() => void start(exam)}
                 >

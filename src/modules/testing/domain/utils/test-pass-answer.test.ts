@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { TestPassQuestion } from '../entities/test-pass.types.ts';
 import { QuestionType } from '../enums/question-type.enum.ts';
 import { buildAnswerResult } from './test-pass-answer.ts';
-import { buildInitialState } from './test-pass-state.ts';
+import { buildInitialState, resolveQuestionIndex } from './test-pass-state.ts';
 
 const question = (
   type: QuestionType,
@@ -97,4 +97,22 @@ test('reopening a question restores saved pairs, order and groups in the selecte
   assert.deepEqual(restored(QuestionType.Classification), {
     classification_groups: savedArrangement.groups,
   });
+});
+
+test('question links restore the displayed number, even for answered or reordered questions', () => {
+  const questions = [{ number: 4, answered: true }, { number: 2 }, { number: 8, answered: true }];
+  assert.equal(resolveQuestionIndex(questions, '8'), 2);
+  assert.equal(resolveQuestionIndex(questions, '4'), 0);
+  assert.equal(resolveQuestionIndex(questions, '2'), 1);
+  assert.equal(resolveQuestionIndex(questions, null), 1);
+  assert.equal(
+    resolveQuestionIndex(
+      questions.map((q) => ({ ...q, answered: true })),
+      null,
+    ),
+    0,
+  );
+  for (const invalid of ['0', '-1', '2.0', 'missing', '999']) {
+    assert.equal(resolveQuestionIndex(questions, invalid), 0);
+  }
 });
