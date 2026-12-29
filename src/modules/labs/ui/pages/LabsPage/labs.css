@@ -683,6 +683,31 @@
 }
 .labs .lab-result .lab-rail-title {
   padding-inline: 0;
+  scroll-margin-top: 92px;
+}
+.lab-run-id {
+  font: 500 13px var(--kep-code-font);
+  color: var(--kep-muted);
+}
+.lab-howto ol {
+  padding-inline-start: 20px;
+}
+.lab-howto li {
+  margin: 7px 0;
+}
+.lab-attempt-name {
+  display: grid;
+  gap: 3px;
+  text-align: start;
+}
+.lab-attempt-name b {
+  font-family: var(--kep-code-font);
+  color: var(--kep-text);
+}
+.labs .lab-attempts button[aria-pressed='true'] {
+  border-inline-start: 2px solid var(--accent);
+  padding-inline-start: 10px;
+  background: var(--lab-hover);
 }
 .lab-empty {
   margin: 28px auto 38px;
@@ -826,6 +851,58 @@
   border: 1px solid var(--kep-line);
   padding: 6px;
   border-radius: 6px;
+}
+.lab-ask,
+.lab-observed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  color: var(--kep-muted);
+}
+.lab-observed {
+  padding: 16px 0;
+  margin-top: 18px;
+  border-block: 1px solid var(--kep-line);
+  font-size: 13px;
+}
+.lab-observed code {
+  font-weight: 600;
+  color: var(--kep-text);
+  margin-inline-start: 4px;
+}
+.lab-observed .lab-between {
+  gap: 5px;
+}
+.lab-observed strong {
+  font-weight: 600;
+}
+.lab-howto {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--lab-copy);
+}
+.lab-howto summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 6px;
+}
+.lab-howto p {
+  margin-block: 6px 10px;
+}
+.lab-howto code,
+.lab-origin .lab-external {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+@media (max-width: 1050px), (pointer: coarse) {
+  .labs :is(.lab-switch, .lab-photo-tabs, .lab-coach) button,
+  .labs .lab-select,
+  .labs .lab-attempts button {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 .lab-attempts {
   margin-top: 24px;

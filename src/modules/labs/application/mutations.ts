@@ -15,7 +15,8 @@ export function useMentor() {
     try {
       setReply(await labsRepository.ask(query));
     } catch (e) {
-      setProblem((e as { status?: number })?.status === 429 ? 'limit' : 'model_unavailable');
+      const err = e as { status?: number; data?: { reason?: string } };
+      setProblem(err?.status === 429 ? 'limit' : err?.data?.reason || 'model_unavailable');
     } finally {
       setPending(false);
     }

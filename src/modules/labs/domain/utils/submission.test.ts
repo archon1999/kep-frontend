@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { Run } from '../entities/labs.types';
+import { requestedRun, sampleChoices, submissionUrl, suggestedCommit } from './submission.ts';
+
+const repository = 'dev/mini-kep';
+const commit = 'abcd'.repeat(10);
+const base = 'https://github.com/' + repository;
+const link = base + '/commit/' + commit;
+const requires = { mobile: 'solve', development: 'solve', production: 'development' };
+const data = {
+  repository,
+  requires,
+  sampleProgress: { classic: ['solve'], journey: ['solve', 'development'], broken: [] },
+  runs: [] as Run[],
+};
+
+test('only the absence of an attempt parameter can select the most recent result', () => {
+  assert.equal(requestedRun(null), 0);
+  assert.equal(requestedRun('971'), 971);
+  for (const item of ['', '0', '-1', 'abc', '1e2', '1.0', '9007199254740992'])
+    assert.equal(requestedRun(item), -1);
+});
+test('stages follow each sample, including after older attempts leave the dashboard', () => {
+  assert.deepEqual(sampleChoices(data, 'production', false, 'classic'), {
+    options: ['journey'],
+    selected: 'journey',
+  });
+  assert.deepEqual(sampleChoices(data, 'mobile', false, 'broken').options, ['classic', 'journey']);
+  assert.equal(sampleChoices(data, 'solve', false, 'broken').selected, 'broken');
+  assert.equal(sampleChoices(data, 'OLD-1', true).selected, 'original');
+});
+test('resume the sample that passed last on a fresh visit', () => {
+  const runs = [{ sample: 'journey', task: 'solve', state: 'passed' } as Run];
+  assert.equal(sampleChoices({ ...data, runs }, 'mobile', false).selected, 'journey');
+  assert.equal(sampleChoices({ ...data, runs }, 'mobile', false, 'classic').selected, 'classic');
+});
+test('validate exact repo, PR, and full commit links and support copied trailing slashes', () => {
+  assert.equal(submissionUrl(' ' + base + '.git/ ', '', false), base);
+  assert.equal(submissionUrl(link + '/', repository, false), link);
+  assert.equal(submissionUrl(base + '/pull/23', repository, true), base + '/pull/23');
+  for (const raw of [
+    base,
+    link + '?ref=x',
+    link.slice(0, -1),
+    link.replace('dev', 'other'),
+    base + '/pull/1',
+  ])
+    assert.equal(submissionUrl(raw, repository, false), '');
+  for (const raw of [base + '/pull/0', base + '/pull/1/files', link])
+    assert.equal(submissionUrl(raw, repository, true), '');
+  for (const raw of [
+    base + '/tree/main',
+    base.replace('github.com', 'github.com.example'),
+    base + '/..',
+    base.replace('dev', 'a_b'),
+  ])
+    assert.equal(submissionUrl(raw, '', false), '');
+});
+test('production suggests the tested commit, excluding other repos, failed and sample runs', () => {
+  const good = { repository, task: 'development', commit, state: 'passed' } as Run;
+  const runs = [
+    { ...good, repository: 'a/b' },
+    { ...good, state: 'failed' as const },
+    { ...good, sample: 'classic' },
+  ];
+  assert.equal(suggestedCommit({ ...data, runs }, 'production'), '');
+  assert.equal(suggestedCommit({ ...data, runs: [...runs, good] }, 'production'), link);
+});

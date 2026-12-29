@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Button,
@@ -8,7 +8,7 @@ import {
   DialogTitle,
   LinearProgress,
 } from '@mui/material';
-import { useShot } from '../../../application';
+import { type useAttempts, useShot } from '../../../application';
 import { type Run, active } from '../../../domain';
 import { Exercise } from './Practice';
 import { External, Glyph, Status, git, useLabels } from './common';
@@ -75,29 +75,62 @@ function Evidence({ shots }: { shots: Run['shots'] }) {
 
 export function Review({
   kind,
-  runs,
-  selected,
+  history,
+  pinned,
   choose,
   completed,
   pr,
 }: {
   kind: string;
-  runs: Run[];
-  selected?: Run;
+  history: ReturnType<typeof useAttempts>;
+  pinned: boolean;
   choose: (run?: number) => void;
   completed: boolean;
   pr?: string;
 }) {
   const { tr, stamp } = useLabels();
-  const r = selected;
+  const { runs, current: r, loading, unavailable, retry, fetching, more, loadMore } = history;
+  const evidence = r?.report.observations;
   const checks = Object.entries(r?.report.checks || {});
+  const heading = useRef<HTMLDivElement>(null);
+  const wasPinned = useRef(pinned);
+  const pending = !!r && active(r.state);
+  useEffect(() => {
+    if (loading) return;
+    const show = pinned || wasPinned.current || pending;
+    wasPinned.current = pinned;
+    if (!show) return;
+    const frame = requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pinned, loading, pending, r?.id]);
   return (
     <aside className="lab-result" aria-live="polite">
-      <div className="lab-between lab-rail-title">
-        <h3>{tr('feedback')}</h3>
+      <div className="lab-between lab-rail-title" ref={heading} tabIndex={-1}>
+        <h3>
+          {tr('feedback')}
+          {r && <small className="lab-run-id"> #{r.id}</small>}
+        </h3>
         {r && <Status state={r.state} />}
       </div>
-      {!r ? (
+      {unavailable && (
+        <Alert severity="warning" action={<Button onClick={retry}>{tr('retry')}</Button>}>
+          {tr('loadError')}
+        </Alert>
+      )}
+      {unavailable && !r ? null : loading ? (
+        <LinearProgress />
+      ) : !r && pinned ? (
+        <div className="lab-empty">
+          <Glyph name="question" size={42} />
+          <p>{tr('missingRun')}</p>
+          <Button variant="outlined" onClick={() => choose()}>
+            {tr('latest')}
+          </Button>
+        </div>
+      ) : !r ? (
         <div className="lab-empty">
           <Glyph name={completed ? 'pass' : 'screen'} size={42} />
           <h3>{tr(completed ? 'complete' : 'noRun')}</h3>
@@ -106,7 +139,7 @@ export function Review({
         </div>
       ) : (
         <>
-          {r !== runs[0] && (
+          {r.id !== runs[0]?.id && (
             <div className="lab-notice">
               <span>{tr('oldRun')}</span>
               <Button onClick={() => choose()} size="small">
@@ -137,6 +170,30 @@ export function Review({
             </div>
           )}
           {r.report.reason && <Alert severity="warning">{tr(r.report.reason)}</Alert>}
+          {evidence && (
+            <div className="lab-observed">
+              <h3>{tr('observations')}</h3>
+              {[
+                { label: 'wrong', value: evidence.wrong, response: evidence.wrongResponse },
+                { label: 'correct', value: evidence.expected, response: evidence.correctResponse },
+              ].map(({ label, value, response }) => (
+                <div key={label} className="lab-between">
+                  <span>
+                    {tr(label)} <code>{value}</code>
+                  </span>
+                  <strong className={response === label ? 'passed' : 'failed'}>
+                    {tr(
+                      response === 'correct'
+                        ? 'observedYes'
+                        : response === 'wrong'
+                          ? 'observedNo'
+                          : 'observedUnknown',
+                    )}
+                  </strong>
+                </div>
+              ))}
+            </div>
+          )}
           {checks.length > 0 && (
             <div className="lab-checks">
               {checks.map(([label, ok]) => (
@@ -151,10 +208,11 @@ export function Review({
           )}
           {r.state === 'failed' && <p className="lab-note">{tr('retryHint')}</p>}
           {r.shots.length > 0 && <Evidence key={r.id} shots={r.shots} />}
-          {runs.length > 1 && (
+          {(runs.length > 1 || more) && (
             <details className="lab-attempts">
               <summary>
                 {tr('attempts')} · {runs.length}
+                {more ? '+' : ''}
               </summary>
               {runs.map((run) => (
                 <button
@@ -163,10 +221,20 @@ export function Review({
                   className="lab-plain lab-between"
                   aria-pressed={r.id === run.id}
                 >
-                  <span>{stamp(run.created)}</span>
+                  <span className="lab-attempt-name">
+                    <span>
+                      <b>#{run.id}</b> · {stamp(run.created)}
+                    </span>
+                    <small>{run.sample ? tr(run.sample) : run.commit.slice(0, 8)}</small>
+                  </span>
                   <Status state={run.state} />
                 </button>
               ))}
+              {more && (
+                <Button size="small" disabled={fetching} onClick={loadMore}>
+                  {tr('more')}
+                </Button>
+              )}
             </details>
           )}
         </>

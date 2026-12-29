@@ -1,11 +1,18 @@
 import { instance } from 'shared/api/http/axiosInstance';
-import type { LabsRepository, MentorReply, Workspace } from '../../domain';
+import type { HistoryPage, LabsRepository, MentorReply, Workspace } from '../../domain';
 import { readWorkspace } from '../mappers';
 
 const route = '/api/labs/';
 export const labsRepository: LabsRepository = {
   async get() {
     return readWorkspace((await instance.get<Workspace>(route)).data);
+  },
+  async history(task, before, selected) {
+    return (
+      await instance.get<HistoryPage>(route + 'history/' + encodeURIComponent(task) + '/', {
+        params: { before, selected },
+      })
+    ).data;
   },
   async ask(query) {
     return (await instance.post<MentorReply>(route + 'mentor/', query, { timeout: 95000 })).data;

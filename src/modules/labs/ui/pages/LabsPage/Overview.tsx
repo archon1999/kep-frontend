@@ -211,7 +211,15 @@ export default function Overview({
               {tr(data.demo ? 'demo' : 'beta')}
             </span>
           </div>
-          <p>{tr('subtitle')}</p>
+          <p>
+            {tr(data.demo ? 'demoStart' : 'subtitle')}
+            {data.demo && (
+              <>
+                {' '}
+                <External href="https://kep.uz/labs">{tr('realLabs')}</External>
+              </>
+            )}
+          </p>
           <div className="lab-row lab-ctas">
             <Button variant="contained" endIcon={<Glyph name="arrow" />} onClick={open}>
               {tr(label)}

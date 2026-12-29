@@ -25,10 +25,21 @@ export interface Run {
   created: string;
   repository: string;
   pr: string;
-  report: { reason?: string; engine?: string; checks?: Record<string, boolean> };
+  report: {
+    reason?: string;
+    engine?: string;
+    checks?: Record<string, boolean>;
+    observations?: {
+      expected: number;
+      wrong: number;
+      wrongResponse: string;
+      correctResponse: string;
+    };
+  };
   shots: { id: number; name: string }[];
 }
 export interface Workspace {
+  sampleProgress?: Record<string, string[]>;
   demo: boolean;
   ai: boolean;
   repository: string;
@@ -43,8 +54,15 @@ export interface Workspace {
   runs: Run[];
 }
 
-export type MentorMode = 'test' | 'plan' | 'connect';
+export interface HistoryPage {
+  runs: Run[];
+  next: number | null;
+  selected: Run | null;
+}
+export type MentorMode = 'test' | 'plan' | 'connect' | 'ask';
 export interface MentorQuery {
+  run?: number;
+  question?: string;
   task: string;
   language: string;
   mode: MentorMode;

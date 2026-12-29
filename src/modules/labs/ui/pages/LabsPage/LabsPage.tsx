@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 import FramedPage from 'shared/components/sections/common/FramedPage';
 import { useLabAction, useLabs } from '../../../application';
-import { active } from '../../../domain';
+import { active, requestedRun } from '../../../domain';
 import Overview from './Overview';
 import Workspace from './Workspace';
 import { type Navigate, nextStep, nextTicket, useLabels } from './common';
@@ -41,14 +41,14 @@ export default function LabsPage() {
       setParams({ project: team ? 'team' : 'solo', task }, { replace: true });
     }
   }, [data, home, team, chosen, setParams, map]);
-  if (!data)
+  if (!data || [401, 403, 404].includes(error?.status))
     return error ? (
       <Alert
         sx={{ m: 3 }}
         severity="warning"
         action={<Button onClick={() => void mutate()}>{tr('retry')}</Button>}
       >
-        {tr(error.status === 404 ? 'private' : 'loadError')}
+        {tr([401, 403, 404].includes(error.status) ? 'private' : 'loadError')}
       </Alert>
     ) : (
       <LinearProgress />
@@ -76,6 +76,7 @@ export default function LabsPage() {
   const closeMap = () => {
     const next = new URLSearchParams(params);
     next.delete('map');
+    next.delete('node');
     setParams(next);
   };
   const initial =
@@ -99,7 +100,7 @@ export default function LabsPage() {
         ) : (
           <Workspace
             {...{ data, go, team, task, busy, send, openMap }}
-            runId={Number(params.get('run'))}
+            runId={requestedRun(params.get('run'))}
           />
         )}
         <Dialog open={reset} onClose={() => setReset(false)}>

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Button, IconButton, Tooltip, useMediaQuery } from '@mui/material';
 import { Glyph, Status, type WorkProps, badge, useLabels } from './common';
 import './map.css';
@@ -68,7 +69,13 @@ type Props = WorkProps & { initial: string; close: () => void };
 
 export default function LessonMap({ data, go, initial, close }: Props) {
   const { tr } = useLabels();
-  const [selected, select] = useState(initial);
+  const [params, setParams] = useSearchParams();
+  const select = (id: string) => {
+    const next = new URLSearchParams(params);
+    next.set('node', id);
+    setParams(next, { replace: true, preventScrollReset: true });
+  };
+  const stacked = useMediaQuery('(max-width:1050px)');
   const [view, setView] = useState(initialView);
   const [filter, setFilter] = useState('all');
   const small = useMediaQuery('(max-width:650px)');
@@ -77,6 +84,7 @@ export default function LessonMap({ data, go, initial, close }: Props) {
     null,
   );
   const keys = [...data.steps, ...data.tickets.map((t) => t.key)];
+  const selected = keys.find((id) => id === params.get('node')) || initial;
   const nodes = keys.map((id, i) => {
     const ticket = data.tickets.find((t) => t.key === id);
     const group: 'team' | 'solo' = ticket ? 'team' : 'solo';
@@ -131,6 +139,29 @@ export default function LessonMap({ data, go, initial, close }: Props) {
     .sort((a, b) => a.depth - b.depth);
   const from = data.requires[current.id];
   const connections = near.filter((k) => k !== from);
+  const selector = (
+    <select
+      className="lab-select"
+      aria-label={tr('graphNav')}
+      value={selected}
+      onChange={(e) => show(e.target.value)}
+    >
+      {nodes.map((n) => (
+        <option value={n.id} key={n.id}>
+          {(n.ticket ? n.id + ' · ' : '') + n.label}
+        </option>
+      ))}
+    </select>
+  );
+  const open = (
+    <Button
+      variant="contained"
+      onClick={() => go(current.group, selected)}
+      endIcon={<Glyph name="arrow" />}
+    >
+      {tr(current.done ? 'results' : 'viewTask')}
+    </Button>
+  );
   return (
     <div className="lab-map">
       <header className="lab-between lab-map-head">
@@ -160,6 +191,15 @@ export default function LessonMap({ data, go, initial, close }: Props) {
       </header>
       <div className="lab-rule" />
       <div className="map-layout">
+        {stacked && (
+          <div className={'map-quick ' + current.group}>
+            {selector}
+            <div className="lab-between">
+              <Status state={current.state} />
+              {open}
+            </div>
+          </div>
+        )}
         <div className="map-scene">
           <div className="map-legend lab-row">
             {['complete', 'unlocked', 'waiting'].map((k) => (
@@ -194,7 +234,10 @@ export default function LessonMap({ data, go, initial, close }: Props) {
               setView({
                 ...p.start,
                 yaw: p.start.yaw + dx * 0.006,
-                pitch: clamp(p.start.pitch + dy * 0.006, -1.23, 1.23),
+                pitch:
+                  e.pointerType === 'touch'
+                    ? p.start.pitch
+                    : clamp(p.start.pitch + dy * 0.006, -1.23, 1.23),
               });
             }}
             onPointerUp={(e) => {
@@ -399,30 +442,11 @@ export default function LessonMap({ data, go, initial, close }: Props) {
             </span>
             <Status state={current.state} />
           </div>
-          <select
-            className="lab-select"
-            aria-label={tr('graphNav')}
-            value={selected}
-            onChange={(e) => show(e.target.value)}
-          >
-            {nodes.map((n) => (
-              <option value={n.id} key={n.id}>
-                {(n.ticket ? n.id + ' · ' : '') + n.label}
-              </option>
-            ))}
-          </select>
+          {!stacked && selector}
           <h2>{current.label}</h2>
           <p>{tr((current.ticket?.kind || current.id) + 'Text')}</p>
           {current.ticket?.origin && <span className="lab-key">{current.ticket.origin}</span>}
-          <div>
-            <Button
-              variant="contained"
-              onClick={() => go(current.ticket ? 'team' : 'solo', selected)}
-              endIcon={<Glyph name="arrow" />}
-            >
-              {tr(current.done ? 'results' : 'viewTask')}
-            </Button>
-          </div>
+          {!stacked && <div>{open}</div>}
           {[
             { title: 'needs', list: from ? [from] : [] },
             { title: 'related', list: connections },

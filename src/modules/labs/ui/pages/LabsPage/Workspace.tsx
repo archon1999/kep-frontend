@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Button, MenuItem, TextField } from '@mui/material';
 import { resources } from 'app/routes/resources';
 import PageHeader from 'shared/components/sections/common/PageHeader';
+import { useAttempts } from '../../../application';
+import { sampleChoices, submissionUrl, suggestedCommit } from '../../../domain';
 import Coach from './Coach';
 import { Practice } from './Practice';
 import { Review } from './Review';
@@ -31,7 +33,7 @@ type Props = WorkProps &
 
 export default function Workspace({ data, go, busy, send, task, team, runId, openMap }: Props) {
   const { tr } = useLabels();
-  const [samples, setSamples] = useState({ solo: 'classic', team: 'original' });
+  const [samples, setSamples] = useState<Record<string, string>>({});
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState('');
   const { tickets, completed, steps, demo } = data;
@@ -42,9 +44,9 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
   const done = team ? selected.done : completed.includes(task);
   const requires = data.requires[task];
   const locked = !team && requires && !completed.includes(requires);
-  const runs = data.runs.filter((r) => r.task === task);
+  const history = useAttempts(data, task, runId);
+  const { runs, current } = history;
   const latest = runs[0];
-  const current = runs.find((r) => r.id === runId) || latest;
   const repo = team ? data.teamRepository : data.repository;
   const source = repo ? git + repo : '';
   const deployment = !team && ['production', 'development'].includes(task);
@@ -52,7 +54,11 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
   const linking = !team && !demo && !repo;
   const field = linking ? 'repository' : task;
   const url = urls[field] || '';
-  const input = samples[slug];
+  const { options, selected: input } = sampleChoices(data, task, team, samples[slug]);
+  const cleaned = submissionUrl(url, repo, team);
+  const previous = !team && !demo && suggestedCommit(data, task);
+  const missingTarget = deployment && !linking && !demo && !target;
+  const blocked = busy || (demo ? !input : !cleaned || missingTarget);
   const available = steps.filter(
     (k) => !completed.includes(k) && (!data.requires[k] || completed.includes(data.requires[k])),
   );
@@ -120,10 +126,42 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
               {source && <External href={reference}>{tr('sourceVersion')}</External>}
             </div>
           )}
-          {deployment && target && (
+          {deployment && target && !demo && (
             <div className="lab-origin">
-              <External href={target}>{tr('preview')}</External>
+              <External href={target}>{target}</External>
             </div>
+          )}
+          {!demo && (
+            <details className="lab-howto">
+              <summary>{tr(team ? 'teamGuide' : 'soloGuide')}</summary>
+              {team ? (
+                <>
+                  <ol>
+                    <li>{tr('claimHelp')}</li>
+                    <li>{tr('forkHelp')}</li>
+                    <li>
+                      {tr('branchHelp')}{' '}
+                      <code>
+                        {task} · {tr(kind)}
+                      </code>
+                    </li>
+                  </ol>
+                  {source && <External href={source + '#readme'}>README · GitHub</External>}
+                </>
+              ) : (
+                <>
+                  <p>{tr('soloBrief')}</p>
+                  <p>{tr('linkHelp')}</p>
+                  {deployment && (
+                    <p>
+                      {tr('deployHelp')}{' '}
+                      <code>{'{"commit":"' + (previous ? previous.slice(-40) : '…') + '"}'}</code>
+                    </p>
+                  )}
+                  {source && <External href={source + '/commits'}>{tr('commits')}</External>}
+                </>
+              )}
+            </details>
           )}
           <section className="lab-requirements">
             <h3>{tr('acceptance')}</h3>
@@ -213,12 +251,12 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
               className="lab-form"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (busy || (!demo && !url.trim())) return;
+                if (blocked) return;
                 if (runId) go(slug, task);
                 void send({
                   action: linking ? 'connect' : 'submit',
                   task,
-                  ...(demo ? { sample: input } : { url }),
+                  ...(demo ? { sample: input } : { url: cleaned }),
                 });
               }}
             >
@@ -237,6 +275,11 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
               {demo ? (
                 <>
                   <p>{tr(deployment ? 'previewStep' : 'demoNote')}</p>
+                  {!team && requires && (
+                    <small className="lab-note">
+                      {tr('qualifiedSample')} · {tr(requires)}
+                    </small>
+                  )}
                   <TextField
                     size="small"
                     fullWidth
@@ -246,13 +289,11 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
                     value={input}
                     onChange={(e) => setSamples({ ...samples, [slug]: e.target.value })}
                   >
-                    {(team ? ['original', 'patch'] : ['classic', 'journey', 'broken']).map(
-                      (name) => (
-                        <MenuItem key={name} value={name}>
-                          {tr(name)}
-                        </MenuItem>
-                      ),
-                    )}
+                    {options.map((name) => (
+                      <MenuItem key={name} value={name}>
+                        {tr(name)}
+                      </MenuItem>
+                    ))}
                   </TextField>
                 </>
               ) : (
@@ -276,10 +317,30 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
                             : 'linkHelp',
                     )}
                   </p>
+                  {missingTarget && <p role="status">{tr('missingTarget')}</p>}
+                  {previous && previous !== cleaned && (
+                    <div>
+                      <Button
+                        variant="outlined"
+                        size="small"
+                        disabled={busy}
+                        onClick={() => setUrls({ ...urls, [field]: previous })}
+                      >
+                        {tr('useCommit')} · {previous.slice(-8)}
+                      </Button>
+                    </div>
+                  )}
                   <TextField
                     size="small"
                     fullWidth
                     type="url"
+                    required
+                    error={!!url.trim() && !cleaned}
+                    helperText={
+                      !!url.trim() && !cleaned
+                        ? tr(linking ? 'invalidRepo' : team ? 'invalidPr' : 'invalidCommit')
+                        : undefined
+                    }
                     label={tr(linking ? 'setup' : team ? 'prUrl' : 'commitUrl')}
                     placeholder={
                       git + (repo || 'owner/repo') + (linking ? '' : team ? '/pull/…' : '/commit/…')
@@ -295,7 +356,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
                 <Button
                   variant="contained"
                   type="submit"
-                  disabled={busy || (!demo && !url.trim())}
+                  disabled={blocked}
                   endIcon={<Glyph name="arrow" />}
                 >
                   {tr(linking ? 'connect' : latest ? 'retry' : 'check')}
@@ -303,12 +364,21 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
               </div>
             </form>
           )}
-          {data.ai && <Coach task={task} data={data} go={go} />}
+          {data.ai && (!runId || current) && (
+            <Coach
+              key={task + '-' + (current?.id || 0)}
+              task={task}
+              run={current?.id}
+              data={data}
+              go={go}
+            />
+          )}
         </article>
         <Review
+          key={task}
           kind={kind}
-          runs={runs}
-          selected={current}
+          history={history}
+          pinned={!!runId}
           choose={(id) => go(slug, task, id)}
           completed={done}
           pr={team ? selected.pr : undefined}

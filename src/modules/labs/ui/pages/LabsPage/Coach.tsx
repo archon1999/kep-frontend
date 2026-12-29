@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, LinearProgress } from '@mui/material';
+import { Button, LinearProgress, TextField } from '@mui/material';
 import { useMentor } from '../../../application';
 import type { MentorMode } from '../../../domain';
 import { Glyph, type WorkProps, useLabels } from './common';
 
-export default function Coach({ task, go, data }: WorkProps & { task: string }) {
+export default function Coach({ task, go, data, run }: WorkProps & { task: string; run?: number }) {
   const { tr } = useLabels();
   const { i18n } = useTranslation();
   const { pending, ask, reply, problem } = useMentor();
   const [choice, setChoice] = useState<MentorMode>();
+  const [question, setQuestion] = useState('');
   const language = i18n.language.slice(0, 2);
   return (
     <div className="lab-coach">
@@ -26,13 +27,48 @@ export default function Coach({ task, go, data }: WorkProps & { task: string }) 
             variant={choice === mode ? 'contained' : 'outlined'}
             onClick={() => {
               setChoice(mode);
-              void ask({ task, language, mode });
+              void ask({ task, language, mode, run });
             }}
           >
             {tr(mode + 'Hint')}
           </Button>
         ))}
       </div>
+      <form
+        className="lab-ask"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (pending || question.trim().length < 3) return;
+          setChoice('ask');
+          void ask({ task, language, mode: 'ask', run, question: question.trim() });
+        }}
+      >
+        <TextField
+          size="small"
+          multiline
+          minRows={2}
+          maxRows={5}
+          fullWidth
+          label={tr('yourQuestion')}
+          placeholder={tr('askExample')}
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          disabled={pending}
+          slotProps={{ htmlInput: { maxLength: 350 } }}
+        />
+        <small className="lab-note">{tr('privacyHint')}</small>
+        <div className="lab-between">
+          <small>{question.length} / 350</small>
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={pending || question.trim().length < 3}
+            endIcon={<Glyph name="arrow" />}
+          >
+            {tr('ask')}
+          </Button>
+        </div>
+      </form>
       <div aria-live="polite">
         {pending ? (
           <>
