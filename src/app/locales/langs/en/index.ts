@@ -24,6 +24,7 @@ import pageTitles from './page-titles.json';
 import playground from './playground.json';
 import problems from './problems.json';
 import projects from './projects.json';
+import labs from './labs.json';
 import search from './search.json';
 import seo from './seo.json';
 import settings from './settings.json';
@@ -56,6 +57,7 @@ export const enTranslation = {
   ...calendar,
   ...hackathons,
   ...projects,
+  ...labs,
   ...tests,
   ...users,
   ...search,

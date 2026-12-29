@@ -30,7 +30,8 @@ export const normalizeSupportedLocale = (value?: string | null): SupportedLocale
 // Match the language of the mentor's notes on a guest's first direct visit.
 const entryLocale =
   typeof window !== 'undefined' &&
-  (window.location?.pathname?.startsWith(resources.Individual.split(':')[0]) ||
+  (window.location?.pathname === resources.Labs ||
+    window.location?.pathname?.startsWith(resources.Individual.split(':')[0]) ||
     getIndividualAlias(window.location?.pathname || ''))
     ? 'uz-UZ'
     : initialConfig.locale;

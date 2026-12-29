@@ -117,6 +117,7 @@ import { authPaths, rootPaths } from './route-config';
 
 const IS_PROD = import.meta.env.PROD;
 const AdminLayout = lazy(() => import('app/layouts/admin-layout/AdminLayout'));
+const LabsPage = lazy(() => import('modules/labs/ui/pages/LabsPage/LabsPage'));
 const GiveawayPage = lazy(() => import('modules/giveaways/ui/pages/GiveawayPage/GiveawayPage'));
 const KepJuniorAlgorithmics2024Page = lazy(
   () =>
@@ -557,6 +558,11 @@ export const routes: RouteObject[] = [
             path: resources.Attempts,
             element: <ProblemsAttemptsPage />,
             handle: { titleKey: 'pageTitles.problemsAttempts' },
+          },
+          {
+            path: resources.Labs,
+            element: withAuthGuard(<LabsPage />),
+            handle: { titleKey: 'labs.title' },
           },
           {
             path: resources.Projects,
