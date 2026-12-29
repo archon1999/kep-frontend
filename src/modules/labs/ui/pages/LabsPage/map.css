@@ -1,0 +1,250 @@
+.lab-map-head {
+  padding: 22px var(--lab-pad);
+}
+.labs .lab-map-head h2 {
+  font-size: 25px;
+}
+.lab-back {
+  transform: rotate(180deg);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--kep-line) !important;
+  width: 38px;
+  height: 38px;
+  border-radius: 50% !important;
+}
+.lab-back:hover {
+  background: var(--lab-hover);
+}
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(325px, 28%, 425px);
+}
+.map-scene {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 540px;
+  background:
+    radial-gradient(
+      ellipse at 23% 45%,
+      color-mix(in srgb, var(--kep-ice) 9%, transparent),
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 77% 53%,
+      color-mix(in srgb, var(--kep-sand) 7%, transparent),
+      transparent 52%
+    ),
+    var(--kep-bg);
+}
+.map-scene:before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background-image: radial-gradient(var(--kep-line) 1px, transparent 1px);
+  background-size: 21px 21px;
+  z-index: -1;
+}
+.map-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 68vh;
+  min-height: 390px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  overflow: visible;
+}
+.map-canvas:active {
+  cursor: grabbing;
+}
+.map-grid {
+  stroke: var(--kep-line);
+  stroke-width: 0.85;
+  opacity: 0.68;
+  pointer-events: none;
+}
+.map-depth {
+  pointer-events: none;
+  opacity: 0.32;
+}
+.map-depth g {
+  stroke: var(--accent);
+  fill: none;
+  stroke-width: 1.3;
+}
+.map-depth ellipse {
+  fill: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+.map-edge {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.65;
+  opacity: 0.47;
+  pointer-events: none;
+}
+.map-edge.hot {
+  opacity: 1;
+  stroke-width: 2;
+}
+.map-edge.hot .lab-pulse {
+  stroke-width: 4;
+  stroke: var(--kep-text);
+}
+.map-node {
+  color: var(--accent);
+  cursor: pointer;
+  outline: none;
+}
+.map-node.finished {
+  color: var(--lab-good);
+}
+.map-node.locked {
+  color: var(--kep-muted);
+}
+.map-node.focused .map-tile,
+.map-node:hover .map-tile,
+.map-node:focus-visible .map-tile {
+  fill: color-mix(in srgb, currentColor 30%, var(--kep-panel));
+  stroke-width: 3.4;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, currentColor 45%, transparent));
+}
+.map-node:focus-visible .map-tile {
+  stroke: var(--kep-text);
+}
+.map-tile {
+  fill: color-mix(in srgb, currentColor 11%, var(--kep-panel));
+}
+.map-label,
+.map-number {
+  font: 600 17px var(--kep-code-font);
+  text-anchor: middle;
+  fill: currentColor;
+}
+.map-label {
+  fill: var(--kep-text);
+  font-family: var(--kep-reading-font);
+  paint-order: stroke;
+  stroke: var(--kep-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.map-node.focused .map-label {
+  fill: currentColor;
+}
+.map-footer,
+.map-legend {
+  padding: 16px 22px;
+  position: relative;
+  z-index: 1;
+}
+.map-legend {
+  gap: 24px !important;
+}
+.map-footer small {
+  color: var(--kep-muted);
+  max-width: 67%;
+}
+.map-footer .MuiIconButton-root {
+  width: 34px;
+  height: 34px;
+  background-color: var(--kep-panel);
+  border: 1px solid var(--kep-line);
+}
+.map-info {
+  border-inline-start: 1px solid var(--kep-line);
+  padding: var(--lab-pad);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: var(--kep-panel);
+  min-width: 0;
+}
+.map-info h2 {
+  margin-top: 10px;
+}
+.map-info section {
+  margin-top: 6px;
+}
+.map-info section h3 {
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+.map-info section .lab-plain {
+  border-top: 1px solid var(--kep-line);
+  padding-block: 12px;
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+  flex-wrap: nowrap;
+  color: var(--kep-muted);
+}
+.map-info section .lab-plain:hover {
+  color: var(--accent);
+}
+.map-info section small {
+  font-family: var(--kep-code-font);
+}
+@media (max-width: 1050px) {
+  .map-layout {
+    grid-template-columns: 1fr;
+  }
+  .map-info {
+    border: 0;
+    border-top: 1px solid var(--kep-line);
+    gap: 13px;
+  }
+  .map-scene {
+    min-height: 0;
+  }
+  .map-canvas {
+    max-height: 50vh;
+    min-height: 0;
+  }
+  .map-info .lab-select {
+    max-width: 430px;
+  }
+}
+@media (max-width: 650px) {
+  .labs .lab-map-head h2 {
+    font-size: 20px;
+  }
+  .map-footer,
+  .map-legend {
+    padding: 11px var(--lab-pad);
+  }
+  .map-legend {
+    gap: 14px !important;
+  }
+  .map-footer small {
+    font-size: 11px;
+    max-width: 52%;
+  }
+  .map-canvas {
+    min-height: 310px;
+    max-height: 480px;
+  }
+  .map-label {
+    font-size: 19px;
+  }
+  .map-number {
+    font-size: 19px;
+  }
+  .map-info h2 {
+    margin: 0;
+  }
+  .lab-map-head {
+    padding-block: 14px;
+  }
+  .map-node {
+    touch-action: none;
+  }
+  .map-tile {
+    stroke-width: 3px;
+  }
+}

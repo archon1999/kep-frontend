@@ -7,6 +7,7 @@ export interface LabAction {
   url?: string;
 }
 export interface Ticket {
+  origin?: string;
   key: string;
   kind: string;
   taken: boolean;
@@ -35,7 +36,20 @@ export interface Workspace {
   development: string;
   production: string;
   steps: string[];
+  requires: Record<string, string>;
+  related: [string, string][];
   completed: string[];
   tickets: Ticket[];
   runs: Run[];
+}
+
+export type MentorMode = 'test' | 'plan' | 'connect';
+export interface MentorQuery {
+  task: string;
+  language: string;
+  mode: MentorMode;
+}
+export interface MentorReply {
+  hint: string;
+  related: string[];
 }
