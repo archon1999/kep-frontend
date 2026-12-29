@@ -9,7 +9,7 @@ import {
   LinearProgress,
 } from '@mui/material';
 import { type useAttempts, useShot } from '../../../application';
-import { type Run, active } from '../../../domain';
+import { type Lesson, type Run, active, shortCommit } from '../../../domain';
 import { Exercise } from './Practice';
 import { External, Glyph, Status, git, useLabels } from './common';
 
@@ -75,6 +75,7 @@ function Evidence({ shots }: { shots: Run['shots'] }) {
 
 export function Review({
   kind,
+  lesson,
   history,
   pinned,
   choose,
@@ -82,6 +83,7 @@ export function Review({
   pr,
 }: {
   kind: string;
+  lesson?: Lesson;
   history: ReturnType<typeof useAttempts>;
   pinned: boolean;
   choose: (run?: number) => void;
@@ -134,7 +136,7 @@ export function Review({
         <div className="lab-empty">
           <Glyph name={completed ? 'pass' : 'screen'} size={42} />
           <h3>{tr(completed ? 'complete' : 'noRun')}</h3>
-          <p>{tr(completed ? 'resultForTeam' : 'onSubmit')}</p>
+          <p>{tr(completed ? 'resultForTeam' : lesson ? 'proofWaiting' : 'onSubmit')}</p>
           {pr && <External href={pr}>GitHub PR</External>}
         </div>
       ) : (
@@ -157,7 +159,7 @@ export function Review({
                 {r.pr && <External href={r.pr}>{'PR #' + r.pr.split('/').pop()}</External>}
                 {r.commit && (
                   <External href={git + r.repository + '/commit/' + r.commit}>
-                    {r.commit.slice(0, 8)}
+                    {shortCommit(r.commit)}
                   </External>
                 )}
               </>
@@ -169,7 +171,48 @@ export function Review({
               <p>{tr('pending')}</p>
             </div>
           )}
-          {r.report.reason && <Alert severity="warning">{tr(r.report.reason)}</Alert>}
+          {r.report.reason && (
+            <Alert severity="warning">
+              {tr(
+                lesson && r.report.reason === 'evidence'
+                  ? 'proofWrong'
+                  : r.report.reason === 'size'
+                    ? 'proofSize'
+                    : r.report.reason,
+              )}
+            </Alert>
+          )}
+          {lesson && r.report.files?.length ? (
+            <div className="lab-files">
+              {r.report.files.map((f) => (
+                <div key={f}>
+                  <Glyph name="code" size={15} />
+                  {r.sample ? (
+                    <code>{f}</code>
+                  ) : (
+                    <External
+                      href={
+                        git +
+                        r.repository +
+                        '/blob/' +
+                        r.commit +
+                        '/' +
+                        f.split('/').map(encodeURIComponent).join('/')
+                      }
+                    >
+                      {f}
+                    </External>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {lesson && r.report.feedback && (
+            <div className="lab-advice">
+              <h3>{tr('reviewFeedback')}</h3>
+              <p>{r.report.feedback}</p>
+            </div>
+          )}
           {evidence && (
             <div className="lab-observed">
               <h3>{tr('observations')}</h3>
@@ -201,7 +244,9 @@ export function Review({
                   <span className={'lab-check-icon ' + (ok ? 'passed' : 'failed')}>
                     <Glyph name={ok ? 'pass' : 'cross'} size={14} />
                   </span>
-                  {tr(label)}
+                  {lesson && label.startsWith('criterion')
+                    ? lesson.criteria[Number(label.slice(9)) - 1]
+                    : tr(lesson && label === 'evidence' ? 'filesReviewed' : label)}
                 </div>
               ))}
             </div>
@@ -225,7 +270,7 @@ export function Review({
                     <span>
                       <b>#{run.id}</b> · {stamp(run.created)}
                     </span>
-                    <small>{run.sample ? tr(run.sample) : run.commit.slice(0, 8)}</small>
+                    <small>{run.sample ? tr(run.sample) : shortCommit(run.commit)}</small>
                   </span>
                   <Status state={run.state} />
                 </button>
@@ -240,8 +285,18 @@ export function Review({
         </>
       )}
       <div className="lab-drill">
-        <Exercise key={kind} kind={kind} />
-        <small className="lab-note">{tr('answerHint')}</small>
+        {lesson ? (
+          <div className="lab-review-questions">
+            <h3>{tr('selfCheck')}</h3>
+            <p>{tr('self' + lesson.kind)}</p>
+            <small className="lab-note">{tr('evidenceLimit')}</small>
+          </div>
+        ) : (
+          <>
+            <Exercise key={kind} kind={kind} />
+            <small className="lab-note">{tr('answerHint')}</small>
+          </>
+        )}
       </div>
     </aside>
   );

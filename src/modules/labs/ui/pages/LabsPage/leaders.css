@@ -1,0 +1,71 @@
+.lab-leaders ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.lab-leaders li {
+  display: grid;
+  align-items: center;
+  gap: var(--lab-gap);
+  grid-template-columns: 42px minmax(0, 1fr) 190px 100px;
+  padding: 17px var(--lab-pad);
+  border-top: 1px solid var(--kep-line);
+  font-variant-numeric: tabular-nums;
+}
+.lab-leaders .lab-place {
+  font: 600 15px var(--kep-code-font);
+  color: var(--kep-muted);
+}
+.lab-leaders li:first-child .lab-place {
+  color: var(--kep-logo-sand);
+}
+.lab-leaders .lab-member {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.lab-leaders .lab-member small {
+  font-weight: 400;
+  margin-left: 10px;
+  color: var(--kep-logo-ice);
+}
+.lab-leaders .lab-score-pair,
+.lab-leaders .lab-score-pair span {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.lab-leaders .lab-score-pair span {
+  width: 78px;
+  color: var(--lab-copy);
+  font-size: 14px;
+}
+.lab-leaders .lab-score-pair svg {
+  color: var(--kep-logo-ice);
+}
+.lab-leaders .lab-score-pair span + span svg {
+  color: var(--kep-logo-sand);
+}
+.lab-leaders li > b:last-child {
+  text-align: right;
+}
+.lab-leaders .is-self {
+  background: var(--lab-hover);
+}
+.lab-leaders .lab-note {
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  .lab-leaders li {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding-block: 12px;
+  }
+  .lab-score-pair {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .lab-leaders li > b:last-child {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}

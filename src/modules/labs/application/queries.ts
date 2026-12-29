@@ -1,9 +1,37 @@
+import { useTranslation } from 'react-i18next';
 import { useAuth } from 'app/providers/AuthProvider';
 import useSWR from 'swr';
 import useSWRInfinite from 'swr/infinite';
 import { labsRepository } from '../data-access';
 import { type HistoryPage, type Workspace, active } from '../domain';
 import { labKey } from './keys';
+
+export function useCourse() {
+  const { currentUser } = useAuth();
+  const { i18n } = useTranslation();
+  const lang = i18n.language.slice(0, 2);
+  return useSWR(
+    currentUser ? ['labs-course-v2', currentUser.username, lang] : null,
+    () => labsRepository.course(['uz', 'ru', 'en'].includes(lang) ? lang : 'uz'),
+    { revalidateOnFocus: false, shouldRetryOnError: false },
+  );
+}
+
+export function useLeaders(data: Workspace) {
+  const { currentUser } = useAuth();
+  return useSWR(
+    currentUser
+      ? [
+          'labs-leaders',
+          currentUser.username,
+          data.completed.length,
+          data.tickets.filter((t) => t.done).length,
+        ]
+      : null,
+    () => labsRepository.leaders(),
+    { refreshInterval: 60000, shouldRetryOnError: false },
+  );
+}
 
 export function useLabs() {
   const { currentUser } = useAuth();

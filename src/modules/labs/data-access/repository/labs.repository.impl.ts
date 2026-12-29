@@ -1,11 +1,26 @@
 import { instance } from 'shared/api/http/axiosInstance';
-import type { HistoryPage, LabsRepository, MentorReply, Workspace } from '../../domain';
+import type {
+  Course,
+  HistoryPage,
+  LabLeader,
+  LabsRepository,
+  MentorReply,
+  Workspace,
+} from '../../domain';
 import { readWorkspace } from '../mappers';
 
 const route = '/api/labs/';
 export const labsRepository: LabsRepository = {
   async get() {
-    return readWorkspace((await instance.get<Workspace>(route)).data);
+    return readWorkspace(
+      (await instance.get<Workspace>(route, { params: { curriculum: 2 } })).data,
+    );
+  },
+  async course(language) {
+    return (await instance.get<Course>(route + 'course/', { params: { language } })).data;
+  },
+  async leaders() {
+    return (await instance.get<{ leaders: LabLeader[] }>(route + 'leaders/')).data.leaders;
   },
   async history(task, before, selected) {
     return (
@@ -18,7 +33,9 @@ export const labsRepository: LabsRepository = {
     return (await instance.post<MentorReply>(route + 'mentor/', query, { timeout: 95000 })).data;
   },
   async change(action) {
-    return readWorkspace((await instance.post<Workspace>(route, action)).data);
+    return readWorkspace(
+      (await instance.post<Workspace>(route, action, { params: { curriculum: 2 } })).data,
+    );
   },
   async photo(id) {
     const { data } = await instance.get<{ png: string }>(route + 'shots/' + id + '/');

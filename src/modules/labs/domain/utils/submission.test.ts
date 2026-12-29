@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Run } from '../entities/labs.types';
-import { requestedRun, sampleChoices, submissionUrl, suggestedCommit } from './submission.ts';
+import {
+  requestedRun,
+  sampleChoices,
+  shortCommit,
+  submissionUrl,
+  suggestedCommit,
+} from './submission.ts';
 
 const repository = 'dev/mini-kep';
 const commit = 'abcd'.repeat(10);
@@ -14,6 +20,12 @@ const data = {
   sampleProgress: { classic: ['solve'], journey: ['solve', 'development'], broken: [] },
   runs: [] as Run[],
 };
+
+test('GitHub links and the result show the same leading eight commit digits', () => {
+  const sha = 'fc6aa65e62a2c529ad4c8a84033e1275d70bf6ac';
+  assert.equal(shortCommit(sha), 'fc6aa65e');
+  assert.equal(shortCommit(base + '/commit/' + sha), shortCommit(sha));
+});
 
 test('only the absence of an attempt parameter can select the most recent result', () => {
   assert.equal(requestedRun(null), 0);

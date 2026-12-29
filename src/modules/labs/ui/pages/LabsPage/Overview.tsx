@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Tooltip } from '@mui/material';
 import MixedText from 'shared/components/common/MixedText';
 import { PageHeroSurface } from 'shared/components/sections/common/PageHeader';
-import { active } from '../../../domain';
+import { active, shortCommit } from '../../../domain';
 import Illustration from './Illustration';
+import Leaders from './Leaders';
 import { Exercise } from './Practice';
 import {
   External,
@@ -19,7 +20,7 @@ import {
 } from './common';
 
 function ProjectPane({ project, data, go }: WorkProps & { project: Project }) {
-  const { tr } = useLabels();
+  const { tr } = useLabels(data);
   const team = project === 'team';
   const stages = team
     ? data.tickets.map((t) => ({ id: t.key, key: t.kind, done: t.done }))
@@ -29,6 +30,21 @@ function ProjectPane({ project, data, go }: WorkProps & { project: Project }) {
   const finished = done === stages.length;
   const focus = stages.find((step) => step.id === next);
   const repo = team ? data.teamRepository : data.repository;
+  const milestones =
+    !team && data.modules?.length
+      ? data.modules.map((m) => ({
+          id:
+            m.tasks.find(
+              (id) =>
+                !data.completed.includes(id) &&
+                (!data.requires[id] || data.completed.includes(data.requires[id])),
+            ) ||
+            m.tasks.find((id) => !data.completed.includes(id)) ||
+            m.tasks[0],
+          key: m.title,
+          done: m.tasks.every((id) => data.completed.includes(id)),
+        }))
+      : stages;
   return (
     <article className={'lab-project ' + project}>
       <header className="lab-between">
@@ -50,10 +66,10 @@ function ProjectPane({ project, data, go }: WorkProps & { project: Project }) {
       </h2>
       <p className="lab-description">{tr(project + 'Text')}</p>
       <div className="lab-track">
-        {stages.map((step) => {
+        {milestones.map((step) => {
           const label =
             (team ? step.id + ' · ' : '') +
-            tr(step.key) +
+            (milestones === stages ? tr(step.key) : step.key) +
             (step.done ? ' · ' + tr('complete') : '');
           return (
             <Tooltip title={label} key={step.id} arrow>
@@ -106,7 +122,7 @@ function ProjectPane({ project, data, go }: WorkProps & { project: Project }) {
 }
 
 function Activity({ data, go }: WorkProps) {
-  const { tr, stamp } = useLabels();
+  const { tr, stamp } = useLabels(data);
   const [filter, setFilter] = useState('all');
   const [limit, setLimit] = useState(5);
   const runs = data.runs
@@ -142,11 +158,13 @@ function Activity({ data, go }: WorkProps) {
           <span className="lab-row lab-run-title">
             <Glyph name={ticket ? 'team' : 'solo'} size={20} />
             <span>
-              {ticket && <small>{ticket.key}</small>}
+              <small>
+                #{r.id} {ticket?.key}
+              </small>
               {tr(ticket?.kind || r.task)}
             </span>
           </span>
-          <span className="lab-hash">{r.sample ? tr(r.sample) : r.commit.slice(0, 8)}</span>
+          <span className="lab-hash">{r.sample ? tr(r.sample) : shortCommit(r.commit)}</span>
           <span className="lab-row lab-shot-count">
             {r.shots.length > 0 && (
               <>
@@ -248,6 +266,7 @@ export default function Overview({
           <Exercise kind="solve" intro />
         </div>
       )}
+      <Leaders data={data} />
       {data.demo && (data.runs.length > 0 || ticket.mine) && (
         <footer className="lab-demo">
           <Button disabled={!!activeRun} size="small" onClick={onReset}>

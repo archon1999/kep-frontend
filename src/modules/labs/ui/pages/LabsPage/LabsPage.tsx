@@ -10,7 +10,7 @@ import {
   LinearProgress,
 } from '@mui/material';
 import FramedPage from 'shared/components/sections/common/FramedPage';
-import { useLabAction, useLabs } from '../../../application';
+import { useCourse, useLabAction, useLabs } from '../../../application';
 import { active, requestedRun } from '../../../domain';
 import Overview from './Overview';
 import Workspace from './Workspace';
@@ -21,7 +21,10 @@ const LessonMap = lazy(() => import('./LessonMap'));
 
 export default function LabsPage() {
   const { tr } = useLabels();
-  const { data, error, mutate } = useLabs();
+  const { data: progress, error: workspaceError, mutate } = useLabs();
+  const course = useCourse();
+  const error = workspaceError || course.error;
+  const data = progress && course.data ? { ...progress, ...course.data } : undefined;
   const { send, pending, problem, clear } = useLabAction(mutate);
   const [params, setParams] = useSearchParams();
   const [reset, setReset] = useState(false);
@@ -46,7 +49,16 @@ export default function LabsPage() {
       <Alert
         sx={{ m: 3 }}
         severity="warning"
-        action={<Button onClick={() => void mutate()}>{tr('retry')}</Button>}
+        action={
+          <Button
+            onClick={() => {
+              void mutate();
+              void course.mutate();
+            }}
+          >
+            {tr('retry')}
+          </Button>
+        }
       >
         {tr([401, 403, 404].includes(error.status) ? 'private' : 'loadError')}
       </Alert>

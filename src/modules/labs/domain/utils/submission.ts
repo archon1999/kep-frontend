@@ -42,6 +42,11 @@ export function submissionUrl(raw: string, repo: string, team: boolean) {
   return (team ? /^[1-9]\d{0,8}$/ : /^[a-f0-9]{40}$/i).test(ref) ? prefix + ref.toLowerCase() : '';
 }
 
+export function shortCommit(revision: string) {
+  const sha = revision.slice(revision.lastIndexOf('/') + 1);
+  return sha.slice(0, 8);
+}
+
 export function suggestedCommit(
   data: Pick<Workspace, 'repository' | 'runs' | 'requires'>,
   task: string,

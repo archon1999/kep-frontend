@@ -1,0 +1,292 @@
+.lab-work .lab-detail {
+  container-type: inline-size;
+}
+.lab-work .lab-studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 35%;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.lab-work .lab-studio h2 {
+  margin: 0;
+  align-self: end;
+  font-size: clamp(25px, 6cqi, 36px);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  line-height: 1.16;
+}
+.lab-work .lab-studio .lab-description {
+  text-wrap: pretty;
+  align-self: start;
+}
+.lab-work .lab-workbench {
+  width: 100%;
+  max-width: 250px;
+  justify-self: center;
+  grid-area: 1 / 2 / 3;
+  pointer-events: none;
+}
+.lab-work .lab-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 13px;
+  list-style: none;
+  grid-column: 1 / -1;
+  padding: 0;
+  margin: 0;
+  color: var(--accent);
+  font: 12px/1.6 var(--kep-code-font);
+}
+.lab-work .lab-tech li + li {
+  border-left: 1px solid var(--kep-line);
+  padding-left: 13px;
+}
+@container (max-width: 465px) {
+  .lab-work .lab-workbench {
+    grid-row: 1;
+  }
+  .lab-work .lab-studio h2 {
+    align-self: center;
+    font-size: clamp(20px, 7cqi, 28px);
+  }
+  .lab-work .lab-studio .lab-description {
+    grid-column: 1 / -1;
+  }
+}
+.lab-work .lab-rail-heading {
+  font-size: 16px;
+  letter-spacing: -0.026em;
+  font-weight: 600;
+}
+.lab-work .lab-nav .lab-rail-title {
+  padding-bottom: 12px;
+}
+.lab-work .lab-module-meter {
+  display: flex;
+  gap: 3px;
+  margin: 0 var(--lab-gap) 18px;
+}
+.lab-work .lab-module-meter span {
+  flex: 1;
+  background: color-mix(in srgb, var(--kep-text) 12%, transparent);
+  height: 5px;
+}
+.lab-work .lab-module-meter i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.lab-work .lab-lesson-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  margin-inline: var(--lab-gap);
+  color: var(--kep-muted);
+  border-bottom: 1px solid var(--kep-line);
+  margin-bottom: 15px;
+}
+.lab-work .lab-lesson-search:focus-within {
+  border-color: var(--accent);
+}
+.lab-work .lab-lesson-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  padding-block: 8px;
+  color: var(--kep-text);
+  font: inherit;
+  outline: none;
+  background: transparent;
+}
+.lab-work .lab-lesson-search input::placeholder {
+  color: var(--kep-muted);
+}
+.lab-work .lab-lesson-list {
+  position: relative;
+  max-height: max(430px, 100dvh - 330px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--kep-line) transparent;
+}
+.lab-work .lab-module {
+  border-top: 1px solid var(--kep-line);
+}
+.lab-work .lab-nav .lab-module-title {
+  width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 15px calc(var(--lab-gap) * 0.8);
+  color: var(--lab-copy);
+}
+.lab-work .lab-module-title .lab-num {
+  margin-left: auto;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.lab-work .lab-module-title[aria-expanded='true'] {
+  color: var(--kep-text);
+  background: color-mix(in srgb, var(--kep-text) 3%, transparent);
+}
+.lab-work .lab-module-title:disabled {
+  cursor: default;
+}
+.lab-work .lab-module-title:enabled:hover {
+  color: var(--accent);
+}
+.lab-work .lab-nav [aria-expanded='true'] .lab-glyph {
+  transform: rotate(180deg);
+}
+.lab-work .lab-nav button:focus-visible {
+  outline-offset: -3px;
+}
+.lab-work .lab-nav .lab-step {
+  border: none;
+  min-height: 47px;
+  font-weight: 400;
+  gap: 11px;
+  padding: 11px calc(var(--lab-gap) * 0.8);
+}
+.lab-work .lab-step[aria-current] {
+  font-weight: 600;
+}
+.lab-work .lab-step-index {
+  font-size: 12px;
+}
+.lab-work .lab-step-index.passed {
+  color: var(--lab-good);
+}
+.lab-work .lab-requirements {
+  position: relative;
+  margin-top: 22px;
+}
+.lab-work .lab-requirements::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 44px;
+  height: 1px;
+  background: var(--accent);
+}
+.lab-work .lab-requirements ol {
+  margin-top: 10px;
+}
+.lab-work .lab-requirements li {
+  padding: 7px 0;
+  gap: 14px;
+}
+.lab-work .lab-requirements li span {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  padding-right: 12px;
+  border-right: 1px solid var(--kep-line);
+}
+.lab-work .lab-checks .lab-row {
+  padding-block: 9px;
+}
+.lab-work .lab-report-meta {
+  gap: 6px 12px;
+}
+.lab-work .lab-report-meta time {
+  font-variant-numeric: tabular-nums;
+}
+.lab-work .lab-report-meta span {
+  color: var(--lab-copy);
+}
+.lab-work .lab-photo-tabs {
+  border-bottom: 1px solid var(--kep-line);
+  margin-bottom: 14px;
+}
+.lab-work .lab-photo-tabs button.lab-plain {
+  padding: 8px 9px;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+}
+.lab-work .lab-photo-tabs button.lab-plain[aria-pressed='true'] {
+  box-shadow: inset 0 -1px var(--accent);
+  color: var(--accent);
+}
+.lab-work .lab-empty {
+  padding-block: 16px;
+  margin-block: 15px 22px;
+}
+.lab-work .lab-empty .lab-glyph {
+  color: var(--accent);
+  width: 90px;
+  height: 62px;
+  padding: 10px 24px;
+  background-image: radial-gradient(var(--kep-line) 1px, transparent 1px);
+  background-size: 9px 9px;
+}
+.lab-work .lab-coach {
+  gap: 18px;
+}
+.lab-work .lab-coach [aria-live] > p {
+  padding: 12px 16px;
+  border-inline-start: 2px solid var(--kep-logo-ice);
+  background: var(--lab-hover);
+  white-space: pre-line;
+}
+.lab-work .lab-ask .lab-between small {
+  font: 12px var(--kep-code-font);
+}
+.lab-work .lab-editor .MuiInputBase-input {
+  font: 14px/1.65 var(--kep-code-font);
+  tab-size: 2;
+}
+.lab-work .lab-editor .MuiInputBase-root {
+  background-color: color-mix(in srgb, var(--kep-panel) 65%, transparent);
+  border-inline-start: 2px solid var(--accent);
+}
+.lab-work .lab-files {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+.lab-work .lab-files > div {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  color: var(--accent);
+}
+.lab-work .lab-files :is(code, .lab-external) {
+  font: 13px/1.5 var(--kep-code-font);
+  overflow-wrap: anywhere;
+  white-space: normal;
+  min-width: 0;
+}
+.lab-work .lab-files > div > .lab-glyph {
+  transform: translateY(3px);
+}
+.lab-work :is(.lab-review-questions, .lab-advice) p {
+  margin: 10px 0 16px;
+  font-size: 14px;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+.lab-work .lab-review-questions h3 {
+  color: var(--kep-logo-sand);
+}
+.lab-work .lab-advice {
+  border-top: 1px solid var(--kep-line);
+  padding-top: 18px;
+}
+@media (max-width: 960px) {
+  .lab-work .lab-module-meter {
+    margin: 0 var(--lab-pad) 14px;
+  }
+  .lab-work .lab-lesson-list {
+    max-height: 55dvh;
+  }
+  .lab-work .lab-lesson-search input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+}

@@ -3,10 +3,12 @@ import { Button, MenuItem, TextField } from '@mui/material';
 import { resources } from 'app/routes/resources';
 import PageHeader from 'shared/components/sections/common/PageHeader';
 import { useAttempts } from '../../../application';
-import { sampleChoices, submissionUrl, suggestedCommit } from '../../../domain';
+import { sampleChoices, shortCommit, submissionUrl, suggestedCommit } from '../../../domain';
 import Coach from './Coach';
 import { Practice } from './Practice';
+import ProofForm from './ProofForm';
 import { Review } from './Review';
+import StudioHeading from './StudioHeading';
 import { TaskNav } from './TaskNav';
 import {
   type Actions,
@@ -32,10 +34,12 @@ type Props = WorkProps &
   Actions & { team: boolean; task: string; runId: number; openMap: () => void };
 
 export default function Workspace({ data, go, busy, send, task, team, runId, openMap }: Props) {
-  const { tr } = useLabels();
+  const { tr } = useLabels(data);
+  const lesson = data.lessons?.[task];
+  const unit = data.modules?.find((m) => m.tasks.includes(task));
   const [samples, setSamples] = useState<Record<string, string>>({});
   const [urls, setUrls] = useState<Record<string, string>>({});
-  const [editing, setEditing] = useState('');
+  const [editing, setEditing] = useState<number>();
   const { tickets, completed, steps, demo } = data;
   const selected = tickets.find((t) => t.key === task) || tickets[0];
   const slug = team ? 'team' : 'solo';
@@ -59,16 +63,19 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
   const previous = !team && !demo && suggestedCommit(data, task);
   const missingTarget = deployment && !linking && !demo && !target;
   const blocked = busy || (demo ? !input : !cleaned || missingTarget);
-  const available = steps.filter(
-    (k) => !completed.includes(k) && (!data.requires[k] || completed.includes(data.requires[k])),
-  );
+  const available = steps
+    .filter(
+      (k) => !completed.includes(k) && (!data.requires[k] || completed.includes(data.requires[k])),
+    )
+    .sort((a, b) => Number(data.requires[b] === task) - Number(data.requires[a] === task))
+    .slice(0, 3);
   const open = tickets.find((t) => !t.done && !t.taken);
   const showForm = team
     ? selected.mine && !done
-    : !locked && (!done || editing === task || latest?.state !== 'passed');
+    : !locked && (!done || editing === latest?.id || latest?.state !== 'passed');
   const criteria = team
     ? tr(kind + 'Criteria').split(/(?<=[.!?])\s+/)
-    : checks[kind]?.map(tr) || [];
+    : lesson?.criteria || checks[kind]?.map(tr) || [];
   const original = selected.origin || 'old.kep.uz';
   const reference =
     source +
@@ -107,6 +114,8 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
                 <External href={jira + '/browse/' + task}>{task}</External>
               ) : team ? (
                 task
+              ) : unit ? (
+                unit.title + ' · ' + (unit.tasks.indexOf(task) + 1) + ' / ' + unit.tasks.length
               ) : (
                 tr('stage') + ' ' + (steps.indexOf(task) + 1) + ' / ' + steps.length
               )}
@@ -114,11 +123,29 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
             {team || done || locked ? (
               <Status state={team ? badge(selected) : done ? 'complete' : 'waiting'} />
             ) : (
-              <span className="lab-key">{deployment ? task : 'local'}</span>
+              <span className="lab-key">
+                {lesson ? task.toUpperCase() : deployment ? task : 'local'}
+              </span>
             )}
           </header>
-          <h2>{tr(kind)}</h2>
-          <p className="lab-description">{tr(kind + 'Text')}</p>
+          <StudioHeading
+            task={task}
+            team={team}
+            kind={lesson?.kind || kind}
+            title={tr(kind)}
+            description={tr(kind + 'Text')}
+            moduleId={unit?.id || 'team'}
+            tags={
+              lesson?.tags ||
+              (team
+                ? ['Angular', 'GitHub', 'Jira']
+                : deployment
+                  ? ['HTTPS', 'GitHub', 'Playwright']
+                  : ['HTML', 'JavaScript', 'Playwright'])
+            }
+            done={done}
+            locked={!!locked}
+          />
           {team && (
             <div className="lab-row lab-origin">
               <Glyph name="code" />
@@ -150,7 +177,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
                 </>
               ) : (
                 <>
-                  <p>{tr('soloBrief')}</p>
+                  <p>{tr(lesson ? 'proofReal' : 'soloBrief')}</p>
                   <p>{tr('linkHelp')}</p>
                   {deployment && (
                     <p>
@@ -240,13 +267,28 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
                 </Button>
               )}
               {!team && !showForm && (
-                <button className="lab-plain lab-external" onClick={() => setEditing(task)}>
+                <button className="lab-plain lab-external" onClick={() => setEditing(latest.id)}>
                   {tr('retryTask')}
                 </button>
               )}
             </div>
           )}
-          {showForm && (
+          {showForm && lesson && !linking && (
+            <ProofForm
+              lesson={lesson}
+              task={task}
+              repo={repo}
+              options={options}
+              initial={input}
+              busy={busy}
+              demo={demo}
+              submit={(action) => {
+                if (runId) go(slug, task);
+                return send(action);
+              }}
+            />
+          )}
+          {showForm && (!lesson || linking) && (
             <form
               className="lab-form"
               onSubmit={(e) => {
@@ -326,7 +368,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
                         disabled={busy}
                         onClick={() => setUrls({ ...urls, [field]: previous })}
                       >
-                        {tr('useCommit')} · {previous.slice(-8)}
+                        {tr('useCommit')} · {shortCommit(previous)}
                       </Button>
                     </div>
                   )}
@@ -377,6 +419,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
         <Review
           key={task}
           kind={kind}
+          lesson={lesson}
           history={history}
           pinned={!!runId}
           choose={(id) => go(slug, task, id)}

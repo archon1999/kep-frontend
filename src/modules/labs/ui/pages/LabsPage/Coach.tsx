@@ -6,7 +6,7 @@ import type { MentorMode } from '../../../domain';
 import { Glyph, type WorkProps, useLabels } from './common';
 
 export default function Coach({ task, go, data, run }: WorkProps & { task: string; run?: number }) {
-  const { tr } = useLabels();
+  const { tr } = useLabels(data);
   const { i18n } = useTranslation();
   const { pending, ask, reply, problem } = useMentor();
   const [choice, setChoice] = useState<MentorMode>();

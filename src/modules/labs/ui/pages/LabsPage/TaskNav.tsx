@@ -1,8 +1,144 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useMediaQuery } from '@mui/material';
 import { Glyph, Status, type WorkProps, badge, useLabels } from './common';
 
-export function TaskNav({ data, team, task, go }: WorkProps & { team: boolean; task: string }) {
+type RailProps = WorkProps & { task: string };
+
+const searchText = (text: string) => text.toLowerCase().replace(/['‘’ʻʼ`]/g, '');
+
+function Lessons({ data, task, go }: RailProps) {
+  const { tr } = useLabels();
+  const { steps, completed, lessons } = data;
+  const modules = data.modules?.length ? data.modules : [{ id: 'launch', title: '', tasks: steps }];
+  const current = modules.find((item) => item.tasks.includes(task)) || modules[0];
+  const [open, setOpen] = useState(current.id);
+  const [search, setSearch] = useState('');
+  const list = useRef<HTMLDivElement>(null);
+  const title = (id: string) => lessons?.[id]?.title || tr(id);
+  const query = searchText(search.trim());
+  const groups = modules
+    .map((item) => ({
+      ...item,
+      visible: query
+        ? item.tasks.filter((id) =>
+            searchText(
+              [
+                id,
+                id.replace('-', ' '),
+                item.title,
+                title(id),
+                ...(lessons?.[id]?.tags || []),
+              ].join(' '),
+            ).includes(query),
+          )
+        : item.tasks,
+    }))
+    .filter((item) => item.visible.length);
+
+  // Move only the rail. Navigating to a deep lesson should leave the page header in view.
+  useLayoutEffect(() => {
+    const rail = list.current;
+    if (!rail) return;
+    if (query) rail.scrollTop = 0;
+    else if (open) {
+      const group = rail.querySelector<HTMLElement>('[aria-expanded="true"]');
+      const active = rail.querySelector<HTMLElement>('[aria-current="step"]');
+      rail.scrollTop = Math.max(
+        group?.offsetTop || 0,
+        active ? active.offsetTop + active.offsetHeight - rail.clientHeight : 0,
+      );
+    }
+  }, [open, query]);
+
+  return (
+    <>
+      {modules.length > 1 && (
+        <label className="lab-lesson-search">
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth="2"
+            fill="none"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" />
+          </svg>
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={tr('searchLessons')}
+            aria-label={tr('searchLessons')}
+          />
+        </label>
+      )}
+      <div className="lab-lesson-list" ref={list}>
+        {!groups.length && (
+          <p className="lab-space" role="status">
+            {tr('none')}
+          </p>
+        )}
+        {groups.map(({ id, title: name, tasks, visible }) => {
+          const expanded = !!query || open === id;
+          return (
+            <div key={id} className="lab-module">
+              {name && (
+                <button
+                  className="lab-plain lab-module-title"
+                  aria-expanded={expanded}
+                  disabled={!!query}
+                  onClick={() => setOpen(expanded ? '' : id)}
+                >
+                  <span>{name}</span>
+                  <span className="lab-num">
+                    {tasks.filter((key) => completed.includes(key)).length}/{tasks.length}
+                  </span>
+                  {!query && <Glyph name="down" size={14} />}
+                </button>
+              )}
+              {expanded &&
+                visible.map((step) => {
+                  const done = completed.includes(step);
+                  const locked = data.requires[step] && !completed.includes(data.requires[step]);
+                  return (
+                    <button
+                      key={step}
+                      className="lab-plain lab-nav-item lab-step"
+                      aria-current={task === step ? 'step' : undefined}
+                      onClick={() => {
+                        setOpen(id);
+                        setSearch('');
+                        go('solo', step);
+                      }}
+                    >
+                      <span
+                        className={'lab-step-index ' + (done ? 'passed' : '')}
+                        aria-label={done ? tr('complete') : locked ? tr('locked') : undefined}
+                      >
+                        {done ? (
+                          <Glyph name="pass" size={15} />
+                        ) : locked ? (
+                          <Glyph name="lock" size={14} />
+                        ) : (
+                          String(steps.indexOf(step) + 1).padStart(2, '0')
+                        )}
+                      </span>
+                      <span>{title(step)}</span>
+                    </button>
+                  );
+                })}
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+export function TaskNav({ data, team, task, go }: RailProps & { team: boolean }) {
   const { tr } = useLabels();
   const [filter, setFilter] = useState('all');
   const [origin, setOrigin] = useState('');
@@ -10,6 +146,13 @@ export function TaskNav({ data, team, task, go }: WorkProps & { team: boolean; t
   const [expanded, setExpanded] = useState(false);
   const { steps, completed, tickets } = data;
   const progress = team ? tickets.filter((t) => t.done).length : completed.length;
+  const markers = team
+    ? tickets.map((t) => Number(t.done))
+    : data.modules?.length
+      ? data.modules.map(
+          ({ tasks }) => tasks.filter((id) => completed.includes(id)).length / tasks.length,
+        )
+      : steps.map((step) => Number(completed.includes(step)));
   const rows = tickets.filter(
     (t) =>
       (filter === 'all' || (filter === 'free' ? !t.taken && !t.done : t.mine)) &&
@@ -18,7 +161,7 @@ export function TaskNav({ data, team, task, go }: WorkProps & { team: boolean; t
   const origins = [...new Set(tickets.map((t) => t.origin).filter(Boolean))];
   const title = (
     <>
-      <h3>{tr(team ? 'board' : 'road')}</h3>
+      <span className="lab-rail-heading">{tr(team ? 'board' : 'road')}</span>
       <span className="lab-row lab-num">
         {progress}/{team ? tickets.length : steps.length}
         {mobile && <Glyph name="down" size={15} />}
@@ -38,6 +181,13 @@ export function TaskNav({ data, team, task, go }: WorkProps & { team: boolean; t
       ) : (
         <div className="lab-between lab-rail-title">{title}</div>
       )}
+      <div className="lab-module-meter" aria-hidden="true">
+        {markers.map((amount, i) => (
+          <span key={i}>
+            <i style={{ width: (amount || 0) * 100 + '%' }} />
+          </span>
+        ))}
+      </div>
       {(!mobile || expanded) && (
         <nav aria-label={tr(team ? 'board' : 'road')}>
           {team ? (
@@ -89,32 +239,15 @@ export function TaskNav({ data, team, task, go }: WorkProps & { team: boolean; t
               ))}
             </>
           ) : (
-            steps.map((step, i) => {
-              const done = completed.includes(step),
-                locked = data.requires[step] && !completed.includes(data.requires[step]);
-              return (
-                <button
-                  key={step}
-                  className="lab-plain lab-nav-item lab-step"
-                  aria-current={task === step ? 'step' : undefined}
-                  onClick={() => {
-                    setExpanded(false);
-                    go('solo', step);
-                  }}
-                >
-                  <span className={'lab-step-index ' + (done ? 'passed' : '')}>
-                    {done ? (
-                      <Glyph name="pass" size={16} />
-                    ) : locked ? (
-                      <Glyph name="lock" size={16} />
-                    ) : (
-                      String(i + 1).padStart(2, '0')
-                    )}
-                  </span>
-                  <span>{tr(step)}</span>
-                </button>
-              );
-            })
+            <Lessons
+              key={task}
+              data={data}
+              task={task}
+              go={(project, id) => {
+                setExpanded(false);
+                go(project, id);
+              }}
+            />
           )}
         </nav>
       )}

@@ -156,6 +156,24 @@
   background-color: var(--kep-panel);
   border: 1px solid var(--kep-line);
 }
+.map-subnav {
+  border-top: 1px solid var(--kep-line);
+  padding: 10px var(--lab-pad);
+  font-size: 13px;
+  color: var(--kep-muted);
+}
+.map-subnav .lab-select {
+  flex: 1;
+  max-width: 460px;
+  min-width: 0;
+}
+@media (max-width: 650px) {
+  .map-subnav .lab-select {
+    flex: 1 0 100%;
+    min-height: 44px;
+    order: 3;
+  }
+}
 .map-info {
   border-inline-start: 1px solid var(--kep-line);
   padding: var(--lab-pad);

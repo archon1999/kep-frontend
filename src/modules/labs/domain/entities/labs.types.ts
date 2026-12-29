@@ -5,6 +5,38 @@ export interface LabAction {
   task?: string;
   sample?: string;
   url?: string;
+  files?: string[];
+  examples?: string[];
+  language?: string;
+  reflection?: string;
+}
+export interface Lesson {
+  moduleId: string;
+  title: string;
+  brief: string;
+  criteria: string[];
+  tags: string[];
+  kind: 'docs' | 'code' | 'test' | 'config' | 'sql';
+}
+export interface LearningModule {
+  id: string;
+  title: string;
+  tasks: string[];
+}
+export interface Course {
+  modules: LearningModule[];
+  lessons: Record<string, Lesson>;
+  steps: string[];
+  requires: Record<string, string>;
+  related: [string, string][];
+}
+export interface LabLeader {
+  rank: number;
+  username: string;
+  mine: boolean;
+  solo: number;
+  team: number;
+  points: number;
 }
 export interface Ticket {
   origin?: string;
@@ -26,6 +58,8 @@ export interface Run {
   repository: string;
   pr: string;
   report: {
+    files?: string[];
+    feedback?: string;
     reason?: string;
     engine?: string;
     checks?: Record<string, boolean>;
@@ -39,6 +73,8 @@ export interface Run {
   shots: { id: number; name: string }[];
 }
 export interface Workspace {
+  modules?: LearningModule[];
+  lessons?: Record<string, Lesson>;
   sampleProgress?: Record<string, string[]>;
   demo: boolean;
   ai: boolean;

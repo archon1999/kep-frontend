@@ -17,9 +17,15 @@ export const nextTicket = ({ tickets }: Workspace) =>
   tickets[0];
 export const nextStep = ({ steps, completed }: Workspace) =>
   steps.find((s) => !completed.includes(s)) || steps[steps.length - 1];
-export function useLabels() {
+export function useLabels(data?: Workspace) {
   const { t, i18n } = useTranslation();
-  const tr = (key: string) => t('labs.' + key, { defaultValue: t('labs.unknown') });
+  const tr = (key: string) => {
+    if (data?.lessons && Object.hasOwnProperty.call(data.lessons, key))
+      return data.lessons[key].title;
+    if (key.endsWith('Text') && data?.lessons?.[key.slice(0, -4)])
+      return data.lessons[key.slice(0, -4)].brief;
+    return t('labs.' + key, { defaultValue: t('labs.unknown') });
+  };
   const stamp = (date: string) =>
     new Intl.DateTimeFormat(i18n.language, {
       day: '2-digit',
