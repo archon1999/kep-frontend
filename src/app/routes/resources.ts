@@ -145,6 +145,7 @@ export const resources = {
 
   Users: '/users',
   UserProfile: '/users/:username',
+  UserYearRecap: '/users/:username/recap/2026',
   UserProfileFollowers: '/users/:username/followers',
   UserProfileRatings: '/users/:username#ratings',
   UserProfileActivityHistory: '/users/:username#activity-history',

@@ -105,7 +105,7 @@ import {
   TestsListPage,
 } from 'modules/testing/ui/pages';
 import { TournamentPage, TournamentsListPage } from 'modules/tournaments/ui/pages';
-import { UserProfilePage, UsersListPage } from 'modules/users/ui/pages';
+import { UserProfilePage, UsersListPage, YearRecapPage } from 'modules/users/ui/pages';
 import AdminGuard from 'shared/components/guard/AdminGuard';
 import AuthGuard from 'shared/components/guard/AuthGuard';
 import SuperuserGuard from 'shared/components/guard/SuperuserGuard';
@@ -481,6 +481,11 @@ export const routes: RouteObject[] = [
             path: resources.Users,
             element: <UsersListPage />,
             handle: { titleKey: 'pageTitles.users' },
+          },
+          {
+            path: resources.UserYearRecap,
+            element: <YearRecapPage />,
+            handle: { titleKey: 'users.recap.title' },
           },
           {
             path: resources.UserProfile,

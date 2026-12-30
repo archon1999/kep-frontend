@@ -21,6 +21,7 @@ test('Uzbek timestamps use abbreviated months in lists and full months in long d
   const long = createCalendarDateFormatter('uz-UZ', 'longDateTime');
   months.forEach(([shortMonth, fullMonth], index) => {
     const date = new Date(2026, index, 28, 0, 18);
+    assert.equal(createCalendarDateFormatter('uz-UZ', 'dayMonth').format(date), `28-${fullMonth}`);
     assert.equal(compact.format(date), `28-${shortMonth} 2026, 00:18`);
     assert.equal(long.format(date), `2026-yil 28-${fullMonth}, 00:18`);
   });

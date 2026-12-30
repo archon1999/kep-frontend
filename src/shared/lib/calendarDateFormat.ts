@@ -14,6 +14,7 @@ const formats = {
   date: [{ day: 'numeric', month: 'long', year: 'numeric' }, uzDate],
   weekday: [{ weekday: 'long' }, 'dddd'],
   weekdayDate: [{ weekday: 'long', day: 'numeric', month: 'long' }, 'dddd, D-MMMM'],
+  dayMonth: [{ day: 'numeric', month: 'long' }, 'D-MMMM'],
   shortMonth: [{ month: 'short' }, 'MMM'],
   longMonth: [{ month: 'long' }, 'MMMM'],
 } as const;

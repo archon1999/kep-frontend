@@ -1,4 +1,4 @@
-import { lazy } from 'react';
+import { Suspense, lazy } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Alert, Button } from '@mui/material';
@@ -7,6 +7,7 @@ import { getResourceByUsername, resources } from 'app/routes/resources';
 import type { AuthUser } from 'modules/authentication/domain';
 import { useHomeFeaturedContest } from 'modules/home/application/hooks/useHomeFeaturedContest';
 import { useUserActivityHistory } from 'modules/home/application/queries';
+import { showRecapBanner } from 'modules/users/application/yearRecap';
 import { UserMention } from 'modules/users/ui/shared/components/UserPopover';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import KepIcon from 'shared/components/base/KepIcon';
@@ -29,6 +30,7 @@ import { PlatformStatistics } from './LandingHero';
 import UpdatesSection from './UpdatesSection';
 import UserActivitySkeleton from './UserActivitySkeleton';
 
+const YearRecapBanner = lazy(() => import('modules/users/ui/pages/YearRecapPage/YearRecapBanner'));
 const UserActivitySection = lazy(() => import('./UserActivitySection'));
 
 const shortcuts = [
@@ -92,6 +94,11 @@ const HomeDashboard = ({ user }: { user: AuthUser }) => {
             </Link>
           </div>
         </header>
+        {showRecapBanner(today.getTime()) && (
+          <Suspense fallback={null}>
+            <YearRecapBanner username={user.username} name={name} />
+          </Suspense>
+        )}
         <DashboardRatings username={user.username} />
         <nav className="kep-dashboard-shortcuts" aria-label={t('homePage.dashboard.shortcuts')}>
           {shortcuts.map(({ key, to, icon, pattern }) => (

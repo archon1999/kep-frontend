@@ -17,3 +17,4 @@ export const UserProfileRatingsTab = lazy(
   () => import('./UserProfilePage/components/user-profile/UserProfileRatingsTab'),
 );
 export const UsersListPage = lazy(() => import('./UsersListPage/UsersListPage'));
+export const YearRecapPage = lazy(() => import('./YearRecapPage/YearRecapPage'));
