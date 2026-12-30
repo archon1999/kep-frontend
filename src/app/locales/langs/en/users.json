@@ -43,6 +43,7 @@
       "topMonth": "Your best month",
       "monthFirst": "First solve this month",
       "languages": "Programming languages",
+      "plainText": "Plain text",
       "source": "Includes public problems and completed public contests. Times are shown in Tashkent time.",
       "greeting": "Happy New Year, {{name}}!",
       "wish": "In 2027, may you find yourself teaching someone else how to solve a problem that feels hard today.",

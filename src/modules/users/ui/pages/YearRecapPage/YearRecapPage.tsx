@@ -8,6 +8,7 @@ import { useYearRecap } from 'modules/users/application/useYearRecap';
 import type { YearRecap } from 'modules/users/domain/entities/yearRecap';
 import PageLoader from 'shared/components/loading/PageLoader';
 import FramedPage from 'shared/components/sections/common/FramedPage';
+import RecapIcon from './RecapIcon';
 import { RecapMoments, RecapMonths } from './RecapMoments';
 import RecapScene from './RecapScene';
 import ShareCard from './ShareCard';
@@ -16,14 +17,16 @@ import './recap.css';
 function Recap({ data, name }: { data: YearRecap; name: string }) {
   const { t } = useTranslation();
   const [sharing, setSharing] = useState(false);
-  const { username, solved, attempts, contests, firstTry, activeDays, streak } = data;
+  const { username, solved, attempts, contests, firstTry, activeDays } = data;
   const hasActivity = Boolean(attempts || contests);
   const headline =
     solved === 1 ? 'single' : solved ? 'summary' : hasActivity ? 'progress' : 'welcome';
   return (
     <article className="kep-recap yr-page">
       <nav>
-        <Link to={resources.Home}>← {t('users.recap.back')}</Link>
+        <Link to={resources.Home}>
+          <RecapIcon name="back" /> {t('users.recap.back')}
+        </Link>
         <Link to={getResourceByUsername(resources.UserProfile, username)}>@{username}</Link>
       </nav>
       <header className="yr-hero">
@@ -40,10 +43,13 @@ function Recap({ data, name }: { data: YearRecap; name: string }) {
       {hasActivity && (
         <>
           <dl className="yr-stats">
-            {Object.entries({ attempts, activeDays, contests, streak }).map(([label, value]) => (
+            {(['attempts', 'activeDays', 'contests', 'streak'] as const).map((label) => (
               <div key={label}>
-                <dt>{t(`users.recap.${label}`)}</dt>
-                <dd>{value}</dd>
+                <dt>
+                  <RecapIcon name={label} />
+                  {t(`users.recap.${label}`)}
+                </dt>
+                <dd>{data[label].toLocaleString()}</dd>
               </div>
             ))}
           </dl>
@@ -52,18 +58,22 @@ function Recap({ data, name }: { data: YearRecap; name: string }) {
         </>
       )}
       <footer>
-        <div>
+        <div className="yr-stamp" aria-hidden="true">
+          <img src="/logo.svg" alt="" width="44" height="44" />
+          <span>2027</span>
+        </div>
+        <div className="yr-greeting">
           <h2>{t('users.recap.greeting', { name })}</h2>
           <p>{t(hasActivity ? 'users.recap.wish' : 'users.recap.newWish')}</p>
           <strong>{t('users.recap.teamName')}</strong>
         </div>
         {solved || contests ? (
           <button type="button" className="yr-link" onClick={() => setSharing(true)}>
-            {t('users.recap.share')} ↗
+            <RecapIcon name="share" /> {t('users.recap.share')}
           </button>
         ) : (
           <Link className="yr-link" to={resources.Problems}>
-            {t('users.recap.choose')} ↗
+            {t('users.recap.choose')} <RecapIcon name="arrow" />
           </Link>
         )}
       </footer>

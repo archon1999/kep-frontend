@@ -3,8 +3,11 @@
   --gold: var(--kep-logo-sand);
   --paper: var(--kep-bg);
   --edge: 1px solid var(--kep-line);
-  --inset: var(--kep-content-inset, 28px);
+  --inset: clamp(18px, 3.3cqw, 44px);
   --muted: var(--kep-muted);
+  --dim-ice: color-mix(in srgb, var(--ice) 12%, transparent);
+  --red: color-mix(in srgb, var(--aurora-palette-error-main, #da4059) 78%, var(--kep-text));
+  --green: color-mix(in srgb, var(--aurora-palette-success-main, #129669) 80%, var(--kep-text));
   --digit: var(--kep-display-font);
   container-type: inline-size;
   color: var(--kep-text);
@@ -91,7 +94,7 @@
   margin: 0;
 }
 .kep-recap h2 {
-  font-size: clamp(21px, 2.5cqw, 29px);
+  font-size: clamp(21px, 2.2cqw, 28px);
   font-weight: 500;
   line-height: 1.22;
   letter-spacing: -0.02em;
@@ -117,7 +120,7 @@
   margin-top: 8px;
 }
 .kep-recap .yr-copy p {
-  font-size: clamp(17px, 2cqw, 22px);
+  font-size: clamp(16px, 1.65cqw, 20px);
 }
 .kep-recap .yr-art {
   align-self: end;
@@ -155,7 +158,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 15px;
+  gap: 10px;
   font-size: 15px;
   font-weight: 550;
   line-height: 1.3;
@@ -173,28 +176,68 @@
 .kep-recap .yr-link span {
   font: 20px/1 Arial;
 }
-.kep-recap .yr-stats {
+
+body:has(.kep-recap.yr-page) .kep-new-year-viewport[data-new-year-effect='snow'] {
+  opacity: 0.23;
+}
+.kep-recap .yr-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+.kep-recap a:not(.yr-link) .yr-icon {
+  width: 0.72em;
+  height: 0.72em;
+  margin: -0.15em 0 0 0.28em;
+  color: var(--ice);
+}
+.kep-recap nav a:first-child {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+}
+.kep-recap nav a:first-child .yr-icon {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.kep-recap :is(.yr-stats, .yr-totals) {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.kep-recap .yr-stats {
   border-top: var(--edge);
 }
 .kep-recap .yr-stats div {
-  padding: 20px var(--inset);
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: 6px;
+  padding: clamp(18px, 2cqw, 28px) var(--inset);
 }
 .kep-recap .yr-stats div + div {
   border-left: var(--edge);
 }
 .kep-recap dt {
   font-size: 14px;
+  line-height: 1.35;
 }
-.kep-recap dd,
-.kep-recap .yr-standing b {
-  font: 500 clamp(30px, 4cqw, 50px)/1.15 var(--digit);
+.kep-recap .yr-stats dt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.kep-recap .yr-stats .yr-icon {
+  color: var(--ice);
+  width: 18px;
+  height: 18px;
+}
+.kep-recap .yr-stats div:nth-child(n + 3) .yr-icon {
+  color: var(--gold);
+}
+.kep-recap :is(dd, .yr-standing b, .yr-langs b, .yr-notes b) {
+  font: 500 clamp(32px, 3.8cqw, 47px)/1.1 var(--digit);
   font-feature-settings: 'ss01' 1;
+}
+.kep-recap dd {
+  margin-top: 10px;
 }
 .kep-recap :is(.yr-moments, .yr-facts) {
   display: grid;
@@ -208,108 +251,253 @@
   border-top: var(--edge);
 }
 .kep-recap :is(section, footer) {
-  padding: clamp(22px, 3cqw, 36px) var(--inset);
+  padding: clamp(22px, 3.25cqw, 42px) var(--inset);
+}
+.kep-recap .yr-moments > section {
+  min-width: 0;
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--ice) 5%, transparent),
+    transparent 50%
+  );
+}
+.kep-recap .yr-moments > .yr-match {
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--gold) 5%, transparent),
+    transparent 50%
+  );
 }
 .kep-recap .yr-moments h2 {
-  margin-top: 14px;
+  margin-top: 16px;
+  text-wrap: balance;
 }
+.kep-recap .yr-when,
+.kep-recap .yr-language,
+.kep-recap .yr-first span,
 .kep-recap .yr-moments small {
-  display: block;
-  margin-top: 6px;
-}
-.kep-recap :is(.yr-trail, .yr-standing, .yr-langs, .yr-detail) {
   display: flex;
   align-items: center;
+  gap: 8px;
+}
+.kep-recap .yr-when {
+  margin-top: 10px;
+  gap: 8px 14px;
+  font-size: 14px;
+  line-height: 1.5;
   flex-wrap: wrap;
-  gap: 10px 20px;
+  color: var(--muted);
+}
+.kep-recap .yr-when > span {
+  border-left: var(--edge);
+  padding-left: 14px;
+}
+.kep-recap .yr-moments p {
+  font-size: 15px;
+  color: var(--kep-text);
+  text-wrap: pretty;
+}
+.kep-recap .yr-moments small {
+  margin-top: 10px;
+  font-size: 14px;
+  align-items: flex-start;
+}
+.kep-recap .yr-moments small .yr-icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
 }
 .kep-recap :is(.yr-trail, .yr-standing) {
-  margin: 20px 0;
-  min-height: 46px;
+  display: flex;
+  align-items: center;
+  min-height: 54px;
+  margin: 24px 0;
 }
 .kep-recap .yr-trail {
-  gap: 7px;
+  padding-inline: 0;
+  gap: 0;
+}
+.kep-recap .yr-trail b {
+  color: var(--muted);
 }
 .kep-recap .yr-trail span {
-  display: grid;
-  place-items: center;
-  font: 500 18px/1 var(--digit);
-  padding: 0 9px;
-  height: 39px;
-  min-width: 40px;
-  color: color-mix(in srgb, var(--aurora-palette-error-main, #d7445b) 74%, var(--kep-text));
-  background: color-mix(in srgb, currentColor 9%, transparent);
+  --dot: 8px;
+  position: relative;
+  text-align: center;
+  width: min(62px, 100%);
+  min-width: 0;
+  font: 500 clamp(13px, 1.4cqw, 16px)/1.25 var(--digit);
+  white-space: nowrap;
+  color: var(--red);
+}
+.kep-recap .yr-trail span::before {
+  content: '';
+  display: block;
+  margin: 5px auto 12px;
+  height: var(--dot);
+  width: 100%;
+  background:
+    linear-gradient(currentColor 0 0) center/var(--dot) 100% no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 35%, transparent) 0 0) center/100% 1px no-repeat;
+}
+.kep-recap .yr-trail span:first-child::before {
+  background-position: center, right;
+  background-size:
+    var(--dot) 100%,
+    50% 1px;
 }
 .kep-recap .yr-trail span:last-child {
-  position: relative;
-  color: color-mix(in srgb, var(--aurora-palette-success-main, #0a996b) 74%, var(--kep-text));
-  background: color-mix(in srgb, currentColor 15%, transparent);
+  color: var(--green);
 }
-.kep-recap .yr-animate span {
-  animation: kep-recap-appear 0.34s ease-out backwards;
+.kep-recap .yr-trail span:last-child::before {
+  background-position: center, left;
+  background-size:
+    var(--dot) 100%,
+    50% 1px;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, currentColor 55%, transparent));
 }
-.kep-recap .yr-animate span:last-child:after {
+.kep-recap .yr-trail span:only-child::before {
+  background-size:
+    var(--dot) 100%,
+    0;
+}
+.kep-recap .yr-trail span:last-child::after {
   content: '';
   position: absolute;
-  right: 0;
-  top: 0;
-  width: 5px;
-  height: 5px;
-  background: var(--ice);
-  box-shadow:
-    0 -13px var(--gold),
-    14px -6px var(--ice),
-    12px 11px var(--gold),
-    -12px -10px var(--ice);
-  animation: kep-recap-burst 1s ease-out both;
-  animation-delay: inherit;
+  width: 16px;
+  height: 16px;
+  top: 1px;
+  left: calc(50% - 8px);
+  border: 1px solid currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kep-recap .yr-animate span {
+    animation: kep-recap-appear 0.38s ease-out backwards;
+  }
+  .kep-recap .yr-animate span:last-child::after {
+    animation: kep-recap-finish 0.6s ease-out backwards;
+    animation-delay: inherit;
+  }
 }
 @keyframes kep-recap-appear {
   from {
-    opacity: 0.08;
+    opacity: 0;
     transform: translateY(6px);
   }
 }
-@keyframes kep-recap-burst {
-  0% {
+@keyframes kep-recap-finish {
+  from {
     opacity: 0;
-    transform: scale(0.25);
+    transform: scale(2.2) rotate(45deg);
   }
-  35% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.9) rotate(15deg);
-  }
+}
+.kep-recap .yr-standing {
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  color: var(--muted);
+  font-size: 14px;
 }
 .kep-recap .yr-standing b {
-  font-size: 35px;
+  font-size: clamp(30px, 3cqw, 42px);
   color: var(--gold);
 }
+.kep-recap .yr-standing strong {
+  display: block;
+  font: 500 22px/1.3 var(--digit);
+  color: var(--kep-text);
+}
+.kep-recap .yr-standing .yr-green {
+  color: var(--green);
+}
+.kep-recap .yr-standing .yr-red {
+  color: var(--red);
+}
+.kep-recap .yr-peak {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  justify-content: space-between;
+}
+.kep-recap .yr-peak-body {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.kep-recap .yr-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  width: clamp(130px, 16cqw, 192px);
+  flex: none;
+  text-align: center;
+  font-size: clamp(11px, 1.1cqw, 14px);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.kep-recap .yr-calendar span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+}
+.kep-recap .yr-calendar .yr-peak-day {
+  color: var(--paper);
+  font-weight: 650;
+  background: var(--gold);
+}
+.kep-recap .yr-peak .yr-standing {
+  margin: 16px 0 0;
+}
+.kep-recap .yr-first {
+  font-size: 16px;
+  line-height: 1.4;
+  padding-top: 16px;
+  border-top: var(--edge);
+}
+.kep-recap .yr-first span {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.kep-recap .yr-months {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(240px, 26cqw, 335px);
+  align-items: stretch;
+  gap: var(--inset);
+}
+.kep-recap .yr-months > div:first-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
 .kep-recap .yr-plot {
+  --chart-height: clamp(82px, 9cqw, 125px);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(3px, 1.1cqw, 18px);
-  margin: 27px 0 22px;
+  gap: clamp(4px, 0.8cqw, 12px);
+  margin-top: 24px;
 }
 .kep-recap .yr-plot button {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
-  min-height: 137px;
+  gap: 9px;
+  min-height: calc(var(--chart-height) + 62px);
   color: var(--muted);
   padding: 0;
-  font-size: 14px;
+  font-size: 13px;
 }
 .kep-recap .yr-plot button b {
-  font: 500 19px/1.2 var(--digit);
+  font: 500 17px/1.2 var(--digit);
 }
 .kep-recap .yr-plot button i {
-  width: 100%;
-  background: color-mix(in srgb, var(--ice) 29%, transparent);
+  width: min(100%, 44px);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ice) 45%, transparent),
+    var(--dim-ice)
+  );
   border-top: 2px solid var(--ice);
 }
 .kep-recap .yr-plot button:is(:hover, [aria-pressed='true']) {
@@ -318,49 +506,184 @@
 .kep-recap .yr-plot button:hover i {
   background: var(--ice);
 }
+.kep-recap .yr-plot [aria-pressed='true'] b {
+  color: var(--gold);
+}
 .kep-recap .yr-plot [aria-pressed='true'] i {
-  background: var(--gold);
+  background:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 4px,
+      color-mix(in srgb, var(--paper) 24%, transparent) 4px 5px
+    ),
+    var(--gold);
   border-color: var(--gold);
 }
 .kep-recap .yr-detail {
-  color: var(--muted);
-  font-size: 15px;
-  border-top: var(--edge);
-  padding-top: 18px;
+  border-left: var(--edge);
+  padding-left: var(--inset);
 }
-.kep-recap .yr-detail strong {
+.kep-recap .yr-month-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+}
+.kep-recap .yr-month-name h3 {
+  font-size: 22px;
   color: var(--kep-text);
   text-transform: capitalize;
 }
+.kep-recap .yr-best {
+  font-size: 14px;
+  color: var(--gold);
+}
+.kep-recap .yr-totals {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.kep-recap .yr-totals div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.kep-recap .yr-totals dd {
+  font-size: 26px;
+  margin-top: 0;
+}
+.kep-recap .yr-facts:has(.yr-notes) {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
 .kep-recap .yr-langs {
-  margin-top: 12px;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(55px, 6fr) auto auto;
+  align-items: center;
+  gap: 14px clamp(12px, 2cqw, 26px);
+  padding: 0;
+  margin: 22px 0 0;
+}
+.kep-recap .yr-langs li {
+  display: grid;
+  grid-column: 1/-1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  font-size: 15px;
 }
 .kep-recap .yr-langs b {
-  font: 500 22px/1 var(--digit);
-  color: var(--ice);
-  vertical-align: middle;
+  color: var(--kep-text);
+  font-size: 22px;
+  text-align: right;
+}
+.kep-recap .yr-langs li > span:last-child {
+  font-size: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.kep-recap .yr-meter {
+  height: 6px;
+  background: var(--dim-ice);
+}
+.kep-recap .yr-meter i {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--ice);
+}
+.kep-recap .yr-langs li:first-child .yr-meter i {
+  background: var(--gold);
+}
+.kep-recap .yr-notes {
+  display: grid;
+  align-content: center;
+  gap: 20px;
+}
+.kep-recap .yr-notes .yr-first:first-child {
+  border: 0;
+  padding: 0;
+}
+.kep-recap .yr-notes b {
+  font-size: 24px;
+  color: var(--gold);
 }
 .kep-recap footer {
-  background: linear-gradient(110deg, color-mix(in srgb, var(--gold) 8%, transparent), transparent);
+  gap: clamp(14px, 2.6cqw, 36px);
+  background: color-mix(in srgb, var(--ice) 3%, transparent);
 }
-.kep-recap footer > div {
+.kep-recap .yr-stamp {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  width: 84px;
+  padding: 14px 0 12px;
+  border: 1px dashed color-mix(in srgb, var(--ice) 70%, transparent);
+  outline: 1px solid var(--kep-line);
+  outline-offset: 4px;
+  color: var(--ice);
+  background: var(--paper);
+  font: 500 20px/1 var(--digit);
+  transform: rotate(-6deg);
+  margin: 8px;
+}
+.kep-recap .yr-greeting {
+  flex: 1 1 320px;
+}
+.kep-recap .yr-greeting p {
   max-width: 64ch;
+  text-wrap: pretty;
 }
 .kep-recap footer strong {
   display: block;
   font-weight: 500;
-  margin-top: 14px;
+  font-size: 15px;
+  margin-top: 12px;
   color: var(--ice);
 }
+.kep-recap .yr-source {
+  font-size: 13px;
+}
+@container (max-width:910px) {
+  .kep-recap .yr-months {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kep-recap .yr-detail {
+    border-left: 0;
+    border-top: var(--edge);
+    padding: 18px 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    column-gap: 18px;
+  }
+  .kep-recap .yr-totals {
+    grid-area: 1/2/3/3;
+    margin: 0;
+  }
+  .kep-recap .yr-detail .yr-first {
+    grid-column: 1/-1;
+    margin-top: 16px;
+  }
+  .kep-recap .yr-stats div {
+    padding-inline: 20px;
+  }
+  .kep-recap .yr-stats dt {
+    min-height: 38px;
+  }
+}
 @container (max-width:740px) {
-  .kep-recap :is(.yr-moments, .yr-facts) {
+  .kep-recap :is(.yr-moments, .yr-facts),
+  .kep-recap .yr-facts:has(.yr-notes) {
     grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
   }
   .kep-recap :is(.yr-moments, .yr-facts) > section + section {
     border-left: 0;
   }
   .kep-recap .yr-stats {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .kep-recap .yr-stats div:nth-child(odd) {
     border-left: 0;
@@ -368,15 +691,86 @@
   .kep-recap .yr-stats div:nth-child(n + 3) {
     border-top: var(--edge);
   }
+  .kep-recap .yr-stats div {
+    padding-inline: var(--inset);
+  }
+  .kep-recap .yr-stats dt {
+    min-height: 0;
+  }
+  .kep-recap .yr-calendar {
+    width: clamp(125px, 34cqw, 173px);
+  }
+  .kep-recap .yr-stamp {
+    display: none;
+  }
+  .kep-recap .yr-greeting {
+    flex-basis: 100%;
+  }
+}
+@container (max-width:560px) {
   .kep-recap .yr-plot {
+    --chart-height: 55px;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 16px 7px;
+    gap: 14px 8px;
+    margin-top: 12px;
   }
-  .kep-recap .yr-plot button {
-    min-height: 107px;
+  .kep-recap .yr-detail {
+    display: block;
   }
-  .kep-recap .yr-plot button i {
-    max-height: 56px;
+  .kep-recap .yr-totals {
+    margin: 16px 0;
+  }
+  .kep-recap .yr-langs {
+    grid-template-columns: max-content minmax(12px, 1fr) auto auto;
+    gap: 12px 10px;
+  }
+  .kep-recap .yr-langs li {
+    font-size: 14px;
+  }
+  .kep-recap .yr-langs b {
+    font-size: 18px;
+  }
+  .kep-recap .yr-stats dt {
+    min-height: 36px;
+    align-items: flex-start;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .kep-recap .yr-stats dd {
+    margin-top: 6px;
+  }
+  .kep-recap .yr-when {
+    font-size: 13px;
+  }
+  .kep-recap .yr-trail {
+    margin: 16px 0;
+  }
+}
+@container (max-width:360px) {
+  .kep-recap .yr-peak-body {
+    flex-wrap: wrap;
+  }
+  .kep-recap .yr-calendar {
+    font-size: 12px;
+    width: 146px;
+  }
+  .kep-recap .yr-trail span {
+    font-size: 11px;
+  }
+  .kep-recap .yr-langs {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    row-gap: 16px;
+  }
+  .kep-recap .yr-langs li {
+    row-gap: 7px;
+  }
+  .kep-recap .yr-meter {
+    height: 4px;
+    grid-area: 2 / 1 / 3 / -1;
+  }
+  .kep-recap .yr-when > span {
+    padding: 0;
+    border: none;
   }
 }
 @container (max-width:620px) {
@@ -406,9 +800,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kep-recap .yr-snow rect,
-  .kep-recap .yr-animate span,
-  .kep-recap .yr-animate span:last-child:after {
+  .kep-recap .yr-snow rect {
     animation: none;
     box-shadow: none;
   }
