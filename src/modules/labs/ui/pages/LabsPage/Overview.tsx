@@ -13,6 +13,7 @@ import {
   type Project,
   Status,
   type WorkProps,
+  badge,
   board,
   git,
   labPath,
@@ -22,13 +23,23 @@ import {
 } from './common';
 
 function ProjectPane({ project, data, go }: WorkProps & { project: Project }) {
-  const { tr } = useLabels(data);
+  const { tr, ticketCopy } = useLabels(data);
   const team = project === 'team';
   const stages = team
-    ? data.tickets.map((t) => ({ id: t.key, key: t.kind, done: t.done }))
-    : data.steps.map((key) => ({ id: key, key, done: data.completed.includes(key) }));
+    ? data.tickets.map((t) => ({
+        id: t.key,
+        key: ticketCopy(t).title,
+        done: t.done,
+        status: badge(data, t),
+      }))
+    : data.steps.map((key) => ({
+        id: key,
+        key: tr(key),
+        done: data.completed.includes(key),
+        status: data.completed.includes(key) ? 'complete' : '',
+      }));
   const done = stages.filter((s) => s.done).length;
-  const next = team ? nextTicket(data).key : nextStep(data);
+  const next = team ? nextTicket(data)?.key : nextStep(data);
   const finished = done === stages.length;
   const focus = stages.find((step) => step.id === next);
   const repo = team ? data.teamRepository : data.repository;
@@ -44,6 +55,7 @@ function ProjectPane({ project, data, go }: WorkProps & { project: Project }) {
             m.tasks.find((id) => !data.completed.includes(id)) ||
             m.tasks[0],
           key: m.title,
+          status: m.tasks.every((id) => data.completed.includes(id)) ? 'complete' : '',
           done: m.tasks.every((id) => data.completed.includes(id)),
         }))
       : stages;
@@ -70,9 +82,9 @@ function ProjectPane({ project, data, go }: WorkProps & { project: Project }) {
       <div className="lab-track">
         {milestones.map((step) => {
           const label =
-            (team ? step.id + ' · ' : '') +
-            (milestones === stages ? tr(step.key) : step.key) +
-            (step.done ? ' · ' + tr('complete') : '');
+            (team && step.key !== step.id ? step.id + ' · ' : '') +
+            step.key +
+            (step.status ? ' · ' + tr(step.status) : '');
           return (
             <Tooltip title={label} key={step.id} arrow>
               <button
@@ -90,12 +102,10 @@ function ProjectPane({ project, data, go }: WorkProps & { project: Project }) {
       </div>
       {focus && (
         <button className="lab-plain lab-focus-row" onClick={() => go(project, next)}>
-          <span>
-            {tr(finished ? 'closed' : team && nextTicket(data).mine ? 'assigned' : 'ready')}
-          </span>
+          <span>{tr(finished ? 'closed' : team ? focus.status : 'ready')}</span>
           <b>
-            {team ? focus.id + ' · ' : ''}
-            {tr(focus.key)}
+            {team && focus.key !== focus.id ? focus.id + ' · ' : ''}
+            {focus.key}
           </b>
           <Glyph name="arrow" size={15} />
         </button>
@@ -111,7 +121,9 @@ function ProjectPane({ project, data, go }: WorkProps & { project: Project }) {
           {tr(team ? 'viewBoard' : finished ? 'results' : done ? 'continue' : 'start')}
         </Button>
         <div className="lab-row">
-          {repo && <External href={git + repo}>GitHub</External>}
+          {repo && (!team || !data.teamAccess || data.teamAccess === 'ready') && (
+            <External href={git + repo}>GitHub</External>
+          )}
           {team
             ? !data.demo && <External href={board}>Jira</External>
             : data.production && <External href={data.production}>{tr('preview')}</External>}
@@ -125,11 +137,12 @@ function ProjectPane({ project, data, go }: WorkProps & { project: Project }) {
 }
 
 function Activity({ data, go }: WorkProps) {
-  const { tr, stamp } = useLabels(data);
+  const { tr, stamp, ticketCopy } = useLabels(data);
   const [filter, setFilter] = useState('all');
   const [limit, setLimit] = useState(5);
   const runs = data.runs
     .map((run) => ({ run, ticket: data.tickets.find((t) => t.key === run.task) }))
+    .filter(({ run, ticket }) => ticket || data.steps.includes(run.task))
     .filter(({ ticket }) => filter === 'all' || (ticket ? 'team' : 'solo') === filter);
   return (
     <section>
@@ -164,7 +177,7 @@ function Activity({ data, go }: WorkProps) {
               <small>
                 #{r.id} {ticket?.key}
               </small>
-              {tr(ticket?.kind || r.task)}
+              {ticket ? ticketCopy(ticket).title : tr(r.task)}
             </span>
           </span>
           <span className="lab-hash">{r.sample ? tr(r.sample) : shortCommit(r.commit)}</span>
@@ -195,18 +208,22 @@ function Activity({ data, go }: WorkProps) {
 export default function Overview({ data, go, onReset }: WorkProps & { onReset: () => void }) {
   const { tr } = useLabels();
   const [guide, setGuide] = useState(false);
-  const activeRun = data.runs.find((r) => active(r.state));
+  const activeRun = data.runs.find(
+    (r) =>
+      active(r.state) &&
+      (data.steps.includes(r.task) || data.tickets.some((t) => t.key === r.task)),
+  );
   const ticket = nextTicket(data);
-  const first = data.completed.length === 0 && !data.runs.length && !ticket.mine;
+  const first = data.completed.length === 0 && !data.runs.length && !ticket?.mine;
   const team = activeRun
     ? data.tickets.some((t) => t.key === activeRun.task)
-    : (!ticket.done && ticket.mine) || data.completed.length === data.steps.length;
+    : (!ticket?.done && ticket?.mine) || data.completed.length === data.steps.length;
   const label = activeRun
     ? 'activeRun'
     : first
       ? 'start'
       : team
-        ? ticket.mine && !ticket.done
+        ? ticket?.mine && !ticket.done
           ? 'continue'
           : 'viewBoard'
         : 'continue';
@@ -239,7 +256,7 @@ export default function Overview({ data, go, onReset }: WorkProps & { onReset: (
           <div className="lab-row lab-ctas">
             <Button variant="contained" endIcon={<Glyph name="arrow" />} onClick={open}>
               {tr(label)}
-              {team && label === 'continue' ? ' · ' + ticket.key : ''}
+              {team && label === 'continue' ? ' · ' + ticket?.key : ''}
             </Button>
             <button onClick={() => setGuide(true)} className="lab-plain lab-external">
               <Glyph name="question" size={17} />
@@ -251,7 +268,9 @@ export default function Overview({ data, go, onReset }: WorkProps & { onReset: (
       <div className="lab-rule" />
       <div className="lab-projects">
         <ProjectPane project="solo" data={data} go={go} />
-        <ProjectPane project="team" data={data} go={go} />
+        {(!data.demo || data.tickets.length > 0) && (
+          <ProjectPane project="team" data={data} go={go} />
+        )}
       </div>
       <div className="lab-rule" />
       {data.runs.length ? (
@@ -262,7 +281,7 @@ export default function Overview({ data, go, onReset }: WorkProps & { onReset: (
         </div>
       )}
       <Leaders data={data} />
-      {data.demo && (data.runs.length > 0 || ticket.mine) && (
+      {data.demo && (data.runs.length > 0 || ticket?.mine) && (
         <footer className="lab-demo">
           <Button disabled={!!activeRun} size="small" onClick={onReset}>
             {tr('resetAll')}

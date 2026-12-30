@@ -18,12 +18,7 @@ type IllustrationProps = Omit<HeadingProps, 'title' | 'description' | 'tags'>;
 
 function instrument({ task, team, kind, moduleId }: IllustrationProps) {
   if (['mobile', 'layout'].includes(kind)) return 'phone';
-  if (
-    team &&
-    (kind.startsWith('upload') || ['format', 'size', 'emptyFile', 'removeUpload'].includes(kind))
-  )
-    return 'archive';
-  if (team) return 'search';
+  if (team) return 'code';
   if (kind === 'test' || moduleId === 'qa') return 'test';
   if (moduleId === 'git') return 'branch';
   if (moduleId === 'auth') return 'shield';
@@ -37,8 +32,6 @@ const symbols = {
   shield: 'M0-13l11 4v8q0 9-11 14Q-11 8-11-1v-8zM-5-1l4 4 6-7',
   document: 'M-10-13H3l7 7v19h-20zM3-13v7h7M-5-1H5M-5 5H2',
   phone: 'M-8-13h16v26H-8zM-2 9h4M-8-8H8',
-  archive: 'M-13-5h26v17h-26zM-14-5v-6h28v6M-3 1h6',
-  search: 'M7-3a10 10 0 1 1-20 0 10 10 0 1 1 20 0M5 5l8 8',
   test: 'M-12-6l3 3 6-7M-12 6l3 3 6-7M2-6h10M2 6h10',
   branch:
     'M-9-6v13m0-3q0-5 9-5t9-5M-6 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0M-6-9a3 3 0 1 1-6 0 3 3 0 1 1 6 0M12-9a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
@@ -156,7 +149,7 @@ export default function StudioHeading(props: HeadingProps) {
     <div className="lab-studio">
       <h2>{props.title}</h2>
       <Workbench {...props} />
-      <p className="lab-description">{props.description}</p>
+      {props.description && <p className="lab-description">{props.description}</p>}
       {props.tags.length > 0 && (
         <ul className="lab-tech">
           {props.tags.map((tag) => (

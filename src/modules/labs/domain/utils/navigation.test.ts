@@ -4,7 +4,7 @@ import { nextStep, prerequisites, resolveLabPage, searchText } from './navigatio
 
 const data = {
   steps: ['solve', 'git-2'],
-  tickets: [{ key: 'OLD-1', done: false, kind: 'archive', taken: false, mine: false, pr: '' }],
+  tickets: [{ key: 'OLD-1', done: false, kind: 'projectSlug', taken: false, mine: false, pr: '' }],
 };
 
 test('project roots open the map, retaining a valid focus only in this project', () => {

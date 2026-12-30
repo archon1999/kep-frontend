@@ -453,6 +453,18 @@
   padding: 16px;
   border-left: 2px solid var(--accent);
 }
+.lab-dependency ul {
+  padding: 0;
+  margin: 10px 0 0;
+  list-style: none;
+}
+.lab-dependency ul li + li {
+  margin-top: 8px;
+}
+.lab-dependency .lab-external {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
 .lab-dependency .lab-external,
 .lab-dependency li button {
   justify-self: start;

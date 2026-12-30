@@ -88,7 +88,7 @@ test('stages follow each sample, including after older attempts leave the dashbo
   });
   assert.deepEqual(sampleChoices(data, 'mobile', false, 'broken').options, ['classic', 'journey']);
   assert.equal(sampleChoices(data, 'solve', false, 'broken').selected, 'broken');
-  assert.equal(sampleChoices(data, 'OLD-1', true).selected, 'original');
+  assert.deepEqual(sampleChoices(data, 'OLD-1', true), { options: [], selected: '' });
 });
 test('resume the sample that passed last on a fresh visit', () => {
   const runs = [{ sample: 'journey', task: 'solve', state: 'passed' } as Run];

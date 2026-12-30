@@ -20,7 +20,7 @@ export default function Coach({
   run,
   drafts,
 }: WorkProps & { task: string; run?: number; drafts: LabDrafts }) {
-  const { tr } = useLabels(data);
+  const { tr, ticketLabel } = useLabels(data);
   const { i18n } = useTranslation();
   const { pending, ask, reply, problem } = useMentor();
   const [choice, setChoice] = useState<MentorMode>();
@@ -127,13 +127,14 @@ export default function Coach({
               <div className="lab-row">
                 {reply.related.map((k) => {
                   const ticket = data.tickets.find((t) => t.key === k);
+                  if (!ticket && !data.steps.includes(k)) return null;
                   return (
                     <button
                       key={k}
                       className="lab-plain lab-external"
                       onClick={() => go(ticket ? 'team' : 'solo', k)}
                     >
-                      {tr(ticket?.kind || k)} <Glyph name="arrow" size={14} />
+                      {ticket ? ticketLabel(ticket) : tr(k)} <Glyph name="arrow" size={14} />
                     </button>
                   );
                 })}

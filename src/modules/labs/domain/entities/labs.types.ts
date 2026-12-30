@@ -57,7 +57,21 @@ export interface LabLeader {
   team: number;
   points: number;
 }
+export interface TicketCopy {
+  title: string;
+  description: string;
+  criteria: string[];
+}
+export interface TicketSite {
+  version: 14 | 18 | 19;
+  route: string;
+  files: string[];
+  category: 'bug' | 'feature' | 'history';
+  requires: string[];
+  copy: Record<'en' | 'uz' | 'ru', TicketCopy>;
+}
 export interface Ticket {
+  site?: TicketSite;
   origin?: string;
   key: string;
   kind: string;

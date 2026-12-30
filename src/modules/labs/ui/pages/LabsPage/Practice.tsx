@@ -4,20 +4,7 @@ import type { Lesson } from '../../../domain';
 import { Glyph, useLabels } from './common';
 import { type LabDrafts, useDraftField } from './drafts';
 
-const reasonable = new Set([
-  'remember',
-  'development',
-  'size',
-  'search',
-  'filter',
-  'keyboard',
-  'removeUpload',
-  'uploadHelp',
-  'uploadCount',
-  'nameSort',
-  'projectDetails',
-  'recentSearches',
-]);
+const reasonable = new Set(['remember', 'development']);
 
 export function Exercise({
   kind,
@@ -70,12 +57,14 @@ export function Practice({
   title,
   detail,
   criteria,
+  scope,
 }: {
   drafts: LabDrafts;
   task: string;
   title: string;
   detail: string;
   criteria: string[];
+  scope?: string[];
 }) {
   const { tr } = useLabels();
   const [notice, setNotice] = useState('');
@@ -85,6 +74,7 @@ export function Practice({
   const brief = [
     title,
     detail,
+    ...(scope ? [scope.join('\n')] : []),
     tr('acceptance') +
       '\n' +
       criteria.map((text, index) => String(index + 1) + '. ' + text).join('\n'),

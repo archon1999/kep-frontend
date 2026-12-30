@@ -108,7 +108,7 @@ export function MapScene({ nodes, selected, edges, team, show }: SceneProps) {
   const zoom = (by: number) => setView((c) => ({ ...c, zoom: clamp(c.zoom + by, 0.8, 1.14) }));
 
   const legend = team
-    ? ['complete', 'free', 'assigned', 'taken']
+    ? ['complete', 'free', 'assigned', 'taken', ...(nodes.some((n) => n.locked) ? ['waiting'] : [])]
     : ['complete', 'unlocked', 'waiting'];
 
   return (

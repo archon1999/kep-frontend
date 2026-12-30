@@ -106,6 +106,7 @@ function ApiResult({ run }: { run: Run }) {
 
 export function Review({
   kind,
+  issueTitle,
   lesson,
   history,
   pinned,
@@ -114,6 +115,7 @@ export function Review({
   pr,
 }: {
   kind: string;
+  issueTitle?: string;
   lesson?: Lesson;
   history: ReturnType<typeof useAttempts>;
   pinned: boolean;
@@ -313,9 +315,11 @@ export function Review({
                       <Glyph name={ok ? 'pass' : 'cross'} size={14} />
                     </span>
                     <div className="lab-criterion">
-                      {lesson && label.startsWith('criterion')
-                        ? lesson.criteria[Number(label.slice(9)) - 1]
-                        : tr(lesson && label === 'evidence' ? 'filesReviewed' : label)}
+                      {issueTitle && label === kind
+                        ? issueTitle
+                        : lesson && label.startsWith('criterion')
+                          ? lesson.criteria[Number(label.slice(9)) - 1]
+                          : tr(lesson && label === 'evidence' ? 'filesReviewed' : label)}
                       {showLine && (
                         <div className="lab-line-ref" title={tr('reviewLine')}>
                           {r.sample ? (
@@ -377,23 +381,25 @@ export function Review({
           )}
         </>
       )}
-      <div className="lab-drill">
-        {lesson && !lesson.practice ? (
-          <div className="lab-review-questions">
-            <h3>{tr('selfCheck')}</h3>
-            <p>{tr('self' + lesson.kind)}</p>
-            <small className="lab-note">{tr(runtime ? 'apiLimit' : 'evidenceLimit')}</small>
-          </div>
-        ) : (
-          <>
-            <Exercise key={kind} kind={kind} scenario={lesson?.practice} />
-            <small className="lab-note">{tr('answerHint')}</small>
-            {lesson && (
+      {!issueTitle && (
+        <div className="lab-drill">
+          {lesson && !lesson.practice ? (
+            <div className="lab-review-questions">
+              <h3>{tr('selfCheck')}</h3>
+              <p>{tr('self' + lesson.kind)}</p>
               <small className="lab-note">{tr(runtime ? 'apiLimit' : 'evidenceLimit')}</small>
-            )}
-          </>
-        )}
-      </div>
+            </div>
+          ) : (
+            <>
+              <Exercise key={kind} kind={kind} scenario={lesson?.practice} />
+              <small className="lab-note">{tr('answerHint')}</small>
+              {lesson && (
+                <small className="lab-note">{tr(runtime ? 'apiLimit' : 'evidenceLimit')}</small>
+              )}
+            </>
+          )}
+        </div>
+      )}
       <button
         className="lab-plain lab-report-link lab-return"
         onClick={() => {

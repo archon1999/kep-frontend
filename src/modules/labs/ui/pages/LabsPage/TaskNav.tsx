@@ -178,7 +178,7 @@ function Lessons({ data, task, go }: RailProps) {
 }
 
 function QuickSteps({ data, team, task }: Omit<RailProps, 'go'> & { team: boolean }) {
-  const { tr } = useLabels(data);
+  const { tr, ticketLabel } = useLabels(data);
   const project = team ? 'team' : 'solo';
   const keys = team ? data.tickets.map((t) => t.key) : data.steps;
   const at = keys.indexOf(task);
@@ -201,7 +201,7 @@ function QuickSteps({ data, team, task }: Omit<RailProps, 'go'> & { team: boolea
         {steps.map((id) => {
           const ticket = team ? data.tickets.find((t) => t.key === id) : undefined;
           const state = ticket
-            ? badge(ticket)
+            ? badge(data, ticket)
             : data.completed.includes(id)
               ? 'complete'
               : data.requires[id] && !data.completed.includes(data.requires[id])
@@ -211,7 +211,8 @@ function QuickSteps({ data, team, task }: Omit<RailProps, 'go'> & { team: boolea
             2,
             '0',
           );
-          const label = (ticket ? id : number) + ' · ' + tr(ticket?.kind || id) + ' · ' + tr(state);
+          const label =
+            (ticket ? ticketLabel(ticket) : number + ' · ' + tr(id)) + ' · ' + tr(state);
           return (
             <Tooltip key={id} title={label} placement="right" arrow>
               <Link
@@ -252,7 +253,7 @@ function QuickSteps({ data, team, task }: Omit<RailProps, 'go'> & { team: boolea
 }
 
 export function TaskNav({ data, team, task, go }: RailProps & { team: boolean }) {
-  const { tr } = useLabels();
+  const { tr, ticketCopy } = useLabels(data);
   const [filter, setFilter] = useState('all');
   const [origin, setOrigin] = useState('');
   const [search, setSearch] = useState('');
@@ -277,12 +278,18 @@ export function TaskNav({ data, team, task, go }: RailProps & { team: boolean })
       : steps.map((step) => Number(completed.includes(step)));
   const rows = tickets.filter(
     (t) =>
-      (filter === 'all' || (filter === 'free' ? !t.taken && !t.done : t.mine)) &&
+      (filter === 'all' || (filter === 'free' ? badge(data, t) === 'free' : t.mine)) &&
       (!origin || origin === t.origin) &&
       (!search.trim() ||
-        searchText([t.key, tr(t.kind), t.origin || ''].join(' ')).includes(
-          searchText(search.trim()),
-        )),
+        searchText(
+          [
+            t.key,
+            ticketCopy(t).title,
+            t.origin,
+            t.site?.route,
+            t.site && 'Angular ' + t.site.version,
+          ].join(' '),
+        ).includes(searchText(search.trim()))),
   );
   useLayoutEffect(() => {
     const list = board.current;
@@ -405,9 +412,14 @@ export function TaskNav({ data, team, task, go }: RailProps & { team: boolean })
                   >
                     <span className="lab-between">
                       <span className="lab-key">{t.key}</span>
-                      <Status state={badge(t)} />
+                      <Status state={badge(data, t)} />
                     </span>
-                    <span>{tr(t.kind)}</span>
+                    {t.site && <span>{ticketCopy(t).title}</span>}
+                    {t.site && (
+                      <small className="lab-key">
+                        {t.origin} · Angular {t.site.version}
+                      </small>
+                    )}
                   </button>
                 ))}
               </div>

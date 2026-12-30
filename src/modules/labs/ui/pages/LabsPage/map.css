@@ -409,7 +409,10 @@
   text-wrap: pretty;
   line-height: 1.62;
 }
-.map-summary .lab-key {
+.map-summary .map-source {
+  color: var(--kep-muted);
+  font: 400 13px/1.5 var(--kep-code-font);
+  overflow-wrap: anywhere;
   display: block;
   margin-top: 12px;
 }

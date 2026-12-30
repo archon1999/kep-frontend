@@ -96,7 +96,7 @@ export function sampleChoices(
     !need ||
     (workspace.sampleProgress?.[s]?.includes(need) ??
       workspace.runs.some((r) => r.task === need && r.sample === s && r.state === 'passed'));
-  const options = team ? ['original', 'patch'] : ['classic', 'journey', 'broken'].filter(eligible);
+  const options = team ? [] : ['classic', 'journey', 'broken'].filter(eligible);
   const recent =
     need &&
     workspace.runs.find(

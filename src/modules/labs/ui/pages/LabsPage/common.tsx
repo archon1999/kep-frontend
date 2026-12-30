@@ -19,14 +19,7 @@ export type Actions = { busy: boolean; send: (request: LabAction) => Promise<boo
 export const git = 'https://github.com/';
 export const jira = 'https://kepuz.atlassian.net';
 export const board = jira + '/jira/software/projects/OLD/boards/3/backlog';
-export const badge = (item: Ticket) =>
-  item.done ? 'complete' : item.mine ? 'assigned' : item.taken ? 'taken' : 'free';
-export const nextTicket = ({ tickets }: Workspace) =>
-  tickets.find((t) => t.mine && !t.done) ||
-  tickets.find((t) => !t.done && !t.taken) ||
-  tickets.find((t) => !t.done) ||
-  tickets[0];
-export { nextStep } from '../../../domain';
+export { badge, nextStep, nextTicket } from '../../../domain';
 export function useLabels(data?: Workspace) {
   const { t, i18n } = useTranslation();
   const tr = (key: string) => {
@@ -36,6 +29,16 @@ export function useLabels(data?: Workspace) {
       return data.lessons[key.slice(0, -4)].brief;
     return t('labs.' + key, { defaultValue: t('labs.unknown') });
   };
+  const ticketCopy = (ticket: Ticket) => {
+    const language = i18n.language.slice(0, 2);
+    if (ticket.site) {
+      const { copy } = ticket.site;
+      return language === 'uz' || language === 'ru' ? copy[language] : copy.en;
+    }
+    return { title: ticket.key, description: '', criteria: [] };
+  };
+  const ticketLabel = (ticket: Ticket) =>
+    ticket.site ? ticket.key + ' · ' + ticketCopy(ticket).title : ticket.key;
   const stamp = (date: string) =>
     new Intl.DateTimeFormat(i18n.language, {
       day: '2-digit',
@@ -43,7 +46,7 @@ export function useLabels(data?: Workspace) {
       hour: '2-digit',
       minute: '2-digit',
     }).format(new Date(date));
-  return { tr, stamp };
+  return { tr, stamp, ticketCopy, ticketLabel };
 }
 
 const glyphs = {

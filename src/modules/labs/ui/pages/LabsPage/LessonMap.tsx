@@ -9,7 +9,7 @@ import {
   TextField,
   Tooltip,
 } from '@mui/material';
-import { prerequisites, searchText } from '../../../domain';
+import { type Ticket, missingIssues, prerequisites, searchText } from '../../../domain';
 import { siteFor } from './LegacySites';
 import { MapScene } from './MapScene';
 import { Workbench } from './StudioHeading';
@@ -25,16 +25,21 @@ import {
 } from './common';
 import './map.css';
 
-// Keep the connected starter issues together, then fit six tickets per scene.
-function ticketGroups(keys: string[]) {
-  const starters = ['OLD-1', 'OLD-2', 'OLD-3', 'OLD-10'].filter((id) => keys.includes(id));
-  const rest = keys.filter((id) => !starters.includes(id));
-  const title = starters.length === 4 ? 'OLD-1 – OLD-3, OLD-10' : starters.join(', ');
-  const groups = starters.length ? [{ id: starters[0], tasks: starters, title }] : [];
-  for (let i = 0; i < rest.length; i += 6) {
-    const tasks = rest.slice(i, i + 6);
-    const title = tasks.length === 1 ? tasks[0] : tasks[0] + ' – ' + tasks[tasks.length - 1];
-    groups.push({ id: tasks[0], tasks, title });
+// Keep each scene within one site and at most six issues.
+function ticketGroups(tickets: Ticket[]) {
+  const groups = [];
+  for (const origin of new Set(tickets.map((t) => t.origin))) {
+    const matching = tickets.filter((t) => t.origin === origin);
+    for (let i = 0; i < matching.length; i += 6) {
+      const tasks = matching.slice(i, i + 6).map((t) => t.key);
+      const version = matching[i].site?.version;
+      const title = version ? 'Angular ' + version : origin || tasks[0];
+      groups.push({
+        id: tasks[0],
+        tasks,
+        title: matching.length > 6 && title !== tasks[0] ? title + ' · ' + tasks[0] : title,
+      });
+    }
   }
   return groups;
 }
@@ -47,7 +52,7 @@ type Props = Pick<WorkProps, 'data'> & {
 const ordinal = (value: number) => String(value).padStart(2, '0');
 
 export default function LessonMap({ data, team, initial: selected, select: show }: Props) {
-  const { tr } = useLabels(data);
+  const { tr, ticketCopy, ticketLabel } = useLabels(data);
   const info = useRef<HTMLElement>(null);
   const surface = useRef<HTMLElement>(null);
   const [query, setQuery] = useState('');
@@ -76,28 +81,28 @@ export default function LessonMap({ data, team, initial: selected, select: show 
   const group = team ? 'team' : 'solo';
   const keys = team ? data.tickets.map((t) => t.key) : data.steps;
   if (!selected || !keys.length) return null;
-  const sectionNames: Record<string, string> = {
-    'OLD-1': 'teamUploadBasics',
-    'OLD-4': 'teamSearchBasics',
-    'OLD-11': 'teamUploadMore',
-    'OLD-17': 'teamListMore',
-  };
+  const live = team && data.tickets.some((t) => t.site);
   const groups = team
-    ? ticketGroups(keys).map((m) => ({
-        ...m,
-        title: sectionNames[m.id] ? tr(sectionNames[m.id]) : m.title,
-      }))
+    ? ticketGroups(data.tickets)
     : data.modules?.length
       ? data.modules
       : [{ id: 'launch', tasks: keys, title: tr('steps') }];
   const active = groups.find((m) => m.tasks.includes(selected)) || groups[0];
   const nodes = keys.map((id, index) => {
     const ticket = team ? data.tickets.find((t) => t.key === id) : undefined;
-    const label = tr(ticket?.kind || id);
+    const label = ticket ? ticketCopy(ticket).title : tr(id);
     const required = data.requires[id];
     const done = ticket ? ticket.done : data.completed.includes(id);
-    const locked = !team && !done && keys.includes(required) && !data.completed.includes(required);
-    const state = ticket ? badge(ticket) : done ? 'complete' : locked ? 'waiting' : 'unlocked';
+    const waiting = !done && keys.includes(required) && !data.completed.includes(required);
+    const state = ticket
+      ? badge(data, ticket)
+      : done
+        ? 'complete'
+        : waiting
+          ? 'waiting'
+          : 'unlocked';
+    const locked = state === 'waiting';
+    const site = ticket && siteFor(data, id);
     const name = ticket
       ? id
       : data.lessons?.[id]
@@ -112,20 +117,30 @@ export default function LessonMap({ data, team, initial: selected, select: show 
         label,
         section,
         ticket?.origin,
-        ticket && siteFor(id) ? 'Angular ' + siteFor(id)?.version : '',
+        ticket?.site?.route,
+        site ? 'Angular ' + site.version : '',
         ...(data.lessons?.[id]?.tags ?? []),
       ].join(' '),
     );
-    return { id, ticket, label, locked, done, state, name, number, section, searchable };
+    return { id, ticket, site, label, locked, done, state, name, number, section, searchable };
   });
   const current = nodes.find((n) => n.id === selected) || nodes[0];
 
   const edges = [
-    ...Object.entries(data.requires).map(([to, from]) => ({ from, to, required: true })),
+    ...(live
+      ? data.tickets.flatMap((ticket) =>
+          (ticket.site?.requires ?? []).map((from) => ({ from, to: ticket.key, required: true })),
+        )
+      : Object.entries(data.requires).map(([to, from]) => ({ from, to, required: true }))),
     ...data.related.map(([from, to]) => ({ from, to, required: false })),
   ].filter(({ from, to }) => keys.includes(from) && keys.includes(to));
-  const from = edges.find((edge) => edge.required && edge.to === selected)?.from;
-  const needed = current.locked ? prerequisites(data, selected) : [];
+  const required = edges.filter((e) => e.required && e.to === selected).map((e) => e.from);
+  const needed = current.locked
+    ? current.ticket
+      ? missingIssues(data, current.ticket)
+      : prerequisites(data, selected)
+    : [];
+  const activeSite = current.site;
   const start = nodes.find((node) => node.id === needed[0]);
   const unlocks = edges.filter((edge) => edge.required && edge.from === selected).map((e) => e.to);
   const connections = Array.from(
@@ -133,7 +148,7 @@ export default function LessonMap({ data, team, initial: selected, select: show 
       edges
         .filter((e) => e.from === selected || e.to === selected)
         .map((e) => (e.from === selected ? e.to : e.from))
-        .filter((id) => id !== from && !unlocks.includes(id)),
+        .filter((id) => !required.includes(id) && !unlocks.includes(id)),
     ),
   );
 
@@ -144,7 +159,7 @@ export default function LessonMap({ data, team, initial: selected, select: show 
     const list = nodes.filter((n) => m.tasks.includes(n.id));
     const count = list.filter((n) => n.done).length;
     const first =
-      list.find((n) => n.ticket?.mine && !n.done) ||
+      list.find((n) => n.ticket?.mine && !n.done && !n.locked) ||
       list.find((n) => !n.done && !n.locked && !n.ticket?.taken) ||
       list.find((n) => !n.done) ||
       list[0];
@@ -171,7 +186,7 @@ export default function LessonMap({ data, team, initial: selected, select: show 
     <Link to={labPath(group, start.id)} className="map-start">
       <Glyph name="lock" size={15} />
       <span>
-        {tr('startHere')} · {start.label}
+        {tr('startHere')} · {start.ticket ? ticketLabel(start.ticket) : start.label}
       </span>
       <Glyph name="arrow" size={16} />
     </Link>
@@ -402,25 +417,23 @@ export default function LessonMap({ data, team, initial: selected, select: show 
             <Workbench
               team={team}
               task={selected}
-              kind={current.ticket?.kind || selected}
+              kind={team ? 'code' : selected}
               done={current.done}
               locked={current.locked}
               moduleId={active.id}
             />
             <h2>{current.label}</h2>
-            <p>{tr((current.ticket?.kind || selected) + 'Text')}</p>
-            {current.ticket && (
-              <span className="lab-key">
-                {!data.demo && siteFor(selected)
-                  ? 'Angular ' + siteFor(selected)?.version + ' · ' + siteFor(selected)?.host
-                  : tr('practiceRepo')}
+            <p>{current.ticket ? ticketCopy(current.ticket).description : tr(selected + 'Text')}</p>
+            {activeSite && (
+              <span className="map-source">
+                {'Angular ' + activeSite.version + ' · ' + activeSite.host + activeSite.route}
               </span>
             )}
           </div>
           {shortcut}
           <div className="map-open">{open}</div>
           {[
-            { title: 'needs', list: from && from !== start?.id ? [from] : [] },
+            { title: 'needs', list: required.filter((id) => id !== start?.id) },
             { title: 'unlocks', list: unlocks },
             { title: 'related', list: connections },
           ].map(({ title, list }) =>
@@ -447,7 +460,7 @@ export default function LessonMap({ data, team, initial: selected, select: show 
       <div className="map-dock">
         <div>
           <Status state={current.state} />
-          <strong>{current.label}</strong>
+          <strong>{current.ticket ? ticketLabel(current.ticket) : current.label}</strong>
         </div>
         {open}
         {shortcut}

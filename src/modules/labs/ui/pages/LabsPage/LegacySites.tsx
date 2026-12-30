@@ -1,37 +1,35 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Menu, MenuItem } from '@mui/material';
+import { type Workspace, nextTicket } from '../../../domain';
 import { External, Glyph, type WorkProps, git, labMapPath, labPath, useLabels } from './common';
 
-const sites = [
-  { host: 'old.kep.uz', version: 19, task: 'OLD-11', folder: 'ui/components/project-sidebar' },
-  { host: 'old.old.kep.uz', version: 18, task: 'OLD-2', folder: 'pages/project/project-sidebar' },
-  {
-    host: 'old.old.old.kep.uz',
-    version: 14,
-    task: 'OLD-3',
-    folder: 'project/project-detail/project-sidebar',
-  },
-];
-export const siteFor = (task: string) => sites.find((site) => site.task === task);
-export const siteRoot = (task: string) => {
-  const site = siteFor(task);
-  return site ? 'sites/' + site.host : 'src';
-};
+export function siteFor(data: Workspace, task: string) {
+  const ticket = data.tickets.find((t) => t.key === task);
+  if (ticket?.site && ticket.origin) return { ...ticket.site, host: ticket.origin, task };
+}
+
 type Props = Pick<WorkProps, 'data'> & { task: string };
 
 export function SitePicker({ data, task, map }: Props & { map: boolean }) {
   const { tr } = useLabels(data);
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
-  const active = siteFor(task);
-  const choices = sites.filter((s) => data.tickets.some((t) => t.key === s.task));
+  const active = siteFor(data, task);
+  const choices = Array.from(new Set(data.tickets.map((t) => siteFor(data, t.key)?.host)))
+    .flatMap((host) => {
+      if (!host) return [];
+      const tickets = data.tickets.filter((t) => siteFor(data, t.key)?.host === host);
+      const target = host === active?.host ? task : nextTicket(data, tickets).key;
+      return [siteFor(data, target)!];
+    })
+    .sort((a, b) => b.version - a.version);
   if (!choices.length) return null;
   return (
     <>
       <button
         className="lab-plain lab-site-trigger"
         type="button"
-        aria-label={tr('chooseSite') + ' · ' + (active?.host || tr('practiceRepo'))}
+        aria-label={tr('chooseSite') + ' · ' + (active?.host || tr('siteMenu'))}
         aria-haspopup="menu"
         aria-expanded={Boolean(anchor)}
         aria-controls={anchor ? 'lab-sites' : undefined}
@@ -59,7 +57,7 @@ export function SitePicker({ data, task, map }: Props & { map: boolean }) {
           <MenuItem
             key={s.host}
             component={Link}
-            selected={active === s}
+            selected={active?.host === s.host}
             to={map ? labMapPath('team', s.task) : labPath('team', s.task)}
             onClick={() => setAnchor(null)}
           >
@@ -70,7 +68,7 @@ export function SitePicker({ data, task, map }: Props & { map: boolean }) {
                 Angular {s.version} · {s.task}
               </small>
             </span>
-            <Glyph name={active === s ? 'pass' : 'arrow'} size={16} />
+            <Glyph name={active?.host === s.host ? 'pass' : 'arrow'} size={16} />
           </MenuItem>
         ))}
       </Menu>
@@ -80,35 +78,48 @@ export function SitePicker({ data, task, map }: Props & { map: boolean }) {
 
 export function SiteSource({ data, task }: Props) {
   const { tr } = useLabels(data);
-  const site = siteFor(task);
+  const site = siteFor(data, task);
   const repo =
     data.teamRepository && (!data.teamAccess || data.teamAccess === 'ready')
       ? git + data.teamRepository + '/tree/main/'
       : '';
-  if (!site || data.demo)
-    return (
-      <div className="lab-row lab-origin">
-        <Glyph name="code" />
-        <span>{tr('practiceRepo')}</span>
-        {repo && <External href={repo + 'src'}>{tr('sourceVersion')}</External>}
-      </div>
-    );
-  const path = siteRoot(task);
+  if (!site) return null;
+  const path = 'sites/' + site.host;
   return (
     <div className="lab-site-source">
       <div className="lab-row">
         <Glyph name="code" size={17} />
-        <External href={'https://' + site.host + '/practice/projects'}>{site.host}</External>
-        {repo && (
-          <>
-            <External href={repo + path}>{tr('fullSource')}</External>
-            <External href={repo + path + '/src/app/modules/projects/' + site.folder}>
-              {tr('workingFolder')}
-            </External>
-          </>
-        )}
+        <External href={'https://' + site.host + site.route}>{site.host + site.route}</External>
+        {repo && <External href={repo + path}>{tr('fullSource')}</External>}
       </div>
       <code>cd {path}</code>
+      {site.files.length > 0 && (
+        <div className="lab-site-files">
+          <strong>{tr('issueFiles')}</strong>
+          <ul>
+            {site.files.map((file) => (
+              <li key={file}>
+                {repo ? (
+                  <External
+                    href={
+                      git +
+                      data.teamRepository +
+                      '/blob/main/' +
+                      path +
+                      '/' +
+                      file.split('/').map(encodeURIComponent).join('/')
+                    }
+                  >
+                    {file}
+                  </External>
+                ) : (
+                  <code>{file}</code>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

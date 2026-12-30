@@ -97,6 +97,7 @@ export default function LabsPage() {
   }
   if ((!project && route.project) || (route.task && !page?.task))
     return <Redirect replace to={project ? labPath(project) : resources.Labs} />;
+  if (team && !data.tickets.length) return <Alert severity="info">{tr('none')}</Alert>;
   const busy = pending || data.runs.some((r) => active(r.state));
   const task = page?.task || page?.focus || (team ? nextTicket(data).key : nextStep(data));
   const Frame = project ? WorkspaceRoot : LabsHome;
@@ -107,11 +108,13 @@ export default function LabsPage() {
         {problem && (
           <Alert severity="error" onClose={clear}>
             {tr(
-              problem === 'taken'
-                ? 'claimError'
-                : problem === 'privateInput' && data.lessons?.[task]
-                  ? 'privateProof'
-                  : problem,
+              problem === 'previous' && team
+                ? 'issuePrerequisites'
+                : problem === 'taken'
+                  ? 'claimError'
+                  : problem === 'privateInput' && data.lessons?.[task]
+                    ? 'privateProof'
+                    : problem,
             )}
           </Alert>
         )}

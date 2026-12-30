@@ -3,6 +3,7 @@ import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import { Button, MenuItem, TextField, useMediaQuery } from '@mui/material';
 import { useAttempts } from '../../../application';
 import {
+  missingIssues,
   prerequisites,
   sampleChoices,
   shortCommit,
@@ -26,6 +27,7 @@ import {
   badge,
   git,
   jira,
+  nextTicket,
   useLabels,
 } from './common';
 import { type LabDrafts, useDraftField } from './drafts';
@@ -46,7 +48,7 @@ type Props = WorkProps &
   };
 
 export default function Workspace({ data, go, busy, send, task, team, runId, drafts }: Props) {
-  const { tr } = useLabels(data);
+  const { tr, ticketCopy } = useLabels(data);
   const lesson = data.lessons?.[task];
   const unit = data.modules?.find((m) => m.tasks.includes(task));
   const [editing, setEditing] = useState<number>();
@@ -54,11 +56,16 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
   const selected = tickets.find((t) => t.key === task) || tickets[0];
   const slug = team ? 'team' : 'solo';
   const kind = team ? selected.kind : task;
+  const copy = team ? ticketCopy(selected) : undefined;
+  const title = copy?.title ?? tr(kind);
+  const description = copy?.description ?? tr(kind + 'Text');
+  const prTitle = selected?.site ? task + ' ' + title : task;
+  const site = team ? siteFor(data, task) : undefined;
   const mine = tickets.find((t) => t.mine && !t.done);
   const done = team ? selected.done : completed.includes(task);
   const requires = data.requires[task];
-  const needed = team ? [] : prerequisites(data, task);
-  const locked = !team && !done && !!requires && !completed.includes(requires);
+  const needed = team ? missingIssues(data, selected) : prerequisites(data, task);
+  const locked = !done && (team ? needed.length > 0 : !!requires && !completed.includes(requires));
   const history = useAttempts(data, task, runId);
   const { runs, current } = history;
   const reported = current?.report.checks;
@@ -76,21 +83,19 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
   const cleaned = submissionUrl(url, repo, team);
   const previous = !team && !demo && suggestedCommit(data, task);
   const missingTarget = deployment && !linking && !demo && !target;
-  const blocked = busy || (demo ? !input : !cleaned || missingTarget);
+  const blocked = busy || locked || (team && demo) || (demo ? !input : !cleaned || missingTarget);
   const available = steps
     .filter(
       (k) => !completed.includes(k) && (!data.requires[k] || completed.includes(data.requires[k])),
     )
     .sort((a, b) => Number(data.requires[b] === task) - Number(data.requires[a] === task))
     .slice(0, 3);
-  const open = mine || tickets.find((t) => !t.done && !t.taken);
+  const next = team ? nextTicket(data) : undefined;
+  const open = next && ['assigned', 'free'].includes(badge(data, next)) ? next : undefined;
   const showForm = team
-    ? !needsAccess && selected.mine && !done
+    ? !needsAccess && selected.mine && !done && !demo
     : !locked && (!done || editing === latest?.id || latest?.state !== 'passed');
-  const criteria = team
-    ? tr(kind + 'Criteria').split(/(?<=[.!?])\s+/)
-    : lesson?.criteria || checks[kind]?.map(tr) || [];
-  const site = team && !demo ? siteFor(task) : undefined;
+  const criteria = copy?.criteria ?? lesson?.criteria ?? checks[kind]?.map(tr) ?? [];
   return (
     <main className={'lab-work ' + slug} id="main-content">
       <div className="lab-workspace">
@@ -115,7 +120,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                 )}
               </div>
               {team || done || locked ? (
-                <Status state={team ? badge(selected) : done ? 'complete' : 'waiting'} />
+                <Status state={team ? badge(data, selected) : done ? 'complete' : 'waiting'} />
               ) : (
                 <span className="lab-key">
                   {lesson ? task.toUpperCase() : deployment ? task : 'local'}
@@ -125,9 +130,9 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
             <StudioHeading
               task={task}
               team={team}
-              kind={lesson?.kind || kind}
-              title={tr(kind)}
-              description={tr(kind + 'Text')}
+              kind={team ? 'code' : lesson?.kind || kind}
+              title={title}
+              description={description}
               moduleId={unit?.id || 'team'}
               tags={
                 lesson?.tags ||
@@ -140,59 +145,85 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
               done={done}
               locked={!!locked}
             />
-            {team && <SiteSource data={data} task={task} />}
+            {locked && team && (
+              <div className="lab-dependency">
+                <div className="lab-row">
+                  <Glyph name="lock" size={16} />
+                  {tr('issuePrerequisites')}
+                </div>
+                <ul>
+                  {needed.map((id) => {
+                    const issue = tickets.find((t) => t.key === id);
+                    return (
+                      <li key={id}>
+                        {issue ? (
+                          <button className="lab-plain lab-external" onClick={() => go('team', id)}>
+                            {id} · {ticketCopy(issue).title} <Glyph name="arrow" />
+                          </button>
+                        ) : (
+                          id
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+            {site && <SiteSource data={data} task={task} />}
             {deployment && target && !demo && (
               <div className="lab-origin">
                 <External href={target}>{target}</External>
               </div>
             )}
-            <section className="lab-requirements">
-              <div className="lab-between">
-                <h3 className="lab-row">
-                  <Glyph name="target" size={19} />
-                  {tr('acceptance')}
-                </h3>
-                <button
-                  className="lab-plain lab-report-link"
-                  onClick={() => {
-                    const el = document.getElementById('lab-report-start');
-                    el?.focus({ preventScroll: true });
-                    el?.scrollIntoView({ block: 'start' });
-                  }}
-                >
-                  {current ? tr('jumpReport') + ' #' + current.id : tr('feedback')}{' '}
-                  <Glyph name="down" size={14} />
-                </button>
-              </div>
-              <ol>
-                {criteria.map((item, i) => {
-                  const status =
-                    !team && reported?.[lesson ? 'criterion' + (i + 1) : checks[kind]?.[i]];
-                  const checked = !team && typeof status === 'boolean';
-                  return (
-                    <li key={i}>
-                      {checked ? (
-                        <span
-                          className={status ? 'passed' : 'failed'}
-                          aria-label={
-                            tr(status ? 'successCheck' : 'failedCheck') + ' #' + current?.id
-                          }
-                          role="img"
-                        >
-                          <Glyph name={status ? 'pass' : 'cross'} size={16} />
-                        </span>
-                      ) : (
-                        <span>{String(i + 1).padStart(2, '0')}</span>
-                      )}
-                      {item}
-                    </li>
-                  );
-                })}
-              </ol>
-            </section>
-            {needsAccess && <TeamAccess {...{ data, task, busy, send }} />}
+            {criteria.length > 0 && (
+              <section className="lab-requirements">
+                <div className="lab-between">
+                  <h3 className="lab-row">
+                    <Glyph name="target" size={19} />
+                    {tr('acceptance')}
+                  </h3>
+                  <button
+                    className="lab-plain lab-report-link"
+                    onClick={() => {
+                      const el = document.getElementById('lab-report-start');
+                      el?.focus({ preventScroll: true });
+                      el?.scrollIntoView({ block: 'start' });
+                    }}
+                  >
+                    {current ? tr('jumpReport') + ' #' + current.id : tr('feedback')}{' '}
+                    <Glyph name="down" size={14} />
+                  </button>
+                </div>
+                <ol>
+                  {criteria.map((item, i) => {
+                    const status =
+                      !team && reported?.[lesson ? 'criterion' + (i + 1) : checks[kind]?.[i]];
+                    const checked = !team && typeof status === 'boolean';
+                    return (
+                      <li key={i}>
+                        {checked ? (
+                          <span
+                            className={status ? 'passed' : 'failed'}
+                            aria-label={
+                              tr(status ? 'successCheck' : 'failedCheck') + ' #' + current?.id
+                            }
+                            role="img"
+                          >
+                            <Glyph name={status ? 'pass' : 'cross'} size={16} />
+                          </span>
+                        ) : (
+                          <span>{String(i + 1).padStart(2, '0')}</span>
+                        )}
+                        {item}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            )}
+            {needsAccess && !done && <TeamAccess {...{ data, task, busy, send }} />}
             <div className="lab-tools">
-              {!demo && (
+              {!demo && !(team && (done || locked)) && (
                 <details className="lab-howto">
                   <summary>
                     <Glyph name="branch" />
@@ -210,15 +241,14 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                           </li>
                         )}
                         <li>
-                          {tr('branchHelp')}{' '}
-                          <code>
-                            {task} · {tr(kind)}
-                          </code>
+                          {tr('branchHelp')} <code>{prTitle}</code>
                         </li>
                       </ol>
                       {source && (
                         <div className="lab-row">
-                          <External href={source + (site ? '/tree/main/sites#readme' : '#readme')}>
+                          <External
+                            href={source + (site ? '/tree/main/sites/' + site.host : '#readme')}
+                          >
                             README · GitHub
                           </External>
                           <External href={source + '/fork'}>{tr('makeFork')}</External>
@@ -242,15 +272,27 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                   )}
                 </details>
               )}
-              <Practice
-                drafts={drafts}
-                task={task}
-                title={tr(kind)}
-                detail={tr(kind + 'Text')}
-                criteria={criteria}
-              />
+              {(!team || (site && !done && !locked && !demo)) && (
+                <Practice
+                  drafts={drafts}
+                  task={task}
+                  title={title}
+                  detail={description}
+                  criteria={criteria}
+                  scope={
+                    site
+                      ? [
+                          task,
+                          'https://' + site.host + site.route,
+                          'sites/' + site.host,
+                          ...site.files,
+                        ]
+                      : undefined
+                  }
+                />
+              )}
             </div>
-            {locked && needed.length > 0 && (
+            {locked && !team && needed.length > 0 && (
               <div className="lab-dependency">
                 <div className="lab-row">
                   <Glyph name="lock" size={16} />
@@ -275,13 +317,14 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                 )}
               </div>
             )}
-            {team && !needsAccess && !done && !selected.mine && (
+            {team && demo && <p role="status">{tr('private')}</p>}
+            {team && !demo && !needsAccess && !done && !selected.mine && (
               <div className="lab-form">
-                <p>{tr('claimHelp')}</p>
+                {!locked && <p>{tr('claimHelp')}</p>}
                 <div className="lab-row">
                   <Button
                     variant="contained"
-                    disabled={busy || selected.taken || !!mine}
+                    disabled={busy || locked || selected.taken || !!mine}
                     onClick={() => void send({ action: 'take', task })}
                     endIcon={<Glyph name="arrow" />}
                   >
@@ -304,7 +347,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                       endIcon={<Glyph name="arrow" />}
                       onClick={() => go('team', open.key)}
                     >
-                      {tr(mine ? 'mineOnly' : 'nextIssue')} · {open.key}
+                      {tr(open.mine ? 'mineOnly' : 'nextIssue')} · {open.key}
                     </Button>
                   )
                 ) : available.length > 0 ? (
@@ -382,8 +425,8 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                 </div>
                 {demo ? (
                   <>
-                    <p>{tr(deployment ? 'previewStep' : team ? 'previewDiff' : 'samplesIntro')}</p>
-                    {!team && requires && (
+                    <p>{tr(deployment ? 'previewStep' : 'samplesIntro')}</p>
+                    {requires && (
                       <small className="lab-note">
                         {tr('qualifiedSample')} · {tr(requires)}
                       </small>
@@ -408,10 +451,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                   <>
                     {team && (
                       <p>
-                        {tr('prTitle')} ·{' '}
-                        <code>
-                          {task} {tr(kind)}
-                        </code>
+                        {tr('prTitle')} · <code>{prTitle}</code>
                       </p>
                     )}
                     <p>
@@ -455,7 +495,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                         (repo || 'owner/repo') +
                         (linking ? '' : team ? '/pull/…' : '/commit/…')
                       }
-                      disabled={busy}
+                      disabled={busy || locked}
                       value={url}
                       onChange={(e) => setUrl(e.target.value)}
                     />
@@ -488,6 +528,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
           <Review
             key={'review-' + task}
             kind={kind}
+            issueTitle={team ? title : undefined}
             lesson={lesson}
             history={history}
             pinned={!!runId}

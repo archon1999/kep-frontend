@@ -46,7 +46,7 @@ export default function ProjectBar({ project, data, task, map }: Props) {
         </Link>
       </nav>
       <div className="lab-bar-actions">
-        {project === 'team' && !data.demo && <SitePicker data={data} task={task} map={map} />}
+        {project === 'team' && <SitePicker data={data} task={task} map={map} />}
         {data.demo && <span className="lab-beta">{tr('demo')}</span>}
         {repo && (project !== 'team' || !data.teamAccess || data.teamAccess === 'ready') && (
           <External href={git + repo}>GitHub</External>

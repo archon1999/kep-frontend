@@ -436,6 +436,23 @@
 .lab-site-source .lab-external:first-of-type {
   color: var(--kep-logo-ice);
 }
+.lab-site-source .lab-external {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lab-site-files {
+  margin-top: 14px;
+}
+.lab-site-files ul {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-site-files .lab-external {
+  font: 13px/1.45 var(--kep-code-font);
+}
 .lab-site-source code {
   display: block;
   margin-top: 9px;
