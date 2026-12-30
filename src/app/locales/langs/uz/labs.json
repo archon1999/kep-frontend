@@ -325,6 +325,8 @@
     "selfconfig": "Sozlama yetishmasa, dastur qanday to‘xtaydi? Buni mahalliy muhitda tekshiring.",
     "evidenceLimit": "Bu bosqichda AI yuborilgan fayllar va izohni tahlil qiladi. Dasturni o‘z muhitingizda ishga tushirib tekshiring.",
     "coreMap": "Asosiy",
-    "privateProof": "Fayllar va izohdagi shaxsiy ma’lumotlar yoki maxfiy kalitlarni olib tashlang. Ish AI’ga yuborilmadi."
+    "privateProof": "Fayllar va izohdagi shaxsiy ma’lumotlar yoki maxfiy kalitlarni olib tashlang. Ish AI’ga yuborilmadi.",
+    "pendingFiles": "AI fayllar va izohni qabul mezonlari bilan solishtiryapti. Boshqa sahifaga o‘tsangiz ham natija saqlanadi.",
+    "pendingQueue": "Ishingiz navbatda. Boshqa sahifaga o‘tsangiz ham tekshiruv davom etadi."
   }
 }

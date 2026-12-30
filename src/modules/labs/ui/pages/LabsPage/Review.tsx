@@ -166,9 +166,11 @@ export function Review({
             )}
           </div>
           {active(r.state) && (
-            <div className="lab-wait">
+            <div className="lab-wait" role="status">
               <LinearProgress />
-              <p>{tr('pending')}</p>
+              <p>
+                {tr(r.state === 'queued' ? 'pendingQueue' : lesson ? 'pendingFiles' : 'pending')}
+              </p>
             </div>
           )}
           {r.report.reason && (

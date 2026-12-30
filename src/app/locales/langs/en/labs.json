@@ -325,6 +325,8 @@
     "selfconfig": "How does the app behave with a missing setting? Check it locally.",
     "evidenceLimit": "AI reviews the submitted files and notes at this stage. Run the program in your own environment to verify its behavior.",
     "coreMap": "Core",
-    "privateProof": "Remove personal data or credentials from the files and notes. Nothing was sent to AI."
+    "privateProof": "Remove personal data or credentials from the files and notes. Nothing was sent to AI.",
+    "pendingFiles": "AI is checking the files and notes against the acceptance criteria. The result will be saved even if you leave.",
+    "pendingQueue": "Your work is in the queue. You can leave this page without losing your place."
   }
 }
