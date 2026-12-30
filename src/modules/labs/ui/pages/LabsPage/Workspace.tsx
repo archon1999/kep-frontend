@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Button, MenuItem, TextField } from '@mui/material';
+import { Link } from 'react-router';
+import { Button, MenuItem, TextField, useMediaQuery } from '@mui/material';
 import { resources } from 'app/routes/resources';
 import PageHeader from 'shared/components/sections/common/PageHeader';
 import { useAttempts } from '../../../application';
 import { sampleChoices, shortCommit, submissionUrl, suggestedCommit } from '../../../domain';
 import Coach from './Coach';
 import { Practice } from './Practice';
-import ProofForm from './ProofForm';
+import ProofForm, { type ProofDraft } from './ProofForm';
 import { Review } from './Review';
 import StudioHeading from './StudioHeading';
 import { TaskNav } from './TaskNav';
@@ -31,10 +32,27 @@ const checks: Record<string, string[]> = {
   production: ['versionCheck', 'acceptsRight', 'fits'],
 };
 type Props = WorkProps &
-  Actions & { team: boolean; task: string; runId: number; openMap: () => void };
+  Actions & {
+    team: boolean;
+    task: string;
+    runId: number;
+    openMap: () => void;
+    drafts: Map<string, ProofDraft>;
+  };
 
-export default function Workspace({ data, go, busy, send, task, team, runId, openMap }: Props) {
+export default function Workspace({
+  data,
+  go,
+  busy,
+  send,
+  task,
+  team,
+  runId,
+  openMap,
+  drafts,
+}: Props) {
   const { tr } = useLabels(data);
+  const mobile = useMediaQuery('(max-width:960px)');
   const lesson = data.lessons?.[task];
   const unit = data.modules?.find((m) => m.tasks.includes(task));
   const [samples, setSamples] = useState<Record<string, string>>({});
@@ -50,6 +68,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
   const locked = !team && requires && !completed.includes(requires);
   const history = useAttempts(data, task, runId);
   const { runs, current } = history;
+  const reported = current?.report.checks;
   const latest = runs[0];
   const repo = team ? data.teamRepository : data.repository;
   const source = repo ? git + repo : '';
@@ -87,10 +106,20 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
       <PageHeader
         variant="detail"
         title={tr(slug)}
-        backTo={resources.Labs}
+        backTo={mobile ? undefined : resources.Labs}
         backLabel={tr('title')}
         actionComponent={
           <div className="lab-row">
+            {mobile && (
+              <Button
+                component={Link}
+                to={resources.Labs}
+                size="small"
+                startIcon={<Glyph name="back" size={16} />}
+              >
+                {tr('title')}
+              </Button>
+            )}
             <Button
               onClick={openMap}
               startIcon={<Glyph name="layers" />}
@@ -107,7 +136,12 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
       />
       <div className="lab-workspace">
         <TaskNav {...{ data, team, task, go }} />
-        <article className="lab-detail" key={'lesson-' + task}>
+        <article
+          className="lab-detail"
+          id="lab-current-lesson"
+          tabIndex={-1}
+          key={'lesson-' + task}
+        >
           <header className="lab-between">
             <div className="lab-caption">
               {team && !demo ? (
@@ -191,17 +225,47 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
             </details>
           )}
           <section className="lab-requirements">
-            <h3>{tr('acceptance')}</h3>
+            <div className="lab-between">
+              <h3>{tr('acceptance')}</h3>
+              <button
+                className="lab-plain lab-report-link"
+                onClick={() => {
+                  const el = document.getElementById('lab-report-start');
+                  el?.focus({ preventScroll: true });
+                  el?.scrollIntoView({ block: 'start' });
+                }}
+              >
+                {current ? tr('jumpReport') + ' #' + current.id : tr('review')}{' '}
+                <Glyph name="down" size={14} />
+              </button>
+            </div>
             <ol>
-              {criteria.map((item, i) => (
-                <li key={item}>
-                  <span>{String(i + 1).padStart(2, '0')}</span>
-                  {item}
-                </li>
-              ))}
+              {criteria.map((item, i) => {
+                const status =
+                  !team && reported?.[lesson ? 'criterion' + (i + 1) : checks[kind]?.[i]];
+                const checked = !team && typeof status === 'boolean';
+                return (
+                  <li key={item}>
+                    {checked ? (
+                      <span
+                        className={status ? 'passed' : 'failed'}
+                        aria-label={
+                          tr(status ? 'successCheck' : 'failedCheck') + ' #' + current?.id
+                        }
+                        role="img"
+                      >
+                        <Glyph name={status ? 'pass' : 'cross'} size={16} />
+                      </span>
+                    ) : (
+                      <span>{String(i + 1).padStart(2, '0')}</span>
+                    )}
+                    {item}
+                  </li>
+                );
+              })}
             </ol>
           </section>
-          <Practice />
+          <Practice title={tr(kind)} detail={tr(kind + 'Text')} criteria={criteria} />
           {locked && (
             <div className="lab-dependency">
               <Glyph name="lock" />
@@ -275,6 +339,8 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
           )}
           {showForm && lesson && !linking && (
             <ProofForm
+              drafts={drafts}
+              previousFiles={latest?.report.files}
               lesson={lesson}
               task={task}
               repo={repo}
@@ -316,7 +382,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
               </div>
               {demo ? (
                 <>
-                  <p>{tr(deployment ? 'previewStep' : 'demoNote')}</p>
+                  <p>{tr(deployment ? 'previewStep' : team ? 'previewDiff' : 'samplesIntro')}</p>
                   {!team && requires && (
                     <small className="lab-note">
                       {tr('qualifiedSample')} · {tr(requires)}

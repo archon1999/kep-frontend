@@ -13,23 +13,29 @@ function Lessons({ data, task, go }: RailProps) {
   const current = modules.find((item) => item.tasks.includes(task)) || modules[0];
   const [open, setOpen] = useState(current.id);
   const [search, setSearch] = useState('');
+  const [mode, setMode] = useState<'all' | 'canStart' | 'complete'>('all');
   const list = useRef<HTMLDivElement>(null);
   const title = (id: string) => lessons?.[id]?.title || tr(id);
   const query = searchText(search.trim());
+  const filtering = !!query || mode !== 'all';
+  const available = (id: string) =>
+    !completed.includes(id) && (!data.requires[id] || completed.includes(data.requires[id]));
   const groups = modules
     .map((item) => ({
       ...item,
-      visible: query
-        ? item.tasks.filter((id) =>
-            searchText(
-              [
-                id,
-                id.replace('-', ' '),
-                item.title,
-                title(id),
-                ...(lessons?.[id]?.tags || []),
-              ].join(' '),
-            ).includes(query),
+      visible: filtering
+        ? item.tasks.filter(
+            (id) =>
+              (mode === 'all' || (mode === 'canStart' ? available(id) : completed.includes(id))) &&
+              searchText(
+                [
+                  id,
+                  id.replace('-', ' '),
+                  item.title,
+                  title(id),
+                  ...(lessons?.[id]?.tags || []),
+                ].join(' '),
+              ).includes(query),
           )
         : item.tasks,
     }))
@@ -39,7 +45,7 @@ function Lessons({ data, task, go }: RailProps) {
   useLayoutEffect(() => {
     const rail = list.current;
     if (!rail) return;
-    if (query) rail.scrollTop = 0;
+    if (filtering) rail.scrollTop = 0;
     else if (open) {
       const group = rail.querySelector<HTMLElement>('[aria-expanded="true"]');
       const active = rail.querySelector<HTMLElement>('[aria-current="step"]');
@@ -48,7 +54,7 @@ function Lessons({ data, task, go }: RailProps) {
         active ? active.offsetTop + active.offsetHeight - rail.clientHeight : 0,
       );
     }
-  }, [open, query]);
+  }, [open, query, mode, filtering]);
 
   return (
     <>
@@ -75,28 +81,52 @@ function Lessons({ data, task, go }: RailProps) {
           />
         </label>
       )}
+      {modules.length > 1 && (
+        <div className="lab-lesson-modes" role="group" aria-label={tr('filterLessons')}>
+          {(['all', 'canStart', 'complete'] as const).map((key) => (
+            <button
+              className="lab-plain"
+              key={key}
+              aria-pressed={mode === key}
+              onClick={() => setMode(key)}
+            >
+              {tr(key)}
+              {key === 'canStart' && <small>{steps.filter(available).length}</small>}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="lab-lesson-list" ref={list}>
         {!groups.length && (
           <p className="lab-space" role="status">
-            {tr('none')}
+            {tr('none')}{' '}
+            <button
+              className="lab-plain lab-external"
+              onClick={() => {
+                setSearch('');
+                setMode('all');
+              }}
+            >
+              {tr('clearFilters')}
+            </button>
           </p>
         )}
         {groups.map(({ id, title: name, tasks, visible }) => {
-          const expanded = !!query || open === id;
+          const expanded = filtering || open === id;
           return (
             <div key={id} className="lab-module">
               {name && (
                 <button
                   className="lab-plain lab-module-title"
                   aria-expanded={expanded}
-                  disabled={!!query}
+                  disabled={filtering}
                   onClick={() => setOpen(expanded ? '' : id)}
                 >
                   <span>{name}</span>
                   <span className="lab-num">
                     {tasks.filter((key) => completed.includes(key)).length}/{tasks.length}
                   </span>
-                  {!query && <Glyph name="down" size={14} />}
+                  {!filtering && <Glyph name="down" size={14} />}
                 </button>
               )}
               {expanded &&
@@ -111,6 +141,7 @@ function Lessons({ data, task, go }: RailProps) {
                       onClick={() => {
                         setOpen(id);
                         setSearch('');
+                        setMode('all');
                         go('solo', step);
                       }}
                     >

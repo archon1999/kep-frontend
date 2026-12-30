@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, MenuItem, TextField } from '@mui/material';
-import { type Lesson, submissionUrl } from '../../../domain';
+import { type Lesson, alignExamples, proofPaths, submissionUrl } from '../../../domain';
 import { type Actions, Glyph, git, useLabels } from './common';
 
 const examplePath: Record<Lesson['kind'], string> = {
@@ -12,7 +12,17 @@ const examplePath: Record<Lesson['kind'], string> = {
   code: 'src/problems.ts',
 };
 
+export type ProofDraft = {
+  paths: string;
+  url: string;
+  reflection: string;
+  examples: string[];
+  sample: string;
+};
+
 export default function ProofForm({
+  drafts,
+  previousFiles,
   lesson,
   task,
   repo,
@@ -22,6 +32,8 @@ export default function ProofForm({
   busy,
   demo,
 }: {
+  drafts: Map<string, ProofDraft>;
+  previousFiles?: string[];
   lesson: Lesson;
   task: string;
   repo: string;
@@ -33,27 +45,53 @@ export default function ProofForm({
 }) {
   const { tr } = useLabels();
   const { i18n } = useTranslation();
-  const [paths, setPaths] = useState('');
-  const [url, setUrl] = useState('');
-  const [reflection, setReflection] = useState('');
-  const [examples, setExamples] = useState<string[]>([]);
-  const [sample, setSample] = useState(initial);
-  const files = paths
-    .split('\n')
-    .map((part) => part.trim())
-    .filter(Boolean);
+  const [restored] = useState(() => drafts.has(task));
+  const [draft, setDraft] = useState<ProofDraft>(
+    () =>
+      drafts.get(task) ?? {
+        paths: '',
+        url: '',
+        reflection: '',
+        examples: [],
+        sample: initial,
+      },
+  );
+  const { paths, url, reflection, examples, sample } = draft;
+  const update = (patch: Partial<ProofDraft>) => {
+    const next = { ...draft, ...patch };
+    setDraft(next);
+    if (next.paths || next.url || next.reflection || next.examples.some(Boolean))
+      drafts.set(task, next);
+    else drafts.delete(task);
+  };
+  const files = proofPaths(paths);
+  const changePaths = (value: string) => {
+    update({
+      paths: value,
+      examples: demo ? alignExamples(files, proofPaths(value), examples) : [],
+    });
+  };
+  const oversized =
+    demo && examples.slice(0, files.length).reduce((sum, s) => sum + s.length, 0) > 18000;
   const checkedUrl = submissionUrl(url, repo, false);
   const badFiles =
     files.length > 5 ||
     new Set(files).size !== files.length ||
     files.some(
       (f) =>
-        f.includes('..') || f.startsWith('/') || f.includes('://') || /^(?:.*\/)?\.env/i.test(f),
+        f.length > 200 ||
+        f
+          .split('/')
+          .some((p) => !p || p === '.' || p === '..' || p.length > 100 || p !== p.trim()) ||
+        f.includes('\\') ||
+        f.includes('://') ||
+        /^(?:.*\/)?\.env/i.test(f),
     );
   const disabled =
     busy ||
     !files.length ||
     badFiles ||
+    oversized ||
     reflection.trim().length < 25 ||
     (demo
       ? files.some((_, i) => (examples[i] || '').trim().length < 5) || !options.includes(sample)
@@ -64,6 +102,7 @@ export default function ProofForm({
       onSubmit={(e) => {
         e.preventDefault();
         if (disabled) return;
+        drafts.delete(task);
         void submit({
           action: 'submit',
           task,
@@ -75,6 +114,11 @@ export default function ProofForm({
       }}
     >
       <h3>{tr('submitTitle')}</h3>
+      {restored && (
+        <small className="lab-note" role="status">
+          {tr('draftBack')}
+        </small>
+      )}
       <p>{tr(demo ? 'proofLocal' : 'proofReal')}</p>
       {demo ? (
         options.length > 1 && (
@@ -84,7 +128,7 @@ export default function ProofForm({
             select
             value={sample}
             disabled={busy}
-            onChange={(e) => setSample(e.target.value)}
+            onChange={(e) => update({ sample: e.target.value })}
           >
             {options.map((s) => (
               <MenuItem key={s} value={s}>
@@ -101,7 +145,7 @@ export default function ProofForm({
           type="url"
           label={tr('commitUrl')}
           value={url}
-          onChange={(e) => setUrl(e.target.value)}
+          onChange={(e) => update({ url: e.target.value })}
           disabled={busy}
           placeholder={git + repo + '/commit/…'}
           error={!!url.trim() && !checkedUrl}
@@ -114,7 +158,7 @@ export default function ProofForm({
         fullWidth
         label={tr('filePaths')}
         value={paths}
-        onChange={(e) => setPaths(e.target.value)}
+        onChange={(e) => changePaths(e.target.value)}
         disabled={busy}
         placeholder={examplePath[lesson.kind]}
         multiline
@@ -124,6 +168,18 @@ export default function ProofForm({
         helperText={badFiles ? tr('badPaths') : tr('fileKind' + lesson.kind)}
         slotProps={{ htmlInput: { maxLength: 900 } }}
       />
+      {!paths.trim() && !!previousFiles?.length && (
+        <div>
+          <Button
+            size="small"
+            disabled={busy}
+            type="button"
+            onClick={() => changePaths(previousFiles.join('\n'))}
+          >
+            {tr('oldProof')}
+          </Button>
+        </div>
+      )}
       {demo &&
         Array.from({ length: Math.max(1, Math.min(files.length, 5)) }, (_, i) => (
           <TextField
@@ -139,12 +195,17 @@ export default function ProofForm({
             onChange={(e) => {
               const list = examples.slice();
               list[i] = e.target.value;
-              setExamples(list);
+              update({ examples: list });
             }}
             disabled={busy}
             slotProps={{ htmlInput: { maxLength: 12000 } }}
           />
         ))}
+      {oversized && (
+        <p role="alert" className="failed">
+          {tr('editorLimit')}
+        </p>
+      )}
       <TextField
         size="small"
         multiline
@@ -154,7 +215,7 @@ export default function ProofForm({
         placeholder={tr('whyThis')}
         required
         value={reflection}
-        onChange={(e) => setReflection(e.target.value)}
+        onChange={(e) => update({ reflection: e.target.value })}
         disabled={busy}
         slotProps={{ htmlInput: { maxLength: 1600 } }}
         helperText={tr('proofLength') + ' · ' + reflection.trim().length + ' / 1600'}

@@ -290,3 +290,135 @@
     min-height: 44px;
   }
 }
+
+.lab-work .lab-lesson-modes {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 13px;
+  margin: -5px var(--lab-gap) 12px;
+}
+.lab-work .lab-lesson-modes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 0;
+  font-size: 12px;
+  color: var(--kep-muted);
+  border-bottom: 2px solid transparent;
+}
+.lab-work .lab-lesson-modes button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+  font-weight: 600;
+}
+.lab-work .lab-lesson-modes small {
+  font: 11px var(--kep-code-font);
+}
+.lab-work .lab-lesson-modes button:hover {
+  color: var(--kep-text);
+}
+.lab-work .lab-brief-text {
+  display: block;
+  width: 100%;
+  margin: 14px 0;
+  padding: 14px;
+  background: var(--kep-bg);
+  color: var(--lab-copy);
+  border: 1px solid var(--kep-line);
+  border-left: 2px solid var(--accent);
+  font: 13px/1.65 var(--kep-code-font);
+  resize: vertical;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+.lab-work .lab-practice .lab-row .lab-note {
+  margin-top: 0;
+}
+.lab-work .lab-detail {
+  scroll-margin-top: 88px;
+}
+.lab-work .lab-criterion {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lab-work .lab-line-ref {
+  font: 12px/1.6 var(--kep-code-font);
+  margin-top: 5px;
+  color: var(--accent);
+}
+.lab-work .lab-line-ref a {
+  display: inline;
+  white-space: normal;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.lab-work .lab-line-ref svg {
+  vertical-align: middle;
+  margin-left: 4px;
+}
+.lab-work .lab-requirements li > [role='img'] {
+  display: inline-grid;
+  align-self: flex-start;
+  margin-top: 3px;
+}
+.lab-work .lab-requirements li > .passed {
+  color: var(--lab-good);
+}
+.lab-work .lab-requirements li > .failed {
+  color: var(--lab-bad);
+}
+.lab-work .lab-report-link {
+  display: inline-flex;
+  gap: 6px;
+  min-height: 32px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--accent);
+}
+.lab-work .lab-report-link:hover {
+  text-decoration: underline;
+}
+.lab-work .lab-return {
+  display: none;
+  margin-top: 18px;
+}
+.lab-work .lab-return svg {
+  transform: rotate(180deg);
+}
+.lab-work .lab-drill .lab-exercise p {
+  overflow-wrap: anywhere;
+}
+.lab-work .lab-drill .lab-exercise + small + small {
+  display: block;
+  margin-top: 10px;
+}
+@media (min-width: 1181px) {
+  .lab-work .lab-report-link {
+    display: none;
+  }
+}
+@media (max-width: 1180px) {
+  .lab-work .lab-return {
+    display: inline-flex;
+  }
+  .lab-work .lab-report-link {
+    min-height: 40px;
+  }
+}
+@media (max-width: 960px) {
+  .lab-work .lab-lesson-modes {
+    margin-inline: var(--lab-pad);
+    gap: 6px 18px;
+  }
+  .lab-work .lab-lesson-modes button {
+    min-height: 40px;
+    font-size: 13px;
+  }
+  .lab-work .lab-brief-text {
+    font-size: 16px;
+  }
+  .lab-work .kep-page-hero .lab-row {
+    gap: 8px 14px;
+  }
+}

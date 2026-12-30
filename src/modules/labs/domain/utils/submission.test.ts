@@ -2,14 +2,42 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Run } from '../entities/labs.types';
 import {
+  alignExamples,
+  proofPaths,
   requestedRun,
+  reviewSummary,
   sampleChoices,
   shortCommit,
   submissionUrl,
   suggestedCommit,
 } from './submission.ts';
 
+test('edits keep examples attached to the corresponding file path', () => {
+  const names = proofPaths(' Dockerfile \r\n\n.dockerignore \n');
+  assert.deepEqual(names, ['Dockerfile', '.dockerignore']);
+  const contents = ['image', 'ignore'];
+  assert.deepEqual(alignExamples(names, names.slice(1), contents), ['ignore']);
+  assert.deepEqual(alignExamples(names, [...names].reverse(), contents), ['ignore', 'image']);
+  assert.deepEqual(alignExamples(names, ['app.js', ...names], contents), ['', 'image', 'ignore']);
+  assert.deepEqual(alignExamples(names, ['Dockerfile.dev', '.dockerignore'], contents), contents);
+  assert.deepEqual(alignExamples([], ['app.ts'], ['source']), ['source']);
+});
+
 const repository = 'dev/mini-kep';
+
+test('keep legacy evidence and only collapse exact duplicates of per-check citations', () => {
+  const feedback = 'Use a check on the title. (db/001.sql:3)';
+  assert.equal(reviewSummary({ feedback }), feedback);
+  const source = { file: 'db/001.sql', line: 3 };
+  const report = {
+    feedback,
+    files: ['db/001.sql'],
+    citations: { criterion1: source, criterion2: source },
+  };
+  assert.equal(reviewSummary(report), 'Use a check on the title.');
+  assert.equal(reviewSummary({ ...report, files: [] }), feedback);
+  assert.equal(reviewSummary({ ...report, feedback: feedback + ' More.' }), feedback + ' More.');
+});
 const commit = 'abcd'.repeat(10);
 const base = 'https://github.com/' + repository;
 const link = base + '/commit/' + commit;

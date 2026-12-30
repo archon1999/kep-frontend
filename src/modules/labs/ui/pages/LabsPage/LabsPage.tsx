@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   Alert,
@@ -9,10 +9,12 @@ import {
   DialogTitle,
   LinearProgress,
 } from '@mui/material';
+import { useAuth } from 'app/providers/AuthProvider';
 import FramedPage from 'shared/components/sections/common/FramedPage';
 import { useCourse, useLabAction, useLabs } from '../../../application';
 import { active, requestedRun } from '../../../domain';
 import Overview from './Overview';
+import type { ProofDraft } from './ProofForm';
 import Workspace from './Workspace';
 import { type Navigate, nextStep, nextTicket, useLabels } from './common';
 import './labs.css';
@@ -22,6 +24,12 @@ const LessonMap = lazy(() => import('./LessonMap'));
 export default function LabsPage() {
   const { tr } = useLabels();
   const { data: progress, error: workspaceError, mutate } = useLabs();
+  const { currentUser } = useAuth();
+  // Keep unsent text in memory across the map and lessons, never in browser storage.
+  const drafts = useMemo(
+    () => new Map<string, ProofDraft>(),
+    [currentUser?.username, progress?.repository],
+  );
   const course = useCourse();
   const error = workspaceError || course.error;
   const data = progress && course.data ? { ...progress, ...course.data } : undefined;
@@ -117,6 +125,7 @@ export default function LabsPage() {
           <Overview {...{ data, go, openMap }} onReset={() => setReset(true)} />
         ) : (
           <Workspace
+            drafts={drafts}
             {...{ data, go, team, task, busy, send, openMap }}
             runId={requestedRun(params.get('run'))}
           />
@@ -130,6 +139,7 @@ export default function LabsPage() {
               color="error"
               onClick={() => {
                 setReset(false);
+                drafts.clear();
                 void send({ action: 'reset' });
               }}
             >

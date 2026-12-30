@@ -9,7 +9,7 @@ import {
   LinearProgress,
 } from '@mui/material';
 import { type useAttempts, useShot } from '../../../application';
-import { type Lesson, type Run, active, shortCommit } from '../../../domain';
+import { type Lesson, type Run, active, reviewSummary, shortCommit } from '../../../domain';
 import { Exercise } from './Practice';
 import { External, Glyph, Status, git, useLabels } from './common';
 
@@ -110,7 +110,7 @@ export function Review({
   }, [pinned, loading, pending, r?.id]);
   return (
     <aside className="lab-result" aria-live="polite">
-      <div className="lab-between lab-rail-title" ref={heading} tabIndex={-1}>
+      <div className="lab-between lab-rail-title" id="lab-report-start" ref={heading} tabIndex={-1}>
         <h3>
           {tr('feedback')}
           {r && <small className="lab-run-id"> #{r.id}</small>}
@@ -173,7 +173,7 @@ export function Review({
               </p>
             </div>
           )}
-          {r.report.reason && (
+          {r.report.reason && !(lesson && r.report.feedback && r.report.reason !== 'criteria') && (
             <Alert severity="warning">
               {tr(
                 lesson && r.report.reason === 'evidence'
@@ -212,7 +212,7 @@ export function Review({
           {lesson && r.report.feedback && (
             <div className="lab-advice">
               <h3>{tr('reviewFeedback')}</h3>
-              <p>{r.report.feedback}</p>
+              <p>{reviewSummary(r.report)}</p>
             </div>
           )}
           {evidence && (
@@ -241,16 +241,53 @@ export function Review({
           )}
           {checks.length > 0 && (
             <div className="lab-checks">
-              {checks.map(([label, ok]) => (
-                <div className="lab-row" key={label}>
-                  <span className={'lab-check-icon ' + (ok ? 'passed' : 'failed')}>
-                    <Glyph name={ok ? 'pass' : 'cross'} size={14} />
-                  </span>
-                  {lesson && label.startsWith('criterion')
-                    ? lesson.criteria[Number(label.slice(9)) - 1]
-                    : tr(lesson && label === 'evidence' ? 'filesReviewed' : label)}
-                </div>
-              ))}
+              {checks.map(([label, ok]) => {
+                const citation = r.report.citations?.[label];
+                const showLine =
+                  !!citation &&
+                  r.report.files?.includes(citation.file) &&
+                  Number.isSafeInteger(citation.line) &&
+                  citation.line > 0;
+                const lineLabel = showLine ? citation.file + ':' + citation.line : '';
+                return (
+                  <div className="lab-row" key={label}>
+                    <span
+                      className={'lab-check-icon ' + (ok ? 'passed' : 'failed')}
+                      role="img"
+                      aria-label={tr(ok ? 'successCheck' : 'failedCheck')}
+                    >
+                      <Glyph name={ok ? 'pass' : 'cross'} size={14} />
+                    </span>
+                    <div className="lab-criterion">
+                      {lesson && label.startsWith('criterion')
+                        ? lesson.criteria[Number(label.slice(9)) - 1]
+                        : tr(lesson && label === 'evidence' ? 'filesReviewed' : label)}
+                      {showLine && (
+                        <div className="lab-line-ref" title={tr('reviewLine')}>
+                          {r.sample ? (
+                            <code>{lineLabel}</code>
+                          ) : (
+                            <External
+                              href={
+                                git +
+                                r.repository +
+                                '/blob/' +
+                                r.commit +
+                                '/' +
+                                citation.file.split('/').map(encodeURIComponent).join('/') +
+                                '#L' +
+                                citation.line
+                              }
+                            >
+                              {lineLabel}
+                            </External>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
           {r.state === 'failed' && <p className="lab-note">{tr('retryHint')}</p>}
@@ -287,7 +324,7 @@ export function Review({
         </>
       )}
       <div className="lab-drill">
-        {lesson ? (
+        {lesson && !lesson.practice ? (
           <div className="lab-review-questions">
             <h3>{tr('selfCheck')}</h3>
             <p>{tr('self' + lesson.kind)}</p>
@@ -295,11 +332,22 @@ export function Review({
           </div>
         ) : (
           <>
-            <Exercise key={kind} kind={kind} />
+            <Exercise key={kind} kind={kind} scenario={lesson?.practice} />
             <small className="lab-note">{tr('answerHint')}</small>
+            {lesson && <small className="lab-note">{tr('evidenceLimit')}</small>}
           </>
         )}
       </div>
+      <button
+        className="lab-plain lab-report-link lab-return"
+        onClick={() => {
+          const el = document.getElementById('lab-current-lesson');
+          el?.focus({ preventScroll: true });
+          el?.scrollIntoView({ block: 'start' });
+        }}
+      >
+        {tr('jumpLesson')} <Glyph name="down" size={14} />
+      </button>
     </aside>
   );
 }

@@ -1,8 +1,41 @@
-import type { Workspace } from '../entities/labs.types';
+import type { Run, Workspace } from '../entities/labs.types';
+
+// Older reports include plain-text references only. Keep them unless the same
+// references are available next to the corresponding checks.
+export function reviewSummary(report: Run['report']) {
+  const text = report.feedback ?? '';
+  const refs = Object.values(report.citations ?? {});
+  if (
+    !refs.length ||
+    !refs.every((r) => report.files?.includes(r.file) && Number.isSafeInteger(r.line) && r.line > 0)
+  )
+    return text;
+  const suffix = ' (' + [...new Set(refs.map((r) => r.file + ':' + r.line))].join(', ') + ')';
+  return text.endsWith(suffix) ? text.slice(0, -suffix.length) : text;
+}
 
 export function requestedRun(raw: string | null) {
   if (raw === null) return 0;
   return /^[1-9]\d*$/.test(raw) && Number.isSafeInteger(Number(raw)) ? Number(raw) : -1;
+}
+
+export const proofPaths = (text: string) =>
+  text
+    .split('\n')
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+// Moving or deleting a path must not submit another file's contents under its name.
+export function alignExamples(oldPaths: string[], paths: string[], contents: string[]) {
+  if (!paths.length) return oldPaths.length > 1 ? [] : contents.slice(0, 1);
+  return paths.slice(0, 5).map((path, index) => {
+    const from = oldPaths.indexOf(path);
+    if (from >= 0) return contents[from] ?? '';
+    if (!oldPaths.length && index === 0) return contents[0] ?? '';
+    if (oldPaths.length === paths.length && !paths.includes(oldPaths[index]))
+      return contents[index] ?? '';
+    return '';
+  });
 }
 
 export function sampleChoices(

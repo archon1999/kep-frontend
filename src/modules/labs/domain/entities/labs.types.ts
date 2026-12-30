@@ -17,6 +17,7 @@ export interface Lesson {
   criteria: string[];
   tags: string[];
   kind: 'docs' | 'code' | 'test' | 'config' | 'sql';
+  practice?: { accept: boolean; claim: string; why: string };
 }
 export interface LearningModule {
   id: string;
@@ -59,6 +60,7 @@ export interface Run {
   pr: string;
   report: {
     files?: string[];
+    citations?: Record<string, { file: string; line: number }>;
     feedback?: string;
     reason?: string;
     engine?: string;
