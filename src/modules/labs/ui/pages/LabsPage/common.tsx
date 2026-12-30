@@ -4,7 +4,7 @@ import { type LabAction, type Ticket, type Workspace } from '../../../domain';
 export type Project = 'solo' | 'team';
 export type Navigate = (project: Project, task?: string, run?: number) => void;
 export type WorkProps = { data: Workspace; go: Navigate };
-export type Actions = { busy: boolean; send: (request: LabAction) => Promise<void> };
+export type Actions = { busy: boolean; send: (request: LabAction) => Promise<boolean> };
 export const git = 'https://github.com/';
 export const jira = 'https://kepuz.atlassian.net';
 export const board = jira + '/jira/software/projects/OLD/boards/3/backlog';

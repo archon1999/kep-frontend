@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, MenuItem, TextField } from '@mui/material';
-import { type Lesson, alignExamples, proofPaths, submissionUrl } from '../../../domain';
+import { Button, Checkbox, FormControlLabel, MenuItem, TextField } from '@mui/material';
+import { type Lesson, alignExamples, apiRuntime, proofPaths, submissionUrl } from '../../../domain';
 import { type Actions, Glyph, git, useLabels } from './common';
 
 const examplePath: Record<Lesson['kind'], string> = {
@@ -18,6 +18,9 @@ export type ProofDraft = {
   reflection: string;
   examples: string[];
   sample: string;
+  probe: boolean;
+  entry: string;
+  port: string;
 };
 
 export default function ProofForm({
@@ -54,21 +57,29 @@ export default function ProofForm({
         reflection: '',
         examples: [],
         sample: initial,
+        probe: false,
+        entry: '',
+        port: '8173',
       },
   );
   const { paths, url, reflection, examples, sample } = draft;
   const update = (patch: Partial<ProofDraft>) => {
     const next = { ...draft, ...patch };
     setDraft(next);
-    if (next.paths || next.url || next.reflection || next.examples.some(Boolean))
+    if (next.paths || next.url || next.reflection || next.examples.some(Boolean) || next.probe)
       drafts.set(task, next);
     else drafts.delete(task);
   };
   const files = proofPaths(paths);
+  const api = task === 'api-1';
+  const probe = api && !demo && draft.probe;
+  const { entries, entry, validPort, runtime } = apiRuntime(files, draft.entry, draft.port);
   const changePaths = (value: string) => {
+    const nextFiles = proofPaths(value);
     update({
       paths: value,
-      examples: demo ? alignExamples(files, proofPaths(value), examples) : [],
+      examples: demo ? alignExamples(files, nextFiles, examples) : [],
+      entry: nextFiles.includes(draft.entry) ? draft.entry : '',
     });
   };
   const oversized =
@@ -91,6 +102,7 @@ export default function ProofForm({
     busy ||
     !files.length ||
     badFiles ||
+    (probe && !runtime) ||
     oversized ||
     reflection.trim().length < 25 ||
     (demo
@@ -102,14 +114,16 @@ export default function ProofForm({
       onSubmit={(e) => {
         e.preventDefault();
         if (disabled) return;
-        drafts.delete(task);
         void submit({
           action: 'submit',
           task,
           files,
           reflection: reflection.trim(),
           language: i18n.language.slice(0, 2),
+          ...(probe && runtime ? { runtime } : {}),
           ...(demo ? { sample, examples: examples.slice(0, files.length) } : { url: checkedUrl }),
+        }).then((accepted) => {
+          if (accepted && drafts.get(task) === draft) drafts.delete(task);
         });
       }}
     >
@@ -160,7 +174,7 @@ export default function ProofForm({
         value={paths}
         onChange={(e) => changePaths(e.target.value)}
         disabled={busy}
-        placeholder={examplePath[lesson.kind]}
+        placeholder={api && !demo ? 'server.py' : examplePath[lesson.kind]}
         multiline
         minRows={2}
         maxRows={5}
@@ -178,6 +192,65 @@ export default function ProofForm({
           >
             {tr('oldProof')}
           </Button>
+        </div>
+      )}
+      {api && demo && <small className="lab-note">{tr('apiDemo')}</small>}
+      {api && !demo && (
+        <div className="lab-api">
+          <FormControlLabel
+            control={<Checkbox size="small" checked={probe} />}
+            label={tr('apiOptIn')}
+            disabled={busy}
+            onChange={(_, checked) => update({ probe: checked })}
+          />
+          {!probe ? (
+            <small className="lab-note">{tr('apiOptional')}</small>
+          ) : (
+            <>
+              <p>{tr('apiSetup')}</p>
+              <div className="lab-api-fields">
+                {entries.length > 1 ? (
+                  <TextField
+                    size="small"
+                    select
+                    required
+                    label={tr('apiEntry')}
+                    disabled={busy}
+                    value={entry}
+                    onChange={(e) => update({ entry: e.target.value })}
+                  >
+                    {entries.map((file) => (
+                      <MenuItem
+                        key={file}
+                        value={file}
+                        sx={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}
+                      >
+                        {file}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                ) : entry ? (
+                  <code>{entry}</code>
+                ) : (
+                  <small className="lab-note failed" role="alert">
+                    {tr('apiMissing')}
+                  </small>
+                )}
+                <TextField
+                  size="small"
+                  label={tr('apiPort')}
+                  value={draft.port}
+                  onChange={(e) => update({ port: e.target.value })}
+                  required
+                  disabled={busy}
+                  error={!validPort}
+                  helperText="1024–65535"
+                  slotProps={{ htmlInput: { inputMode: 'numeric', maxLength: 5 } }}
+                />
+              </div>
+              <small className="lab-note">{tr('apiContract')}</small>
+            </>
+          )}
         </div>
       )}
       {demo &&

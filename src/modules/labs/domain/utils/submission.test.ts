@@ -3,6 +3,7 @@ import test from 'node:test';
 import type { Run } from '../entities/labs.types';
 import {
   alignExamples,
+  apiRuntime,
   proofPaths,
   requestedRun,
   reviewSummary,
@@ -21,6 +22,23 @@ test('edits keep examples attached to the corresponding file path', () => {
   assert.deepEqual(alignExamples(names, ['app.js', ...names], contents), ['', 'image', 'ignore']);
   assert.deepEqual(alignExamples(names, ['Dockerfile.dev', '.dockerignore'], contents), contents);
   assert.deepEqual(alignExamples([], ['app.ts'], ['source']), ['source']);
+});
+
+test('only a selected server file and a valid port can be sent for a live API check', () => {
+  const files = ['README.md', 'server.py', 'app.js', 'src/index.cjs', 'main.mjs'];
+  assert.deepEqual(apiRuntime(files, 'src/index.cjs', '1024').runtime, {
+    entry: 'src/index.cjs',
+    port: 1024,
+  });
+  assert.deepEqual(apiRuntime(['server.py', 'README.md'], '', '65535').runtime, {
+    entry: 'server.py',
+    port: 65535,
+  });
+  for (const selected of ['', 'README.md', 'other.js'])
+    assert.equal(apiRuntime(files, selected, '8173').runtime, undefined);
+  for (const port of ['', '1023', '65536', '8173.5', '1e4'])
+    assert.equal(apiRuntime(['app.js'], '', port).runtime, undefined);
+  assert.equal(apiRuntime(['app.ts'], 'app.ts', '8173').runtime, undefined);
 });
 
 const repository = 'dev/mini-kep';

@@ -25,6 +25,19 @@ export const proofPaths = (text: string) =>
     .map((part) => part.trim())
     .filter(Boolean);
 
+export function apiRuntime(files: string[], selected: string, port: string) {
+  const entries = [...new Set(files.filter((file) => /\.(py|js|cjs|mjs)$/.test(file)))];
+  const entry = entries.length === 1 ? entries[0] : entries.includes(selected) ? selected : '';
+  const number = Number(port);
+  const validPort = /^\d+$/.test(port) && number >= 1024 && number <= 65535;
+  return {
+    entries,
+    entry,
+    validPort,
+    runtime: entry && validPort ? { entry, port: number } : undefined,
+  };
+}
+
 // Moving or deleting a path must not submit another file's contents under its name.
 export function alignExamples(oldPaths: string[], paths: string[], contents: string[]) {
   if (!paths.length) return oldPaths.length > 1 ? [] : contents.slice(0, 1);

@@ -278,6 +278,41 @@
   border-top: 1px solid var(--kep-line);
   padding-top: 18px;
 }
+.lab-work .lab-api {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  border-inline-start: 2px solid var(--accent);
+  background: var(--lab-hover);
+  padding: 14px 16px;
+}
+.lab-api .MuiFormControlLabel-root {
+  margin: -6px 0 -6px -9px;
+}
+.lab-api .MuiFormControlLabel-label {
+  font: 600 15px/1.4 var(--kep-reading-font);
+}
+.lab-api-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+}
+.lab-api-fields > :first-child {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.lab-api-fields > :last-child {
+  width: 124px;
+  max-width: 100%;
+}
+.lab-work .lab-api-result {
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+.lab-api-result .lab-between code {
+  color: var(--accent);
+}
 @media (max-width: 960px) {
   .lab-work .lab-module-meter {
     margin: 0 var(--lab-pad) 14px;

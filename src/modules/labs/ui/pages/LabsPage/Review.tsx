@@ -73,6 +73,37 @@ function Evidence({ shots }: { shots: Run['shots'] }) {
   );
 }
 
+function ApiResult({ run }: { run: Run }) {
+  const { tr } = useLabels();
+  const { runtime, checks } = run.report;
+  if (!runtime) return null;
+  const { entry, port, outcome, status, count } = runtime;
+  const result = outcome ?? (active(run.state) ? 'pending' : 'unavailable');
+  let verdict: Run['state'] = 'inconclusive';
+  if (result === 'pending') verdict = run.state;
+  if (checks?.http === true && result === 'ok') verdict = 'passed';
+  if (checks?.http === false) verdict = 'failed';
+  return (
+    <section className="lab-api lab-api-result">
+      <div className="lab-between">
+        <code>GET /api/problems</code>
+        <Status state={verdict} />
+      </div>
+      <small className="lab-note">
+        <code>{entry}</code> · {tr('apiPort')} {port}
+        {status != null && ' · HTTP ' + status}
+        {count != null && ' · ' + tr('apiCount') + ' ' + count}
+      </small>
+      {result !== 'pending' && !(result === 'ok' && verdict !== 'passed') && (
+        <p>{tr('apiResult.' + result)}</p>
+      )}
+      {verdict !== 'passed' && result !== 'pending' && (
+        <small className="lab-note">{tr('apiSkipped')}</small>
+      )}
+    </section>
+  );
+}
+
 export function Review({
   kind,
   lesson,
@@ -93,7 +124,10 @@ export function Review({
   const { tr, stamp } = useLabels();
   const { runs, current: r, loading, unavailable, retry, fetching, more, loadMore } = history;
   const evidence = r?.report.observations;
-  const checks = Object.entries(r?.report.checks || {});
+  const runtime = r?.report.runtime;
+  const checks = Object.entries(r?.report.checks || {}).filter(
+    ([key]) => key !== 'http' || !runtime,
+  );
   const heading = useRef<HTMLDivElement>(null);
   const wasPinned = useRef(pinned);
   const pending = !!r && active(r.state);
@@ -151,7 +185,9 @@ export function Review({
           )}
           <div className="lab-report-meta">
             <time dateTime={r.created}>{stamp(r.created)}</time>
-            {r.report.engine && <span>{tr(r.report.engine)}</span>}
+            {r.report.engine && (!runtime || runtime.outcome === 'ok') && (
+              <span>{tr(r.report.engine)}</span>
+            )}
             {r.sample ? (
               <span>{tr(r.sample)}</span>
             ) : (
@@ -165,25 +201,36 @@ export function Review({
               </>
             )}
           </div>
+          {runtime && <ApiResult run={r} />}
           {active(r.state) && (
             <div className="lab-wait" role="status">
               <LinearProgress />
               <p>
-                {tr(r.state === 'queued' ? 'pendingQueue' : lesson ? 'pendingFiles' : 'pending')}
+                {tr(
+                  r.state === 'queued'
+                    ? 'pendingQueue'
+                    : runtime
+                      ? 'apiPending'
+                      : lesson
+                        ? 'pendingFiles'
+                        : 'pending',
+                )}
               </p>
             </div>
           )}
-          {r.report.reason && !(lesson && r.report.feedback && r.report.reason !== 'criteria') && (
-            <Alert severity="warning">
-              {tr(
-                lesson && r.report.reason === 'evidence'
-                  ? 'proofWrong'
-                  : r.report.reason === 'size'
-                    ? 'proofSize'
-                    : r.report.reason,
-              )}
-            </Alert>
-          )}
+          {r.report.reason &&
+            !(runtime && r.report.checks?.http === false && r.report.reason === 'criteria') &&
+            !(lesson && r.report.feedback && r.report.reason !== 'criteria') && (
+              <Alert severity="warning">
+                {tr(
+                  lesson && r.report.reason === 'evidence'
+                    ? 'proofWrong'
+                    : r.report.reason === 'size'
+                      ? 'proofSize'
+                      : r.report.reason,
+                )}
+              </Alert>
+            )}
           {lesson && r.report.files?.length ? (
             <div className="lab-files">
               {r.report.files.map((f) => (
@@ -328,13 +375,15 @@ export function Review({
           <div className="lab-review-questions">
             <h3>{tr('selfCheck')}</h3>
             <p>{tr('self' + lesson.kind)}</p>
-            <small className="lab-note">{tr('evidenceLimit')}</small>
+            <small className="lab-note">{tr(runtime ? 'apiLimit' : 'evidenceLimit')}</small>
           </div>
         ) : (
           <>
             <Exercise key={kind} kind={kind} scenario={lesson?.practice} />
             <small className="lab-note">{tr('answerHint')}</small>
-            {lesson && <small className="lab-note">{tr('evidenceLimit')}</small>}
+            {lesson && (
+              <small className="lab-note">{tr(runtime ? 'apiLimit' : 'evidenceLimit')}</small>
+            )}
           </>
         )}
       </div>

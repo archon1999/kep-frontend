@@ -1,5 +1,10 @@
 import type { phases } from '../enums';
 
+export interface ApiRuntime {
+  entry: string;
+  port: number;
+}
+
 export interface LabAction {
   action: 'take' | 'release' | 'submit' | 'reset' | 'connect';
   task?: string;
@@ -9,6 +14,7 @@ export interface LabAction {
   examples?: string[];
   language?: string;
   reflection?: string;
+  runtime?: ApiRuntime;
 }
 export interface Lesson {
   moduleId: string;
@@ -60,6 +66,11 @@ export interface Run {
   pr: string;
   report: {
     files?: string[];
+    runtime?: ApiRuntime & {
+      outcome?: 'ok' | 'start' | 'timeout' | 'status' | 'json' | 'shape' | 'fields' | 'unavailable';
+      status?: number;
+      count?: number;
+    };
     citations?: Record<string, { file: string; line: number }>;
     feedback?: string;
     reason?: string;

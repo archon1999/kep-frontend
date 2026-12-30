@@ -28,15 +28,17 @@ export function useLabAction(mutate: KeyedMutator<Workspace>) {
   const [pending, setPending] = useState(false);
   const [problem, setProblem] = useState('');
   const send = async (action: LabAction) => {
-    if (pending) return;
+    if (pending) return false;
     setProblem('');
     setPending(true);
     try {
       await mutate(labsRepository.change(action), { revalidate: false, throwOnError: true });
+      return true;
     } catch (e) {
       const err = e as { data?: { reason?: string } };
       setProblem(err?.data?.reason || 'runtime');
       void mutate();
+      return false;
     } finally {
       setPending(false);
     }
