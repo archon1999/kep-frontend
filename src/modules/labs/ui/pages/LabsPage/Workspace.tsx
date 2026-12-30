@@ -10,6 +10,7 @@ import {
   suggestedCommit,
 } from '../../../domain';
 import Coach from './Coach';
+import { SiteSource, siteFor } from './LegacySites';
 import { Practice } from './Practice';
 import ProofForm from './ProofForm';
 import { Review } from './Review';
@@ -89,12 +90,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
   const criteria = team
     ? tr(kind + 'Criteria').split(/(?<=[.!?])\s+/)
     : lesson?.criteria || checks[kind]?.map(tr) || [];
-  const original = selected.origin || 'old.kep.uz';
-  const reference =
-    source +
-    (original === 'old.kep.uz'
-      ? '/tree/main/reference'
-      : '/blob/main/reference/' + original + '/project-sidebar.component.ts');
+  const site = team && !demo ? siteFor(task) : undefined;
   return (
     <main className={'lab-work ' + slug} id="main-content">
       <div className="lab-workspace">
@@ -136,7 +132,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
               tags={
                 lesson?.tags ||
                 (team
-                  ? ['Angular', 'GitHub', 'Jira']
+                  ? [site ? 'Angular ' + site.version : 'Angular', 'GitHub', 'Jira']
                   : deployment
                     ? ['HTTPS', 'GitHub', 'Playwright']
                     : ['HTML', 'JavaScript', 'Playwright'])
@@ -144,13 +140,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
               done={done}
               locked={!!locked}
             />
-            {team && (
-              <div className="lab-row lab-origin">
-                <Glyph name="code" />
-                <span>{original}</span>
-                {source && <External href={reference}>{tr('sourceVersion')}</External>}
-              </div>
-            )}
+            {team && <SiteSource data={data} task={task} />}
             {deployment && target && !demo && (
               <div className="lab-origin">
                 <External href={target}>{target}</External>
@@ -214,6 +204,11 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                       <ol>
                         <li>{tr('claimHelp')}</li>
                         <li>{tr('forkHelp')}</li>
+                        {site && (
+                          <li>
+                            {tr('siteInstructions')} <code>sites/{site.host}</code>
+                          </li>
+                        )}
                         <li>
                           {tr('branchHelp')}{' '}
                           <code>
@@ -223,7 +218,9 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                       </ol>
                       {source && (
                         <div className="lab-row">
-                          <External href={source + '#readme'}>README · GitHub</External>
+                          <External href={source + (site ? '/tree/main/sites#readme' : '#readme')}>
+                            README · GitHub
+                          </External>
                           <External href={source + '/fork'}>{tr('makeFork')}</External>
                         </div>
                       )}

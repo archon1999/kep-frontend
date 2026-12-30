@@ -10,6 +10,7 @@ import {
   Tooltip,
 } from '@mui/material';
 import { prerequisites, searchText } from '../../../domain';
+import { siteFor } from './LegacySites';
 import { MapScene } from './MapScene';
 import { Workbench } from './StudioHeading';
 import {
@@ -105,7 +106,15 @@ export default function LessonMap({ data, team, initial: selected, select: show 
     const number = ticket ? ticket.key.split('-').pop()!.padStart(2, '0') : ordinal(index + 1);
     const section = groups.find((m) => m.tasks.includes(id))?.title;
     const searchable = searchText(
-      [id, name, label, section, ticket?.origin, ...(data.lessons?.[id]?.tags ?? [])].join(' '),
+      [
+        id,
+        name,
+        label,
+        section,
+        ticket?.origin,
+        ticket && siteFor(id) ? 'Angular ' + siteFor(id)?.version : '',
+        ...(data.lessons?.[id]?.tags ?? []),
+      ].join(' '),
     );
     return { id, ticket, label, locked, done, state, name, number, section, searchable };
   });
@@ -400,7 +409,13 @@ export default function LessonMap({ data, team, initial: selected, select: show 
             />
             <h2>{current.label}</h2>
             <p>{tr((current.ticket?.kind || selected) + 'Text')}</p>
-            {current.ticket?.origin && <span className="lab-key">{current.ticket.origin}</span>}
+            {current.ticket && (
+              <span className="lab-key">
+                {!data.demo && siteFor(selected)
+                  ? 'Angular ' + siteFor(selected)?.version + ' · ' + siteFor(selected)?.host
+                  : tr('practiceRepo')}
+              </span>
+            )}
           </div>
           {shortcut}
           <div className="map-open">{open}</div>

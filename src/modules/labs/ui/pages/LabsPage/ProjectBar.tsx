@@ -3,6 +3,7 @@ import LanguageMenu from 'app/layouts/main-layout/common/LanguageMenu';
 import ThemeToggler from 'app/layouts/main-layout/common/ThemeToggler';
 import { resources } from 'app/routes/resources';
 import { WorkspaceToolbar } from 'shared/components/sections/common/Workspace';
+import { SitePicker } from './LegacySites';
 import {
   External,
   Glyph,
@@ -45,6 +46,7 @@ export default function ProjectBar({ project, data, task, map }: Props) {
         </Link>
       </nav>
       <div className="lab-bar-actions">
+        {project === 'team' && !data.demo && <SitePicker data={data} task={task} map={map} />}
         {data.demo && <span className="lab-beta">{tr('demo')}</span>}
         {repo && (project !== 'team' || !data.teamAccess || data.teamAccess === 'ready') && (
           <External href={git + repo}>GitHub</External>
