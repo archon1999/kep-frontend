@@ -5,6 +5,7 @@ import type {
   LabLeader,
   MentorQuery,
   MentorReply,
+  Variation,
   Workspace,
 } from '../entities';
 
@@ -14,6 +15,7 @@ export interface LabsRepository {
   leaders(): Promise<LabLeader[]>;
   history(task: string, before?: number, selected?: number): Promise<HistoryPage>;
   change(action: LabAction): Promise<Workspace>;
+  prepare(action: LabAction): Promise<Variation>;
   photo(id: number): Promise<string>;
   ask(query: MentorQuery): Promise<MentorReply>;
 }

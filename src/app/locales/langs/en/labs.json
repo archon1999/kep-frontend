@@ -1,5 +1,18 @@
 {
   "labs": {
+    "variationStart": "Enter your solution. One condition will then change. Explain the outcome using a specific line in your files.",
+    "variationNext": "Reveal the changed condition",
+    "variationTitle": "What changes in this case?",
+    "variationFile": "Evidence file",
+    "variationLine": "Line number",
+    "variationAnswer": "Outcome and reasoning",
+    "variationDetail": "Use the selected line and describe how to check your prediction. At least 45 characters.",
+    "variationEdit": "Edit original submission",
+    "adaptation": "Reasoning and evidence for the changed condition",
+    "caseLocation": "Choose a nonblank line that exists in the file.",
+    "caseRepeat": "Explain the changed case in a separate answer of at least 45 characters.",
+    "caseChanged": "Your submission changed or the question expired. Reopen the changed condition.",
+    "caseMissing": "Refresh and answer the follow-up.",
     "title": "KEP Labs",
     "beta": "Private beta",
     "subtitle": "Build with AI. Verify each change with code, tests and a working product.",

@@ -1,3 +1,31 @@
+.lab-work .lab-proof .lab-variation {
+  display: grid;
+  gap: 18px;
+  padding: clamp(14px, 4cqi, 24px);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  border: 1px solid var(--kep-line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 10px;
+  scroll-margin-top: 108px;
+  min-width: 0;
+}
+.lab-variation:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.lab-variation > button {
+  justify-self: start;
+}
+.lab-variation-row {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr) minmax(125px, 28%);
+}
+@container (max-width: 440px) {
+  .lab-variation-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .lab-work .lab-detail {
   container-type: inline-size;
 }

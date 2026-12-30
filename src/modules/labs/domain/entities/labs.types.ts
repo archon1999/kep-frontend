@@ -15,8 +15,20 @@ export interface LabAction {
   language?: string;
   reflection?: string;
   runtime?: ApiRuntime;
+  variation?: VariationAnswer;
+}
+export interface Variation {
+  ticket: string;
+  prompt: string;
+}
+export interface VariationAnswer {
+  ticket: string;
+  file: string;
+  line: number;
+  answer: string;
 }
 export interface Lesson {
+  variation?: boolean;
   moduleId: string;
   title: string;
   brief: string;

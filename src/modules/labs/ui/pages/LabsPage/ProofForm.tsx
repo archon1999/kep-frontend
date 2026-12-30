@@ -1,7 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Checkbox, FormControlLabel, MenuItem, TextField } from '@mui/material';
-import { type Lesson, alignExamples, apiRuntime, proofPaths, submissionUrl } from '../../../domain';
+import { prepareVariation } from '../../../application';
+import {
+  type LabAction,
+  type Lesson,
+  type Variation,
+  alignExamples,
+  apiRuntime,
+  proofPaths,
+  submissionUrl,
+} from '../../../domain';
 import { type Actions, Glyph, git, useLabels } from './common';
 
 const examplePath: Record<Lesson['kind'], string> = {
@@ -21,6 +30,7 @@ export type ProofDraft = {
   probe: boolean;
   entry: string;
   port: string;
+  followUp?: Variation & { language: string; file: string; line: string; answer: string };
 };
 
 export default function ProofForm({
@@ -63,6 +73,16 @@ export default function ProofForm({
       },
   );
   const { paths, url, reflection, examples, sample } = draft;
+  const language = i18n.language.slice(0, 2);
+  const [preparing, setPreparing] = useState(false);
+  const [error, setError] = useState('');
+  const question = useRef<HTMLDivElement>(null);
+  const challenge =
+    lesson.variation && draft.followUp?.language === language ? draft.followUp : undefined;
+  const locked = busy || preparing || Boolean(challenge);
+  useEffect(() => {
+    if (question.current) question.current.focus();
+  }, [challenge?.ticket]);
   const update = (patch: Partial<ProofDraft>) => {
     const next = { ...draft, ...patch };
     setDraft(next);
@@ -98,8 +118,17 @@ export default function ProofForm({
         f.includes('://') ||
         /^(?:.*\/)?\.env/i.test(f),
     );
+  const invalidAnswer =
+    challenge &&
+    (!files.includes(challenge.file) ||
+      !/^[1-9]\d{0,4}$/.test(challenge.line) ||
+      Number(challenge.line) > 65536 ||
+      challenge.answer.trim().length < 45 ||
+      challenge.answer.trim() === reflection.trim());
   const disabled =
     busy ||
+    preparing ||
+    invalidAnswer ||
     !files.length ||
     badFiles ||
     (probe && !runtime) ||
@@ -114,20 +143,46 @@ export default function ProofForm({
       onSubmit={(e) => {
         e.preventDefault();
         if (disabled) return;
-        void submit({
+        const payload: LabAction = {
           action: 'submit',
           task,
           files,
           reflection: reflection.trim(),
-          language: i18n.language.slice(0, 2),
+          language,
           ...(probe && runtime ? { runtime } : {}),
           ...(demo ? { sample, examples: examples.slice(0, files.length) } : { url: checkedUrl }),
-        }).then((accepted) => {
+        };
+        if (lesson.variation && !challenge) {
+          setPreparing(true);
+          setError('');
+          void prepareVariation(payload)
+            .then((value) => {
+              if (drafts.get(task) !== draft) return;
+              update({ followUp: { ...value, language, file: files[0], line: '', answer: '' } });
+            })
+            .catch((e: { data?: { reason?: string } }) => {
+              setError(e?.data?.reason || 'runtime');
+            })
+            .finally(() => setPreparing(false));
+          return;
+        }
+        if (challenge) {
+          payload.variation = {
+            ticket: challenge.ticket,
+            file: challenge.file,
+            line: Number(challenge.line),
+            answer: challenge.answer.trim(),
+          };
+        }
+        void submit(payload).then((accepted) => {
           if (accepted && drafts.get(task) === draft) drafts.delete(task);
         });
       }}
     >
       <h3>{tr('submitTitle')}</h3>
+      {lesson.variation && !challenge && (
+        <p className="lab-variation-hint">{tr('variationStart')}</p>
+      )}
       {restored && (
         <small className="lab-note" role="status">
           {tr('draftBack')}
@@ -141,7 +196,7 @@ export default function ProofForm({
             label={tr('example')}
             select
             value={sample}
-            disabled={busy}
+            disabled={locked}
             onChange={(e) => update({ sample: e.target.value })}
           >
             {options.map((s) => (
@@ -160,7 +215,7 @@ export default function ProofForm({
           label={tr('commitUrl')}
           value={url}
           onChange={(e) => update({ url: e.target.value })}
-          disabled={busy}
+          disabled={locked}
           placeholder={git + repo + '/commit/…'}
           error={!!url.trim() && !checkedUrl}
           helperText={url.trim() && !checkedUrl ? tr('invalidCommit') : undefined}
@@ -173,7 +228,7 @@ export default function ProofForm({
         label={tr('filePaths')}
         value={paths}
         onChange={(e) => changePaths(e.target.value)}
-        disabled={busy}
+        disabled={locked}
         placeholder={api && !demo ? 'server.py' : examplePath[lesson.kind]}
         multiline
         minRows={2}
@@ -186,7 +241,7 @@ export default function ProofForm({
         <div>
           <Button
             size="small"
-            disabled={busy}
+            disabled={locked}
             type="button"
             onClick={() => changePaths(previousFiles.join('\n'))}
           >
@@ -200,7 +255,7 @@ export default function ProofForm({
           <FormControlLabel
             control={<Checkbox size="small" checked={probe} />}
             label={tr('apiOptIn')}
-            disabled={busy}
+            disabled={locked}
             onChange={(_, checked) => update({ probe: checked })}
           />
           {!probe ? (
@@ -215,7 +270,7 @@ export default function ProofForm({
                     select
                     required
                     label={tr('apiEntry')}
-                    disabled={busy}
+                    disabled={locked}
                     value={entry}
                     onChange={(e) => update({ entry: e.target.value })}
                   >
@@ -242,7 +297,7 @@ export default function ProofForm({
                   value={draft.port}
                   onChange={(e) => update({ port: e.target.value })}
                   required
-                  disabled={busy}
+                  disabled={locked}
                   error={!validPort}
                   helperText="1024–65535"
                   slotProps={{ htmlInput: { inputMode: 'numeric', maxLength: 5 } }}
@@ -270,7 +325,7 @@ export default function ProofForm({
               list[i] = e.target.value;
               update({ examples: list });
             }}
-            disabled={busy}
+            disabled={locked}
             slotProps={{ htmlInput: { maxLength: 12000 } }}
           />
         ))}
@@ -289,18 +344,90 @@ export default function ProofForm({
         required
         value={reflection}
         onChange={(e) => update({ reflection: e.target.value })}
-        disabled={busy}
+        disabled={locked}
         slotProps={{ htmlInput: { maxLength: 1600 } }}
         helperText={tr('proofLength') + ' · ' + reflection.trim().length + ' / 1600'}
       />
       <small className="lab-note">{tr('proofPrivacy')}</small>
+      {challenge && (
+        <div
+          className="lab-variation"
+          ref={question}
+          tabIndex={-1}
+          role="group"
+          aria-label={tr('variationTitle')}
+        >
+          <h3 className="lab-row">
+            <Glyph name="branch" size={20} />
+            {tr('variationTitle')}
+          </h3>
+          <p>{challenge.prompt}</p>
+          <div className="lab-variation-row">
+            <TextField
+              label={tr('variationFile')}
+              value={challenge.file}
+              select
+              size="small"
+              disabled={busy}
+              onChange={(e) =>
+                update({ followUp: { ...challenge, file: e.target.value, line: '' } })
+              }
+            >
+              {files.map((f) => (
+                <MenuItem value={f} key={f}>
+                  {f}
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              label={tr('variationLine')}
+              value={challenge.line}
+              size="small"
+              disabled={busy}
+              required
+              slotProps={{ htmlInput: { inputMode: 'numeric', maxLength: 5 } }}
+              onChange={(e) => update({ followUp: { ...challenge, line: e.target.value } })}
+            />
+          </div>
+          <TextField
+            size="small"
+            multiline
+            minRows={4}
+            fullWidth
+            disabled={busy}
+            required
+            label={tr('variationAnswer')}
+            value={challenge.answer}
+            slotProps={{ htmlInput: { maxLength: 1600 } }}
+            helperText={
+              challenge.answer.trim() && challenge.answer.trim() === reflection.trim()
+                ? tr('caseRepeat')
+                : tr('variationDetail')
+            }
+            onChange={(e) => update({ followUp: { ...challenge, answer: e.target.value } })}
+          />
+          <Button
+            type="button"
+            size="small"
+            disabled={busy}
+            onClick={() => update({ followUp: undefined })}
+          >
+            {tr('variationEdit')}
+          </Button>
+        </div>
+      )}
+      {error && (
+        <p className="failed" role="alert">
+          {tr(error)}
+        </p>
+      )}
       <Button
         type="submit"
         disabled={disabled}
         variant="contained"
         endIcon={<Glyph name="arrow" />}
       >
-        {tr('check')}
+        {tr(lesson.variation && !challenge ? 'variationNext' : 'check')}
       </Button>
     </form>
   );

@@ -5,6 +5,7 @@ import type {
   LabLeader,
   LabsRepository,
   MentorReply,
+  Variation,
   Workspace,
 } from '../../domain';
 import { readWorkspace } from '../mappers';
@@ -36,6 +37,10 @@ export const labsRepository: LabsRepository = {
     return readWorkspace(
       (await instance.post<Workspace>(route, action, { params: { curriculum: 2 } })).data,
     );
+  },
+  async prepare(input) {
+    const response = await instance.post<Variation>(route, { ...input, action: 'prepare' });
+    return response.data;
   },
   async photo(id) {
     const { data } = await instance.get<{ png: string }>(route + 'shots/' + id + '/');

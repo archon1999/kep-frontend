@@ -1,5 +1,18 @@
 {
   "labs": {
+    "variationStart": "Yechimingizni kiriting. Keyin bitta shart o‘zgaradi. Natijani faylingizdagi aniq satr bilan tushuntiring.",
+    "variationNext": "Yangi shartni ko‘rish",
+    "variationTitle": "Shart o‘zgarsa nima bo‘ladi?",
+    "variationFile": "Dalil keltirgan fayl",
+    "variationLine": "Satr raqami",
+    "variationAnswer": "Natija va sababi",
+    "variationDetail": "Tanlangan satrga tayaning. Natijani qanday tekshirishingizni yozing. Kamida 45 belgi.",
+    "variationEdit": "Dastlabki yechimni tahrirlash",
+    "adaptation": "Yangi shart bo‘yicha qaror va dalil",
+    "caseLocation": "Tanlangan faylda mavjud, bo‘sh bo‘lmagan satrni ko‘rsating.",
+    "caseRepeat": "Yangi holatni alohida izohlang. Kamida 45 belgi kiriting.",
+    "caseChanged": "Yechim o‘zgardi yoki savol vaqti tugadi. Yangi shartni qayta oching.",
+    "caseMissing": "Sahifani yangilab, yangi shartga javob bering.",
     "title": "KEP Labs",
     "beta": "Yopiq beta",
     "subtitle": "AI bilan haqiqiy loyiha quring. Har bir qarorni kod, test va ishlaydigan sahifa bilan isbotlang.",

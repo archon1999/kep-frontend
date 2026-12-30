@@ -3,6 +3,10 @@ import type { KeyedMutator } from 'swr';
 import { labsRepository } from '../data-access';
 import type { LabAction, MentorQuery, MentorReply, Workspace } from '../domain';
 
+export function prepareVariation(action: LabAction) {
+  return labsRepository.prepare(action);
+}
+
 export function useMentor() {
   const [pending, setPending] = useState(false);
   const [reply, setReply] = useState<MentorReply>();
