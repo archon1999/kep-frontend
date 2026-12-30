@@ -1,12 +1,19 @@
-import { useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
-import { Button, IconButton, Tooltip, useMediaQuery } from '@mui/material';
-import { Glyph, Status, type WorkProps, badge, useLabels } from './common';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { Autocomplete, Button, IconButton, TextField, Tooltip } from '@mui/material';
+import { MapScene } from './MapScene';
+import { Workbench } from './StudioHeading';
+import {
+  Glyph,
+  Status,
+  type WorkProps,
+  badge,
+  labPath,
+  nextStep,
+  nextTicket,
+  useLabels,
+} from './common';
 import './map.css';
-
-type Point = [number, number, number];
-type Camera = { yaw: number; pitch: number; zoom: number };
-const initialView: Camera = { yaw: -0.095, pitch: 0.21, zoom: 1 };
 
 // Keep the connected starter issues together, then fit six tickets per scene.
 function ticketGroups(keys: string[]) {
@@ -22,58 +29,31 @@ function ticketGroups(keys: string[]) {
   return groups;
 }
 
-// Alternate the direction of each row so consecutive lessons stay adjacent.
-function position(index: number, count: number, small: boolean): Point {
-  const columns = small ? 2 : Math.ceil(count / 2);
-  const rows = Math.ceil(count / columns);
-  const row = Math.floor(index / columns);
-  const length = Math.min(columns, count - row * columns);
-  const offset = (index % columns) - (length - 1) / 2;
-  const spacing = small ? 238 : columns === 4 ? 220 : 290;
-  const x = offset * spacing * (row % 2 ? -1 : 1);
-  const y = (row - (rows - 1) / 2) * (small ? 174 : 244);
-  const depth = [32, -18, 12, -34, 22, -28, 34, -10];
-  return [x, y, depth[index % depth.length]];
-}
+type Props = Pick<WorkProps, 'data'> & {
+  team: boolean;
+  initial: string;
+  select: (id: string) => void;
+};
+const ordinal = (value: number) => String(value).padStart(2, '0');
 
-function project([x, y, z]: Point, { yaw, pitch, zoom }: Camera) {
-  const u = x * Math.cos(yaw) - z * Math.sin(yaw);
-  const v = x * Math.sin(yaw) + z * Math.cos(yaw);
-  const depth = y * Math.sin(pitch) + v * Math.cos(pitch);
-  const scale = (zoom * 1400) / (1400 - depth);
-  return {
-    x: 500 + u * scale,
-    y: 293 + (y * Math.cos(pitch) - v * Math.sin(pitch)) * scale,
-    depth,
-    scale,
-  };
-}
-const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
-const hex = 'M0 -24 22 -12 22 12 0 24 -22 12 -22 -12Z';
-const plane = Array.from({ length: 17 }, (_, i) => (i - 8) * 78);
-type Props = WorkProps & { team: boolean; initial: string; close: () => void };
-
-export default function LessonMap({ data, go, team, initial, close }: Props) {
+export default function LessonMap({ data, team, initial: selected, select: show }: Props) {
   const { tr } = useLabels(data);
-  const [params, setParams] = useSearchParams();
-  const select = (id: string) => {
-    const next = new URLSearchParams(params);
-    next.set('node', id);
-    setParams(next, { replace: true, preventScrollReset: true });
-  };
-  const stacked = useMediaQuery('(max-width:1050px)');
-  const [view, setView] = useState(initialView);
-  const small = useMediaQuery('(max-width:650px)');
-  const [hover, setHover] = useState('');
-  const drag = useRef<{ x: number; y: number; id: number; start: Camera; target?: string } | null>(
-    null,
-  );
+  const info = useRef<HTMLElement>(null);
+  const surface = useRef<HTMLElement>(null);
+  const [query, setQuery] = useState('');
+  useLayoutEffect(() => {
+    if (info.current) info.current.scrollTop = 0;
+    const frame = surface.current;
+    const focus = frame?.querySelector('[data-node][aria-pressed="true"]');
+    if (!frame || !focus || frame.scrollHeight <= frame.clientHeight) return;
+    const bounds = frame.getBoundingClientRect();
+    const node = focus.getBoundingClientRect();
+    if (node.top < bounds.top || node.bottom > bounds.bottom - 88)
+      frame.scrollTop += (node.top + node.bottom - bounds.top - bounds.bottom + 88) / 2;
+  }, [selected]);
   const group = team ? 'team' : 'solo';
   const keys = team ? data.tickets.map((t) => t.key) : data.steps;
-  const selected =
-    keys.find((id) => id === params.get('node')) || keys.find((id) => id === initial) || keys[0];
-  if (!selected) return null;
-
+  if (!selected || !keys.length) return null;
   const sectionNames: Record<string, string> = {
     'OLD-1': 'teamUploadBasics',
     'OLD-4': 'teamSearchBasics',
@@ -83,13 +63,13 @@ export default function LessonMap({ data, go, team, initial, close }: Props) {
   const groups = team
     ? ticketGroups(keys).map((m) => ({
         ...m,
-        title: sectionNames[m.id] ? tr(sectionNames[m.id]) + ' · ' + m.title : m.title,
+        title: sectionNames[m.id] ? tr(sectionNames[m.id]) : m.title,
       }))
     : data.modules?.length
       ? data.modules
       : [{ id: 'launch', tasks: keys, title: tr('steps') }];
   const active = groups.find((m) => m.tasks.includes(selected)) || groups[0];
-  const nodes = keys.map((id) => {
+  const nodes = keys.map((id, index) => {
     const ticket = team ? data.tickets.find((t) => t.key === id) : undefined;
     const label = tr(ticket?.kind || id);
     const required = data.requires[id];
@@ -101,18 +81,11 @@ export default function LessonMap({ data, go, team, initial, close }: Props) {
       : data.lessons?.[id]
         ? id.toUpperCase()
         : tr('s' + id[0].toUpperCase() + id.slice(1));
-    return { id, ticket, label, locked, done, state, name };
+    const number = ticket ? ticket.key.split('-').pop()!.padStart(2, '0') : ordinal(index + 1);
+    return { id, ticket, label, locked, done, state, name, number };
   });
   const current = nodes.find((n) => n.id === selected) || nodes[0];
-  const height = Math.ceil(active.tasks.length / 2) * 174 + 118;
-  const visible = active.tasks.flatMap((id, index) => {
-    const node = nodes.find((n) => n.id === id);
-    if (!node) return [];
-    const xyz = position(index, active.tasks.length, small);
-    const foot = project([xyz[0], xyz[1], -220], view);
-    return [{ ...node, foot, index: index + 1, ...project(xyz, view) }];
-  });
-  const ordered = [...visible].sort((a, b) => a.depth - b.depth);
+
   const edges = [
     ...Object.entries(data.requires).map(([to, from]) => ({ from, to, required: true })),
     ...data.related.map(([from, to]) => ({ from, to, required: false })),
@@ -126,342 +99,195 @@ export default function LessonMap({ data, go, team, initial, close }: Props) {
         .filter((id) => id !== from),
     ),
   );
-  const show = (id: string) => {
-    select(id);
-    setHover('');
-    if (!active.tasks.includes(id)) setView(initialView);
-  };
-  const zoom = (by: number) => setView((c) => ({ ...c, zoom: clamp(c.zoom + by, 0.8, 1.14) }));
-  const groupLabel = tr(team ? 'board' : 'modules');
-  const legend = team
-    ? ['complete', 'free', 'assigned', 'taken']
-    : ['complete', 'unlocked', 'waiting'];
-  const selector = (
-    <select
-      className="lab-select"
-      aria-label={tr(team ? 'task' : 'graphNav')}
-      value={selected}
-      onChange={(e) => show(e.target.value)}
-    >
-      {visible.map((n) => (
-        <option value={n.id} key={n.id}>
-          {(n.ticket ? n.id + ' · ' : '') + n.label}
-        </option>
-      ))}
-    </select>
-  );
+
+  const index = groups.indexOf(active);
+  const visible = nodes.filter((n) => active.tasks.includes(n.id));
+  const done = nodes.filter((n) => n.done).length;
+  const sections = groups.map((m, i) => {
+    const list = nodes.filter((n) => m.tasks.includes(n.id));
+    const count = list.filter((n) => n.done).length;
+    const first =
+      list.find((n) => n.ticket?.mine && !n.done) ||
+      list.find((n) => !n.done && !n.locked && !n.ticket?.taken) ||
+      list.find((n) => !n.done) ||
+      list[0];
+    return {
+      ...m,
+      first: first.id,
+      count,
+      caption: ordinal(i + 1) + ' · ' + m.title + ' · ' + count + '/' + list.length,
+    };
+  });
+  const next = team ? nextTicket(data).key : nextStep(data);
+  const openLabel = tr(current.done ? 'results' : 'viewTask');
   const open = (
     <Button
+      component={Link}
+      to={labPath(group, selected)}
       variant="contained"
-      onClick={() => go(group, selected)}
       endIcon={<Glyph name="arrow" />}
     >
-      {tr(current.done ? 'results' : 'viewTask')}
+      {openLabel}
     </Button>
   );
+  const sectionArrow = (delta: number) => {
+    const section = sections[index + delta];
+    const label = tr(delta < 0 ? 'prevSection' : 'nextSection');
+    return (
+      <IconButton
+        size="small"
+        title={section?.title}
+        aria-label={label}
+        disabled={!section}
+        onClick={() => show(section.first)}
+      >
+        <Glyph name={delta < 0 ? 'prev' : 'forward'} />
+      </IconButton>
+    );
+  };
   return (
-    <div className={'lab-map ' + group}>
-      <header className="lab-map-head lab-row">
-        <button className="lab-plain lab-back" aria-label={tr('close')} onClick={close}>
-          <Glyph name="arrow" />
-        </button>
-        <h2>
-          {tr(group)} · {tr('mapShort')}
-        </h2>
-      </header>
-      <div className="map-subnav lab-between">
-        <label className="lab-row" htmlFor="map-group">
-          <Glyph name="layers" />
-          {groupLabel}
-        </label>
-        <select
-          id="map-group"
-          className="lab-select"
-          value={active.id}
-          onChange={(e) => {
-            const chosen = groups.find((m) => m.id === e.target.value);
-            const choices = nodes.filter((n) => chosen?.tasks.includes(n.id));
-            const next =
-              choices.find((n) => !n.done && !n.locked && !n.ticket?.taken) ||
-              choices.find((n) => !n.done) ||
-              choices[0];
-            if (next) show(next.id);
-          }}
-        >
-          {groups.map((m, i) => (
-            <option key={m.id} value={m.id}>
-              {!team && String(i + 1).padStart(2, '0') + ' · '}
-              {m.title} · {nodes.filter((n) => m.tasks.includes(n.id) && n.done).length}/
-              {m.tasks.length}
-            </option>
-          ))}
-        </select>
-        <span>
-          {nodes.filter((n) => n.done).length} / {nodes.length} {tr(team ? 'tickets' : 'steps')}
-        </span>
-      </div>
-      <div className="lab-rule" />
+    <main id="main-content" ref={surface} className={'lab-map ' + group}>
       <div className="map-layout">
-        {stacked && (
-          <div className={'map-quick ' + group}>
-            {selector}
-            <div className="lab-between">
-              <Status state={current.state} />
-              {open}
-            </div>
-          </div>
-        )}
-        <div className="map-scene">
-          <div className="map-legend lab-row">
-            {legend.map((k) => (
-              <Status state={k} key={k} />
-            ))}
-          </div>
-          <svg
-            className="map-canvas"
-            viewBox={small ? '246 ' + (293 - height / 2) + ' 508 ' + height : '0 -7 1000 600'}
-            aria-label={tr(group) + ' · ' + tr('mapShort')}
-            role="group"
-            onPointerDown={(e) => {
-              if (!e.isPrimary) return;
-              e.currentTarget.setPointerCapture(e.pointerId);
-              drag.current = {
-                x: e.clientX,
-                y: e.clientY,
-                start: view,
-                id: e.pointerId,
-                target:
-                  (e.target as Element).closest('[data-node]')?.getAttribute('data-node') ||
-                  undefined,
-              };
-            }}
-            onPointerMove={(e) => {
-              const p = drag.current;
-              if (!p || p.id !== e.pointerId) return;
-              const dx = e.clientX - p.x,
-                dy = e.clientY - p.y;
-              if (Math.abs(dx) + Math.abs(dy) < 5 && p.target) return;
-              p.target = undefined;
-              setView({
-                ...p.start,
-                yaw: clamp(p.start.yaw + dx * 0.006, -0.42, 0.42),
-                pitch:
-                  e.pointerType === 'touch'
-                    ? p.start.pitch
-                    : clamp(p.start.pitch + dy * 0.006, -0.28, 0.38),
-              });
-            }}
-            onPointerUp={(e) => {
-              const p = drag.current;
-              if (p?.id !== e.pointerId) return;
-              if (p.target) show(p.target);
-              drag.current = null;
-            }}
-            onPointerCancel={() => {
-              drag.current = null;
-            }}
-            onLostPointerCapture={() => {
-              drag.current = null;
-            }}
-          >
-            <defs>
-              <radialGradient id="map-core">
-                <stop stopColor="currentColor" stopOpacity=".32" />
-                <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <g className="map-grid" aria-hidden="true">
-              {plane.map((d) => {
-                const a = project([d, -580, -190], view),
-                  b = project([d, 580, -190], view),
-                  c = project([-680, d, -190], view),
-                  e = project([680, d, -190], view);
-                return (
-                  <path
-                    key={d}
-                    d={
-                      'M' +
-                      a.x +
-                      ' ' +
-                      a.y +
-                      'L' +
-                      b.x +
-                      ' ' +
-                      b.y +
-                      ' M' +
-                      c.x +
-                      ' ' +
-                      c.y +
-                      'L' +
-                      e.x +
-                      ' ' +
-                      e.y
-                    }
-                  />
-                );
-              })}
-            </g>
-            <g className="map-depth" aria-hidden="true">
-              {ordered.map((n) => (
-                <g key={n.id} className={group}>
-                  <path
-                    d={'M' + n.foot.x + ' ' + n.foot.y + 'L' + n.x + ' ' + n.y}
-                    strokeDasharray="3 5"
-                  />
-                  <ellipse
-                    cx={n.foot.x}
-                    cy={n.foot.y}
-                    rx={n.id === selected ? 28 : 12}
-                    ry={n.id === selected ? 14 : 6}
-                  />
-                </g>
-              ))}
-            </g>
-            {edges.map((edge) => {
-              const a = ordered.find((n) => n.id === edge.from),
-                b = ordered.find((n) => n.id === edge.to);
-              if (!a || !b) return null;
-              const highlighted = selected === a.id || selected === b.id;
-              const path =
-                'M' +
-                a.x +
-                ' ' +
-                a.y +
-                ' Q' +
-                ((a.x + b.x) / 2 - (b.y - a.y) * 0.11) +
-                ' ' +
-                ((a.y + b.y) / 2 + (b.x - a.x) * 0.11) +
-                ' ' +
-                b.x +
-                ' ' +
-                b.y;
-              return (
-                <g
-                  key={edge.from + ':' + edge.to + ':' + edge.required}
-                  className={'map-edge ' + group + (highlighted ? ' hot' : '')}
-                  aria-hidden="true"
-                >
-                  <path d={path} strokeDasharray={edge.required ? undefined : '5 5'} />
-                  {highlighted && <path d={path} className="lab-pulse" />}
-                </g>
-              );
-            })}
-            {ordered.map((n) => {
-              const focused = n.id === selected;
-              const size = clamp(n.scale, 0.8, 1.12) * (small ? 1.15 : 1.08);
-              return (
-                <g
-                  key={n.id}
-                  transform={'translate(' + n.x + ' ' + n.y + ') scale(' + size + ')'}
-                  className={
-                    'map-node ' +
-                    group +
-                    (n.done ? ' finished' : '') +
-                    (focused ? ' focused' : '') +
-                    (n.locked ? ' locked' : '') +
-                    ' ' +
-                    n.state
-                  }
-                  data-node={n.id}
-                  onPointerEnter={() => {
-                    if (!drag.current) setHover(n.label);
-                  }}
-                  onPointerLeave={() => setHover('')}
-                  onFocus={() => setHover(n.label)}
-                  onBlur={() => setHover('')}
-                  role="button"
-                  aria-pressed={focused}
-                  tabIndex={0}
-                  aria-label={n.name + ' · ' + n.label + ' · ' + tr(n.state)}
-                  onClick={(e) => {
-                    if (!e.detail) show(n.id);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      show(n.id);
-                    }
-                  }}
-                >
-                  <title>
-                    {n.name} · {n.label}
-                  </title>
-                  <circle r="40" fill="transparent" />
-                  <circle r={focused ? 81 : 47} fill="url(#map-core)" pointerEvents="none" />
-                  {focused && (
-                    <>
-                      <circle r="38" stroke="currentColor" strokeDasharray="2 6" fill="none" />
-                      <circle r="32" stroke="currentColor" strokeWidth="1.2" fill="none" />
-                    </>
-                  )}
-                  <path
-                    transform="translate(0 5)"
-                    d={hex}
-                    fill="var(--kep-bg)"
-                    stroke="currentColor"
-                    opacity=".76"
-                  />
-                  <path className="map-tile" d={hex} stroke="currentColor" strokeWidth="2" />
-                  {n.done ? (
-                    <path
-                      d="m-8 0 5 6L9 -6"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="3"
-                      fill="none"
-                    />
-                  ) : n.locked ? (
-                    <path
-                      d="M-7 0h14v10H-7zM-4 0v-4a4 4 0 1 1 8 0v4"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    />
-                  ) : (
-                    <text className="map-number" y="6">
-                      {String(n.ticket ? n.id.split('-').pop() : n.index).padStart(2, '0')}
-                    </text>
-                  )}
-                  <text className="map-label" y="57">
-                    {n.name}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-          <div className="lab-between map-footer">
-            <small>{hover || tr(team ? 'teamMove' : 'move')}</small>
-            <div className="lab-row">
-              {(['smaller', 'center', 'bigger'] as const).map((k) => (
-                <Tooltip title={tr(k)} key={k}>
-                  <IconButton
-                    aria-label={tr(k)}
-                    size="small"
-                    onClick={() =>
-                      k === 'center' ? setView(initialView) : zoom(k === 'smaller' ? -0.1 : 0.1)
-                    }
+        <div className="map-body">
+          <header className="map-subnav">
+            <div className="map-tools">
+              <div className="map-section">
+                <div className="map-caption">
+                  {tr(team ? 'sections' : 'modules')}{' '}
+                  <span>
+                    {ordinal(index + 1)} / {ordinal(groups.length)}
+                  </span>
+                </div>
+                <div className="map-select">
+                  <h2>{active.title}</h2>
+                  <Glyph name="down" />
+                  <select
+                    id="map-group"
+                    aria-label={tr('chooseSection')}
+                    value={active.id}
+                    onChange={(e) => show(sections[e.target.selectedIndex].first)}
                   >
-                    {k === 'smaller' ? '−' : <Glyph name={k === 'center' ? 'target' : 'plus'} />}
-                  </IconButton>
+                    {sections.map((m) => (
+                      <option value={m.id} key={m.id}>
+                        {m.caption}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="map-arrows">
+                {sectionArrow(-1)}
+                {sectionArrow(1)}
+              </div>
+              <Autocomplete
+                className="map-finder"
+                size="small"
+                value={null}
+                inputValue={query}
+                onInputChange={(_, text, reason) => setQuery(reason === 'input' ? text : '')}
+                blurOnSelect
+                options={nodes}
+                getOptionLabel={(n) => n.name + ' · ' + n.label}
+                getOptionKey={(n) => n.id}
+                noOptionsText={tr('none')}
+                forcePopupIcon={false}
+                autoHighlight
+                onChange={(_, item) => {
+                  if (item) show(item.id);
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    placeholder={tr('findTask')}
+                    slotProps={{
+                      input: {
+                        ...params.InputProps,
+                        startAdornment: <Glyph name="search" size={17} />,
+                      },
+                      htmlInput: { ...params.inputProps, 'aria-label': tr('findTask') },
+                    }}
+                  />
+                )}
+              />
+            </div>
+            <nav className="map-sections" aria-label={tr(team ? 'sections' : 'modules')}>
+              {sections.map((m) => (
+                <Tooltip title={m.caption} arrow key={m.id}>
+                  <button
+                    className="lab-plain"
+                    aria-current={m.id === active.id ? 'step' : undefined}
+                    aria-label={m.caption}
+                    onClick={() => show(m.first)}
+                  >
+                    <span>
+                      <i style={{ width: (100 * m.count) / m.tasks.length + '%' }} />
+                    </span>
+                  </button>
                 </Tooltip>
               ))}
-            </div>
-          </div>
+            </nav>
+          </header>
+          <MapScene
+            key={active.id}
+            nodes={visible}
+            selected={selected}
+            edges={edges}
+            team={team}
+            show={show}
+          />
         </div>
-        <aside className={'map-info ' + group}>
-          <div className="lab-between">
-            <span className="lab-caption">
-              <Glyph name={group} />
-              {current.ticket?.key || tr('soloCaption')}
-            </span>
-            <Status state={current.state} />
+        <aside ref={info} className="map-info">
+          <div className="map-completion">
+            <div
+              role="progressbar"
+              aria-label={tr('progress')}
+              aria-valuenow={done}
+              aria-valuemax={keys.length}
+            >
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="20" />
+                <circle
+                  cx="24"
+                  cy="24"
+                  r="20"
+                  pathLength="100"
+                  strokeDasharray={(100 * done) / keys.length + ' 100'}
+                />
+              </svg>
+              <Glyph name={group} size={18} />
+            </div>
+            <div>
+              <span className="map-caption">{tr(team ? 'teamProgress' : 'myProgress')}</span>
+              <div className="map-total">
+                <b>{done}</b> / {keys.length} {tr(team ? 'tickets' : 'steps')}
+              </div>
+            </div>
+            {next !== selected && (
+              <Tooltip title={tr('locateTask')}>
+                <IconButton aria-label={tr('locateTask')} onClick={() => show(next)}>
+                  <Glyph name="target" size={20} />
+                </IconButton>
+              </Tooltip>
+            )}
           </div>
-          {!stacked && selector}
-          <h2>{current.label}</h2>
-          <p>{tr((current.ticket?.kind || current.id) + 'Text')}</p>
-          {current.ticket?.origin && <span className="lab-key">{current.ticket.origin}</span>}
-          {!stacked && <div>{open}</div>}
+          <div aria-live="polite" className="map-summary">
+            <div className="lab-between">
+              <span className="lab-caption">{current.name}</span>
+              <Status state={current.state} />
+            </div>
+            <Workbench
+              team={team}
+              task={selected}
+              kind={current.ticket?.kind || selected}
+              done={current.done}
+              locked={current.locked}
+              moduleId={active.id}
+            />
+            <h2>{current.label}</h2>
+            <p>{tr((current.ticket?.kind || selected) + 'Text')}</p>
+            {current.ticket?.origin && <span className="lab-key">{current.ticket.origin}</span>}
+          </div>
+          <div className="map-open">{open}</div>
           {[
             { title: 'needs', list: from ? [from] : [] },
             { title: 'related', list: connections },
@@ -474,10 +300,10 @@ export default function LessonMap({ data, go, team, initial, close }: Props) {
                   return n ? (
                     <button key={id} className="lab-plain lab-between" onClick={() => show(n.id)}>
                       <span>
-                        {n.ticket && <small>{n.id} · </small>}
+                        <small>{n.ticket ? n.id : n.number}</small>
                         {n.label}
                       </span>
-                      <Glyph name="arrow" size={15} />
+                      <Glyph name={n.done ? 'pass' : 'arrow'} size={15} />
                     </button>
                   ) : null;
                 })}
@@ -486,6 +312,13 @@ export default function LessonMap({ data, go, team, initial, close }: Props) {
           )}
         </aside>
       </div>
-    </div>
+      <div className="map-dock">
+        <div>
+          <Status state={current.state} />
+          <strong>{current.label}</strong>
+        </div>
+        {open}
+      </div>
+    </main>
   );
 }

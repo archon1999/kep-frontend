@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Tooltip } from '@mui/material';
 import MixedText from 'shared/components/common/MixedText';
 import { PageHeroSurface } from 'shared/components/sections/common/PageHeader';
@@ -14,6 +15,7 @@ import {
   type WorkProps,
   board,
   git,
+  labPath,
   nextStep,
   nextTicket,
   useLabels,
@@ -59,10 +61,10 @@ function ProjectPane({ project, data, go }: WorkProps & { project: Project }) {
         </span>
       </header>
       <h2>
-        <button className="lab-plain lab-project-title" onClick={() => go(project)}>
+        <Link className="lab-plain lab-project-title" to={labPath(project)}>
           {tr(project)}
           <Glyph name="arrow" size={22} />
-        </button>
+        </Link>
       </h2>
       <p className="lab-description">{tr(project + 'Text')}</p>
       <div className="lab-track">
@@ -102,7 +104,8 @@ function ProjectPane({ project, data, go }: WorkProps & { project: Project }) {
         <Button
           variant="outlined"
           size="small"
-          onClick={() => go(project)}
+          component={Link}
+          to={labPath(project)}
           endIcon={<Glyph name="arrow" size={16} />}
         >
           {tr(team ? 'viewBoard' : finished ? 'results' : done ? 'continue' : 'start')}

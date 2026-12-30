@@ -98,6 +98,10 @@ test('private, editing, execution and unknown pages are not indexable', () => {
   for (const path of [
     '/settings',
     '/settings/teams',
+    '/labs',
+    '/labs/solo',
+    '/labs/solo/git-2',
+    '/labs/team/OLD-22/runs/9',
     '/individual/44c8c0a2-3f4e-422f-91fc-ba99f318b122',
     '/learner-individual',
     '/admin/problems',

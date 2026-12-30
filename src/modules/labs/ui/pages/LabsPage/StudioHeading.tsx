@@ -14,7 +14,9 @@ type HeadingProps = {
   locked: boolean;
 };
 
-function instrument({ task, team, kind, moduleId }: HeadingProps) {
+type IllustrationProps = Omit<HeadingProps, 'title' | 'description' | 'tags'>;
+
+function instrument({ task, team, kind, moduleId }: IllustrationProps) {
   if (['mobile', 'layout'].includes(kind)) return 'phone';
   if (
     team &&
@@ -46,7 +48,7 @@ const symbols = {
 };
 
 // The editor, the floating tool and the socket share a 2:1 projection.
-function Workbench(props: HeadingProps) {
+export function Workbench(props: IllustrationProps) {
   const id = useId();
   const metal = 'url(#' + id + '-edge)';
   const glass = 'url(#' + id + '-face)';

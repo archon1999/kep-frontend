@@ -1,56 +1,158 @@
-.lab-map-head {
-  padding: 18px var(--lab-pad);
-  flex-wrap: nowrap;
-}
-.labs .lab-map-head h2 {
-  font-size: 25px;
-}
-.lab-back {
-  transform: rotate(180deg);
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--kep-line) !important;
-  width: 38px;
-  height: 38px;
-  border-radius: 50% !important;
-}
-.lab-back:hover {
-  background: var(--lab-hover);
+.lab-map {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 .map-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(325px, 28%, 425px);
+  grid-template-columns: minmax(0, 1fr) clamp(326px, 28.5%, 480px);
+  height: 100%;
+  min-height: 510px;
+}
+.map-body {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+.map-subnav {
+  padding: 21px var(--lab-pad) 8px;
+  border-bottom: 1px solid var(--kep-line);
+}
+.map-tools,
+.map-select,
+.map-arrows,
+.map-completion,
+.map-sections {
+  display: flex;
+  align-items: center;
+}
+.map-tools {
+  gap: 20px;
+}
+.map-caption {
+  color: var(--kep-muted);
+  font: 500 13px var(--kep-reading-font);
+}
+.map-caption span {
+  color: var(--accent);
+  padding-left: 6px;
+  font: 13px var(--kep-code-font);
+  white-space: nowrap;
+}
+.map-section {
+  min-width: 0;
+}
+.map-select {
+  gap: 10px;
+  position: relative;
+  margin-top: 4px;
+}
+.map-select h2 {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  font: 500 clamp(20px, 2vw, 31px)/1.26 var(--kep-display-font);
+  letter-spacing: -0.03em;
+}
+.map-select select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.map-select .lab-glyph,
+.map-select:hover {
+  color: var(--accent);
+}
+.map-select:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.map-arrows {
+  gap: 5px;
+}
+.map-arrows button,
+.map-footer .MuiIconButton-root {
+  border: 1px solid var(--kep-line);
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  background: var(--kep-panel);
+}
+.map-tools .map-finder {
+  margin-left: auto;
+  min-width: 190px;
+  width: min(34%, 320px);
+}
+.map-finder .MuiInputBase-root {
+  font-size: 14px;
+  border-radius: 8px;
+  color: var(--kep-text);
+}
+.map-finder .MuiInputBase-root .lab-glyph {
+  color: var(--kep-muted);
+  margin-inline: 5px;
+}
+.map-sections {
+  margin-top: 10px;
+}
+.map-sections .lab-plain {
+  padding: 11px 2px;
+  flex: 1;
+  outline-offset: -1px;
+}
+.map-sections span,
+.map-sections i {
+  display: block;
+  height: 5px;
+}
+.map-sections span {
+  background: color-mix(in srgb, var(--kep-text) 14%, transparent);
+}
+.map-sections i {
+  background: var(--lab-good);
+}
+.map-sections button:is(:hover, [aria-current]) span {
+  background: var(--accent);
+}
+.map-sections button[aria-current] i {
+  background: var(--accent);
 }
 .map-scene {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   position: relative;
   isolation: isolate;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
-  min-height: 520px;
   background:
     radial-gradient(
-      ellipse at center,
-      color-mix(in srgb, var(--accent) 9%, transparent),
+      ellipse at 50% 50%,
+      color-mix(in srgb, var(--accent) 7%, transparent),
       transparent 72%
     ),
     var(--kep-bg);
 }
-.map-scene:before {
+.map-scene::before {
   position: absolute;
   inset: 0;
   content: '';
-  background-image: radial-gradient(var(--kep-line) 1px, transparent 1px);
-  background-size: 21px 21px;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--accent) 12%, transparent) 0.8px,
+    transparent 0.9px
+  );
+  background-size: 19px 19px;
+  mask-image: linear-gradient(to bottom, transparent, black 35%, black 65%, transparent);
   z-index: -1;
 }
 .map-canvas {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 68vh;
+  height: 0;
+  flex: 1;
   min-height: 0;
   touch-action: pan-y pinch-zoom;
   user-select: none;
@@ -61,32 +163,20 @@
   cursor: grabbing;
 }
 .map-grid {
-  stroke: var(--kep-line);
-  stroke-width: 0.85;
-  opacity: 0.68;
+  stroke: color-mix(in srgb, var(--accent) 11%, transparent);
+  stroke-width: 0.9;
   pointer-events: none;
-}
-.map-depth {
-  pointer-events: none;
-  opacity: 0.32;
-}
-.map-depth g {
-  stroke: var(--accent);
-  fill: none;
-  stroke-width: 1.3;
-}
-.map-depth ellipse {
-  fill: color-mix(in srgb, var(--accent) 11%, transparent);
+  mask-image: radial-gradient(ellipse, black 15%, transparent 74%);
 }
 .map-edge {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 1.65;
-  opacity: 0.64;
+  stroke-width: 1.7;
+  opacity: 0.37;
   pointer-events: none;
 }
 .map-edge.hot {
-  opacity: 1;
+  opacity: 0.88;
   stroke-width: 2;
 }
 .map-edge.hot .lab-pulse {
@@ -98,195 +188,320 @@
   cursor: pointer;
   outline: none;
 }
-.map-node.locked,
+.map-node.waiting,
 .map-node.taken,
 .labs .map-legend .taken {
   color: var(--kep-muted);
 }
-.map-node.focused .map-tile,
-.map-node:hover .map-tile,
-.map-node:focus-visible .map-tile {
-  fill: color-mix(in srgb, currentColor 30%, var(--kep-panel));
-  stroke-width: 3.4;
-  filter: drop-shadow(0 0 7px color-mix(in srgb, currentColor 45%, transparent));
+.map-node.free {
+  color: var(--kep-logo-ice);
+}
+.map-node.focused {
+  color: var(--accent);
+}
+.map-base {
+  fill: var(--kep-bg);
+  stroke: currentColor;
+  opacity: 0.8;
+}
+.map-rim {
+  fill: color-mix(in srgb, currentColor 32%, var(--kep-bg));
+  stroke: currentColor;
+}
+.map-tile {
+  fill: color-mix(in srgb, currentColor 10%, var(--kep-panel));
+}
+.map-node:is(:hover, :focus-visible) .map-tile {
+  fill: color-mix(in srgb, currentColor 31%, var(--kep-panel));
+  stroke-width: 3px;
+}
+.map-node.focused .map-tile {
+  fill: currentColor;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, currentColor 48%, transparent));
 }
 .map-node:focus-visible .map-tile {
   stroke: var(--kep-text);
+  stroke-width: 4px;
 }
-.map-tile {
-  fill: color-mix(in srgb, currentColor 11%, var(--kep-panel));
-}
-.map-label,
 .map-number {
-  font: 600 19px var(--kep-code-font);
   text-anchor: middle;
+  font: 600 22px var(--kep-code-font);
   fill: currentColor;
 }
-.map-label {
-  fill: var(--kep-text);
-  font-family: var(--kep-reading-font);
-  paint-order: stroke;
-  stroke: var(--kep-bg);
-  stroke-width: 5px;
-  stroke-linejoin: round;
+.map-node.focused .map-number {
+  fill: var(--kep-bg);
 }
-.map-node.focused .map-label {
-  font-weight: 700;
+.map-label {
+  width: fit-content;
+  margin: 0 auto;
+  color: var(--lab-copy);
+  font: 500 18px/1.25 var(--kep-reading-font);
+  text-align: center;
+  text-wrap: balance;
+  text-shadow:
+    0 0 3px var(--kep-bg),
+    0 0 6px var(--kep-bg),
+    2px 2px 1px var(--kep-bg),
+    -2px -2px 1px var(--kep-bg),
+    -2px 2px 1px var(--kep-bg),
+    2px -2px 1px var(--kep-bg);
+  padding: 2px 5px;
+  border-radius: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.map-node:is(.focused, :hover, :focus-visible) .map-label {
+  color: var(--kep-text);
+  font-weight: 600;
 }
 .map-footer,
 .map-legend {
-  padding: 16px 22px;
+  padding: 18px var(--lab-pad);
   position: relative;
   z-index: 1;
 }
 .map-legend {
-  gap: 24px !important;
+  gap: 12px 23px;
+}
+.map-footer {
+  flex-wrap: nowrap;
+}
+.map-footer .lab-row {
+  gap: 6px;
+  flex-wrap: nowrap;
 }
 .map-footer small {
   color: var(--kep-muted);
-  max-width: 67%;
-}
-.map-footer .MuiIconButton-root {
-  width: 34px;
-  height: 34px;
-  background-color: var(--kep-panel);
-  border: 1px solid var(--kep-line);
-}
-.map-subnav {
-  border-top: 1px solid var(--kep-line);
-  padding: 10px var(--lab-pad);
   font-size: 13px;
-  color: var(--kep-muted);
-}
-.map-subnav .lab-select {
-  flex: 1;
-  max-width: 520px;
-  font-size: 14px;
-  min-width: 0;
-}
-@media (max-width: 650px) {
-  .map-subnav .lab-select {
-    flex: 1 0 100%;
-    min-height: 44px;
-    order: 3;
-  }
 }
 .map-info {
   border-inline-start: 1px solid var(--kep-line);
-  padding: var(--lab-pad);
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  background: var(--kep-panel);
+  background: color-mix(in srgb, var(--kep-panel) 68%, var(--kep-bg));
   min-width: 0;
+  padding: 0 var(--lab-gap) 28px;
+  overflow-y: auto;
 }
-.map-info h2 {
-  margin-top: 10px;
+.map-completion {
+  gap: 13px;
+  padding-block: 24px;
+  border-bottom: 1px solid var(--kep-line);
+}
+.map-completion [role='progressbar'] {
+  display: grid;
+  place-items: center;
+  width: 49px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.map-completion svg {
+  grid-area: 1 / 1;
+}
+.map-completion svg:first-child {
+  width: 100%;
+  fill: none;
+  stroke: var(--kep-line);
+  stroke-width: 3.5;
+  transform: rotate(-90deg);
+}
+.map-completion circle + circle {
+  stroke: currentColor;
+}
+.map-completion button {
+  margin-left: auto;
+  color: var(--kep-muted);
+}
+.map-completion button:hover {
+  color: var(--accent);
+}
+.map-total {
+  color: var(--lab-copy);
+  font-size: 14px;
+}
+.map-total b {
+  color: var(--kep-text);
+  font-size: 18px;
+  font-weight: 600;
+}
+.map-summary {
+  padding: 22px 0;
+}
+.map-summary .lab-caption {
+  font: 14px var(--kep-code-font);
+}
+.map-summary .lab-workbench {
+  display: block;
+  width: min(46%, 172px);
+  margin: 18px auto 16px;
+}
+.map-summary h2 {
+  font: 500 clamp(23px, 2vw, 33px)/1.22 var(--kep-display-font);
+  margin-block: 16px 10px;
+  text-wrap: balance;
+}
+.map-summary p {
+  text-wrap: pretty;
+  line-height: 1.62;
+}
+.map-summary .lab-key {
+  display: block;
+  margin-top: 12px;
 }
 .map-info section {
-  margin-top: 6px;
+  margin-top: 28px;
 }
 .map-info section h3 {
   margin-bottom: 12px;
-  font-size: 15px;
+  font-size: 16px;
 }
 .map-info section .lab-plain {
   border-top: 1px solid var(--kep-line);
-  padding-block: 12px;
+  padding-block: 13px;
   width: 100%;
   font-size: 14px;
   text-align: left;
   flex-wrap: nowrap;
-  color: var(--kep-muted);
+  color: var(--lab-copy);
 }
-.map-info section .lab-plain:hover {
+.map-info section .lab-plain:hover,
+.map-info section .lab-glyph {
   color: var(--accent);
 }
 .map-info section small {
-  font-family: var(--kep-code-font);
+  font: 12px var(--kep-code-font);
+  margin-right: 9px;
+  color: var(--kep-muted);
 }
-@media (max-width: 1050px), (pointer: coarse) {
-  .map-footer .MuiIconButton-root,
-  .labs .lab-map .lab-back {
-    width: 44px;
-    height: 44px;
+.map-dock {
+  display: none;
+}
+@media (max-height: 740px) and (min-width: 961px) {
+  .map-summary .lab-workbench {
+    width: 105px;
+    margin-block: 12px;
+  }
+  .map-subnav {
+    padding-top: 12px;
+    padding-bottom: 0;
+  }
+  .map-sections {
+    margin-top: 3px;
+  }
+  .map-footer,
+  .map-legend {
+    padding-block: 10px;
   }
 }
-@media (max-width: 1050px) {
-  .map-quick {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 12px;
-    padding: 14px var(--lab-pad);
-    border-bottom: 1px solid var(--kep-line);
-  }
-  .map-quick :is(.lab-select, .MuiButton-root) {
-    min-height: 44px;
-  }
+@media (max-width: 960px) {
   .map-layout {
-    grid-template-columns: 1fr;
+    display: block;
+    min-height: 0;
+    height: auto;
+  }
+  .map-canvas {
+    height: auto;
+    flex: none;
+  }
+  .map-scene {
+    flex: none;
   }
   .map-info {
     border: 0;
     border-top: 1px solid var(--kep-line);
-    gap: 13px;
+    overflow: visible;
   }
-  .map-scene {
-    min-height: 0;
+  .map-open {
+    display: none;
   }
-  .map-canvas {
-    max-height: 60vh;
+  .map-dock {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px var(--lab-pad) max(12px, env(safe-area-inset-bottom));
+    background: var(--kep-panel);
+    border-top: 1px solid var(--kep-line);
+    z-index: 2;
   }
-  .map-info .lab-select {
-    max-width: 430px;
+  .map-dock strong {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: 500;
+  }
+  .map-dock .MuiButton-root {
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+  .map-summary .lab-workbench {
+    display: none;
+  }
+  .map-completion {
+    padding-block: 16px;
+  }
+  .map-subnav {
+    padding-block: 14px 0;
+  }
+}
+@media (min-width: 651px) and (max-width: 1120px) {
+  .map-label {
+    font-size: 20px;
   }
 }
 @media (max-width: 650px) {
-  .labs .lab-map-head h2 {
-    font-size: 20px;
+  .lab-map {
+    --lab-pad: 15px;
+    --lab-gap: 15px;
+  }
+  .map-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .map-tools .map-finder {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  .map-arrows button {
+    width: 38px;
+    height: 38px;
+  }
+  .map-sections {
+    margin-top: 1px;
+  }
+  .map-sections button.lab-plain {
+    padding-inline: 1px;
+  }
+  .map-legend {
+    gap: 5px 14px;
   }
   .map-footer,
   .map-legend {
-    padding: 11px var(--lab-pad);
+    padding-block: 10px;
   }
-  .map-legend {
-    gap: 14px !important;
-  }
+  .map-legend .lab-status,
   .map-footer small {
-    font-size: 11px;
-    max-width: 52%;
-  }
-  .map-canvas {
-    max-height: none;
+    font-size: 12px;
   }
   .map-label {
-    font-size: 21px;
+    font-size: 19px;
   }
-  .map-number {
-    font-size: 20px;
+  .map-select h2 {
+    white-space: normal;
+    font-size: 19px;
   }
-  .map-info h2 {
-    margin: 0;
+  .map-dock .MuiButton-root {
+    max-width: 46%;
+    min-height: 42px;
+    padding-inline: 12px;
   }
-  .lab-map-head {
-    padding-block: 14px;
-  }
-  .map-quick {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-  .map-node {
-    touch-action: pan-y pinch-zoom;
-  }
-  .map-footer small {
-    max-width: none;
-    flex: 1 0 100px;
-  }
-  .map-footer .lab-row {
-    gap: 5px;
-  }
-  .map-tile {
-    stroke-width: 3px;
+  .map-caption {
+    font-size: 12px;
   }
 }

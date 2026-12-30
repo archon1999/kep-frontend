@@ -127,6 +127,9 @@ export const resources = {
 
   Projects: '/projects',
   Labs: '/labs',
+  LabsProject: '/labs/:project',
+  LabsTask: '/labs/:project/:task',
+  LabsRun: '/labs/:project/:task/runs/:run',
   ProjectsRating: '/projects/rating',
   Project: '/projects/:slug',
 

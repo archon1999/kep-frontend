@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { KeyedMutator } from 'swr';
 import { labsRepository } from '../data-access';
 import type { LabAction, MentorQuery, MentorReply, Workspace } from '../domain';
@@ -47,5 +47,6 @@ export function useLabAction(mutate: KeyedMutator<Workspace>) {
       setPending(false);
     }
   };
-  return { send, pending, problem, clear: () => setProblem('') };
+  const clear = useCallback(() => setProblem(''), []);
+  return { send, pending, problem, clear };
 }

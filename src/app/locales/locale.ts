@@ -31,6 +31,7 @@ export const normalizeSupportedLocale = (value?: string | null): SupportedLocale
 const entryLocale =
   typeof window !== 'undefined' &&
   (window.location?.pathname === resources.Labs ||
+    window.location?.pathname?.startsWith(resources.Labs + '/') ||
     window.location?.pathname?.startsWith(resources.Individual.split(':')[0]) ||
     getIndividualAlias(window.location?.pathname || ''))
     ? 'uz-UZ'

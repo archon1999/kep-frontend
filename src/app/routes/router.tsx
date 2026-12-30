@@ -903,6 +903,11 @@ export const routes: RouteObject[] = [
         ],
       },
 
+      ...[resources.LabsProject, resources.LabsTask, resources.LabsRun].map((path) => ({
+        path,
+        element: withAuthGuard(withSuspense(<LabsPage />)),
+        handle: { titleKey: 'labs.title' },
+      })),
       {
         path: resources.HackathonProject,
         element: withSuspense(<HackathonProjectPage />),

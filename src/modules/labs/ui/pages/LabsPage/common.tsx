@@ -1,7 +1,18 @@
 import { useTranslation } from 'react-i18next';
-import { type LabAction, type Ticket, type Workspace } from '../../../domain';
+import { generatePath } from 'react-router';
+import { resources } from 'app/routes/resources';
+import type { LabAction, Project, Ticket, Workspace } from '../../../domain';
 
-export type Project = 'solo' | 'team';
+export type { Project };
+export function labPath(project: Project, task?: string, run?: number | string) {
+  if (!task) return generatePath(resources.LabsProject, { project });
+  if (run !== undefined)
+    return generatePath(resources.LabsRun, { project, task, run: String(run) });
+  return generatePath(resources.LabsTask, { project, task });
+}
+export const labMapPath = (project: Project, focus?: string) =>
+  labPath(project) + (focus ? '#' + encodeURIComponent(focus) : '');
+
 export type Navigate = (project: Project, task?: string, run?: number) => void;
 export type WorkProps = { data: Workspace; go: Navigate };
 export type Actions = { busy: boolean; send: (request: LabAction) => Promise<boolean> };
@@ -51,6 +62,13 @@ const glyphs = {
   team: 'M5 8v8m14 0v-6q0-5-5-5h-3m3-3-3 3 3 3M8 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   lock: 'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3',
   layers: 'm12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5',
+  map: 'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15',
+  panel: 'M3 4h18v16H3zM9 4v16m5-11 3 3-3 3',
+  closePanel: 'M3 4h18v16H3zM9 4v16m8-11-3 3 3 3',
+  list: 'M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11',
+  forward: 'M9 5l7 7-7 7',
+  prev: 'M15 5l-7 7 7 7',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
   code: 'M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
   branch:
     'M5 7v10m0-1q0-4 6-4t7-5M8 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0',

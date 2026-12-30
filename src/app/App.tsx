@@ -75,6 +75,7 @@ const InitialSplashController = () => {
 const App = () => {
   const { pathname, search, hash } = useLocation();
   const isGameDetail = Boolean(useMatch(`${resources.Games}/:gameId`));
+  const isLabsWorkspace = Boolean(useMatch(`${resources.LabsProject}/*`));
   const { mode } = useThemeMode();
   const { configDispatch } = useSettingsContext();
 
@@ -112,12 +113,12 @@ const App = () => {
       <DocumentTitleProvider>
         <NewYearMusicProvider>
           <Outlet />
-          <NewYearScene placement="viewport" />
+          {!isLabsWorkspace && <NewYearScene placement="viewport" />}
           <SignedInSubmissionFeedback />
         </NewYearMusicProvider>
         <AccountSetupDialog />
         {!isGameDetail && <SettingsPanel />}
-        {!isGameDetail && <SettingPanelToggler />}
+        {!isGameDetail && !isLabsWorkspace && <SettingPanelToggler />}
       </DocumentTitleProvider>
     </AuthProvider>
   );

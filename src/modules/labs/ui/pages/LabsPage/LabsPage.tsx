@@ -1,5 +1,5 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Navigate as Redirect, useLocation, useNavigate, useParams } from 'react-router';
 import {
   Alert,
   Button,
@@ -10,14 +10,18 @@ import {
   LinearProgress,
 } from '@mui/material';
 import { useAuth } from 'app/providers/AuthProvider';
+import { resources } from 'app/routes/resources';
 import FramedPage from 'shared/components/sections/common/FramedPage';
+import { WorkspaceRoot } from 'shared/components/sections/common/Workspace';
 import { useCourse, useLabAction, useLabs } from '../../../application';
-import { active, requestedRun } from '../../../domain';
+import { active, requestedRun, resolveLabPage } from '../../../domain';
 import Overview from './Overview';
+import ProjectBar from './ProjectBar';
 import type { ProofDraft } from './ProofForm';
 import Workspace from './Workspace';
-import { type Navigate, nextStep, nextTicket, useLabels } from './common';
+import { type Navigate, labMapPath, labPath, nextStep, nextTicket, useLabels } from './common';
 import './labs.css';
+import './workspace.css';
 
 const LessonMap = lazy(() => import('./LessonMap'));
 
@@ -34,41 +38,13 @@ export default function LabsPage() {
   const error = workspaceError || course.error;
   const data = progress && course.data ? { ...progress, ...course.data } : undefined;
   const { send, pending, problem, clear } = useLabAction(mutate);
-  const [params, setParams] = useSearchParams();
+  const route = useParams<'project' | 'task' | 'run'>();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [reset, setReset] = useState(false);
-  const page = useRef<HTMLDivElement>(null);
-  const project = params.get('project');
-  const team = project === 'team';
-  const home = !team && project !== 'solo';
-  const chosen = params.get('task') || '';
-  const map = !home && params.get('map') === '1';
   useEffect(() => {
-    page.current?.closest('[data-page-scroll]')?.scrollTo({ top: 0, behavior: 'instant' });
-  }, [project, chosen, map, problem]);
-  useEffect(() => {
-    if (!data) return;
-    // Old shared links may point at a specific task. Keep that destination,
-    // but never render a mixed, project-less map.
-    if (home) {
-      if (!params.has('map') && !params.has('node')) return;
-      const node = params.get('node') || chosen;
-      const owner = data.steps.includes(node)
-        ? 'solo'
-        : data.tickets.some((ticket) => ticket.key === node)
-          ? 'team'
-          : undefined;
-      setParams(
-        owner && params.get('map') === '1' ? { project: owner, task: node, map: '1' } : {},
-        { replace: true },
-      );
-      return;
-    }
-    if (map) return;
-    const task = team ? nextTicket(data).key : nextStep(data);
-    if (!(team ? data.tickets.some((t) => t.key === chosen) : data.steps.includes(chosen))) {
-      setParams({ project: team ? 'team' : 'solo', task }, { replace: true });
-    }
-  }, [data, home, team, chosen, setParams, params, map]);
+    clear();
+  }, [location.pathname, clear]);
   if (!data || [401, 403, 404].includes(error?.status))
     return error ? (
       <Alert
@@ -90,35 +66,33 @@ export default function LabsPage() {
     ) : (
       <LinearProgress />
     );
-  const task = team
-    ? (data.tickets.find((t) => t.key === chosen) || nextTicket(data)).key
-    : data.steps.includes(chosen)
-      ? chosen
-      : nextStep(data);
+  const page = resolveLabPage(data, route, location.search, location.hash.slice(1));
+  const project = page?.project;
+  const team = project === 'team';
+  const go: Navigate = (target, id, run) => navigate(labPath(target, id, run));
+  // Keep old bookmarks and links in Jira working, without adding a history entry.
+  if (page && !route.project) {
+    const run = requestedRun(page.run ?? null);
+    return (
+      <Redirect
+        replace
+        to={
+          page.task
+            ? labPath(page.project, page.task, run || undefined)
+            : labMapPath(page.project, page.focus)
+        }
+      />
+    );
+  }
+  if ((!project && route.project) || (route.task && !page?.task))
+    return <Redirect replace to={project ? labPath(project) : resources.Labs} />;
   const busy = pending || data.runs.some((r) => active(r.state));
-  const go: Navigate = (target, id, run) => {
-    clear();
-    setParams({
-      project: target,
-      task: id || (target === 'solo' ? nextStep(data) : nextTicket(data).key),
-      ...(run ? { run: String(run) } : {}),
-    });
-  };
-  const openMap = () => {
-    clear();
-    const next = new URLSearchParams(params);
-    next.set('map', '1');
-    setParams(next);
-  };
-  const closeMap = () => {
-    const next = new URLSearchParams(params);
-    next.delete('map');
-    next.delete('node');
-    setParams(next);
-  };
+  const task = page?.task || page?.focus || (team ? nextTicket(data).key : nextStep(data));
+  const Frame = project ? WorkspaceRoot : FramedPage;
   return (
-    <FramedPage>
-      <div className="labs" ref={page}>
+    <Frame>
+      <div className={project ? 'labs lab-shell ' + project : 'labs'}>
+        {project && <ProjectBar data={data} project={project} task={task} map={!page?.task} />}
         {problem && (
           <Alert severity="error" onClose={clear}>
             {tr(
@@ -130,24 +104,28 @@ export default function LabsPage() {
             )}
           </Alert>
         )}
-        {map ? (
+        {project && !page?.task ? (
           <Suspense fallback={<LinearProgress />}>
             <LessonMap
               key={project}
               team={team}
               data={data}
-              go={go}
               initial={task}
-              close={closeMap}
+              select={(focus) =>
+                navigate(labMapPath(project, focus), {
+                  replace: true,
+                  preventScrollReset: true,
+                })
+              }
             />
           </Suspense>
-        ) : home ? (
+        ) : !project ? (
           <Overview {...{ data, go }} onReset={() => setReset(true)} />
         ) : (
           <Workspace
             drafts={drafts}
-            {...{ data, go, team, task, busy, send, openMap }}
-            runId={requestedRun(params.get('run'))}
+            {...{ data, go, team, task, busy, send }}
+            runId={requestedRun(page?.run ?? null)}
           />
         )}
         <Dialog open={reset} onClose={() => setReset(false)}>
@@ -168,6 +146,6 @@ export default function LabsPage() {
           </DialogActions>
         </Dialog>
       </div>
-    </FramedPage>
+    </Frame>
   );
 }

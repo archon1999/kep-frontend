@@ -1,8 +1,6 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { type ReactNode, useState } from 'react';
+import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import { Button, MenuItem, TextField, useMediaQuery } from '@mui/material';
-import { resources } from 'app/routes/resources';
-import PageHeader from 'shared/components/sections/common/PageHeader';
 import { useAttempts } from '../../../application';
 import { sampleChoices, shortCommit, submissionUrl, suggestedCommit } from '../../../domain';
 import Coach from './Coach';
@@ -18,7 +16,6 @@ import {
   Status,
   type WorkProps,
   badge,
-  board,
   git,
   jira,
   useLabels,
@@ -36,24 +33,11 @@ type Props = WorkProps &
     team: boolean;
     task: string;
     runId: number;
-    openMap: () => void;
     drafts: Map<string, ProofDraft>;
   };
 
-export default function Workspace({
-  data,
-  go,
-  busy,
-  send,
-  task,
-  team,
-  runId,
-  openMap,
-  drafts,
-}: Props) {
+export default function Workspace({ data, go, busy, send, task, team, runId, drafts }: Props) {
   const { tr } = useLabels(data);
-  const mobile = useMediaQuery('(max-width:960px)');
-  const [wide, setWide] = useState(false);
   const lesson = data.lessons?.[task];
   const unit = data.modules?.find((m) => m.tasks.includes(task));
   const [samples, setSamples] = useState<Record<string, string>>({});
@@ -103,416 +87,404 @@ export default function Workspace({
       ? '/tree/main/reference'
       : '/blob/main/reference/' + original + '/project-sidebar.component.ts');
   return (
-    <div className={'lab-work ' + slug}>
-      <PageHeader
-        variant="detail"
-        title={tr(slug)}
-        backTo={mobile ? undefined : resources.Labs}
-        backLabel={tr('title')}
-        actionComponent={
-          <div className="lab-row">
-            {!mobile && (
-              <Button
-                onClick={() => setWide((value) => !value)}
-                aria-pressed={wide}
-                size="small"
-                startIcon={<Glyph name={wide ? 'back' : 'expand'} size={16} />}
-              >
-                {tr(wide ? 'showTasks' : 'readWide')}
-              </Button>
-            )}
-            {mobile && (
-              <Button
-                component={Link}
-                to={resources.Labs}
-                size="small"
-                startIcon={<Glyph name="back" size={16} />}
-              >
-                {tr('title')}
-              </Button>
-            )}
-            <Button
-              onClick={openMap}
-              startIcon={<Glyph name="layers" />}
-              size="small"
-              variant="outlined"
-            >
-              {tr('mapShort')}
-            </Button>
-            {source && <External href={source}>GitHub</External>}
-            {!demo && team && <External href={board}>{tr('boardLink')}</External>}
-            {demo && <span className="lab-beta">{tr('demo')}</span>}
-          </div>
-        }
-      />
-      <div className={'lab-workspace' + (wide && !mobile ? ' lab-wide' : '')}>
+    <main className={'lab-work ' + slug} id="main-content">
+      <div className="lab-workspace">
         <TaskNav {...{ data, team, task, go }} />
-        <article
-          className="lab-detail"
-          id="lab-current-lesson"
-          tabIndex={-1}
-          key={'lesson-' + task}
-        >
-          <header className="lab-between">
-            <div className="lab-caption">
-              {team && !demo ? (
-                <External href={jira + '/browse/' + task}>{task}</External>
-              ) : team ? (
-                task
-              ) : unit ? (
-                unit.title + ' · ' + (unit.tasks.indexOf(task) + 1) + ' / ' + unit.tasks.length
-              ) : (
-                tr('stage') + ' ' + (steps.indexOf(task) + 1) + ' / ' + steps.length
-              )}
-            </div>
-            {team || done || locked ? (
-              <Status state={team ? badge(selected) : done ? 'complete' : 'waiting'} />
-            ) : (
-              <span className="lab-key">
-                {lesson ? task.toUpperCase() : deployment ? task : 'local'}
-              </span>
-            )}
-          </header>
-          <StudioHeading
-            task={task}
-            team={team}
-            kind={lesson?.kind || kind}
-            title={tr(kind)}
-            description={tr(kind + 'Text')}
-            moduleId={unit?.id || 'team'}
-            tags={
-              lesson?.tags ||
-              (team
-                ? ['Angular', 'GitHub', 'Jira']
-                : deployment
-                  ? ['HTTPS', 'GitHub', 'Playwright']
-                  : ['HTML', 'JavaScript', 'Playwright'])
-            }
-            done={done}
-            locked={!!locked}
-          />
-          {team && (
-            <div className="lab-row lab-origin">
-              <Glyph name="code" />
-              <span>{original}</span>
-              {source && <External href={reference}>{tr('sourceVersion')}</External>}
-            </div>
-          )}
-          {deployment && target && !demo && (
-            <div className="lab-origin">
-              <External href={target}>{target}</External>
-            </div>
-          )}
-          <section className="lab-requirements">
-            <div className="lab-between">
-              <h3 className="lab-row">
-                <Glyph name="target" size={19} />
-                {tr('acceptance')}
-              </h3>
-              <button
-                className="lab-plain lab-report-link"
-                onClick={() => {
-                  const el = document.getElementById('lab-report-start');
-                  el?.focus({ preventScroll: true });
-                  el?.scrollIntoView({ block: 'start' });
-                }}
-              >
-                {current ? tr('jumpReport') + ' #' + current.id : tr('review')}{' '}
-                <Glyph name="down" size={14} />
-              </button>
-            </div>
-            <ol>
-              {criteria.map((item, i) => {
-                const status =
-                  !team && reported?.[lesson ? 'criterion' + (i + 1) : checks[kind]?.[i]];
-                const checked = !team && typeof status === 'boolean';
-                return (
-                  <li key={i}>
-                    {checked ? (
-                      <span
-                        className={status ? 'passed' : 'failed'}
-                        aria-label={
-                          tr(status ? 'successCheck' : 'failedCheck') + ' #' + current?.id
-                        }
-                        role="img"
-                      >
-                        <Glyph name={status ? 'pass' : 'cross'} size={16} />
-                      </span>
-                    ) : (
-                      <span>{String(i + 1).padStart(2, '0')}</span>
-                    )}
-                    {item}
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-          <div className="lab-tools">
-            {!demo && (
-              <details className="lab-howto">
-                <summary>
-                  <Glyph name="branch" />
-                  {tr(team ? 'teamGuide' : 'soloGuide')}
-                  <Glyph name="down" size={15} />
-                </summary>
-                {team ? (
-                  <>
-                    <ol>
-                      <li>{tr('claimHelp')}</li>
-                      <li>{tr('forkHelp')}</li>
-                      <li>
-                        {tr('branchHelp')}{' '}
-                        <code>
-                          {task} · {tr(kind)}
-                        </code>
-                      </li>
-                    </ol>
-                    {source && <External href={source + '#readme'}>README · GitHub</External>}
-                  </>
+        <TaskPanes>
+          <article
+            className="lab-detail"
+            id="lab-current-lesson"
+            tabIndex={-1}
+            key={'lesson-' + task}
+          >
+            <header className="lab-between">
+              <div className="lab-caption">
+                {team && !demo ? (
+                  <External href={jira + '/browse/' + task}>{task}</External>
+                ) : team ? (
+                  task
+                ) : unit ? (
+                  unit.title + ' · ' + (unit.tasks.indexOf(task) + 1) + ' / ' + unit.tasks.length
                 ) : (
-                  <>
-                    <p>{tr(lesson ? 'proofReal' : 'soloBrief')}</p>
-                    <p>{tr('linkHelp')}</p>
-                    {deployment && (
-                      <p>
-                        {tr('deployHelp')}{' '}
-                        <code>{'{"commit":"' + (previous ? previous.slice(-40) : '…') + '"}'}</code>
-                      </p>
-                    )}
-                    {source && <External href={source + '/commits'}>{tr('commits')}</External>}
-                  </>
-                )}
-              </details>
-            )}
-            <Practice title={tr(kind)} detail={tr(kind + 'Text')} criteria={criteria} />
-          </div>
-          {locked && (
-            <div className="lab-dependency">
-              <Glyph name="lock" />
-              {tr('needs')}{' '}
-              <button className="lab-plain lab-external" onClick={() => go('solo', requires)}>
-                {tr(requires)} <Glyph name="arrow" />
-              </button>
-            </div>
-          )}
-          {team && !done && !selected.mine && (
-            <div className="lab-form">
-              <p>{tr('claimHelp')}</p>
-              <div className="lab-row">
-                <Button
-                  variant="contained"
-                  disabled={busy || selected.taken || !!mine}
-                  onClick={() => void send({ action: 'take', task })}
-                  endIcon={<Glyph name="arrow" />}
-                >
-                  {tr(selected.taken ? 'taken' : 'claim')}
-                </Button>
-                {mine && (
-                  <Button onClick={() => go('team', mine.key)}>
-                    {tr('mineOnly')} · {mine.key}
-                  </Button>
+                  tr('stage') + ' ' + (steps.indexOf(task) + 1) + ' / ' + steps.length
                 )}
               </div>
+              {team || done || locked ? (
+                <Status state={team ? badge(selected) : done ? 'complete' : 'waiting'} />
+              ) : (
+                <span className="lab-key">
+                  {lesson ? task.toUpperCase() : deployment ? task : 'local'}
+                </span>
+              )}
+            </header>
+            <StudioHeading
+              task={task}
+              team={team}
+              kind={lesson?.kind || kind}
+              title={tr(kind)}
+              description={tr(kind + 'Text')}
+              moduleId={unit?.id || 'team'}
+              tags={
+                lesson?.tags ||
+                (team
+                  ? ['Angular', 'GitHub', 'Jira']
+                  : deployment
+                    ? ['HTTPS', 'GitHub', 'Playwright']
+                    : ['HTML', 'JavaScript', 'Playwright'])
+              }
+              done={done}
+              locked={!!locked}
+            />
+            {team && (
+              <div className="lab-row lab-origin">
+                <Glyph name="code" />
+                <span>{original}</span>
+                {source && <External href={reference}>{tr('sourceVersion')}</External>}
+              </div>
+            )}
+            {deployment && target && !demo && (
+              <div className="lab-origin">
+                <External href={target}>{target}</External>
+              </div>
+            )}
+            <section className="lab-requirements">
+              <div className="lab-between">
+                <h3 className="lab-row">
+                  <Glyph name="target" size={19} />
+                  {tr('acceptance')}
+                </h3>
+                <button
+                  className="lab-plain lab-report-link"
+                  onClick={() => {
+                    const el = document.getElementById('lab-report-start');
+                    el?.focus({ preventScroll: true });
+                    el?.scrollIntoView({ block: 'start' });
+                  }}
+                >
+                  {current ? tr('jumpReport') + ' #' + current.id : tr('feedback')}{' '}
+                  <Glyph name="down" size={14} />
+                </button>
+              </div>
+              <ol>
+                {criteria.map((item, i) => {
+                  const status =
+                    !team && reported?.[lesson ? 'criterion' + (i + 1) : checks[kind]?.[i]];
+                  const checked = !team && typeof status === 'boolean';
+                  return (
+                    <li key={i}>
+                      {checked ? (
+                        <span
+                          className={status ? 'passed' : 'failed'}
+                          aria-label={
+                            tr(status ? 'successCheck' : 'failedCheck') + ' #' + current?.id
+                          }
+                          role="img"
+                        >
+                          <Glyph name={status ? 'pass' : 'cross'} size={16} />
+                        </span>
+                      ) : (
+                        <span>{String(i + 1).padStart(2, '0')}</span>
+                      )}
+                      {item}
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+            <div className="lab-tools">
+              {!demo && (
+                <details className="lab-howto">
+                  <summary>
+                    <Glyph name="branch" />
+                    {tr(team ? 'teamGuide' : 'soloGuide')}
+                    <Glyph name="down" size={15} />
+                  </summary>
+                  {team ? (
+                    <>
+                      <ol>
+                        <li>{tr('claimHelp')}</li>
+                        <li>{tr('forkHelp')}</li>
+                        <li>
+                          {tr('branchHelp')}{' '}
+                          <code>
+                            {task} · {tr(kind)}
+                          </code>
+                        </li>
+                      </ol>
+                      {source && <External href={source + '#readme'}>README · GitHub</External>}
+                    </>
+                  ) : (
+                    <>
+                      <p>{tr(lesson ? 'proofReal' : 'soloBrief')}</p>
+                      <p>{tr('linkHelp')}</p>
+                      {deployment && (
+                        <p>
+                          {tr('deployHelp')}{' '}
+                          <code>
+                            {'{"commit":"' + (previous ? previous.slice(-40) : '…') + '"}'}
+                          </code>
+                        </p>
+                      )}
+                      {source && <External href={source + '/commits'}>{tr('commits')}</External>}
+                    </>
+                  )}
+                </details>
+              )}
+              <Practice title={tr(kind)} detail={tr(kind + 'Text')} criteria={criteria} />
             </div>
-          )}
-          {done && (
-            <div className="lab-next">
-              {team ? (
-                open && (
+            {locked && (
+              <div className="lab-dependency">
+                <Glyph name="lock" />
+                {tr('needs')}{' '}
+                <button className="lab-plain lab-external" onClick={() => go('solo', requires)}>
+                  {tr(requires)} <Glyph name="arrow" />
+                </button>
+              </div>
+            )}
+            {team && !done && !selected.mine && (
+              <div className="lab-form">
+                <p>{tr('claimHelp')}</p>
+                <div className="lab-row">
+                  <Button
+                    variant="contained"
+                    disabled={busy || selected.taken || !!mine}
+                    onClick={() => void send({ action: 'take', task })}
+                    endIcon={<Glyph name="arrow" />}
+                  >
+                    {tr(selected.taken ? 'taken' : 'claim')}
+                  </Button>
+                  {mine && (
+                    <Button onClick={() => go('team', mine.key)}>
+                      {tr('mineOnly')} · {mine.key}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+            {done && (
+              <div className="lab-next">
+                {team ? (
+                  open && (
+                    <Button
+                      variant="contained"
+                      endIcon={<Glyph name="arrow" />}
+                      onClick={() => go('team', open.key)}
+                    >
+                      {tr('nextIssue')} · {open.key}
+                    </Button>
+                  )
+                ) : available.length > 0 ? (
+                  <>
+                    <h3>{tr('choosePath')}</h3>
+                    {available.map((step) => (
+                      <button
+                        key={step}
+                        className="lab-plain lab-between"
+                        onClick={() => go('solo', step)}
+                      >
+                        {tr(step)}
+                        <Glyph name="arrow" />
+                      </button>
+                    ))}
+                  </>
+                ) : (
                   <Button
                     variant="contained"
                     endIcon={<Glyph name="arrow" />}
-                    onClick={() => go('team', open.key)}
+                    onClick={() => go('team')}
                   >
-                    {tr('nextIssue')} · {open.key}
-                  </Button>
-                )
-              ) : available.length > 0 ? (
-                <>
-                  <h3>{tr('choosePath')}</h3>
-                  {available.map((step) => (
-                    <button
-                      key={step}
-                      className="lab-plain lab-between"
-                      onClick={() => go('solo', step)}
-                    >
-                      {tr(step)}
-                      <Glyph name="arrow" />
-                    </button>
-                  ))}
-                </>
-              ) : (
-                <Button
-                  variant="contained"
-                  endIcon={<Glyph name="arrow" />}
-                  onClick={() => go('team')}
-                >
-                  {tr('team')}
-                </Button>
-              )}
-              {!team && !showForm && (
-                <button className="lab-plain lab-external" onClick={() => setEditing(latest.id)}>
-                  {tr('retryTask')}
-                </button>
-              )}
-            </div>
-          )}
-          {showForm && lesson && !linking && (
-            <ProofForm
-              drafts={drafts}
-              previousFiles={latest?.report.files}
-              lesson={lesson}
-              task={task}
-              repo={repo}
-              options={options}
-              initial={input}
-              busy={busy}
-              demo={demo}
-              submit={(action) => {
-                if (runId) go(slug, task);
-                return send(action);
-              }}
-            />
-          )}
-          {showForm && (!lesson || linking) && (
-            <form
-              className="lab-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (blocked) return;
-                if (runId) go(slug, task);
-                void send({
-                  action: linking ? 'connect' : 'submit',
-                  task,
-                  ...(demo ? { sample: input } : { url: cleaned }),
-                });
-              }}
-            >
-              <div className="lab-between">
-                <h3>{tr(linking ? 'connect' : 'submitTitle')}</h3>
-                {team && (
-                  <Button
-                    size="small"
-                    disabled={busy}
-                    onClick={() => void send({ action: 'release', task })}
-                  >
-                    {tr('release')}
+                    {tr('team')}
                   </Button>
                 )}
+                {!team && !showForm && (
+                  <button className="lab-plain lab-external" onClick={() => setEditing(latest.id)}>
+                    {tr('retryTask')}
+                  </button>
+                )}
               </div>
-              {demo ? (
-                <>
-                  <p>{tr(deployment ? 'previewStep' : team ? 'previewDiff' : 'samplesIntro')}</p>
-                  {!team && requires && (
-                    <small className="lab-note">
-                      {tr('qualifiedSample')} · {tr(requires)}
-                    </small>
-                  )}
-                  <TextField
-                    size="small"
-                    fullWidth
-                    select
-                    label={tr('example')}
-                    disabled={busy}
-                    value={input}
-                    onChange={(e) => setSamples({ ...samples, [slug]: e.target.value })}
-                  >
-                    {options.map((name) => (
-                      <MenuItem key={name} value={name}>
-                        {tr(name)}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                </>
-              ) : (
-                <>
+            )}
+            {showForm && lesson && !linking && (
+              <ProofForm
+                drafts={drafts}
+                previousFiles={latest?.report.files}
+                lesson={lesson}
+                task={task}
+                repo={repo}
+                options={options}
+                initial={input}
+                busy={busy}
+                demo={demo}
+                submit={(action) => {
+                  if (runId) go(slug, task);
+                  return send(action);
+                }}
+              />
+            )}
+            {showForm && (!lesson || linking) && (
+              <form
+                className="lab-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (blocked) return;
+                  if (runId) go(slug, task);
+                  void send({
+                    action: linking ? 'connect' : 'submit',
+                    task,
+                    ...(demo ? { sample: input } : { url: cleaned }),
+                  });
+                }}
+              >
+                <div className="lab-between">
+                  <h3>{tr(linking ? 'connect' : 'submitTitle')}</h3>
                   {team && (
-                    <p>
-                      {tr('prTitle')} ·{' '}
-                      <code>
-                        {task} {tr(kind)}
-                      </code>
-                    </p>
+                    <Button
+                      size="small"
+                      disabled={busy}
+                      onClick={() => void send({ action: 'release', task })}
+                    >
+                      {tr('release')}
+                    </Button>
                   )}
-                  <p>
-                    {tr(
-                      team
-                        ? 'mergeInfo'
-                        : linking
-                          ? 'connectHelp'
-                          : deployment
-                            ? 'deployHelp'
-                            : 'linkHelp',
+                </div>
+                {demo ? (
+                  <>
+                    <p>{tr(deployment ? 'previewStep' : team ? 'previewDiff' : 'samplesIntro')}</p>
+                    {!team && requires && (
+                      <small className="lab-note">
+                        {tr('qualifiedSample')} · {tr(requires)}
+                      </small>
                     )}
-                  </p>
-                  {missingTarget && <p role="status">{tr('missingTarget')}</p>}
-                  {previous && previous !== cleaned && (
-                    <div>
-                      <Button
-                        variant="outlined"
-                        size="small"
-                        disabled={busy}
-                        onClick={() => setUrls({ ...urls, [field]: previous })}
-                      >
-                        {tr('useCommit')} · {shortCommit(previous)}
-                      </Button>
-                    </div>
-                  )}
-                  <TextField
-                    size="small"
-                    fullWidth
-                    type="url"
-                    required
-                    error={!!url.trim() && !cleaned}
-                    helperText={
-                      !!url.trim() && !cleaned
-                        ? tr(linking ? 'invalidRepo' : team ? 'invalidPr' : 'invalidCommit')
-                        : undefined
-                    }
-                    label={tr(linking ? 'setup' : team ? 'prUrl' : 'commitUrl')}
-                    placeholder={
-                      git + (repo || 'owner/repo') + (linking ? '' : team ? '/pull/…' : '/commit/…')
-                    }
-                    disabled={busy}
-                    value={url}
-                    onChange={(e) => setUrls({ ...urls, [field]: e.target.value })}
-                  />
-                  <small className="lab-note">{tr('reviewNotice')}</small>
-                </>
-              )}
-              <div>
-                <Button
-                  variant="contained"
-                  type="submit"
-                  disabled={blocked}
-                  endIcon={<Glyph name="arrow" />}
-                >
-                  {tr(linking ? 'connect' : latest ? 'retry' : 'check')}
-                </Button>
-              </div>
-            </form>
-          )}
-          {data.ai && (!runId || current) && (
-            <Coach
-              key={task + '-' + (current?.id || 0)}
-              task={task}
-              run={current?.id}
-              data={data}
-              go={go}
-            />
-          )}
-        </article>
-        <Review
-          key={'review-' + task}
-          kind={kind}
-          lesson={lesson}
-          history={history}
-          pinned={!!runId}
-          choose={(id) => go(slug, task, id)}
-          completed={done}
-          pr={team ? selected.pr : undefined}
-        />
+                    <TextField
+                      size="small"
+                      fullWidth
+                      select
+                      label={tr('example')}
+                      disabled={busy}
+                      value={input}
+                      onChange={(e) => setSamples({ ...samples, [slug]: e.target.value })}
+                    >
+                      {options.map((name) => (
+                        <MenuItem key={name} value={name}>
+                          {tr(name)}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </>
+                ) : (
+                  <>
+                    {team && (
+                      <p>
+                        {tr('prTitle')} ·{' '}
+                        <code>
+                          {task} {tr(kind)}
+                        </code>
+                      </p>
+                    )}
+                    <p>
+                      {tr(
+                        team
+                          ? 'mergeInfo'
+                          : linking
+                            ? 'connectHelp'
+                            : deployment
+                              ? 'deployHelp'
+                              : 'linkHelp',
+                      )}
+                    </p>
+                    {missingTarget && <p role="status">{tr('missingTarget')}</p>}
+                    {previous && previous !== cleaned && (
+                      <div>
+                        <Button
+                          variant="outlined"
+                          size="small"
+                          disabled={busy}
+                          onClick={() => setUrls({ ...urls, [field]: previous })}
+                        >
+                          {tr('useCommit')} · {shortCommit(previous)}
+                        </Button>
+                      </div>
+                    )}
+                    <TextField
+                      size="small"
+                      fullWidth
+                      type="url"
+                      required
+                      error={!!url.trim() && !cleaned}
+                      helperText={
+                        !!url.trim() && !cleaned
+                          ? tr(linking ? 'invalidRepo' : team ? 'invalidPr' : 'invalidCommit')
+                          : undefined
+                      }
+                      label={tr(linking ? 'setup' : team ? 'prUrl' : 'commitUrl')}
+                      placeholder={
+                        git +
+                        (repo || 'owner/repo') +
+                        (linking ? '' : team ? '/pull/…' : '/commit/…')
+                      }
+                      disabled={busy}
+                      value={url}
+                      onChange={(e) => setUrls({ ...urls, [field]: e.target.value })}
+                    />
+                    <small className="lab-note">{tr('reviewNotice')}</small>
+                  </>
+                )}
+                <div>
+                  <Button
+                    variant="contained"
+                    type="submit"
+                    disabled={blocked}
+                    endIcon={<Glyph name="arrow" />}
+                  >
+                    {tr(linking ? 'connect' : latest ? 'retry' : 'check')}
+                  </Button>
+                </div>
+              </form>
+            )}
+            {data.ai && (!runId || current) && (
+              <Coach
+                key={task + '-' + (current?.id || 0)}
+                task={task}
+                run={current?.id}
+                data={data}
+                go={go}
+              />
+            )}
+          </article>
+          <Review
+            key={'review-' + task}
+            kind={kind}
+            lesson={lesson}
+            history={history}
+            pinned={!!runId}
+            choose={(id) => go(slug, task, id)}
+            completed={done}
+            pr={team ? selected.pr : undefined}
+          />
+        </TaskPanes>
       </div>
-    </div>
+    </main>
+  );
+}
+
+// Keep a continuous reading order on phones, including the in-page report links.
+function TaskPanes({ children }: { children: [ReactNode, ReactNode] }) {
+  const { tr } = useLabels();
+  const stacked = useMediaQuery('(max-width:960px)');
+  const narrow = useMediaQuery('(max-width:1200px)');
+  if (stacked) return <>{children}</>;
+  return (
+    <PanelGroup direction="horizontal" className="lab-split">
+      <Panel defaultSize={narrow ? 60 : 65} minSize={45}>
+        {children[0]}
+      </Panel>
+      <PanelResizeHandle
+        aria-label={tr('resize')}
+        className="lab-resize"
+        hitAreaMargins={{ fine: 8, coarse: 15 }}
+      />
+      <Panel defaultSize={narrow ? 40 : 35} minSize={narrow ? 38 : 28}>
+        {children[1]}
+      </Panel>
+    </PanelGroup>
   );
 }

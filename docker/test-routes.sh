@@ -18,7 +18,7 @@ for route in / /problems /problems/rating /problems/study-plans /projects /proje
     printf 'SEO document OK: %s\n' "$route"
 done
 
-for route in /games/world /games/keppy-world /games/code-islands /games/bug-hunt /games/logic-circuit /games/memory-grid /problems/2349 /problems/attempts/445112 /contests/502/standings /hackathons/3/projects/A /duels/320 /users/admin /settings/teams /admin/problems /admin/manage/problems/problem/2 /admin/advanced/contests/505 /judge /judge/1 '/contests?page=2' '/problems?difficulty=3'; do
+for route in /labs/solo /labs/team/OLD-1 /labs/solo/git-2/runs/10 /games/world /games/keppy-world /games/code-islands /games/bug-hunt /games/logic-circuit /games/memory-grid /problems/2349 /problems/attempts/445112 /contests/502/standings /hackathons/3/projects/A /duels/320 /users/admin /settings/teams /admin/problems /admin/manage/problems/problem/2 /admin/advanced/contests/505 /judge /judge/1 '/contests?page=2' '/problems?difficulty=3'; do
     wget -q -O "$response" "http://127.0.0.1$route"
     cmp "$response" /usr/share/nginx/html/app.html
     printf 'SPA fallback OK: %s\n' "$route"
@@ -32,6 +32,7 @@ wget -S -O /dev/null http://127.0.0.1/games/world 2>&1 | grep -iq 'Cache-Control
 printf 'SPA document cache policy OK\n'
 
 wget -S -O /dev/null http://127.0.0.1/settings/teams 2>&1 | grep -iq 'X-Robots-Tag: noindex, follow'
+wget -S -O /dev/null http://127.0.0.1/labs/solo/git-2 2>&1 | grep -iq 'X-Robots-Tag: noindex, follow'
 printf 'Private route indexing policy OK\n'
 
 # Read the entire body before inspecting the headers. Piping wget into grep -q

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { useMediaQuery } from '@mui/material';
-import { Glyph, Status, type WorkProps, badge, useLabels } from './common';
+import { Link } from 'react-router';
+import { Tooltip, useMediaQuery } from '@mui/material';
+import { Glyph, Status, type WorkProps, badge, labPath, useLabels } from './common';
 
 type RailProps = WorkProps & { task: string };
 
@@ -183,6 +184,80 @@ function Lessons({ data, task, go }: RailProps) {
   );
 }
 
+function QuickSteps({ data, team, task }: Omit<RailProps, 'go'> & { team: boolean }) {
+  const { tr } = useLabels(data);
+  const project = team ? 'team' : 'solo';
+  const keys = team ? data.tickets.map((t) => t.key) : data.steps;
+  const at = keys.indexOf(task);
+  const steps = team ? keys : data.modules?.find((m) => m.tasks.includes(task))?.tasks || keys;
+  const list = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const nav = list.current;
+    const item = nav?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (
+      nav &&
+      item &&
+      (item.offsetTop < nav.scrollTop ||
+        item.offsetTop + item.offsetHeight > nav.scrollTop + nav.clientHeight)
+    )
+      nav.scrollTop = item.offsetTop - (nav.clientHeight - item.offsetHeight) / 2;
+  }, [task]);
+  return (
+    <nav className="lab-quick" aria-label={tr(team ? 'board' : 'road')}>
+      <div ref={list}>
+        {steps.map((id) => {
+          const ticket = team ? data.tickets.find((t) => t.key === id) : undefined;
+          const state = ticket
+            ? badge(ticket)
+            : data.completed.includes(id)
+              ? 'complete'
+              : data.requires[id] && !data.completed.includes(data.requires[id])
+                ? 'waiting'
+                : 'unlocked';
+          const number = String(ticket ? id.split('-').pop() : data.steps.indexOf(id) + 1).padStart(
+            2,
+            '0',
+          );
+          const label = (ticket ? id : number) + ' · ' + tr(ticket?.kind || id) + ' · ' + tr(state);
+          return (
+            <Tooltip key={id} title={label} placement="right" arrow>
+              <Link
+                className={'lab-quick-step ' + state}
+                aria-label={label}
+                aria-current={id === task ? 'step' : undefined}
+                to={labPath(project, id)}
+              >
+                <span>{number}</span>
+                {state === 'complete' || state === 'waiting' ? (
+                  <Glyph name={state === 'complete' ? 'pass' : 'lock'} size={14} />
+                ) : (
+                  <i />
+                )}
+              </Link>
+            </Tooltip>
+          );
+        })}
+      </div>
+      <footer>
+        {([-1, 1] as const).map((delta) => {
+          const id = keys[at + delta];
+          const icon = <Glyph name={delta < 0 ? 'prev' : 'forward'} size={16} />;
+          const label = tr(delta < 0 ? 'prevTask' : 'nextTask');
+          return id ? (
+            <Tooltip title={label} key={delta} placement="right">
+              <Link to={labPath(project, id)} aria-label={label}>
+                {icon}
+              </Link>
+            </Tooltip>
+          ) : (
+            <span key={delta}>{icon}</span>
+          );
+        })}
+      </footer>
+    </nav>
+  );
+}
+
 export function TaskNav({ data, team, task, go }: RailProps & { team: boolean }) {
   const { tr } = useLabels();
   const [filter, setFilter] = useState('all');
@@ -190,7 +265,14 @@ export function TaskNav({ data, team, task, go }: RailProps & { team: boolean })
   const [search, setSearch] = useState('');
   const board = useRef<HTMLDivElement>(null);
   const mobile = useMediaQuery('(max-width:960px)');
-  const [expanded, setExpanded] = useState(false);
+  const [desktopOpen, setDesktopOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const expanded = mobile ? mobileOpen : desktopOpen;
+  const nav = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const work = nav.current?.closest('.lab-work');
+    if (work) work.scrollTop = 0;
+  }, [task]);
   const { steps, completed, tickets } = data;
   const progress = team ? tickets.filter((t) => t.done).length : completed.length;
   const markers = team
@@ -233,28 +315,45 @@ export function TaskNav({ data, team, task, go }: RailProps & { team: boolean })
     </>
   );
   return (
-    <aside className="lab-nav">
+    <aside ref={nav} className={'lab-nav' + (!expanded && !mobile ? ' lab-compact' : '')}>
       {mobile ? (
         <button
-          onClick={() => setExpanded((v) => !v)}
+          onClick={() => setMobileOpen((v) => !v)}
+          aria-controls="lab-steps"
           aria-expanded={expanded}
           className="lab-plain lab-between lab-rail-title"
         >
           {title}
         </button>
       ) : (
-        <div className="lab-between lab-rail-title">{title}</div>
+        <div className="lab-between lab-rail-title">
+          {expanded && title}
+          <Tooltip title={tr(expanded ? 'hideTasks' : 'showTasks')} placement="right">
+            <button
+              className="lab-plain lab-toggle"
+              aria-expanded={expanded}
+              aria-controls="lab-steps"
+              aria-label={tr(expanded ? 'hideTasks' : 'showTasks')}
+              onClick={() => setDesktopOpen(!expanded)}
+            >
+              <Glyph name={expanded ? 'closePanel' : 'panel'} size={21} />
+            </button>
+          </Tooltip>
+        </div>
       )}
-      <div className="lab-module-meter" aria-hidden="true">
-        {markers.map((amount, i) => (
-          <span key={i}>
-            <i style={{ width: (amount || 0) * 100 + '%' }} />
-          </span>
-        ))}
-      </div>
-      {(!mobile || expanded) && (
-        <nav aria-label={tr(team ? 'board' : 'road')}>
-          {team ? (
+      {(expanded || mobile) && (
+        <div className="lab-module-meter" aria-hidden="true">
+          {markers.map((amount, i) => (
+            <span key={i}>
+              <i style={{ width: (amount || 0) * 100 + '%' }} />
+            </span>
+          ))}
+        </div>
+      )}
+      {!mobile && !expanded && <QuickSteps {...{ data, team, task }} />}
+      <nav id="lab-steps" hidden={!expanded} aria-label={tr(team ? 'board' : 'road')}>
+        {expanded &&
+          (team ? (
             <>
               <LessonSearch value={search} onChange={setSearch} label={tr('searchIssues')} />
               <div className="lab-filters">
@@ -306,7 +405,7 @@ export function TaskNav({ data, team, task, go }: RailProps & { team: boolean })
                     key={t.key}
                     aria-current={task === t.key ? 'step' : undefined}
                     onClick={() => {
-                      setExpanded(false);
+                      setMobileOpen(false);
                       setSearch('');
                       go('team', t.key);
                     }}
@@ -326,13 +425,12 @@ export function TaskNav({ data, team, task, go }: RailProps & { team: boolean })
               data={data}
               task={task}
               go={(project, id) => {
-                setExpanded(false);
+                setMobileOpen(false);
                 go(project, id);
               }}
             />
-          )}
-        </nav>
-      )}
+          ))}
+      </nav>
     </aside>
   );
 }

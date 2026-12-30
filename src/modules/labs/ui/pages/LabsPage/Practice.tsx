@@ -36,7 +36,7 @@ export function Exercise({
         <div>
           <h3 className="lab-row">
             <Glyph name="branch" size={20} />
-            {tr('review')}
+            {tr(intro ? 'review' : 'reviewPractice')}
           </h3>
           <p>{scenario?.claim ?? tr(kind + 'Case')}</p>
         </div>
