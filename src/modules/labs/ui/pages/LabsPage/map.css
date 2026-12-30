@@ -295,17 +295,17 @@
   flex-shrink: 0;
   color: var(--accent);
 }
-.map-completion svg {
+.map-completion [role='progressbar'] > svg {
   grid-area: 1 / 1;
 }
-.map-completion svg:first-child {
+.map-completion [role='progressbar'] > svg:first-child {
   width: 100%;
   fill: none;
   stroke: var(--kep-line);
   stroke-width: 3.5;
   transform: rotate(-90deg);
 }
-.map-completion circle + circle {
+.map-completion [role='progressbar'] circle + circle {
   stroke: currentColor;
 }
 .map-completion button {
