@@ -4,6 +4,8 @@ import type { Run } from '../entities/labs.types';
 import {
   alignExamples,
   apiRuntime,
+  editProofPaths,
+  proofEditorState,
   proofPaths,
   requestedRun,
   reviewSummary,
@@ -124,4 +126,39 @@ test('production suggests the tested commit, excluding other repos, failed and s
   ];
   assert.equal(suggestedCommit({ ...data, runs }, 'production'), '');
   assert.equal(suggestedCommit({ ...data, runs: [...runs, good] }, 'production'), link);
+});
+
+test('path editing preserves other editors and restores removed files only by path', () => {
+  const files = ['README.md', 'docs/a.md'];
+  const contents = ['hello', 'another file'];
+  const deleted = editProofPaths(files, ['README.md'], contents);
+  assert.deepEqual(deleted.examples, ['hello']);
+  const undo = editProofPaths(['README.md'], files, deleted.examples, deleted.removed);
+  assert.deepEqual(undo.examples, contents);
+  const empty = editProofPaths(files, [], contents);
+  assert.deepEqual(empty.examples, []);
+  const replaced = editProofPaths([], ['docs/b.md'], empty.examples, empty.removed);
+  assert.deepEqual(replaced.examples, ['']);
+  const restored = editProofPaths([], [...files].reverse(), empty.examples, empty.removed);
+  assert.deepEqual(restored.examples, [...contents].reverse());
+  assert.equal(restored.removed.size, 0);
+});
+
+test('two files with matching contents can be deleted and restored separately', () => {
+  const { examples, removed } = editProofPaths(['a', 'b'], ['b'], ['hello', 'hello']);
+  assert.deepEqual(editProofPaths(['b'], ['b', 'a'], examples, removed).examples, [
+    'hello',
+    'hello',
+  ]);
+});
+
+test('demo proof has one shared Unicode budget, and needs five letters or numbers per editor', () => {
+  const examples = ['a'.repeat(13000), 'ф1234' + '🌿'.repeat(4995), 'not selected'];
+  assert.deepEqual(proofEditorState(['a', 'b'], examples), {
+    total: 18000,
+    oversized: false,
+    shortFile: -1,
+  });
+  assert.equal(proofEditorState(['a', 'b', 'c'], examples).oversized, true);
+  assert.equal(proofEditorState(['a', 'b'], ['hello', '!!!!ф123']).shortFile, 1);
 });

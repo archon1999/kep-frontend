@@ -6,8 +6,9 @@ import {
   type LabAction,
   type Lesson,
   type Variation,
-  alignExamples,
   apiRuntime,
+  editProofPaths,
+  proofEditorState,
   proofPaths,
   submissionUrl,
 } from '../../../domain';
@@ -26,6 +27,7 @@ export type ProofDraft = {
   url: string;
   reflection: string;
   examples: string[];
+  removed?: ReadonlyMap<string, string>;
   sample: string;
   probe: boolean;
   entry: string;
@@ -58,7 +60,7 @@ export default function ProofForm({
 }) {
   const { tr } = useLabels();
   const { i18n } = useTranslation();
-  const [restored] = useState(() => drafts.has(task));
+  const [restored, setRestored] = useState(() => drafts.has(task));
   const [draft, setDraft] = useState<ProofDraft>(
     () =>
       drafts.get(task) ?? {
@@ -85,8 +87,19 @@ export default function ProofForm({
   }, [challenge?.ticket]);
   const update = (patch: Partial<ProofDraft>) => {
     const next = { ...draft, ...patch };
+    // Changing the evidence invalidates any challenge issued in a different language.
+    if (!challenge && !patch.followUp) next.followUp = undefined;
     setDraft(next);
-    if (next.paths || next.url || next.reflection || next.examples.some(Boolean) || next.probe)
+    if (
+      next.paths ||
+      next.url ||
+      next.reflection ||
+      next.examples.some(Boolean) ||
+      next.removed?.size ||
+      next.sample !== initial ||
+      next.probe ||
+      next.port !== '8173'
+    )
       drafts.set(task, next);
     else drafts.delete(task);
   };
@@ -98,12 +111,11 @@ export default function ProofForm({
     const nextFiles = proofPaths(value);
     update({
       paths: value,
-      examples: demo ? alignExamples(files, nextFiles, examples) : [],
+      ...(demo ? editProofPaths(files, nextFiles, examples, draft.removed) : {}),
       entry: nextFiles.includes(draft.entry) ? draft.entry : '',
     });
   };
-  const oversized =
-    demo && examples.slice(0, files.length).reduce((sum, s) => sum + s.length, 0) > 18000;
+  const { oversized, total, shortFile } = proofEditorState(demo ? files : [], examples);
   const checkedUrl = submissionUrl(url, repo, false);
   const badFiles =
     files.length > 5 ||
@@ -116,27 +128,41 @@ export default function ProofForm({
           .some((p) => !p || p === '.' || p === '..' || p.length > 100 || p !== p.trim()) ||
         f.includes('\\') ||
         f.includes('://') ||
-        /^(?:.*\/)?\.env/i.test(f),
+        /(?:^|\/)\.env|\.(?:pem|p12|pfx|key)$/i.test(f),
     );
-  const invalidAnswer =
+  const selectedLines =
+    demo && challenge ? examples[files.indexOf(challenge.file)]?.split(/\r\n?|\n/) : undefined;
+  const lineError = !challenge
+    ? ''
+    : !/^[1-9]\d{0,4}$/.test(challenge.line) || Number(challenge.line) > 65536
+      ? 'lineRange'
+      : demo && !selectedLines?.[Number(challenge.line) - 1]?.trim()
+        ? 'caseLocation'
+        : '';
+  const answer = challenge?.answer.trim() || '';
+  const repeated = !!answer && answer.toLowerCase() === reflection.trim().toLowerCase();
+  const answerLength = Array.from(answer).length;
+  const reflectionLength = Array.from(reflection.trim()).length;
+  // One source of truth for the disabled state and the jump to the missing field.
+  const pendingField = [
+    !demo && !checkedUrl && ['commit', 'commitUrl'],
+    (!files.length || badFiles) && ['paths', badFiles ? 'badPaths' : 'filePaths'],
+    probe &&
+      !entry && [entries.length ? 'entry' : 'paths', entries.length ? 'apiEntry' : 'apiMissing'],
+    probe && !validPort && ['port', 'apiPort'],
+    demo && !options.includes(sample) && ['example', 'example'],
+    demo && shortFile >= 0 && ['file-' + shortFile, 'fileMinimum'],
+    oversized && ['file-0', 'editorLimit'],
+    (reflectionLength < 25 || reflectionLength > 1600) && ['reflection', 'reflection'],
+    challenge && !files.includes(challenge.file) && ['case-file', 'variationFile'],
+    lineError && ['case-line', lineError],
     challenge &&
-    (!files.includes(challenge.file) ||
-      !/^[1-9]\d{0,4}$/.test(challenge.line) ||
-      Number(challenge.line) > 65536 ||
-      challenge.answer.trim().length < 45 ||
-      challenge.answer.trim() === reflection.trim());
-  const disabled =
-    busy ||
-    preparing ||
-    invalidAnswer ||
-    !files.length ||
-    badFiles ||
-    (probe && !runtime) ||
-    oversized ||
-    reflection.trim().length < 25 ||
-    (demo
-      ? files.some((_, i) => (examples[i] || '').trim().length < 5) || !options.includes(sample)
-      : !checkedUrl);
+      (answerLength < 45 || answerLength > 1600 || repeated) && [
+        'case-answer',
+        repeated ? 'caseRepeat' : 'variationAnswer',
+      ],
+  ].find((item): item is string[] => Array.isArray(item));
+  const disabled = busy || preparing || !!pendingField;
   return (
     <form
       className="lab-form lab-proof"
@@ -153,6 +179,7 @@ export default function ProofForm({
           ...(demo ? { sample, examples: examples.slice(0, files.length) } : { url: checkedUrl }),
         };
         if (lesson.variation && !challenge) {
+          drafts.set(task, draft);
           setPreparing(true);
           setError('');
           void prepareVariation(payload)
@@ -175,7 +202,11 @@ export default function ProofForm({
           };
         }
         void submit(payload).then((accepted) => {
-          if (accepted && drafts.get(task) === draft) drafts.delete(task);
+          if (accepted && drafts.get(task) === draft) {
+            drafts.delete(task);
+            setRestored(false);
+            setDraft({ ...draft, removed: undefined, followUp: undefined });
+          }
         });
       }}
     >
@@ -183,16 +214,15 @@ export default function ProofForm({
       {lesson.variation && !challenge && (
         <p className="lab-variation-hint">{tr('variationStart')}</p>
       )}
-      {restored && (
-        <small className="lab-note" role="status">
-          {tr('draftBack')}
-        </small>
-      )}
+      <small className="lab-note" role="status">
+        {tr(restored ? 'draftBack' : 'draftSession')}
+      </small>
       <p>{tr(demo ? 'proofLocal' : 'proofReal')}</p>
       {demo ? (
         options.length > 1 && (
           <TextField
             size="small"
+            id="proof-example"
             label={tr('example')}
             select
             value={sample}
@@ -212,6 +242,7 @@ export default function ProofForm({
           fullWidth
           required
           type="url"
+          id="proof-commit"
           label={tr('commitUrl')}
           value={url}
           onChange={(e) => update({ url: e.target.value })}
@@ -225,6 +256,7 @@ export default function ProofForm({
         size="small"
         required
         fullWidth
+        id="proof-paths"
         label={tr('filePaths')}
         value={paths}
         onChange={(e) => changePaths(e.target.value)}
@@ -235,7 +267,6 @@ export default function ProofForm({
         maxRows={5}
         error={badFiles}
         helperText={badFiles ? tr('badPaths') : tr('fileKind' + lesson.kind)}
-        slotProps={{ htmlInput: { maxLength: 900 } }}
       />
       {!paths.trim() && !!previousFiles?.length && (
         <div>
@@ -269,6 +300,7 @@ export default function ProofForm({
                     size="small"
                     select
                     required
+                    id="proof-entry"
                     label={tr('apiEntry')}
                     disabled={locked}
                     value={entry}
@@ -293,6 +325,7 @@ export default function ProofForm({
                 )}
                 <TextField
                   size="small"
+                  id="proof-port"
                   label={tr('apiPort')}
                   value={draft.port}
                   onChange={(e) => update({ port: e.target.value })}
@@ -300,7 +333,7 @@ export default function ProofForm({
                   disabled={locked}
                   error={!validPort}
                   helperText="1024–65535"
-                  slotProps={{ htmlInput: { inputMode: 'numeric', maxLength: 5 } }}
+                  slotProps={{ htmlInput: { inputMode: 'numeric' } }}
                 />
               </div>
               <small className="lab-note">{tr('apiContract')}</small>
@@ -312,6 +345,7 @@ export default function ProofForm({
         Array.from({ length: Math.max(1, Math.min(files.length, 5)) }, (_, i) => (
           <TextField
             key={i}
+            id={'proof-file-' + i}
             className="lab-editor"
             size="small"
             multiline
@@ -326,27 +360,35 @@ export default function ProofForm({
               update({ examples: list });
             }}
             disabled={locked}
-            slotProps={{ htmlInput: { maxLength: 12000 } }}
+            error={!!examples[i] && i === shortFile}
+            helperText={examples[i] && i === shortFile ? tr('fileMinimum') : undefined}
           />
         ))}
-      {oversized && (
-        <p role="alert" className="failed">
-          {tr('editorLimit')}
-        </p>
+      {demo && !!files.length && (
+        <div className="lab-between">
+          <small
+            role={oversized ? 'alert' : undefined}
+            className={oversized ? 'failed' : 'lab-note'}
+          >
+            {tr('editorLimit')}
+          </small>
+          <small className={oversized ? 'failed' : 'lab-note'}>{total} / 18000</small>
+        </div>
       )}
       <TextField
         size="small"
         multiline
         minRows={3}
         maxRows={8}
+        id="proof-reflection"
         label={tr('reflection')}
         placeholder={tr('whyThis')}
         required
         value={reflection}
         onChange={(e) => update({ reflection: e.target.value })}
         disabled={locked}
-        slotProps={{ htmlInput: { maxLength: 1600 } }}
-        helperText={tr('proofLength') + ' · ' + reflection.trim().length + ' / 1600'}
+        error={reflectionLength > 1600}
+        helperText={tr('proofLength') + ' · ' + reflectionLength + ' / 1600'}
       />
       <small className="lab-note">{tr('proofPrivacy')}</small>
       {challenge && (
@@ -364,6 +406,7 @@ export default function ProofForm({
           <p>{challenge.prompt}</p>
           <div className="lab-variation-row">
             <TextField
+              id="proof-case-file"
               label={tr('variationFile')}
               value={challenge.file}
               select
@@ -380,12 +423,15 @@ export default function ProofForm({
               ))}
             </TextField>
             <TextField
+              id="proof-case-line"
               label={tr('variationLine')}
               value={challenge.line}
+              error={!!challenge.line && !!lineError}
+              helperText={challenge.line && lineError ? tr(lineError) : undefined}
               size="small"
               disabled={busy}
               required
-              slotProps={{ htmlInput: { inputMode: 'numeric', maxLength: 5 } }}
+              slotProps={{ htmlInput: { inputMode: 'numeric' } }}
               onChange={(e) => update({ followUp: { ...challenge, line: e.target.value } })}
             />
           </div>
@@ -396,13 +442,12 @@ export default function ProofForm({
             fullWidth
             disabled={busy}
             required
+            id="proof-case-answer"
             label={tr('variationAnswer')}
             value={challenge.answer}
-            slotProps={{ htmlInput: { maxLength: 1600 } }}
+            error={answerLength > 1600 || repeated}
             helperText={
-              challenge.answer.trim() && challenge.answer.trim() === reflection.trim()
-                ? tr('caseRepeat')
-                : tr('variationDetail')
+              repeated ? tr('caseRepeat') : tr('variationDetail') + ' · ' + answerLength + ' / 1600'
             }
             onChange={(e) => update({ followUp: { ...challenge, answer: e.target.value } })}
           />
@@ -420,6 +465,23 @@ export default function ProofForm({
         <p className="failed" role="alert">
           {tr(error)}
         </p>
+      )}
+      {pendingField && !busy && !preparing && (
+        <button
+          className="lab-plain lab-remaining"
+          type="button"
+          onClick={() => {
+            const field = document.getElementById('proof-' + pendingField[0]);
+            field?.focus({ preventScroll: true });
+            field?.scrollIntoView({ block: 'center' });
+          }}
+        >
+          <Glyph name="target" size={16} />
+          <span>
+            {tr('nextField')} · {tr(pendingField[1])}
+          </span>
+          <Glyph name="arrow" size={16} />
+        </button>
       )}
       <Button
         type="submit"

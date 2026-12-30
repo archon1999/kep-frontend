@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router';
+import { Link, useParams } from 'react-router';
 import LanguageMenu from 'app/layouts/main-layout/common/LanguageMenu';
 import ThemeToggler from 'app/layouts/main-layout/common/ThemeToggler';
 import { resources } from 'app/routes/resources';
@@ -19,7 +19,7 @@ type Props = Pick<WorkProps, 'data'> & { project: Project; task: string; map: bo
 
 export default function ProjectBar({ project, data, task, map }: Props) {
   const { tr } = useLabels();
-  const { pathname } = useLocation();
+  const { run } = useParams();
   const repo = project === 'team' ? data.teamRepository : data.repository;
   return (
     <WorkspaceToolbar component="header" className="lab-bar">
@@ -36,9 +36,9 @@ export default function ProjectBar({ project, data, task, map }: Props) {
           {tr('mapShort')}
         </Link>
         <Link
-          to={map ? labPath(project, task) : pathname}
+          to={labPath(project, task)}
           aria-current={!map ? 'page' : undefined}
-          replace={!map}
+          replace={!map && !run}
         >
           <Glyph name="screen" size={17} />
           {tr('workspace')}

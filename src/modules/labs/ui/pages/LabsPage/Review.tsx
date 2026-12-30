@@ -131,6 +131,7 @@ export function Review({
   const heading = useRef<HTMLDivElement>(null);
   const wasPinned = useRef(pinned);
   const pending = !!r && active(r.state);
+  const historical = !!r && !!runs.length && r.id !== runs[0].id;
   useEffect(() => {
     if (loading) return;
     const show = pinned || wasPinned.current || pending;
@@ -175,11 +176,17 @@ export function Review({
         </div>
       ) : (
         <>
-          {r.id !== runs[0]?.id && (
+          {pinned && (
             <div className="lab-notice">
-              <span>{tr('oldRun')}</span>
+              <span>{tr(historical ? 'oldRun' : 'pinnedRun')}</span>
+              {historical && (
+                <span className="lab-row">
+                  {tr('latest')} #{runs[0].id}
+                  <Status state={runs[0].state} />
+                </span>
+              )}
               <Button onClick={() => choose()} size="small">
-                {tr('latest')}
+                {tr('liveResult')}
               </Button>
             </div>
           )}
@@ -337,7 +344,7 @@ export function Review({
               })}
             </div>
           )}
-          {r.state === 'failed' && <p className="lab-note">{tr('retryHint')}</p>}
+          {!historical && r.state === 'failed' && <p className="lab-note">{tr('retryHint')}</p>}
           {r.shots.length > 0 && <Evidence key={r.id} shots={r.shots} />}
           {(runs.length > 1 || more) && (
             <details className="lab-attempts">

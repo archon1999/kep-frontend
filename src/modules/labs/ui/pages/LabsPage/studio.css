@@ -114,7 +114,7 @@
 .lab-work .lab-module-title:enabled:hover {
   color: var(--accent);
 }
-.lab-work .lab-nav :is(.lab-module-title,button.lab-rail-title)[aria-expanded='true'] .lab-glyph {
+.lab-work .lab-nav :is(.lab-module-title, button.lab-rail-title)[aria-expanded='true'] .lab-glyph {
   transform: rotate(180deg);
 }
 .lab-work .lab-nav button:focus-visible {
@@ -391,6 +391,67 @@
   .lab-work .lab-report-link {
     display: none;
   }
+}
+
+.lab-plan-fields {
+  margin-top: 18px;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lab-tools .lab-my-test {
+  border-top: 1px solid var(--kep-line);
+  padding: 14px 16px;
+  text-align: left;
+}
+.lab-my-test strong,
+.lab-work button.lab-remaining {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 500;
+}
+.lab-my-test p {
+  margin-top: 5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.lab-work button.lab-remaining {
+  text-align: left;
+  justify-self: start;
+  color: var(--lab-copy);
+  padding-block: 6px;
+}
+.lab-work button.lab-remaining:is(:hover, :focus-visible),
+.lab-remaining .lab-glyph {
+  color: var(--accent);
+}
+.lab-work .lab-dependency {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 16px;
+  border-left: 2px solid var(--accent);
+}
+.lab-dependency .lab-external,
+.lab-dependency li button {
+  justify-self: start;
+  text-align: left;
+}
+.lab-dependency summary {
+  cursor: pointer;
+}
+.lab-dependency ol {
+  margin: 6px 0 0;
+  padding-inline-start: 22px;
+}
+.lab-dependency li button {
+  padding-block: 5px;
+}
+.lab-dependency li button:hover {
+  color: var(--accent);
 }
 @media (max-width: 960px) {
   .lab-work .lab-return {

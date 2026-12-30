@@ -560,11 +560,6 @@ export const routes: RouteObject[] = [
             handle: { titleKey: 'pageTitles.problemsAttempts' },
           },
           {
-            path: resources.Labs,
-            element: withAuthGuard(<LabsPage />),
-            handle: { titleKey: 'labs.title' },
-          },
-          {
             path: resources.Projects,
             element: <ProjectsListPage />,
             handle: { titleKey: 'pageTitles.projects' },
@@ -903,11 +898,13 @@ export const routes: RouteObject[] = [
         ],
       },
 
-      ...[resources.LabsProject, resources.LabsTask, resources.LabsRun].map((path) => ({
-        path,
-        element: withAuthGuard(withSuspense(<LabsPage />)),
-        handle: { titleKey: 'labs.title' },
-      })),
+      ...[resources.Labs, resources.LabsProject, resources.LabsTask, resources.LabsRun].map(
+        (path) => ({
+          path,
+          element: withAuthGuard(withSuspense(<LabsPage />)),
+          handle: { titleKey: 'labs.title' },
+        }),
+      ),
       {
         path: resources.HackathonProject,
         element: withSuspense(<HackathonProjectPage />),

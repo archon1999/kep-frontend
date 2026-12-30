@@ -63,23 +63,22 @@ function connector(a: Anchor, b: Anchor) {
   const start = 'M' + a.x + ' ' + a.y;
   if (Math.abs(dy) < 90) {
     const lift = Math.abs(dx) > 375 ? 103 : 18;
-    return start + ' q' + dx / 2 + ' ' + (-lift + dy / 2) + ' ' + dx + ' ' + dy;
+    // Two smooth segments give SVG a midpoint for the direction marker.
+    return (
+      start +
+      ' q' +
+      [dx / 4, dy / 4 - lift / 2, dx / 2, dy / 2 - lift / 2].join(' ') +
+      ' t' +
+      [dx / 2, dy / 2 + lift / 2].join(' ')
+    );
   }
   const bend = Math.abs(dx) < 110 ? (a.x < 500 ? -122 : 122) : 0;
   return (
     start +
     ' c' +
-    bend +
-    ' ' +
-    dy * 0.56 +
-    ' ' +
-    (dx + bend) +
-    ' ' +
-    dy * 0.44 +
-    ' ' +
-    dx +
-    ' ' +
-    dy
+    [bend / 2, dy * 0.28, dx / 4 + bend * 0.75, dy * 0.39, dx / 2 + bend * 0.75, dy / 2].join(' ') +
+    ' S' +
+    [b.x + bend / 2, b.y - dy * 0.28, b.x, b.y].join(' ')
   );
 }
 
@@ -167,6 +166,25 @@ export function MapScene({ nodes, selected, edges, team, show }: SceneProps) {
         }}
       >
         <defs>
+          <marker
+            id="map-direction"
+            viewBox="0 0 12 14"
+            markerWidth="12"
+            markerHeight="14"
+            refX="6"
+            refY="7"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <path
+              d="M 2 1 L 10 7 L 2 13"
+              fill="none"
+              stroke="var(--accent)"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </marker>
           <radialGradient id="map-core">
             <stop stopColor="var(--accent)" stopOpacity=".38" />
             <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
@@ -220,7 +238,11 @@ export function MapScene({ nodes, selected, edges, team, show }: SceneProps) {
               className={'map-edge' + (hot ? ' hot' : '')}
               aria-hidden="true"
             >
-              <path d={path} strokeDasharray={edge.required ? undefined : '6 7'} />
+              <path
+                d={path}
+                markerMid={edge.required ? 'url(#map-direction)' : undefined}
+                strokeDasharray={edge.required ? undefined : '6 7'}
+              />
               {hot && <path d={path} className="lab-pulse" />}
             </g>
           );
@@ -312,7 +334,7 @@ export function MapScene({ nodes, selected, edges, team, show }: SceneProps) {
         })}
       </svg>
       <div className="lab-between map-footer">
-        <small>{hover || tr(team ? 'teamMove' : 'move')}</small>
+        <small>{small ? tr('rotateMap') : hover || tr(team ? 'teamMove' : 'move')}</small>
         <div className="lab-row">
           {(['smaller', 'center', 'bigger'] as const).map((k) => (
             <Tooltip title={tr(k)} key={k}>

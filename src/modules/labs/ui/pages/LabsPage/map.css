@@ -73,6 +73,7 @@
 .map-arrows {
   gap: 5px;
 }
+.map-tools .map-find-toggle,
 .map-arrows button,
 .map-footer .MuiIconButton-root {
   border: 1px solid var(--kep-line);
@@ -80,6 +81,9 @@
   width: 34px;
   height: 34px;
   background: var(--kep-panel);
+}
+.map-tools .map-find-toggle {
+  display: none;
 }
 .map-tools .map-finder {
   margin-left: auto;
@@ -238,6 +242,7 @@
   font: 500 18px/1.25 var(--kep-reading-font);
   text-align: center;
   text-wrap: balance;
+  background: radial-gradient(ellipse, var(--kep-bg) 10%, transparent 75%);
   text-shadow:
     0 0 3px var(--kep-bg),
     0 0 6px var(--kep-bg),
@@ -373,6 +378,24 @@
   margin-right: 9px;
   color: var(--kep-muted);
 }
+.map-start {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font: 500 14px/1.4 var(--kep-reading-font);
+  color: var(--accent);
+  text-decoration: none;
+  margin-bottom: 15px;
+}
+.map-start:hover span {
+  text-decoration: underline;
+}
+.map-start span {
+  overflow-wrap: anywhere;
+}
+.map-start .lab-glyph {
+  flex: none;
+}
 .map-dock {
   display: none;
 }
@@ -417,20 +440,34 @@
   .map-dock {
     position: sticky;
     bottom: 0;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px var(--lab-pad) max(12px, env(safe-area-inset-bottom));
+    padding: 10px var(--lab-pad) max(10px, env(safe-area-inset-bottom));
     background: var(--kep-panel);
     border-top: 1px solid var(--kep-line);
     z-index: 2;
   }
-  .map-dock strong {
+  .map-dock .map-start {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-top: 7px;
+    border-top: 1px solid var(--kep-line);
+    font-size: 13px;
+  }
+  .map-dock .map-start span {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .map-dock .map-start .lab-glyph:last-child {
+    margin-left: auto;
+  }
+  .map-dock strong {
+    display: block;
+    overflow-wrap: anywhere;
     font-size: 14px;
     line-height: 1.3;
     font-weight: 500;
@@ -461,11 +498,22 @@
   }
   .map-tools {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+  }
+  .map-tools .map-find-toggle {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    color: var(--accent);
+  }
+  .map-tools:not(.finding) .map-finder,
+  .map-tools.finding :is(.map-section, .map-arrows) {
+    display: none;
   }
   .map-tools .map-finder {
-    grid-column: 1/-1;
+    grid-column: 1 / 3;
+    min-width: 0;
     width: 100%;
   }
   .map-arrows button {
@@ -479,6 +527,7 @@
     padding-inline: 1px;
   }
   .map-legend {
+    order: 2;
     gap: 5px 14px;
   }
   .map-footer,
@@ -489,19 +538,46 @@
   .map-footer small {
     font-size: 12px;
   }
+  .map-footer {
+    order: -1;
+    padding-block: 3px;
+    min-height: 38px;
+  }
+  .map-footer .lab-row {
+    gap: 3px;
+  }
+  .map-footer button {
+    width: 34px;
+    height: 34px;
+  }
   .map-label {
     font-size: 19px;
   }
   .map-select h2 {
     white-space: normal;
-    font-size: 19px;
+    font-size: clamp(16px, 4.8vw, 19px);
+  }
+  .map-dock {
+    grid-template-columns: minmax(0, 1fr) fit-content(46%);
   }
   .map-dock .MuiButton-root {
-    max-width: 46%;
+    max-width: 100%;
     min-height: 42px;
     padding-inline: 12px;
   }
   .map-caption {
     font-size: 12px;
+  }
+}
+@media (max-height: 500px) and (max-width: 960px) {
+  .map-dock {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    padding-block: 6px;
+  }
+  .map-dock .map-start {
+    grid-column: 2;
+    grid-row: 1;
+    border: 0;
+    padding: 0;
   }
 }

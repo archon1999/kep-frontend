@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Autocomplete, Button, IconButton, TextField, Tooltip } from '@mui/material';
+import { prerequisites, searchText } from '../../../domain';
 import { MapScene } from './MapScene';
 import { Workbench } from './StudioHeading';
 import {
@@ -41,6 +42,17 @@ export default function LessonMap({ data, team, initial: selected, select: show 
   const info = useRef<HTMLElement>(null);
   const surface = useRef<HTMLElement>(null);
   const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const finder = useRef<HTMLInputElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (searchOpen) finder.current?.focus();
+  }, [searchOpen]);
+  const closeSearch = () => {
+    setQuery('');
+    setSearchOpen(false);
+    toggle.current?.focus({ preventScroll: true });
+  };
   useLayoutEffect(() => {
     if (info.current) info.current.scrollTop = 0;
     const frame = surface.current;
@@ -73,8 +85,8 @@ export default function LessonMap({ data, team, initial: selected, select: show 
     const ticket = team ? data.tickets.find((t) => t.key === id) : undefined;
     const label = tr(ticket?.kind || id);
     const required = data.requires[id];
-    const locked = !team && keys.includes(required) && !data.completed.includes(required);
     const done = ticket ? ticket.done : data.completed.includes(id);
+    const locked = !team && !done && keys.includes(required) && !data.completed.includes(required);
     const state = ticket ? badge(ticket) : done ? 'complete' : locked ? 'waiting' : 'unlocked';
     const name = ticket
       ? id
@@ -82,7 +94,11 @@ export default function LessonMap({ data, team, initial: selected, select: show 
         ? id.toUpperCase()
         : tr('s' + id[0].toUpperCase() + id.slice(1));
     const number = ticket ? ticket.key.split('-').pop()!.padStart(2, '0') : ordinal(index + 1);
-    return { id, ticket, label, locked, done, state, name, number };
+    const section = groups.find((m) => m.tasks.includes(id))?.title;
+    const searchable = searchText(
+      [id, name, label, section, ticket?.origin, ...(data.lessons?.[id]?.tags ?? [])].join(' '),
+    );
+    return { id, ticket, label, locked, done, state, name, number, section, searchable };
   });
   const current = nodes.find((n) => n.id === selected) || nodes[0];
 
@@ -91,12 +107,15 @@ export default function LessonMap({ data, team, initial: selected, select: show 
     ...data.related.map(([from, to]) => ({ from, to, required: false })),
   ].filter(({ from, to }) => keys.includes(from) && keys.includes(to));
   const from = edges.find((edge) => edge.required && edge.to === selected)?.from;
+  const needed = current.locked ? prerequisites(data, selected) : [];
+  const start = nodes.find((node) => node.id === needed[0]);
+  const unlocks = edges.filter((edge) => edge.required && edge.from === selected).map((e) => e.to);
   const connections = Array.from(
     new Set(
       edges
         .filter((e) => e.from === selected || e.to === selected)
         .map((e) => (e.from === selected ? e.to : e.from))
-        .filter((id) => id !== from),
+        .filter((id) => id !== from && !unlocks.includes(id)),
     ),
   );
 
@@ -130,6 +149,15 @@ export default function LessonMap({ data, team, initial: selected, select: show 
       {openLabel}
     </Button>
   );
+  const shortcut = start && (
+    <Link to={labPath(group, start.id)} className="map-start">
+      <Glyph name="lock" size={15} />
+      <span>
+        {tr('startHere')} · {start.label}
+      </span>
+      <Glyph name="arrow" size={16} />
+    </Link>
+  );
   const sectionArrow = (delta: number) => {
     const section = sections[index + delta];
     const label = tr(delta < 0 ? 'prevSection' : 'nextSection');
@@ -150,7 +178,7 @@ export default function LessonMap({ data, team, initial: selected, select: show 
       <div className="map-layout">
         <div className="map-body">
           <header className="map-subnav">
-            <div className="map-tools">
+            <div className={'map-tools' + (searchOpen ? ' finding' : '')}>
               <div className="map-section">
                 <div className="map-caption">
                   {tr(team ? 'sections' : 'modules')}{' '}
@@ -181,6 +209,9 @@ export default function LessonMap({ data, team, initial: selected, select: show 
               </div>
               <Autocomplete
                 className="map-finder"
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape' && searchOpen) closeSearch();
+                }}
                 size="small"
                 value={null}
                 inputValue={query}
@@ -189,15 +220,41 @@ export default function LessonMap({ data, team, initial: selected, select: show 
                 options={nodes}
                 getOptionLabel={(n) => n.name + ' · ' + n.label}
                 getOptionKey={(n) => n.id}
+                filterOptions={(options, state) => {
+                  const value = searchText(state.inputValue);
+                  if (!value) return options;
+                  return options
+                    .filter((n) => n.searchable.includes(value))
+                    .sort(
+                      (a, b) =>
+                        Number(searchText(b.id) === value) - Number(searchText(a.id) === value),
+                    );
+                }}
+                renderOption={({ key, ...props }, node) => (
+                  <li key={key} {...props}>
+                    <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                      <strong>{node.name}</strong> · {node.label}
+                      <div>
+                        <small>
+                          {node.section} · {tr(node.state)}
+                        </small>
+                      </div>
+                    </div>
+                  </li>
+                )}
                 noOptionsText={tr('none')}
                 forcePopupIcon={false}
                 autoHighlight
                 onChange={(_, item) => {
-                  if (item) show(item.id);
+                  if (item) {
+                    show(item.id);
+                    if (searchOpen) closeSearch();
+                  }
                 }}
                 renderInput={(params) => (
                   <TextField
                     {...params}
+                    inputRef={finder}
                     placeholder={tr('findTask')}
                     slotProps={{
                       input: {
@@ -209,6 +266,16 @@ export default function LessonMap({ data, team, initial: selected, select: show 
                   />
                 )}
               />
+              <IconButton
+                ref={toggle}
+                className="map-find-toggle"
+                size="small"
+                aria-label={tr(searchOpen ? 'close' : 'findTask')}
+                aria-expanded={searchOpen}
+                onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
+              >
+                <Glyph name={searchOpen ? 'cross' : 'search'} />
+              </IconButton>
             </div>
             <nav className="map-sections" aria-label={tr(team ? 'sections' : 'modules')}>
               {sections.map((m) => (
@@ -287,9 +354,11 @@ export default function LessonMap({ data, team, initial: selected, select: show 
             <p>{tr((current.ticket?.kind || selected) + 'Text')}</p>
             {current.ticket?.origin && <span className="lab-key">{current.ticket.origin}</span>}
           </div>
+          {shortcut}
           <div className="map-open">{open}</div>
           {[
-            { title: 'needs', list: from ? [from] : [] },
+            { title: 'needs', list: from && from !== start?.id ? [from] : [] },
+            { title: 'unlocks', list: unlocks },
             { title: 'related', list: connections },
           ].map(({ title, list }) =>
             list.length ? (
@@ -303,7 +372,7 @@ export default function LessonMap({ data, team, initial: selected, select: show 
                         <small>{n.ticket ? n.id : n.number}</small>
                         {n.label}
                       </span>
-                      <Glyph name={n.done ? 'pass' : 'arrow'} size={15} />
+                      <Glyph name={n.done ? 'pass' : n.locked ? 'lock' : 'arrow'} size={15} />
                     </button>
                   ) : null;
                 })}
@@ -318,6 +387,7 @@ export default function LessonMap({ data, team, initial: selected, select: show 
           <strong>{current.label}</strong>
         </div>
         {open}
+        {shortcut}
       </div>
     </main>
   );

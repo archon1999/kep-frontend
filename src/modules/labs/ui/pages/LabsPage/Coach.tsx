@@ -4,13 +4,20 @@ import { Button, LinearProgress, TextField } from '@mui/material';
 import { useMentor } from '../../../application';
 import type { MentorMode } from '../../../domain';
 import { Glyph, type WorkProps, useLabels } from './common';
+import { type LabDrafts, useDraftField } from './drafts';
 
-export default function Coach({ task, go, data, run }: WorkProps & { task: string; run?: number }) {
+export default function Coach({
+  task,
+  go,
+  data,
+  run,
+  drafts,
+}: WorkProps & { task: string; run?: number; drafts: LabDrafts }) {
   const { tr } = useLabels(data);
   const { i18n } = useTranslation();
   const { pending, ask, reply, problem } = useMentor();
   const [choice, setChoice] = useState<MentorMode>();
-  const [question, setQuestion] = useState('');
+  const [question, setQuestion] = useDraftField(drafts, 'question:' + task);
   const language = i18n.language.slice(0, 2);
   return (
     <div className="lab-coach">

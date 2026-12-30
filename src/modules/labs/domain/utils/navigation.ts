@@ -30,3 +30,36 @@ export function resolveLabPage(
     focus: typeof node === 'string' && owner(node) === project ? node : undefined,
   } as const;
 }
+
+export function searchText(value: string) {
+  return value
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/['‘’ʻʼ`]/g, '')
+    .replace(/[\s\u2010-\u2015_-]+/g, ' ')
+    .trim();
+}
+
+type Course = Pick<Workspace, 'steps' | 'requires' | 'completed'>;
+
+// Start with the earliest actionable step, including across module boundaries.
+export function prerequisites({ steps, completed, requires }: Course, task: string) {
+  const path: string[] = [];
+  const seen = new Set([task]);
+  let id = requires[task];
+  while (id && !completed.includes(id)) {
+    if (!steps.includes(id) || seen.has(id)) return [];
+    seen.add(id);
+    path.push(id);
+    id = requires[id];
+  }
+  return path.reverse();
+}
+
+export function nextStep({ steps, completed, requires }: Course) {
+  return (
+    steps.find(
+      (id) => !completed.includes(id) && (!requires[id] || completed.includes(requires[id])),
+    ) || steps[steps.length - 1]
+  );
+}

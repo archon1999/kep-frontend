@@ -1,11 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Tooltip, useMediaQuery } from '@mui/material';
+import { searchText } from '../../../domain';
 import { Glyph, Status, type WorkProps, badge, labPath, useLabels } from './common';
 
 type RailProps = WorkProps & { task: string };
-
-const searchText = (text: string) => text.toLowerCase().replace(/['‘’ʻʼ`]/g, '');
 
 function LessonSearch({
   value,
@@ -63,13 +62,7 @@ function Lessons({ data, task, go }: RailProps) {
             (id) =>
               (mode === 'all' || (mode === 'canStart' ? available(id) : completed.includes(id))) &&
               searchText(
-                [
-                  id,
-                  id.replace('-', ' '),
-                  item.title,
-                  title(id),
-                  ...(lessons?.[id]?.tags || []),
-                ].join(' '),
+                [id, item.title, title(id), ...(lessons?.[id]?.tags || [])].join(' '),
               ).includes(query),
           )
         : item.tasks,
@@ -287,7 +280,7 @@ export function TaskNav({ data, team, task, go }: RailProps & { team: boolean })
       (filter === 'all' || (filter === 'free' ? !t.taken && !t.done : t.mine)) &&
       (!origin || origin === t.origin) &&
       (!search.trim() ||
-        searchText([t.key, t.key.replace('-', ' '), tr(t.kind)].join(' ')).includes(
+        searchText([t.key, tr(t.kind), t.origin || ''].join(' ')).includes(
           searchText(search.trim()),
         )),
   );

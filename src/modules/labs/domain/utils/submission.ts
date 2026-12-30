@@ -51,6 +51,40 @@ export function alignExamples(oldPaths: string[], paths: string[], contents: str
   });
 }
 
+// During a multi-line edit a path may disappear for a keystroke (or an undo).
+// Remember removed editors separately. Only visible editors enter the submission.
+export function editProofPaths(
+  before: string[],
+  after: string[],
+  contents: string[],
+  previous?: ReadonlyMap<string, string>,
+) {
+  const removed = new Map(previous);
+  const examples = alignExamples(before, after, contents);
+  const visible = after.slice(0, 5);
+  for (const [index, path] of visible.entries()) {
+    if (!before.includes(path) && removed.has(path)) examples[index] = removed.get(path)!;
+    removed.delete(path);
+  }
+  for (const [index, path] of before.slice(0, 5).entries()) {
+    const text = contents[index];
+    if (!text || visible.includes(path)) continue;
+    if (before.length === after.length && examples[index] === text) continue;
+    removed.set(path, text);
+  }
+  // Limit retention to two full sets of editors.
+  while (removed.size > 10) removed.delete(removed.keys().next().value!);
+  return { examples, removed };
+}
+
+export function proofEditorState(files: string[], examples: string[]) {
+  // The server counts Unicode code points across all selected files, including whitespace.
+  const contents = files.slice(0, 5).map((_, i) => examples[i] || '');
+  const total = contents.reduce((sum, text) => sum + Array.from(text).length, 0);
+  const shortFile = contents.findIndex((text) => (text.match(/[\p{L}\p{N}]/gu)?.length ?? 0) < 5);
+  return { total, oversized: total > 18000, shortFile };
+}
+
 export function sampleChoices(
   workspace: Pick<Workspace, 'sampleProgress' | 'requires' | 'runs'>,
   task: string,

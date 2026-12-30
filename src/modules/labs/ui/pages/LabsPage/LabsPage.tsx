@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { type PropsWithChildren, Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { Navigate as Redirect, useLocation, useNavigate, useParams } from 'react-router';
 import {
   Alert,
@@ -9,6 +9,7 @@ import {
   DialogTitle,
   LinearProgress,
 } from '@mui/material';
+import MainLayout from 'app/layouts/main-layout';
 import { useAuth } from 'app/providers/AuthProvider';
 import { resources } from 'app/routes/resources';
 import FramedPage from 'shared/components/sections/common/FramedPage';
@@ -17,23 +18,33 @@ import { useCourse, useLabAction, useLabs } from '../../../application';
 import { active, requestedRun, resolveLabPage } from '../../../domain';
 import Overview from './Overview';
 import ProjectBar from './ProjectBar';
-import type { ProofDraft } from './ProofForm';
 import Workspace from './Workspace';
 import { type Navigate, labMapPath, labPath, nextStep, nextTicket, useLabels } from './common';
+import { createDrafts } from './drafts';
 import './labs.css';
 import './workspace.css';
 
 const LessonMap = lazy(() => import('./LessonMap'));
+
+function LabsHome({ children }: PropsWithChildren) {
+  return (
+    <MainLayout>
+      <FramedPage>{children}</FramedPage>
+    </MainLayout>
+  );
+}
 
 export default function LabsPage() {
   const { tr } = useLabels();
   const { data: progress, error: workspaceError, mutate } = useLabs();
   const { currentUser } = useAuth();
   // Keep unsent text in memory across the map and lessons, never in browser storage.
-  const drafts = useMemo(
-    () => new Map<string, ProofDraft>(),
-    [currentUser?.username, progress?.repository],
-  );
+  const drafts = useMemo(createDrafts, [
+    currentUser?.username,
+    progress?.repository,
+    progress?.teamRepository,
+    progress?.demo,
+  ]);
   const course = useCourse();
   const error = workspaceError || course.error;
   const data = progress && course.data ? { ...progress, ...course.data } : undefined;
@@ -88,7 +99,7 @@ export default function LabsPage() {
     return <Redirect replace to={project ? labPath(project) : resources.Labs} />;
   const busy = pending || data.runs.some((r) => active(r.state));
   const task = page?.task || page?.focus || (team ? nextTicket(data).key : nextStep(data));
-  const Frame = project ? WorkspaceRoot : FramedPage;
+  const Frame = project ? WorkspaceRoot : LabsHome;
   return (
     <Frame>
       <div className={project ? 'labs lab-shell ' + project : 'labs'}>
@@ -123,6 +134,12 @@ export default function LabsPage() {
           <Overview {...{ data, go }} onReset={() => setReset(true)} />
         ) : (
           <Workspace
+            key={JSON.stringify([
+              currentUser?.username,
+              data.repository,
+              data.teamRepository,
+              data.demo,
+            ])}
             drafts={drafts}
             {...{ data, go, team, task, busy, send }}
             runId={requestedRun(page?.run ?? null)}
@@ -137,8 +154,12 @@ export default function LabsPage() {
               color="error"
               onClick={() => {
                 setReset(false);
-                drafts.clear();
-                void send({ action: 'reset' });
+                void send({ action: 'reset' }).then((ok) => {
+                  if (ok) {
+                    drafts.proofs.clear();
+                    drafts.fields.clear();
+                  }
+                });
               }}
             >
               {tr('resetAll')}

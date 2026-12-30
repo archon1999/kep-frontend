@@ -26,8 +26,7 @@ export const nextTicket = ({ tickets }: Workspace) =>
   tickets.find((t) => !t.done && !t.taken) ||
   tickets.find((t) => !t.done) ||
   tickets[0];
-export const nextStep = ({ steps, completed }: Workspace) =>
-  steps.find((s) => !completed.includes(s)) || steps[steps.length - 1];
+export { nextStep } from '../../../domain';
 export function useLabels(data?: Workspace) {
   const { t, i18n } = useTranslation();
   const tr = (key: string) => {

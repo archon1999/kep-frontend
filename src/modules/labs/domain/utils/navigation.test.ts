@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { resolveLabPage } from './navigation.ts';
+import { nextStep, prerequisites, resolveLabPage, searchText } from './navigation.ts';
 
 const data = {
   steps: ['solve', 'git-2'],
@@ -36,4 +36,27 @@ test('old map links select the right project and never pin a run', () => {
     resolveLabPage(data, { project: 'team', task: 'git-2', run: '2' }, '')?.run,
     undefined,
   );
+});
+
+test('prerequisites start at the first unlocked task and stop at completed work', () => {
+  const course = {
+    steps: ['ship', 'api', 'server', 'plan'],
+    requires: { ship: 'api', api: 'server', server: 'plan' },
+    completed: ['plan'],
+  };
+  assert.equal(nextStep(course), 'server');
+  assert.deepEqual(prerequisites(course, 'ship'), ['server', 'api']);
+  assert.deepEqual(prerequisites(course, 'server'), []);
+  assert.deepEqual(
+    prerequisites({ ...course, requires: { ...course.requires, server: 'ship' } }, 'ship'),
+    [],
+  );
+  assert.deepEqual(prerequisites({ ...course, requires: { ship: 'unlisted' } }, 'ship'), []);
+});
+
+test('board and map search agree across keyboards and task ID separators', () => {
+  assert.equal(searchText('  Git—2 '), searchText('GIT  2'));
+  assert.equal(searchText('OLD-10'), searchText('old_10'));
+  assert.equal(searchText("O'z KEP"), searchText('O‘z KEP'));
+  assert.equal(searchText('SQL-1'), 'sql 1');
 });

@@ -2,10 +2,16 @@ import { type ReactNode, useState } from 'react';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import { Button, MenuItem, TextField, useMediaQuery } from '@mui/material';
 import { useAttempts } from '../../../application';
-import { sampleChoices, shortCommit, submissionUrl, suggestedCommit } from '../../../domain';
+import {
+  prerequisites,
+  sampleChoices,
+  shortCommit,
+  submissionUrl,
+  suggestedCommit,
+} from '../../../domain';
 import Coach from './Coach';
 import { Practice } from './Practice';
-import ProofForm, { type ProofDraft } from './ProofForm';
+import ProofForm from './ProofForm';
 import { Review } from './Review';
 import StudioHeading from './StudioHeading';
 import { TaskNav } from './TaskNav';
@@ -20,6 +26,7 @@ import {
   jira,
   useLabels,
 } from './common';
+import { type LabDrafts, useDraftField } from './drafts';
 
 const checks: Record<string, string[]> = {
   solve: ['found', 'rejectsWrong', 'acceptsRight'],
@@ -33,15 +40,13 @@ type Props = WorkProps &
     team: boolean;
     task: string;
     runId: number;
-    drafts: Map<string, ProofDraft>;
+    drafts: LabDrafts;
   };
 
 export default function Workspace({ data, go, busy, send, task, team, runId, drafts }: Props) {
   const { tr } = useLabels(data);
   const lesson = data.lessons?.[task];
   const unit = data.modules?.find((m) => m.tasks.includes(task));
-  const [samples, setSamples] = useState<Record<string, string>>({});
-  const [urls, setUrls] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<number>();
   const { tickets, completed, steps, demo } = data;
   const selected = tickets.find((t) => t.key === task) || tickets[0];
@@ -50,7 +55,8 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
   const mine = tickets.find((t) => t.mine && !t.done);
   const done = team ? selected.done : completed.includes(task);
   const requires = data.requires[task];
-  const locked = !team && requires && !completed.includes(requires);
+  const needed = team ? [] : prerequisites(data, task);
+  const locked = !team && !done && !!requires && !completed.includes(requires);
   const history = useAttempts(data, task, runId);
   const { runs, current } = history;
   const reported = current?.report.checks;
@@ -61,8 +67,9 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
   const target = task === 'production' ? data.production : data.development;
   const linking = !team && !demo && !repo;
   const field = linking ? 'repository' : task;
-  const url = urls[field] || '';
-  const { options, selected: input } = sampleChoices(data, task, team, samples[slug]);
+  const [url, setUrl] = useDraftField(drafts, 'url:' + field);
+  const [sample, setSample] = useDraftField(drafts, 'sample:' + task);
+  const { options, selected: input } = sampleChoices(data, task, team, sample);
   const cleaned = submissionUrl(url, repo, team);
   const previous = !team && !demo && suggestedCommit(data, task);
   const missingTarget = deployment && !linking && !demo && !target;
@@ -73,7 +80,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
     )
     .sort((a, b) => Number(data.requires[b] === task) - Number(data.requires[a] === task))
     .slice(0, 3);
-  const open = tickets.find((t) => !t.done && !t.taken);
+  const open = mine || tickets.find((t) => !t.done && !t.taken);
   const showForm = team
     ? selected.mine && !done
     : !locked && (!done || editing === latest?.id || latest?.state !== 'passed');
@@ -230,15 +237,37 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                   )}
                 </details>
               )}
-              <Practice title={tr(kind)} detail={tr(kind + 'Text')} criteria={criteria} />
+              <Practice
+                drafts={drafts}
+                task={task}
+                title={tr(kind)}
+                detail={tr(kind + 'Text')}
+                criteria={criteria}
+              />
             </div>
-            {locked && (
+            {locked && needed.length > 0 && (
               <div className="lab-dependency">
-                <Glyph name="lock" />
-                {tr('needs')}{' '}
-                <button className="lab-plain lab-external" onClick={() => go('solo', requires)}>
-                  {tr(requires)} <Glyph name="arrow" />
+                <div className="lab-row">
+                  <Glyph name="lock" size={16} />
+                  {tr('needs')} · {needed.length}
+                </div>
+                <button className="lab-plain lab-external" onClick={() => go('solo', needed[0])}>
+                  {tr('startHere')} · {tr(needed[0])} <Glyph name="arrow" />
                 </button>
+                {needed.length > 1 && (
+                  <details>
+                    <summary>{tr('unlockRoute')}</summary>
+                    <ol>
+                      {needed.map((id) => (
+                        <li key={id}>
+                          <button className="lab-plain" onClick={() => go('solo', id)}>
+                            {tr(id)}
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                )}
               </div>
             )}
             {team && !done && !selected.mine && (
@@ -270,7 +299,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                       endIcon={<Glyph name="arrow" />}
                       onClick={() => go('team', open.key)}
                     >
-                      {tr('nextIssue')} · {open.key}
+                      {tr(mine ? 'mineOnly' : 'nextIssue')} · {open.key}
                     </Button>
                   )
                 ) : available.length > 0 ? (
@@ -305,7 +334,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
             )}
             {showForm && lesson && !linking && (
               <ProofForm
-                drafts={drafts}
+                drafts={drafts.proofs}
                 previousFiles={latest?.report.files}
                 lesson={lesson}
                 task={task}
@@ -361,7 +390,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                       label={tr('example')}
                       disabled={busy}
                       value={input}
-                      onChange={(e) => setSamples({ ...samples, [slug]: e.target.value })}
+                      onChange={(e) => setSample(e.target.value)}
                     >
                       {options.map((name) => (
                         <MenuItem key={name} value={name}>
@@ -398,7 +427,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                           variant="outlined"
                           size="small"
                           disabled={busy}
-                          onClick={() => setUrls({ ...urls, [field]: previous })}
+                          onClick={() => setUrl(previous)}
                         >
                           {tr('useCommit')} · {shortCommit(previous)}
                         </Button>
@@ -423,7 +452,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                       }
                       disabled={busy}
                       value={url}
-                      onChange={(e) => setUrls({ ...urls, [field]: e.target.value })}
+                      onChange={(e) => setUrl(e.target.value)}
                     />
                     <small className="lab-note">{tr('reviewNotice')}</small>
                   </>
@@ -442,6 +471,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
             )}
             {data.ai && (!runId || current) && (
               <Coach
+                drafts={drafts}
                 key={task + '-' + (current?.id || 0)}
                 task={task}
                 run={current?.id}
