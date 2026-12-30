@@ -2,7 +2,6 @@ import { MouseEventHandler, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Button, Drawer, IconButton, styled } from '@mui/material';
-import { revoCup2026MenuItem } from 'app/routes/sitemap';
 import IconifyIcon from 'shared/components/base/IconifyIcon';
 import Logo from 'shared/components/common/Logo';
 import { ScrambleText } from 'shared/components/motion/InteractionEffects';
@@ -53,19 +52,6 @@ const LandingHeader = () => {
             {arrow}
           </a>
         ))}
-        <Link
-          to={revoCup2026MenuItem.path}
-          onClick={() => setOpen(false)}
-          className="kep-landing-nav-link"
-        >
-          <IconifyIcon
-            icon={revoCup2026MenuItem.icon}
-            aria-hidden="true"
-            sx={{ fontSize: 16, flexShrink: 0 }}
-          />
-          <ScrambleText>{t(revoCup2026MenuItem.key)}</ScrambleText>
-          {arrow}
-        </Link>
       </>
     );
   };

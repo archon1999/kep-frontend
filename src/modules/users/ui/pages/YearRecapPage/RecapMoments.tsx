@@ -5,9 +5,9 @@ import { normalizeSupportedLocale } from 'app/locales/locale';
 import { getResourceById, resources } from 'app/routes/resources';
 import { elapsedTime } from 'modules/users/application/yearRecap';
 import type { YearRecap } from 'modules/users/domain/entities/yearRecap';
-import { useNewYear } from 'shared/components/new-year/newYearPreferences';
 import AttemptLanguage from 'shared/components/problems/AttemptLanguage';
 import { createCalendarDateFormatter } from 'shared/lib/calendarDateFormat';
+import MomentArt from './MomentArt';
 import RecapIcon from './RecapIcon';
 
 const languages: Record<string, string> = {
@@ -108,13 +108,13 @@ function PeakCalendar({ value }: { value: string }) {
 export function RecapMoments({ data }: { data: YearRecap }) {
   const { story, first, contest, peak } = data;
   const { t, locale, day, time } = useRecapFormats();
-  const { effect } = useNewYear();
   if (!story && !first && !contest && !peak) return null;
   const stamp = (at: string) => `${day(at)} · ${time(at)}`;
   return (
     <div className="yr-moments">
       {story ? (
         <section>
+          <MomentArt kind="solve" />
           <div className="yr-label">
             <RecapIcon name="solve" />
             {t('users.recap.moment')}
@@ -124,7 +124,7 @@ export function RecapMoments({ data }: { data: YearRecap }) {
             <time dateTime={story.at}>{day(story.at)}</time>
             <Language lang={story.lang} />
           </div>
-          <div className={`yr-trail${effect ? ' yr-animate' : ''}`}>
+          <div className="yr-trail">
             {story.tries > story.verdicts.length && <b>…</b>}
             {story.verdicts.map((verdict, i) => (
               <span key={i} style={{ animationDelay: `${i * 155}ms` }}>
@@ -163,6 +163,7 @@ export function RecapMoments({ data }: { data: YearRecap }) {
       )}
       {contest ? (
         <section className="yr-match">
+          <MomentArt kind="contest" />
           <div className="yr-label">
             <RecapIcon name="contests" />
             {t('users.recap.contest')}

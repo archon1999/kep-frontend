@@ -17,6 +17,7 @@ import {
   Typography,
   useMediaQuery,
 } from '@mui/material';
+import NewYearLetter from './NewYearLetter';
 import { useNewYearMusic } from './NewYearMusicProvider';
 import NewYearScene from './NewYearScene';
 import {
@@ -201,6 +202,7 @@ export default function NewYearMenu() {
   const title = t('menu.newYear.title');
   return (
     <>
+      <NewYearLetter />
       <Button
         ref={trigger}
         className="kep-new-year-trigger"

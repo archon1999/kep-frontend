@@ -1,0 +1,321 @@
+.kep-mail-trigger.MuiIconButton-root {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  color: var(--kep-muted);
+}
+.kep-mail-trigger.MuiIconButton-root[data-unread='true'] {
+  color: var(--kep-logo-ice);
+}
+.kep-mail .MuiDialog-paper {
+  background: var(--kep-bg);
+  color: var(--kep-text);
+  border-radius: 0;
+  width: min(490px, calc(100vw - 28px));
+  max-height: calc(100dvh - 32px);
+  margin: 14px;
+  border: 1px solid var(--kep-line);
+  font-family: var(--kep-reading-font);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.kep-mail .MuiDialog-paper::before {
+  content: '';
+  height: 3px;
+  flex: none;
+  background: linear-gradient(90deg, var(--kep-logo-sand), var(--kep-logo-ice));
+}
+.kep-mail-bar,
+.kep-mail-sign {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.kep-mail-bar {
+  padding: 14px 18px 14px 24px;
+  border-bottom: 1px solid var(--kep-line);
+}
+.kep-mail-bar strong {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.kep-mail-bar > span {
+  font: 500 21px/1 var(--kep-display-font);
+  color: var(--kep-logo-sand);
+  margin-left: auto;
+}
+.kep-mail-note {
+  padding: clamp(22px, 5vw, 36px) clamp(20px, 5vw, 32px) 8px;
+  outline: none;
+}
+.kep-mail-note h2 {
+  font-size: clamp(23px, 5vw, 30px);
+  font-weight: 550;
+  letter-spacing: -0.035em;
+  line-height: 1.24;
+  margin: 0;
+  text-wrap: balance;
+}
+.kep-mail-note p {
+  color: var(--kep-muted);
+  font-size: clamp(16px, 3.75vw, 18px);
+  line-height: 1.6;
+  margin: 18px 0;
+  text-wrap: pretty;
+}
+.kep-mail-sign {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: space-between;
+  font-size: 15px;
+}
+.kep-mail-sign strong {
+  color: var(--kep-logo-ice);
+  font-weight: 550;
+}
+.kep-mail-sign button,
+.kep-mail-open {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.kep-mail-sign button {
+  min-height: 42px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.kep-mail-sign button:hover {
+  color: var(--kep-logo-sand);
+}
+.kep-mail button:focus-visible {
+  outline: 2px solid var(--kep-logo-ice);
+  outline-offset: -2px;
+}
+.kep-mail-land {
+  width: 100%;
+  margin-top: 4px;
+  flex: none;
+  color: var(--kep-logo-ice);
+  display: block;
+}
+.kep-mail-open {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 58px 20px 12px;
+}
+.kep-mail-open strong {
+  font-weight: 500;
+  font-size: 20px;
+}
+.kep-mail-cta {
+  background: linear-gradient(105deg, #efd4a0, #93d7e2);
+  color: #10252b;
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  border-radius: 30px;
+  padding: 9px 21px;
+  font-size: 15px;
+  font-weight: 550;
+  gap: 10px;
+}
+.kep-mail-envelope {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: min(228px, 60vw);
+  aspect-ratio: 1.82;
+  background: #548491;
+  margin-bottom: 6px;
+  box-shadow: 0 9px 14px #0c283528;
+  isolation: isolate;
+}
+.kep-mail-envelope > span {
+  position: absolute;
+  inset: 0;
+}
+.kep-mail-envelope .kep-mail-card {
+  display: grid;
+  align-items: start;
+  padding-top: 8px;
+  font: 500 23px/1.3 var(--kep-display-font);
+  background: #fbf7e6;
+  color: #127152;
+  inset: 5px 12px;
+}
+.kep-mail-fold {
+  background: linear-gradient(145deg, #96d5db, #7ebec9);
+  clip-path: polygon(0 0, 50% 60%, 100% 0, 100% 100%, 0 100%);
+}
+.kep-mail-fold::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #abdfe1;
+  clip-path: polygon(0 100%, 50% 26%, 100% 100%);
+}
+.kep-mail-flap {
+  background: linear-gradient(128deg, #f1ddad, #a2e1e5);
+  clip-path: polygon(0 0, 100% 0, 50% 67%);
+  transform-origin: top;
+}
+.kep-mail-envelope img {
+  position: relative;
+  padding: 8px;
+  box-sizing: border-box;
+  background: #0e1c29;
+  border: 2px solid #f1ddad;
+  box-shadow: 0 3px 5px #0a314542;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kep-mail-trigger[data-unread='true'] svg {
+    transform-origin: 50% 20%;
+    animation: kep-letter-tilt 3s ease-in-out infinite;
+  }
+  .kep-mail-open[data-opening='false'] .kep-mail-envelope {
+    animation: kep-letter-float 3.5s ease-in-out infinite;
+  }
+  .kep-mail-open[data-opening='true'] .kep-mail-card {
+    animation: kep-letter-rise 0.28s 0.14s ease-out forwards;
+  }
+  .kep-mail-open[data-opening='true'] .kep-mail-flap {
+    animation: kep-letter-unseal 0.22s ease-in forwards;
+  }
+  .kep-mail-open[data-opening='true'] .kep-mail-envelope img {
+    opacity: 0;
+  }
+  .kep-mail-note[data-reveal='true'] {
+    animation: kep-letter-show 0.35s ease-out;
+  }
+}
+@keyframes kep-letter-tilt {
+  0%,
+  38%,
+  100% {
+    transform: rotate(0);
+  }
+  8%,
+  22% {
+    transform: rotate(-12deg);
+  }
+  15%,
+  29% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes kep-letter-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(2deg);
+  }
+}
+@keyframes kep-letter-rise {
+  to {
+    transform: translateY(-48px);
+  }
+}
+@keyframes kep-letter-unseal {
+  to {
+    transform: rotateX(90deg);
+  }
+}
+@keyframes kep-letter-show {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (max-width: 599px) {
+  .kep-mail-trigger.MuiIconButton-root {
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+  }
+}
+@media (max-width: 439px) {
+  .kep-mail-trigger.MuiIconButton-root {
+    width: 32px;
+    height: 32px;
+    padding: 4px;
+  }
+}
+/* The letter shares the existing action row and keeps the account menu on screen. */
+@media (min-width: 600px) and (max-width: 820px) {
+  header:has(.kep-mail-trigger) .kep-new-year-trigger > span:not(.MuiTouchRipple-root),
+  .action-items:has(.kep-mail-trigger)
+    :is(.kepcoin-menu-trigger, .daily-tasks-menu-trigger)
+    .MuiTypography-root {
+    display: none;
+  }
+  .action-items:has(.kep-mail-trigger) :is(.kepcoin-menu-trigger, .daily-tasks-menu-trigger) {
+    width: 40px;
+    padding-inline: 0;
+  }
+}
+@media (max-width: 690px) {
+  .kep-landing-header:has(.kep-mail-trigger) .kep-landing-header-inner {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .kep-landing-header:has(.kep-mail-trigger) .kep-landing-login {
+    padding-inline: 12px;
+    margin-left: 2px;
+  }
+}
+@media (max-width: 490px) {
+  .kep-landing-header:has(.kep-mail-trigger) .kep-landing-brand .MuiTypography-body1 {
+    display: none;
+  }
+  .kep-topnav .action-items:has(.kep-mail-trigger) {
+    gap: 1px;
+  }
+  .kep-topnav
+    .action-items:has(.kep-mail-trigger)
+    > :is(.daily-tasks-menu-trigger, .kepcoin-menu-trigger) {
+    min-width: 32px;
+    width: 32px;
+  }
+}
+@media (max-width: 376px) {
+  .kep-topnav .action-items:has(.kep-mail-trigger) {
+    gap: 0;
+  }
+  .kep-landing-header:has(.kep-mail-trigger) .kep-landing-header-actions > button {
+    min-width: 32px;
+    width: 32px;
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 367px) {
+  .kep-topnav .action-items:has(.kep-mail-trigger) > button:not(.kep-header-login),
+  .kep-topnav
+    .action-items:has(.kep-mail-trigger)
+    > :is(.daily-tasks-menu-trigger, .kepcoin-menu-trigger),
+  .kep-topnav .action-items:has(.kep-mail-trigger) .search-box-button,
+  .kep-topnav .action-items:has(.kep-mail-trigger) > .MuiButton-root[shape='circle'] {
+    width: clamp(27px, calc((100vw - 77px) / 9), 32px);
+    min-width: 0;
+    padding-inline: 1px;
+  }
+  .kep-topnav .action-items:has(.kep-mail-trigger) .MuiAvatar-root {
+    width: 26px;
+    height: 26px;
+  }
+}
+@media print {
+  .kep-mail,
+  .kep-mail-trigger.MuiIconButton-root {
+    display: none;
+  }
+}

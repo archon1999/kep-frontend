@@ -2,18 +2,21 @@ import { useTranslation } from 'react-i18next';
 import { yearRecapClient } from 'modules/users/data-access/api/yearRecap.client';
 import useSWR from 'swr';
 
-function usePersonalRecap<T extends { username: string; final: boolean }>(
+function useProfileRecap<T extends { username: string; final: boolean }>(
   username: string | undefined,
   view: string,
-  fetch: () => Promise<T>,
+  fetch: (target: string) => Promise<T>,
 ) {
   const { i18n } = useTranslation();
+  const matches = (name?: string) =>
+    Boolean(name && username && name.toLowerCase() === username.toLowerCase());
   const key = username && ['year-recap-2026', username, i18n.language, view];
   const result = useSWR(
     key,
     async () => {
-      const data = await fetch();
-      if (!username || data.username !== username) throw new Error('Recap owner changed');
+      if (!username) throw new Error('Missing recap name');
+      const data = await fetch(username);
+      if (!matches(data.username)) throw new Error('Recap owner changed');
       return data;
     },
     {
@@ -24,11 +27,11 @@ function usePersonalRecap<T extends { username: string; final: boolean }>(
   );
   return {
     ...result,
-    data: username && result.data?.username === username ? result.data : undefined,
+    data: !result.error && matches(result.data?.username) ? result.data : undefined,
   };
 }
 
 export const useRecapSummary = (username: string) =>
-  usePersonalRecap(username, 'summary', yearRecapClient.summary);
+  useProfileRecap(username, 'summary', yearRecapClient.summary);
 export const useYearRecap = (username?: string) =>
-  usePersonalRecap(username, 'details', yearRecapClient.details);
+  useProfileRecap(username, 'details', yearRecapClient.details);

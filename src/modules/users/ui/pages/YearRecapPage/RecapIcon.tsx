@@ -10,6 +10,9 @@ const strokes = {
   back: 'M20 12H4m7-7-7 7 7 7',
   first: 'M5 22V3h9l1 3h6v10h-9l-1-3H5',
   share: 'M12 15V2M6 8l6-6 6 6M4 13v8h16v-8',
+  close: 'M5 5l14 14M5 19 19 5',
+  link: 'M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2',
+  download: 'M12 2v13m-5-5 5 5 5-5M4 14v7h16v-7',
 };
 
 export default function RecapIcon({ name }: { name: keyof typeof strokes }) {

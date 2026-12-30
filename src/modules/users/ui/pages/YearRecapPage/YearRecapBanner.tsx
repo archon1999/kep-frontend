@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { getResourceByUsername, resources } from 'app/routes/resources';
 import { useRecapSummary } from 'modules/users/application/useYearRecap';
 import { recapQuestion } from 'modules/users/application/yearRecap';
+import RecapIcon from './RecapIcon';
 import RecapScene from './RecapScene';
 import './recap.css';
 
@@ -28,8 +29,7 @@ export default function YearRecapBanner({ username, name }: { username: string; 
                 : getResourceByUsername(resources.UserYearRecap, username)
             }
           >
-            {t(newHere ? 'users.recap.choose' : 'users.recap.view')}{' '}
-            <span aria-hidden="true">↗</span>
+            {t(newHere ? 'users.recap.choose' : 'users.recap.view')} <RecapIcon name="arrow" />
           </Link>
         </div>
         <RecapScene />

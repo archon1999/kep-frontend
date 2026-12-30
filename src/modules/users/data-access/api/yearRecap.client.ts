@@ -6,5 +6,6 @@ const endpoint = '/api/users/me/recap/2026/';
 export const yearRecapClient = {
   summary: async () =>
     (await instance.get<RecapSummary>(endpoint, { params: { summary: 1 } })).data,
-  details: async () => (await instance.get<YearRecap>(endpoint)).data,
+  details: async (username: string) =>
+    (await instance.get<YearRecap>(`/api/users/recap/2026/${encodeURIComponent(username)}/`)).data,
 };

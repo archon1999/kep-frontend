@@ -1,6 +1,24 @@
 {
   "menu": {
     "newYear": {
+      "letter": {
+        "title": "New Year letter",
+        "open": "Open letter",
+        "close": "Close",
+        "to": "For {{name}}",
+        "guest": "For you",
+        "hello": "Happy New Year, {{name}}!",
+        "greeting": "Happy New Year!",
+        "next": "Another wish",
+        "team": "The KEP.uz team",
+        "wishes": [
+          "May your alarm clock be the only judge to give you TLE in 2027. May every solution finish in under a second!",
+          "May your only off-by-one error this year happen while slicing a cake. And may the extra slice be yours!",
+          "May even the code you submit muttering “this will never pass” get AC. When it does, please tell us how it works!",
+          "Every time you say “one more problem, then bed”, may you get AC on the first try. Your rating and your sleep schedule both deserve a good year.",
+          "May your longest streak be a run of green verdicts, and the shortest interval be the one between “why is this broken?” and “oh, I see it!”"
+        ]
+      },
       "title": "New Year",
       "tree": "Code tree",
       "snow": "Pixel snow",
@@ -52,7 +70,6 @@
     "projects": "Projects",
     "tests": "Tests",
     "contests": "Contests",
-    "revoCup2026": "Revo Cup 2026",
     "arena": "Arena",
     "tournaments": "Tournaments",
     "hackathons": "Hackathons",
@@ -71,7 +88,6 @@
       "practice-tests": "Answer questions and review your result.",
       "battles-challenges": "Answer timed questions against an opponent.",
       "battles-duels": "Solve a problem set against another programmer.",
-      "competitions-revo-cup-2026": "Winners, special awards and problem editorials.",
       "competitions-contests": "Timed programming contests with shared standings.",
       "competitions-arena": "Play successive question challenges and earn arena points.",
       "competitions-tournaments": "Win duels to advance through the knockout bracket.",
