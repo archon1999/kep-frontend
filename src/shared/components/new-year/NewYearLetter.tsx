@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Dialog, IconButton } from '@mui/material';
+import { Button, Dialog, IconButton } from '@mui/material';
 import { useAuth } from 'app/providers/AuthProvider';
 import './new-year-letter.css';
 
@@ -123,7 +123,10 @@ function Envelope({ name, storageKey }: { name?: string; storageKey: string }) {
   const open = () => setPhase(hasRead(storageKey) ? 'review' : 'sealed');
   return (
     <>
-      <IconButton
+      <Button
+        variant="text"
+        color="neutral"
+        shape="circle"
         aria-label={title}
         title={title}
         aria-haspopup="dialog"
@@ -147,7 +150,7 @@ function Envelope({ name, storageKey }: { name?: string; storageKey: string }) {
             />
           )}
         </svg>
-      </IconButton>
+      </Button>
       {visible && (
         <Dialog
           className="kep-mail"

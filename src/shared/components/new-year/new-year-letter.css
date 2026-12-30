@@ -1,10 +1,4 @@
-.kep-mail-trigger.MuiIconButton-root {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  color: var(--kep-muted);
-}
-.kep-mail-trigger.MuiIconButton-root[data-unread='true'] {
+.kep-mail-trigger.MuiButton-root[data-unread='true'] {
   color: var(--kep-logo-ice);
 }
 .kep-mail .MuiDialog-paper {
@@ -236,20 +230,6 @@
     transform: translateY(8px);
   }
 }
-@media (max-width: 599px) {
-  .kep-mail-trigger.MuiIconButton-root {
-    width: 36px;
-    height: 36px;
-    padding: 6px;
-  }
-}
-@media (max-width: 439px) {
-  .kep-mail-trigger.MuiIconButton-root {
-    width: 32px;
-    height: 32px;
-    padding: 4px;
-  }
-}
 /* The letter shares the existing action row and keeps the account menu on screen. */
 @media (min-width: 600px) and (max-width: 820px) {
   header:has(.kep-mail-trigger) .kep-new-year-trigger > span:not(.MuiTouchRipple-root),
@@ -315,7 +295,7 @@
 }
 @media print {
   .kep-mail,
-  .kep-mail-trigger.MuiIconButton-root {
+  .kep-mail-trigger.MuiButton-root {
     display: none;
   }
 }
