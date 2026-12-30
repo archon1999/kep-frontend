@@ -58,6 +58,7 @@ const ContestsListPageHeroCard = ({
         title={t('contests.title')}
         titleId="contests-list-title"
         subtitle={t('contests.subtitle')}
+        badge={t('contests.heroBadge')}
         actionComponent={upcomingAction}
         sx={contestsHeroSx}
       />

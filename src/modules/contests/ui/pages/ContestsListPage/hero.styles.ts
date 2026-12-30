@@ -10,7 +10,6 @@ export const contestsHeroSx: SxProps<Theme> = {
     px: 'var(--kep-content-inset)',
     py: { xs: 3, md: 4 },
   },
-  '& .kep-page-hero-copy': { '& > h1': { margin: '0 0 10px' } },
   '& .kep-page-header-actions': { width: '100%', maxWidth: 640, minWidth: 0 },
 };
 
