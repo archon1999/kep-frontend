@@ -3,7 +3,7 @@ import { useAuth } from 'app/providers/AuthProvider';
 import useSWR from 'swr';
 import useSWRInfinite from 'swr/infinite';
 import { labsRepository } from '../data-access';
-import { type HistoryPage, type Workspace, active } from '../domain';
+import { type AIUsagePage, type HistoryPage, type Workspace, active } from '../domain';
 import { labKey } from './keys';
 
 export function useCourse() {
@@ -95,5 +95,19 @@ export function useShot(id?: number) {
     id && currentUser ? ['labs-shot', currentUser.username, id] : null,
     () => labsRepository.photo(Number(id)),
     { shouldRetryOnError: false },
+  );
+}
+
+export function useAIUsage(before?: number) {
+  const { currentUser } = useAuth();
+  return useSWR<AIUsagePage>(
+    currentUser ? ['labs-ai-usage', currentUser.username, before ?? 0] : null,
+    () => labsRepository.aiUsage(before),
+    {
+      revalidateOnMount: true,
+      refreshInterval: (page) => (page?.summary.active ? 2500 : 30000),
+      dedupingInterval: 1000,
+      shouldRetryOnError: false,
+    },
   );
 }

@@ -132,3 +132,37 @@ export interface MentorReply {
   hint: string;
   related: string[];
 }
+
+export interface AIRequest {
+  id: number;
+  run: number | null;
+  task: string;
+  purpose: 'mentor' | 'security' | 'evidence' | 'followUp' | 'visual' | 'browser';
+  model: string;
+  provider: 'codex' | 'openai';
+  started: string;
+  finished: string | null;
+  state: 'completed' | 'pending' | 'incomplete' | 'invalid' | 'error';
+  inputTokens: number | null;
+  cachedTokens: number | null;
+  outputTokens: number | null;
+  reasoningTokens: number | null;
+  writes: number;
+  estimatedUsd: number | null;
+}
+
+export interface AIUsagePage {
+  summary: {
+    requests: number;
+    active: number;
+    minute: number;
+    estimated: number;
+    reserved: number;
+    inputs: number;
+    outputs: number;
+    cached: number;
+  };
+  limits: { perMinute: number; perDay: number; concurrent: number; dailyUsd: number };
+  next: number | null;
+  requests: AIRequest[];
+}
