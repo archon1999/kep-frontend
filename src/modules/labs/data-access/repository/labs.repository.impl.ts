@@ -1,6 +1,5 @@
 import { instance } from 'shared/api/http/axiosInstance';
 import type {
-  AIUsagePage,
   Course,
   HistoryPage,
   LabLeader,
@@ -17,9 +16,6 @@ export const labsRepository: LabsRepository = {
     return readWorkspace(
       (await instance.get<Workspace>(route, { params: { curriculum: 2 } })).data,
     );
-  },
-  async aiUsage(before) {
-    return (await instance.get<AIUsagePage>(route + 'ai-usage/', { params: { before } })).data;
   },
   async course(language) {
     return (await instance.get<Course>(route + 'course/', { params: { language } })).data;

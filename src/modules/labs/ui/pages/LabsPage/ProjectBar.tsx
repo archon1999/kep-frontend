@@ -1,10 +1,8 @@
-import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import LanguageMenu from 'app/layouts/main-layout/common/LanguageMenu';
 import ThemeToggler from 'app/layouts/main-layout/common/ThemeToggler';
 import { resources } from 'app/routes/resources';
 import { WorkspaceToolbar } from 'shared/components/sections/common/Workspace';
-import AIUsageDialog from './AIUsageDialog';
 import {
   External,
   Glyph,
@@ -22,7 +20,6 @@ type Props = Pick<WorkProps, 'data'> & { project: Project; task: string; map: bo
 export default function ProjectBar({ project, data, task, map }: Props) {
   const { tr } = useLabels();
   const { run } = useParams();
-  const [showUsage, setShowUsage] = useState(false);
   const repo = project === 'team' ? data.teamRepository : data.repository;
   return (
     <WorkspaceToolbar component="header" className="lab-bar">
@@ -49,23 +46,10 @@ export default function ProjectBar({ project, data, task, map }: Props) {
       </nav>
       <div className="lab-bar-actions">
         {data.demo && <span className="lab-beta">{tr('demo')}</span>}
-        {repo && <External href={git + repo}>GitHub</External>}
-        {!data.demo && project === 'team' && <External href={board}>Jira</External>}
-        {data.ai && (
-          <button
-            type="button"
-            className="lab-plain lab-usage-link"
-            onClick={() => setShowUsage(true)}
-            title={tr('usage.title')}
-            aria-label={tr('usage.title')}
-            aria-haspopup="dialog"
-          >
-            <Glyph name="usage" size={17} />
-            <span>{tr('usage.title')}</span>
-            <b>AI</b>
-          </button>
+        {repo && (project !== 'team' || !data.teamAccess || data.teamAccess === 'ready') && (
+          <External href={git + repo}>GitHub</External>
         )}
-        {showUsage && <AIUsageDialog onClose={() => setShowUsage(false)} />}
+        {!data.demo && project === 'team' && <External href={board}>Jira</External>}
         <div className="lab-preferences">
           <LanguageMenu type="slim" />
           <ThemeToggler type="slim" />

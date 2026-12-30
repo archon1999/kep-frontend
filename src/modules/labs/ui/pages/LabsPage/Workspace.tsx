@@ -15,6 +15,7 @@ import ProofForm from './ProofForm';
 import { Review } from './Review';
 import StudioHeading from './StudioHeading';
 import { TaskNav } from './TaskNav';
+import { TeamAccess } from './TeamAccess';
 import {
   type Actions,
   External,
@@ -62,7 +63,8 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
   const reported = current?.report.checks;
   const latest = runs[0];
   const repo = team ? data.teamRepository : data.repository;
-  const source = repo ? git + repo : '';
+  const needsAccess = team && !demo && !!data.teamAccess && data.teamAccess !== 'ready';
+  const source = repo && !needsAccess ? git + repo : '';
   const deployment = !team && ['production', 'development'].includes(task);
   const target = task === 'production' ? data.production : data.development;
   const linking = !team && !demo && !repo;
@@ -82,7 +84,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
     .slice(0, 3);
   const open = mine || tickets.find((t) => !t.done && !t.taken);
   const showForm = team
-    ? selected.mine && !done
+    ? !needsAccess && selected.mine && !done
     : !locked && (!done || editing === latest?.id || latest?.state !== 'passed');
   const criteria = team
     ? tr(kind + 'Criteria').split(/(?<=[.!?])\s+/)
@@ -198,6 +200,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                 })}
               </ol>
             </section>
+            {needsAccess && <TeamAccess {...{ data, task, busy, send }} />}
             <div className="lab-tools">
               {!demo && (
                 <details className="lab-howto">
@@ -218,7 +221,12 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                           </code>
                         </li>
                       </ol>
-                      {source && <External href={source + '#readme'}>README · GitHub</External>}
+                      {source && (
+                        <div className="lab-row">
+                          <External href={source + '#readme'}>README · GitHub</External>
+                          <External href={source + '/fork'}>{tr('makeFork')}</External>
+                        </div>
+                      )}
                     </>
                   ) : (
                     <>
@@ -270,7 +278,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                 )}
               </div>
             )}
-            {team && !done && !selected.mine && (
+            {team && !needsAccess && !done && !selected.mine && (
               <div className="lab-form">
                 <p>{tr('claimHelp')}</p>
                 <div className="lab-row">

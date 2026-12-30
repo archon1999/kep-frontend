@@ -393,6 +393,24 @@
   }
 }
 
+.lab-mentor-tip {
+  display: block;
+  max-width: 32ch;
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 4px;
+}
+.lab-work .lab-coach h3 .MuiIconButton-root .lab-glyph {
+  color: var(--kep-muted);
+}
+.lab-work .lab-coach h3 .MuiIconButton-root:is(:hover, :focus-visible) .lab-glyph {
+  color: var(--accent);
+}
+.lab-team-access {
+  border-inline-start: 2px solid var(--accent);
+  padding-inline-start: 16px;
+}
+
 .lab-plan-fields {
   margin-top: 18px;
   display: grid;

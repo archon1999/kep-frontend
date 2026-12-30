@@ -1,6 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { Autocomplete, Button, IconButton, TextField, Tooltip } from '@mui/material';
+import {
+  Autocomplete,
+  Button,
+  IconButton,
+  Menu,
+  MenuItem,
+  TextField,
+  Tooltip,
+} from '@mui/material';
 import { prerequisites, searchText } from '../../../domain';
 import { MapScene } from './MapScene';
 import { Workbench } from './StudioHeading';
@@ -43,6 +51,7 @@ export default function LessonMap({ data, team, initial: selected, select: show 
   const surface = useRef<HTMLElement>(null);
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLButtonElement | null>(null);
   const finder = useRef<HTMLInputElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
@@ -186,22 +195,61 @@ export default function LessonMap({ data, team, initial: selected, select: show 
                     {ordinal(index + 1)} / {ordinal(groups.length)}
                   </span>
                 </div>
-                <div className="map-select">
-                  <h2>{active.title}</h2>
-                  <Glyph name="down" />
-                  <select
+                <h2>
+                  <button
+                    type="button"
+                    className="lab-plain map-select"
                     id="map-group"
-                    aria-label={tr('chooseSection')}
-                    value={active.id}
-                    onChange={(e) => show(sections[e.target.selectedIndex].first)}
+                    aria-label={tr('chooseSection') + ' · ' + active.title}
+                    aria-haspopup="menu"
+                    aria-expanded={Boolean(menuAnchor)}
+                    aria-controls={menuAnchor ? 'map-group-menu' : undefined}
+                    onClick={(event) => {
+                      // Safari does not focus buttons on click. Give Menu a stable return target.
+                      event.currentTarget.focus({ preventScroll: true });
+                      setMenuAnchor(event.currentTarget);
+                    }}
                   >
-                    {sections.map((m) => (
-                      <option value={m.id} key={m.id}>
-                        {m.caption}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    <span>{active.title}</span>
+                    <Glyph name="down" />
+                  </button>
+                </h2>
+                <Menu
+                  anchorEl={menuAnchor}
+                  open={Boolean(menuAnchor)}
+                  onClose={() => setMenuAnchor(null)}
+                  slotProps={{
+                    paper: { className: 'map-menu ' + group },
+                    list: { id: 'map-group-menu', 'aria-label': tr(team ? 'sections' : 'modules') },
+                    transition: {
+                      onEntered: (paper) =>
+                        paper.querySelector('.Mui-selected')?.scrollIntoView({ block: 'nearest' }),
+                    },
+                  }}
+                >
+                  {sections.map((m, i) => (
+                    <MenuItem
+                      key={m.id}
+                      selected={m.id === active.id}
+                      role="menuitemradio"
+                      aria-checked={m.id === active.id}
+                      onClick={() => {
+                        setMenuAnchor(null);
+                        show(m.first);
+                      }}
+                    >
+                      <span className="map-menu-number">{ordinal(i + 1)}</span>
+                      <span>{m.title}</span>
+                      <span className="map-menu-progress" aria-label={tr('progress')}>
+                        {m.count}/{m.tasks.length}
+                        <i aria-hidden="true">
+                          <i style={{ width: (100 * m.count) / m.tasks.length + '%' }} />
+                        </i>
+                      </span>
+                      {m.id === active.id && <Glyph name="pass" size={16} />}
+                    </MenuItem>
+                  ))}
+                </Menu>
               </div>
               <div className="map-arrows">
                 {sectionArrow(-1)}

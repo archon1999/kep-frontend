@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, LinearProgress, TextField } from '@mui/material';
+import {
+  Button,
+  ClickAwayListener,
+  IconButton,
+  LinearProgress,
+  TextField,
+  Tooltip,
+} from '@mui/material';
 import { useMentor } from '../../../application';
 import type { MentorMode } from '../../../domain';
 import { Glyph, type WorkProps, useLabels } from './common';
@@ -18,12 +25,42 @@ export default function Coach({
   const { pending, ask, reply, problem } = useMentor();
   const [choice, setChoice] = useState<MentorMode>();
   const [question, setQuestion] = useDraftField(drafts, 'question:' + task);
+  const [help, setHelp] = useState(false);
   const language = i18n.language.slice(0, 2);
   return (
     <div className="lab-coach">
       <h3 className="lab-row">
         <Glyph name="layers" />
         {tr('coach')}
+        <ClickAwayListener onClickAway={() => setHelp(false)}>
+          <Tooltip
+            describeChild
+            arrow
+            placement="top"
+            enterDelay={0}
+            enterNextDelay={0}
+            disableTouchListener
+            open={help}
+            onOpen={() => setHelp(true)}
+            onClose={() => setHelp(false)}
+            title={
+              <span className="lab-mentor-tip">
+                {tr('privacyHint')} {tr('mentorNote')}
+              </span>
+            }
+          >
+            <IconButton
+              size="small"
+              aria-label={tr('mentorAbout')}
+              onClick={() => setHelp(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setHelp(false);
+              }}
+            >
+              <Glyph name="question" size={16} />
+            </IconButton>
+          </Tooltip>
+        </ClickAwayListener>
       </h3>
       <div className="lab-row">
         {(['plan', 'test', 'connect'] as const).map((mode) => (
@@ -63,7 +100,6 @@ export default function Coach({
           disabled={pending}
           slotProps={{ htmlInput: { maxLength: 350 } }}
         />
-        <small className="lab-note">{tr('privacyHint')}</small>
         <div className="lab-between">
           <small>{question.length} / 350</small>
           <Button
@@ -105,7 +141,6 @@ export default function Coach({
             )}
           </>
         ) : null}
-        <small className="lab-note">{tr('mentorNote')}</small>
       </div>
     </div>
   );

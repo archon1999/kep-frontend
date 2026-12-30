@@ -3,7 +3,7 @@ import { useAuth } from 'app/providers/AuthProvider';
 import useSWR from 'swr';
 import useSWRInfinite from 'swr/infinite';
 import { labsRepository } from '../data-access';
-import { type AIUsagePage, type HistoryPage, type Workspace, active } from '../domain';
+import { type HistoryPage, type Workspace, active } from '../domain';
 import { labKey } from './keys';
 
 export function useCourse() {
@@ -36,7 +36,12 @@ export function useLeaders(data: Workspace) {
 export function useLabs() {
   const { currentUser } = useAuth();
   return useSWR(labKey(currentUser?.username), () => labsRepository.get(), {
-    refreshInterval: (data) => (data?.runs.some((run) => active(run.state)) ? 1500 : 25000),
+    refreshInterval: (data) =>
+      data?.runs.some((run) => active(run.state))
+        ? 1500
+        : data?.teamAccess === 'queued' || data?.teamAccess === 'invited'
+          ? 12000
+          : 25000,
     revalidateOnFocus: true,
     shouldRetryOnError: false,
   });
@@ -95,19 +100,5 @@ export function useShot(id?: number) {
     id && currentUser ? ['labs-shot', currentUser.username, id] : null,
     () => labsRepository.photo(Number(id)),
     { shouldRetryOnError: false },
-  );
-}
-
-export function useAIUsage(before?: number) {
-  const { currentUser } = useAuth();
-  return useSWR<AIUsagePage>(
-    currentUser ? ['labs-ai-usage', currentUser.username, before ?? 0] : null,
-    () => labsRepository.aiUsage(before),
-    {
-      revalidateOnMount: true,
-      refreshInterval: (page) => (page?.summary.active ? 2500 : 30000),
-      dedupingInterval: 1000,
-      shouldRetryOnError: false,
-    },
   );
 }

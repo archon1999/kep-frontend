@@ -1,5 +1,4 @@
 import type {
-  AIUsagePage,
   Course,
   HistoryPage,
   LabAction,
@@ -12,7 +11,6 @@ import type {
 
 export interface LabsRepository {
   get(): Promise<Workspace>;
-  aiUsage(before?: number): Promise<AIUsagePage>;
   course(language: string): Promise<Course>;
   leaders(): Promise<LabLeader[]>;
   history(task: string, before?: number, selected?: number): Promise<HistoryPage>;

@@ -47,7 +47,6 @@ export function useLabels(data?: Workspace) {
 }
 
 const glyphs = {
-  usage: 'M3 18V6m0 12h18M7 14v-3m6 3V5m6 9V8',
   copy: 'M9 9h12v12H9zM15 6V3H3v12h3',
   back: 'M20 12H4m7-7-7 7 7 7',
   arrow: 'M4 12h16m-7-7 7 7-7 7',
