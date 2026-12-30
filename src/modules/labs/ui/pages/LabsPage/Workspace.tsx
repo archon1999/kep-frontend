@@ -11,6 +11,7 @@ import {
   suggestedCommit,
 } from '../../../domain';
 import Coach from './Coach';
+import DeploymentPanel from './DeploymentPanel';
 import { SiteSource, siteFor } from './LegacySites';
 import { Practice } from './Practice';
 import ProofForm from './ProofForm';
@@ -170,7 +171,17 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
               </div>
             )}
             {site && <SiteSource data={data} task={task} />}
-            {deployment && target && !demo && (
+            {deployment && !demo && data.deploymentProof && (
+              <DeploymentPanel
+                key={task}
+                task={task as 'development' | 'production'}
+                target={target}
+                proof={data.deploymentProof}
+                busy={busy}
+                send={send}
+              />
+            )}
+            {deployment && target && !demo && !data.deploymentProof && (
               <div className="lab-origin">
                 <External href={target}>{target}</External>
               </div>
@@ -285,7 +296,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, dra
                           task,
                           'https://' + site.host + site.route,
                           'sites/' + site.host,
-                          ...site.files,
+                          ...(site.area ? [site.area] : []),
                         ]
                       : undefined
                   }

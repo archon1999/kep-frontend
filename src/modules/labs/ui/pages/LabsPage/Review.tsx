@@ -210,6 +210,11 @@ export function Review({
               </>
             )}
           </div>
+          {r.report.release && (
+            <p className="lab-note" role="status">
+              {tr('release_' + r.report.release)}
+            </p>
+          )}
           {runtime && <ApiResult run={r} />}
           {active(r.state) && (
             <div className="lab-wait" role="status">
@@ -228,8 +233,7 @@ export function Review({
             </div>
           )}
           {r.report.reason &&
-            !(runtime && r.report.checks?.http === false && r.report.reason === 'criteria') &&
-            !(lesson && r.report.feedback && r.report.reason !== 'criteria') && (
+            !(runtime && r.report.checks?.http === false && r.report.reason === 'criteria') && (
               <Alert severity="warning">
                 {tr(
                   lesson && r.report.reason === 'evidence'
@@ -265,7 +269,7 @@ export function Review({
               ))}
             </div>
           ) : null}
-          {lesson && r.report.feedback && (
+          {r.report.feedback && (
             <div className="lab-advice">
               <h3>{tr('reviewFeedback')}</h3>
               <p>{reviewSummary(r.report)}</p>
@@ -298,6 +302,7 @@ export function Review({
           {checks.length > 0 && (
             <div className="lab-checks">
               {checks.map(([label, ok]) => {
+                const mergePending = label === 'merged' && !ok;
                 const citation = r.report.citations?.[label];
                 const showLine =
                   !!citation &&
@@ -308,21 +313,25 @@ export function Review({
                 return (
                   <div className="lab-row" key={label}>
                     <span
-                      className={'lab-check-icon ' + (ok ? 'passed' : 'failed')}
+                      className={'lab-check-icon ' + (mergePending ? '' : ok ? 'passed' : 'failed')}
                       role="img"
-                      aria-label={tr(ok ? 'successCheck' : 'failedCheck')}
+                      aria-label={tr(
+                        mergePending ? 'mergePending' : ok ? 'successCheck' : 'failedCheck',
+                      )}
                     >
-                      <Glyph name={ok ? 'pass' : 'cross'} size={14} />
+                      <Glyph name={mergePending ? 'time' : ok ? 'pass' : 'cross'} size={14} />
                     </span>
                     <div className="lab-criterion">
-                      {issueTitle && label === kind
-                        ? issueTitle
-                        : lesson && label.startsWith('criterion')
-                          ? lesson.criteria[Number(label.slice(9)) - 1]
-                          : tr(lesson && label === 'evidence' ? 'filesReviewed' : label)}
+                      {mergePending
+                        ? tr('mergePending')
+                        : issueTitle && label === kind
+                          ? issueTitle
+                          : lesson && label.startsWith('criterion')
+                            ? lesson.criteria[Number(label.slice(9)) - 1]
+                            : tr(lesson && label === 'evidence' ? 'filesReviewed' : label)}
                       {showLine && (
                         <div className="lab-line-ref" title={tr('reviewLine')}>
-                          {r.sample ? (
+                          {r.sample || !r.commit || !r.repository ? (
                             <code>{lineLabel}</code>
                           ) : (
                             <External
@@ -348,6 +357,36 @@ export function Review({
               })}
             </div>
           )}
+          {Object.entries(r.report.citations || {})
+            .filter(
+              ([key, citation]) =>
+                !checks.some(([label]) => label === key) &&
+                r.report.files?.includes(citation.file) &&
+                Number.isSafeInteger(citation.line) &&
+                citation.line > 0,
+            )
+            .map(([key, citation]) => (
+              <div className="lab-line-ref" key={key} title={tr('reviewLine')}>
+                {r.sample || !r.commit || !r.repository ? (
+                  <code>{citation.file + ':' + citation.line}</code>
+                ) : (
+                  <External
+                    href={
+                      git +
+                      r.repository +
+                      '/blob/' +
+                      r.commit +
+                      '/' +
+                      citation.file.split('/').map(encodeURIComponent).join('/') +
+                      '#L' +
+                      citation.line
+                    }
+                  >
+                    {citation.file + ':' + citation.line}
+                  </External>
+                )}
+              </div>
+            ))}
           {!historical && r.state === 'failed' && <p className="lab-note">{tr('retryHint')}</p>}
           {r.shots.length > 0 && <Evidence key={r.id} shots={r.shots} />}
           {(runs.length > 1 || more) && (

@@ -93,33 +93,25 @@ export function SiteSource({ data, task }: Props) {
         {repo && <External href={repo + path}>{tr('fullSource')}</External>}
       </div>
       <code>cd {path}</code>
-      {site.files.length > 0 && (
-        <div className="lab-site-files">
-          <strong>{tr('issueFiles')}</strong>
-          <ul>
-            {site.files.map((file) => (
-              <li key={file}>
-                {repo ? (
-                  <External
-                    href={
-                      git +
-                      data.teamRepository +
-                      '/blob/main/' +
-                      path +
-                      '/' +
-                      file.split('/').map(encodeURIComponent).join('/')
-                    }
-                  >
-                    {file}
-                  </External>
-                ) : (
-                  <code>{file}</code>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <div className="lab-site-area">
+        <span>
+          {tr('taskCategory')} · {tr('category_' + site.category)}
+        </span>
+        {site.area && (
+          <div>
+            <strong>{tr('projectArea')}</strong>{' '}
+            {repo ? (
+              <External
+                href={repo + path + '/' + site.area.split('/').map(encodeURIComponent).join('/')}
+              >
+                {site.area}
+              </External>
+            ) : (
+              <code>{site.area}</code>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -6,7 +6,7 @@ export interface ApiRuntime {
 }
 
 export interface LabAction {
-  action: 'take' | 'release' | 'submit' | 'reset' | 'connect' | 'requestRepo';
+  action: 'take' | 'release' | 'submit' | 'reset' | 'connect' | 'requestRepo' | 'domain';
   task?: string;
   sample?: string;
   url?: string;
@@ -63,10 +63,22 @@ export interface TicketCopy {
   criteria: string[];
 }
 export interface TicketSite {
-  version: 14 | 18 | 19;
+  version: number;
   route: string;
-  files: string[];
-  category: 'bug' | 'feature' | 'history';
+  files?: string[];
+  category:
+    | 'bug'
+    | 'feature'
+    | 'ux'
+    | 'refactor'
+    | 'testing'
+    | 'performance'
+    | 'investigation'
+    | 'migration'
+    | 'architecture'
+    | 'enhancement'
+    | 'history';
+  area?: string;
   requires: string[];
   copy: Record<'en' | 'uz' | 'ru', TicketCopy>;
 }
@@ -99,6 +111,7 @@ export interface Run {
     };
     citations?: Record<string, { file: string; line: number }>;
     feedback?: string;
+    release?: 'pending' | 'live' | 'retrying';
     reason?: string;
     engine?: string;
     checks?: Record<string, boolean>;
@@ -128,6 +141,7 @@ export interface Workspace {
     | 'expired'
     | 'error'
     | 'mismatch';
+  deploymentProof?: string;
   development: string;
   production: string;
   steps: string[];

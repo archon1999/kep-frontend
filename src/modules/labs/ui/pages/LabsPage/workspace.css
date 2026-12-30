@@ -440,21 +440,22 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.lab-site-files {
-  margin-top: 14px;
-}
-.lab-site-files ul {
+.lab-site-area {
   display: grid;
   gap: 6px;
-  margin: 6px 0 0;
-  padding: 0;
-  list-style: none;
+  margin-top: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-.lab-site-files .lab-external {
+.lab-site-area code {
+  display: inline;
+}
+.lab-site-area .lab-external {
   font: 13px/1.45 var(--kep-code-font);
 }
 .lab-site-source code {
-  display: block;
+  display: inline-block;
+  max-width: 100%;
   margin-top: 9px;
   color: var(--kep-muted);
   font: 13px/1.45 var(--kep-code-font);
@@ -499,4 +500,25 @@
   .team .lab-bar-actions > .lab-external:first-of-type {
     display: none;
   }
+}
+.lab-deployment {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 18px 0;
+}
+.lab-deployment p,
+.lab-deployment h3 {
+  margin: 0;
+}
+.lab-deployment pre {
+  max-width: 100%;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lab-deployment form {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
 }
