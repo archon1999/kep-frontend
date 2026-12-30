@@ -149,7 +149,7 @@
     "noMatchesCriteria": "An unknown name shows “Natija topilmadi” and no rows. The message disappears on a match.",
     "resetCriteria": "Reset clears both filters and restores the three projects without reloading.",
     "filterCriteria": "Show two Python projects, one JavaScript project or all three depending on the selected filter.",
-    "countCriteria": "The counter goes from 3 to 1 for Counter, then back to 3 when cleared.",
+    "countCriteria": "The initial count is 3. Searching for Counter changes the count to 1. Clearing the search restores the count to 3.",
     "keyboardCriteria": "From the technology selector, Ctrl+K focuses search without changing the query.",
     "layoutCriteria": "Keep the card, form and buttons visible without horizontal scrolling at 360 and 1280 px.",
     "deployHelp": "Deploy to the site above. In /.well-known/kep-labs.json set commit to the full 40-character SHA of that revision. Paste the GitHub commit URL below.",
@@ -323,6 +323,8 @@
     "selfsql": "Predict the result for empty tables and duplicate values, then run the query.",
     "selftest": "Temporarily revert the fix. Does the test catch the original failure?",
     "selfconfig": "How does the app behave with a missing setting? Check it locally.",
-    "evidenceLimit": "AI reviews the submitted files and notes at this stage. Run the program in your own environment to verify its behavior."
+    "evidenceLimit": "AI reviews the submitted files and notes at this stage. Run the program in your own environment to verify its behavior.",
+    "coreMap": "Core",
+    "privateProof": "Remove personal data or credentials from the files and notes. Nothing was sent to AI."
   }
 }

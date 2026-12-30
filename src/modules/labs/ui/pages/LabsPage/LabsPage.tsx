@@ -100,7 +100,13 @@ export default function LabsPage() {
       <div className="labs" ref={page}>
         {problem && (
           <Alert severity="error" onClose={clear}>
-            {tr(problem === 'taken' ? 'claimError' : problem)}
+            {tr(
+              problem === 'taken'
+                ? 'claimError'
+                : problem === 'privateInput' && data.lessons?.[task]
+                  ? 'privateProof'
+                  : problem,
+            )}
           </Alert>
         )}
         {map ? (

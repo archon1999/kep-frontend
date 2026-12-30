@@ -107,7 +107,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
       />
       <div className="lab-workspace">
         <TaskNav {...{ data, team, task, go }} />
-        <article className="lab-detail" key={task}>
+        <article className="lab-detail" key={'lesson-' + task}>
           <header className="lab-between">
             <div className="lab-caption">
               {team && !demo ? (
@@ -417,7 +417,7 @@ export default function Workspace({ data, go, busy, send, task, team, runId, ope
           )}
         </article>
         <Review
-          key={task}
+          key={'review-' + task}
           kind={kind}
           lesson={lesson}
           history={history}

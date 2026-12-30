@@ -149,7 +149,7 @@
     "noMatchesCriteria": "Mos qatorlar bo‘lmasa «Natija topilmadi» ko‘rinsin. Qidiruvni o‘zgartirganda xabar yo‘qolsin.",
     "resetCriteria": "Matn va texnologiya filtri boshlang‘ich qiymatga qaytadi. Sahifa qayta yuklanmasdan uchala loyiha ko‘rinadi.",
     "filterCriteria": "Python tanlanganda ikkita Python loyihasi, JavaScript tanlanganda bitta loyiha ko‘rinsin. Barcha texnologiyalarni tanlash uchta loyihani qaytarsin.",
-    "countCriteria": "Avval «3 ta loyiha», Counter qidirilgach «1 ta loyiha», maydon tozalangach yana «3 ta loyiha» ko‘rinsin.",
+    "countCriteria": "Sahifa ochilganda «3 ta loyiha» ko‘rinsin. Counter qidirilganda hisob «1 ta loyiha»ga o‘zgarsin. Qidiruv tozalanganda yana «3 ta loyiha» ko‘rinsin.",
     "keyboardCriteria": "Texnologiya tanlash maydonida Ctrl+K bosilsa, fokus qidiruvga o‘tadi. Kiritilgan matn saqlanadi.",
     "layoutCriteria": "360 va 1280 px o‘lchamda gorizontal surish bo‘lmasin. Sarlavha, qidiruv, fayl tanlash va Yuborish to‘liq ko‘rinsin. PR’da ikki ekran skrinshotini qoldiring.",
     "deployHelp": "Saytni yuqoridagi manzilga joylang. /.well-known/kep-labs.json faylidagi commit maydoni aynan shu versiyaning 40 belgili SHA qiymati bo‘lsin. Pastga GitHub commit havolasini kiriting.",
@@ -323,6 +323,8 @@
     "selfsql": "Jadval bo‘sh bo‘lsa yoki qiymatlar takrorlansa, natija qanday o‘zgaradi? Avval taxmin qiling.",
     "selftest": "Tuzatishni vaqtincha qaytaring. Test aynan eski xatoni ushlaydimi?",
     "selfconfig": "Sozlama yetishmasa, dastur qanday to‘xtaydi? Buni mahalliy muhitda tekshiring.",
-    "evidenceLimit": "Bu bosqichda AI yuborilgan fayllar va izohni tahlil qiladi. Dasturni o‘z muhitingizda ishga tushirib tekshiring."
+    "evidenceLimit": "Bu bosqichda AI yuborilgan fayllar va izohni tahlil qiladi. Dasturni o‘z muhitingizda ishga tushirib tekshiring.",
+    "coreMap": "Asosiy",
+    "privateProof": "Fayllar va izohdagi shaxsiy ma’lumotlar yoki maxfiy kalitlarni olib tashlang. Ish AI’ga yuborilmadi."
   }
 }

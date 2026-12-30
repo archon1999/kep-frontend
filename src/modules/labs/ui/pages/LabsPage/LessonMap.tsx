@@ -225,7 +225,7 @@ export default function LessonMap({ data, go, initial, close }: Props) {
                   select(nodes.find((n) => n.group === f)!.id);
               }}
             >
-              {tr(f === 'all' ? f : f + 'Caption')}
+              {tr(f === 'all' ? 'coreMap' : f + 'Caption')}
             </button>
           ))}
         </div>
