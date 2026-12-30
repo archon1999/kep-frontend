@@ -1,11 +1,13 @@
 .lab-map-head {
-  padding: 22px var(--lab-pad);
+  padding: 18px var(--lab-pad);
+  flex-wrap: nowrap;
 }
 .labs .lab-map-head h2 {
   font-size: 25px;
 }
 .lab-back {
   transform: rotate(180deg);
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   border: 1px solid var(--kep-line) !important;
@@ -27,17 +29,12 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 540px;
+  min-height: 520px;
   background:
     radial-gradient(
-      ellipse at 23% 45%,
-      color-mix(in srgb, var(--kep-ice) 9%, transparent),
-      transparent 50%
-    ),
-    radial-gradient(
-      ellipse at 77% 53%,
-      color-mix(in srgb, var(--kep-sand) 7%, transparent),
-      transparent 52%
+      ellipse at center,
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 72%
     ),
     var(--kep-bg);
 }
@@ -54,11 +51,11 @@
   width: 100%;
   height: auto;
   max-height: 68vh;
-  min-height: 390px;
+  min-height: 0;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   cursor: grab;
-  overflow: visible;
+  overflow: hidden;
 }
 .map-canvas:active {
   cursor: grabbing;
@@ -85,7 +82,7 @@
   fill: none;
   stroke: var(--accent);
   stroke-width: 1.65;
-  opacity: 0.47;
+  opacity: 0.64;
   pointer-events: none;
 }
 .map-edge.hot {
@@ -101,10 +98,9 @@
   cursor: pointer;
   outline: none;
 }
-.map-node.finished {
-  color: var(--lab-good);
-}
-.map-node.locked {
+.map-node.locked,
+.map-node.taken,
+.labs .map-legend .taken {
   color: var(--kep-muted);
 }
 .map-node.focused .map-tile,
@@ -122,7 +118,7 @@
 }
 .map-label,
 .map-number {
-  font: 600 17px var(--kep-code-font);
+  font: 600 19px var(--kep-code-font);
   text-anchor: middle;
   fill: currentColor;
 }
@@ -135,7 +131,7 @@
   stroke-linejoin: round;
 }
 .map-node.focused .map-label {
-  fill: currentColor;
+  font-weight: 700;
 }
 .map-footer,
 .map-legend {
@@ -164,7 +160,8 @@
 }
 .map-subnav .lab-select {
   flex: 1;
-  max-width: 460px;
+  max-width: 520px;
+  font-size: 14px;
   min-width: 0;
 }
 @media (max-width: 650px) {
@@ -239,8 +236,7 @@
     min-height: 0;
   }
   .map-canvas {
-    max-height: 50vh;
-    min-height: 0;
+    max-height: 60vh;
   }
   .map-info .lab-select {
     max-width: 430px;
@@ -262,14 +258,13 @@
     max-width: 52%;
   }
   .map-canvas {
-    min-height: 310px;
-    max-height: 480px;
+    max-height: none;
   }
   .map-label {
-    font-size: 19px;
+    font-size: 21px;
   }
   .map-number {
-    font-size: 19px;
+    font-size: 20px;
   }
   .map-info h2 {
     margin: 0;

@@ -189,12 +189,7 @@ function Activity({ data, go }: WorkProps) {
   );
 }
 
-export default function Overview({
-  data,
-  go,
-  onReset,
-  openMap,
-}: WorkProps & { onReset: () => void; openMap: () => void }) {
+export default function Overview({ data, go, onReset }: WorkProps & { onReset: () => void }) {
   const { tr } = useLabels();
   const [guide, setGuide] = useState(false);
   const activeRun = data.runs.find((r) => active(r.state));
@@ -216,9 +211,9 @@ export default function Overview({
   return (
     <>
       <PageHeroSurface className="lab-hero">
-        <button className="lab-plain lab-artwork" onClick={openMap} aria-label={tr('map')}>
+        <div className="lab-artwork" aria-hidden="true">
           <Illustration />
-        </button>
+        </div>
         <div className="lab-intro">
           <div className="lab-row lab-intro-title">
             <h1>
@@ -242,9 +237,6 @@ export default function Overview({
             <Button variant="contained" endIcon={<Glyph name="arrow" />} onClick={open}>
               {tr(label)}
               {team && label === 'continue' ? ' · ' + ticket.key : ''}
-            </Button>
-            <Button variant="outlined" startIcon={<Glyph name="layers" />} onClick={openMap}>
-              {tr('mapShort')}
             </Button>
             <button onClick={() => setGuide(true)} className="lab-plain lab-external">
               <Glyph name="question" size={17} />
@@ -280,7 +272,7 @@ export default function Overview({
           <div className="labs">
             {[1, 2, 3].map((n) => (
               <div className="lab-guide" key={n}>
-                <b>0{n}</b>
+                <b>{String(n).padStart(2, '0')}</b>
                 <div>
                   <h3>{tr('guide' + n)}</h3>
                   <p>{tr('desc' + n)}</p>

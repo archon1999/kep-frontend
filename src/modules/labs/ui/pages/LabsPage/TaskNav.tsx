@@ -6,6 +6,40 @@ type RailProps = WorkProps & { task: string };
 
 const searchText = (text: string) => text.toLowerCase().replace(/['‘’ʻʼ`]/g, '');
 
+function LessonSearch({
+  value,
+  label,
+  onChange,
+}: {
+  value: string;
+  label: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="lab-lesson-search">
+      <svg
+        aria-hidden="true"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        strokeWidth="2"
+        fill="none"
+      >
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </svg>
+      <input
+        type="search"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={label}
+        aria-label={label}
+      />
+    </label>
+  );
+}
+
 function Lessons({ data, task, go }: RailProps) {
   const { tr } = useLabels();
   const { steps, completed, lessons } = data;
@@ -59,27 +93,7 @@ function Lessons({ data, task, go }: RailProps) {
   return (
     <>
       {modules.length > 1 && (
-        <label className="lab-lesson-search">
-          <svg
-            aria-hidden="true"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth="2"
-            fill="none"
-          >
-            <circle cx="10" cy="10" r="7" />
-            <path d="m15 15 6 6" />
-          </svg>
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={tr('searchLessons')}
-            aria-label={tr('searchLessons')}
-          />
-        </label>
+        <LessonSearch value={search} onChange={setSearch} label={tr('searchLessons')} />
       )}
       {modules.length > 1 && (
         <div className="lab-lesson-modes" role="group" aria-label={tr('filterLessons')}>
@@ -173,6 +187,8 @@ export function TaskNav({ data, team, task, go }: RailProps & { team: boolean })
   const { tr } = useLabels();
   const [filter, setFilter] = useState('all');
   const [origin, setOrigin] = useState('');
+  const [search, setSearch] = useState('');
+  const board = useRef<HTMLDivElement>(null);
   const mobile = useMediaQuery('(max-width:960px)');
   const [expanded, setExpanded] = useState(false);
   const { steps, completed, tickets } = data;
@@ -187,8 +203,25 @@ export function TaskNav({ data, team, task, go }: RailProps & { team: boolean })
   const rows = tickets.filter(
     (t) =>
       (filter === 'all' || (filter === 'free' ? !t.taken && !t.done : t.mine)) &&
-      (!origin || origin === t.origin),
+      (!origin || origin === t.origin) &&
+      (!search.trim() ||
+        searchText([t.key, t.key.replace('-', ' '), tr(t.kind)].join(' ')).includes(
+          searchText(search.trim()),
+        )),
   );
+  useLayoutEffect(() => {
+    const list = board.current;
+    if (!list) return;
+    const active = list.querySelector<HTMLElement>('[aria-current="step"]');
+    if (!active || search || filter !== 'all' || origin) {
+      list.scrollTop = 0;
+    } else if (
+      active.offsetTop < list.scrollTop ||
+      active.offsetTop + active.offsetHeight > list.scrollTop + list.clientHeight
+    ) {
+      list.scrollTop = active.offsetTop - (list.clientHeight - active.offsetHeight) / 2;
+    }
+  }, [task, expanded, search, filter, origin, mobile]);
   const origins = [...new Set(tickets.map((t) => t.origin).filter(Boolean))];
   const title = (
     <>
@@ -223,6 +256,7 @@ export function TaskNav({ data, team, task, go }: RailProps & { team: boolean })
         <nav aria-label={tr(team ? 'board' : 'road')}>
           {team ? (
             <>
+              <LessonSearch value={search} onChange={setSearch} label={tr('searchIssues')} />
               <div className="lab-filters">
                 <div className="lab-switch">
                   {['all', 'free', 'mine'].map((key) => (
@@ -250,24 +284,41 @@ export function TaskNav({ data, team, task, go }: RailProps & { team: boolean })
                   </select>
                 )}
               </div>
-              {!rows.length && <p className="lab-space">{tr('none')}</p>}
-              {rows.map((t) => (
-                <button
-                  className="lab-plain lab-nav-item"
-                  key={t.key}
-                  aria-current={task === t.key ? 'step' : undefined}
-                  onClick={() => {
-                    setExpanded(false);
-                    go('team', t.key);
-                  }}
-                >
-                  <span className="lab-between">
-                    <span className="lab-key">{t.key}</span>
-                    <Status state={badge(t)} />
-                  </span>
-                  <span>{tr(t.kind)}</span>
-                </button>
-              ))}
+              <div className="lab-lesson-list lab-ticket-list" ref={board}>
+                {!rows.length && (
+                  <p className="lab-space" role="status">
+                    {tr('none')}{' '}
+                    <button
+                      className="lab-plain lab-external"
+                      onClick={() => {
+                        setSearch('');
+                        setOrigin('');
+                        setFilter('all');
+                      }}
+                    >
+                      {tr('clearFilters')}
+                    </button>
+                  </p>
+                )}
+                {rows.map((t) => (
+                  <button
+                    className="lab-plain lab-nav-item"
+                    key={t.key}
+                    aria-current={task === t.key ? 'step' : undefined}
+                    onClick={() => {
+                      setExpanded(false);
+                      setSearch('');
+                      go('team', t.key);
+                    }}
+                  >
+                    <span className="lab-between">
+                      <span className="lab-key">{t.key}</span>
+                      <Status state={badge(t)} />
+                    </span>
+                    <span>{tr(t.kind)}</span>
+                  </button>
+                ))}
+              </div>
             </>
           ) : (
             <Lessons

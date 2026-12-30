@@ -41,17 +41,34 @@ export default function LabsPage() {
   const team = project === 'team';
   const home = !team && project !== 'solo';
   const chosen = params.get('task') || '';
-  const map = params.get('map') === '1';
+  const map = !home && params.get('map') === '1';
   useEffect(() => {
     page.current?.closest('[data-page-scroll]')?.scrollTo({ top: 0, behavior: 'instant' });
   }, [project, chosen, map, problem]);
   useEffect(() => {
-    if (!data || home || map) return;
+    if (!data) return;
+    // Old shared links may point at a specific task. Keep that destination,
+    // but never render a mixed, project-less map.
+    if (home) {
+      if (!params.has('map') && !params.has('node')) return;
+      const node = params.get('node') || chosen;
+      const owner = data.steps.includes(node)
+        ? 'solo'
+        : data.tickets.some((ticket) => ticket.key === node)
+          ? 'team'
+          : undefined;
+      setParams(
+        owner && params.get('map') === '1' ? { project: owner, task: node, map: '1' } : {},
+        { replace: true },
+      );
+      return;
+    }
+    if (map) return;
     const task = team ? nextTicket(data).key : nextStep(data);
     if (!(team ? data.tickets.some((t) => t.key === chosen) : data.steps.includes(chosen))) {
       setParams({ project: team ? 'team' : 'solo', task }, { replace: true });
     }
-  }, [data, home, team, chosen, setParams, map]);
+  }, [data, home, team, chosen, setParams, params, map]);
   if (!data || [401, 403, 404].includes(error?.status))
     return error ? (
       <Alert
@@ -99,10 +116,6 @@ export default function LabsPage() {
     next.delete('node');
     setParams(next);
   };
-  const initial =
-    home && (data.completed.length === data.steps.length || nextTicket(data).mine)
-      ? nextTicket(data).key
-      : task;
   return (
     <FramedPage>
       <div className="labs" ref={page}>
@@ -119,10 +132,17 @@ export default function LabsPage() {
         )}
         {map ? (
           <Suspense fallback={<LinearProgress />}>
-            <LessonMap data={data} go={go} initial={initial} close={closeMap} />
+            <LessonMap
+              key={project}
+              team={team}
+              data={data}
+              go={go}
+              initial={task}
+              close={closeMap}
+            />
           </Suspense>
         ) : home ? (
-          <Overview {...{ data, go, openMap }} onReset={() => setReset(true)} />
+          <Overview {...{ data, go }} onReset={() => setReset(true)} />
         ) : (
           <Workspace
             drafts={drafts}

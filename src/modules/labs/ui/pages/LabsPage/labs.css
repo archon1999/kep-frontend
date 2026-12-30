@@ -165,9 +165,6 @@
   object-fit: contain;
   transition: transform 0.5s cubic-bezier(0.16, 0.72, 0.4, 1);
 }
-.lab-artwork:hover .lab-circuit {
-  transform: translateY(-3px) scale(1.025);
-}
 .lab-pulse {
   stroke-dasharray: 7 400;
   animation: lab-current 6s linear infinite;
@@ -403,14 +400,33 @@
   padding: 12px;
 }
 .lab-guide {
-  display: flex;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: minmax(2.25ch, max-content) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(12px, 3vw, 20px);
   padding-block: 20px;
   border-top: 1px solid var(--kep-line);
 }
 .lab-guide b {
   font: 21px var(--kep-display-font);
   color: var(--accent);
+}
+.labs
+  :is(
+    .lab-guide b,
+    .lab-place,
+    .lab-step-index,
+    .lab-requirements li > span:first-child,
+    .lab-run-id,
+    .lab-num,
+    .lab-key,
+    .lab-meter
+  ) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  flex-shrink: 0;
 }
 .lab-guide p {
   margin-top: 5px;
@@ -529,7 +545,7 @@
   place-items: center;
   font: 14px/1 var(--kep-code-font);
   color: var(--kep-muted);
-  width: 22px;
+  min-width: max(22px, 3ch);
   flex-shrink: 0;
 }
 .lab-detail {

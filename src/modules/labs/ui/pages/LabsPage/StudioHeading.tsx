@@ -16,7 +16,11 @@ type HeadingProps = {
 
 function instrument({ task, team, kind, moduleId }: HeadingProps) {
   if (['mobile', 'layout'].includes(kind)) return 'phone';
-  if (['format', 'size', 'emptyFile'].includes(kind)) return 'archive';
+  if (
+    team &&
+    (kind.startsWith('upload') || ['format', 'size', 'emptyFile', 'removeUpload'].includes(kind))
+  )
+    return 'archive';
   if (team) return 'search';
   if (kind === 'test' || moduleId === 'qa') return 'test';
   if (moduleId === 'git') return 'branch';

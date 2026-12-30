@@ -53,6 +53,7 @@ export default function Workspace({
 }: Props) {
   const { tr } = useLabels(data);
   const mobile = useMediaQuery('(max-width:960px)');
+  const [wide, setWide] = useState(false);
   const lesson = data.lessons?.[task];
   const unit = data.modules?.find((m) => m.tasks.includes(task));
   const [samples, setSamples] = useState<Record<string, string>>({});
@@ -110,6 +111,16 @@ export default function Workspace({
         backLabel={tr('title')}
         actionComponent={
           <div className="lab-row">
+            {!mobile && (
+              <Button
+                onClick={() => setWide((value) => !value)}
+                aria-pressed={wide}
+                size="small"
+                startIcon={<Glyph name={wide ? 'back' : 'expand'} size={16} />}
+              >
+                {tr(wide ? 'showTasks' : 'readWide')}
+              </Button>
+            )}
             {mobile && (
               <Button
                 component={Link}
@@ -134,7 +145,7 @@ export default function Workspace({
           </div>
         }
       />
-      <div className="lab-workspace">
+      <div className={'lab-workspace' + (wide && !mobile ? ' lab-wide' : '')}>
         <TaskNav {...{ data, team, task, go }} />
         <article
           className="lab-detail"
@@ -192,41 +203,12 @@ export default function Workspace({
               <External href={target}>{target}</External>
             </div>
           )}
-          {!demo && (
-            <details className="lab-howto">
-              <summary>{tr(team ? 'teamGuide' : 'soloGuide')}</summary>
-              {team ? (
-                <>
-                  <ol>
-                    <li>{tr('claimHelp')}</li>
-                    <li>{tr('forkHelp')}</li>
-                    <li>
-                      {tr('branchHelp')}{' '}
-                      <code>
-                        {task} · {tr(kind)}
-                      </code>
-                    </li>
-                  </ol>
-                  {source && <External href={source + '#readme'}>README · GitHub</External>}
-                </>
-              ) : (
-                <>
-                  <p>{tr(lesson ? 'proofReal' : 'soloBrief')}</p>
-                  <p>{tr('linkHelp')}</p>
-                  {deployment && (
-                    <p>
-                      {tr('deployHelp')}{' '}
-                      <code>{'{"commit":"' + (previous ? previous.slice(-40) : '…') + '"}'}</code>
-                    </p>
-                  )}
-                  {source && <External href={source + '/commits'}>{tr('commits')}</External>}
-                </>
-              )}
-            </details>
-          )}
           <section className="lab-requirements">
             <div className="lab-between">
-              <h3>{tr('acceptance')}</h3>
+              <h3 className="lab-row">
+                <Glyph name="target" size={19} />
+                {tr('acceptance')}
+              </h3>
               <button
                 className="lab-plain lab-report-link"
                 onClick={() => {
@@ -245,7 +227,7 @@ export default function Workspace({
                   !team && reported?.[lesson ? 'criterion' + (i + 1) : checks[kind]?.[i]];
                 const checked = !team && typeof status === 'boolean';
                 return (
-                  <li key={item}>
+                  <li key={i}>
                     {checked ? (
                       <span
                         className={status ? 'passed' : 'failed'}
@@ -265,7 +247,45 @@ export default function Workspace({
               })}
             </ol>
           </section>
-          <Practice title={tr(kind)} detail={tr(kind + 'Text')} criteria={criteria} />
+          <div className="lab-tools">
+            {!demo && (
+              <details className="lab-howto">
+                <summary>
+                  <Glyph name="branch" />
+                  {tr(team ? 'teamGuide' : 'soloGuide')}
+                  <Glyph name="down" size={15} />
+                </summary>
+                {team ? (
+                  <>
+                    <ol>
+                      <li>{tr('claimHelp')}</li>
+                      <li>{tr('forkHelp')}</li>
+                      <li>
+                        {tr('branchHelp')}{' '}
+                        <code>
+                          {task} · {tr(kind)}
+                        </code>
+                      </li>
+                    </ol>
+                    {source && <External href={source + '#readme'}>README · GitHub</External>}
+                  </>
+                ) : (
+                  <>
+                    <p>{tr(lesson ? 'proofReal' : 'soloBrief')}</p>
+                    <p>{tr('linkHelp')}</p>
+                    {deployment && (
+                      <p>
+                        {tr('deployHelp')}{' '}
+                        <code>{'{"commit":"' + (previous ? previous.slice(-40) : '…') + '"}'}</code>
+                      </p>
+                    )}
+                    {source && <External href={source + '/commits'}>{tr('commits')}</External>}
+                  </>
+                )}
+              </details>
+            )}
+            <Practice title={tr(kind)} detail={tr(kind + 'Text')} criteria={criteria} />
+          </div>
           {locked && (
             <div className="lab-dependency">
               <Glyph name="lock" />

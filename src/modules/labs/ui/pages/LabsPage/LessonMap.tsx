@@ -4,52 +4,38 @@ import { Button, IconButton, Tooltip, useMediaQuery } from '@mui/material';
 import { Glyph, Status, type WorkProps, badge, useLabels } from './common';
 import './map.css';
 
-// World positions, not screen coordinates. The five milestones and three issue
-// clusters share a perspective camera. Depth sorting keeps near controls clickable.
 type Point = [number, number, number];
 type Camera = { yaw: number; pitch: number; zoom: number };
-const positions: Record<string, Point> = {
-  solve: [-302, -40, 40],
-  remember: [-394, -187, -15],
-  mobile: [-151, -190, 50],
-  development: [-376, 120, -36],
-  production: [-206, 193, 36],
-  'OLD-1': [-17, 1, 60],
-  'OLD-2': [-100, 119, -85],
-  'OLD-3': [37, 174, 22],
-  'OLD-4': [268, -8, 5],
-  'OLD-5': [398, -127, 23],
-  'OLD-6': [407, 89, -40],
-  'OLD-7': [278, 147, 32],
-  'OLD-8': [151, 212, -15],
-  'OLD-9': [225, -174, -35],
-  'OLD-10': [36, -177, 55],
-};
 const initialView: Camera = { yaw: -0.095, pitch: 0.21, zoom: 1 };
-const soloPlane: Record<string, Point> = {
-  solve: [-340, 0, 35],
-  remember: [-63, -176, 60],
-  mobile: [-40, 12, -38],
-  development: [45, 183, 55],
-  production: [339, 90, -36],
-};
-const phone: Record<string, Point> = {
-  solve: [0, -312, 22],
-  remember: [-218, -305, -28],
-  mobile: [210, -294, -9],
-  development: [-202, -160, 30],
-  production: [-218, -10, -12],
-  'OLD-1': [0, -135, 38],
-  'OLD-2': [-108, 41, -24],
-  'OLD-3': [46, 1, 43],
-  'OLD-4': [60, 157, 0],
-  'OLD-5': [218, 164, 36],
-  'OLD-6': [-70, 291, -10],
-  'OLD-7': [86, 279, 27],
-  'OLD-8': [227, 289, -16],
-  'OLD-9': [207, 8, -10],
-  'OLD-10': [210, -150, 5],
-};
+
+// Keep the connected starter issues together, then fit six tickets per scene.
+function ticketGroups(keys: string[]) {
+  const starters = ['OLD-1', 'OLD-2', 'OLD-3', 'OLD-10'].filter((id) => keys.includes(id));
+  const rest = keys.filter((id) => !starters.includes(id));
+  const title = starters.length === 4 ? 'OLD-1 – OLD-3, OLD-10' : starters.join(', ');
+  const groups = starters.length ? [{ id: starters[0], tasks: starters, title }] : [];
+  for (let i = 0; i < rest.length; i += 6) {
+    const tasks = rest.slice(i, i + 6);
+    const title = tasks.length === 1 ? tasks[0] : tasks[0] + ' – ' + tasks[tasks.length - 1];
+    groups.push({ id: tasks[0], tasks, title });
+  }
+  return groups;
+}
+
+// Alternate the direction of each row so consecutive lessons stay adjacent.
+function position(index: number, count: number, small: boolean): Point {
+  const columns = small ? 2 : Math.ceil(count / 2);
+  const rows = Math.ceil(count / columns);
+  const row = Math.floor(index / columns);
+  const length = Math.min(columns, count - row * columns);
+  const offset = (index % columns) - (length - 1) / 2;
+  const spacing = small ? 238 : columns === 4 ? 220 : 290;
+  const x = offset * spacing * (row % 2 ? -1 : 1);
+  const y = (row - (rows - 1) / 2) * (small ? 174 : 244);
+  const depth = [32, -18, 12, -34, 22, -28, 34, -10];
+  return [x, y, depth[index % depth.length]];
+}
+
 function project([x, y, z]: Point, { yaw, pitch, zoom }: Camera) {
   const u = x * Math.cos(yaw) - z * Math.sin(yaw);
   const v = x * Math.sin(yaw) + z * Math.cos(yaw);
@@ -65,9 +51,9 @@ function project([x, y, z]: Point, { yaw, pitch, zoom }: Camera) {
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const hex = 'M0 -24 22 -12 22 12 0 24 -22 12 -22 -12Z';
 const plane = Array.from({ length: 17 }, (_, i) => (i - 8) * 78);
-type Props = WorkProps & { initial: string; close: () => void };
+type Props = WorkProps & { team: boolean; initial: string; close: () => void };
 
-export default function LessonMap({ data, go, initial, close }: Props) {
+export default function LessonMap({ data, go, team, initial, close }: Props) {
   const { tr } = useLabels(data);
   const [params, setParams] = useSearchParams();
   const select = (id: string) => {
@@ -77,205 +63,147 @@ export default function LessonMap({ data, go, initial, close }: Props) {
   };
   const stacked = useMediaQuery('(max-width:1050px)');
   const [view, setView] = useState(initialView);
-  const [filter, setFilter] = useState('all');
   const small = useMediaQuery('(max-width:650px)');
   const [hover, setHover] = useState('');
   const drag = useRef<{ x: number; y: number; id: number; start: Camera; target?: string } | null>(
     null,
   );
-  const keys = [...data.steps, ...data.tickets.map((t) => t.key)];
-  const selected = keys.find((id) => id === params.get('node')) || initial;
-  const module = data.modules?.find((m) => m.tasks.includes(selected));
-  const path = module?.id !== 'launch' && module ? module : undefined;
-  const mode = path ? 'solo' : filter;
-  const widePath: Point[] = [
-    [-356, -128, 32],
-    [-130, -162, 0],
-    [115, -133, -44],
-    [344, -153, 15],
-    [343, 112, -30],
-    [118, 152, 25],
-    [-129, 120, -18],
-    [-352, 156, 38],
-  ];
-  const thinPath: Point[] = [
-    [-158, -276, 0],
-    [143, -272, 30],
-    [147, -90, -40],
-    [-142, -85, 0],
-    [-146, 86, 21],
-    [148, 99, -30],
-    [143, 263, 33],
-    [-146, 265, 0],
-  ];
-  const nodes = keys.map((id, i) => {
-    const ticket = data.tickets.find((t) => t.key === id);
-    const group: 'team' | 'solo' = ticket ? 'team' : 'solo';
+  const group = team ? 'team' : 'solo';
+  const keys = team ? data.tickets.map((t) => t.key) : data.steps;
+  const selected =
+    keys.find((id) => id === params.get('node')) || keys.find((id) => id === initial) || keys[0];
+  if (!selected) return null;
+
+  const sectionNames: Record<string, string> = {
+    'OLD-1': 'teamUploadBasics',
+    'OLD-4': 'teamSearchBasics',
+    'OLD-11': 'teamUploadMore',
+    'OLD-17': 'teamListMore',
+  };
+  const groups = team
+    ? ticketGroups(keys).map((m) => ({
+        ...m,
+        title: sectionNames[m.id] ? tr(sectionNames[m.id]) + ' · ' + m.title : m.title,
+      }))
+    : data.modules?.length
+      ? data.modules
+      : [{ id: 'launch', tasks: keys, title: tr('steps') }];
+  const active = groups.find((m) => m.tasks.includes(selected)) || groups[0];
+  const nodes = keys.map((id) => {
+    const ticket = team ? data.tickets.find((t) => t.key === id) : undefined;
     const label = tr(ticket?.kind || id);
-    const locked = data.requires[id] && !data.completed.includes(data.requires[id]);
+    const required = data.requires[id];
+    const locked = !team && keys.includes(required) && !data.completed.includes(required);
     const done = ticket ? ticket.done : data.completed.includes(id);
     const state = ticket ? badge(ticket) : done ? 'complete' : locked ? 'waiting' : 'unlocked';
-    const extended = data.lessons?.[id];
     const name = ticket
       ? id
-      : extended
+      : data.lessons?.[id]
         ? id.toUpperCase()
         : tr('s' + id[0].toUpperCase() + id.slice(1));
-    const unitIndex = path?.tasks.indexOf(id) ?? -1;
-    const point = positions[id] || [Math.cos(i) * 235, Math.sin(i) * 235, i * 7];
-    const xyz: Point =
-      unitIndex >= 0
-        ? (small ? thinPath : widePath)[unitIndex] || point
-        : filter === 'solo' && soloPlane[id]
-          ? small
-            ? [soloPlane[id][1], soloPlane[id][0] * 0.8, soloPlane[id][2]]
-            : soloPlane[id]
-          : filter === 'team' && ticket && phone[id]
-            ? small
-              ? [phone[id][0], (phone[id][1] - 70) * 1.27, phone[id][2]]
-              : [(point[0] - 152) * 1.47, point[1], point[2]]
-            : small
-              ? phone[id] || point
-              : point;
-    const foot = project([xyz[0], xyz[1], -220], view);
-    return {
-      id,
-      group,
-      ticket,
-      label,
-      locked,
-      done,
-      state,
-      name,
-      foot,
-      index: unitIndex >= 0 ? unitIndex + 1 : i + 1,
-      ...project(xyz, view),
-    };
+    return { id, ticket, label, locked, done, state, name };
   });
   const current = nodes.find((n) => n.id === selected) || nodes[0];
+  const height = Math.ceil(active.tasks.length / 2) * 174 + 118;
+  const visible = active.tasks.flatMap((id, index) => {
+    const node = nodes.find((n) => n.id === id);
+    if (!node) return [];
+    const xyz = position(index, active.tasks.length, small);
+    const foot = project([xyz[0], xyz[1], -220], view);
+    return [{ ...node, foot, index: index + 1, ...project(xyz, view) }];
+  });
+  const ordered = [...visible].sort((a, b) => a.depth - b.depth);
   const edges = [
     ...Object.entries(data.requires).map(([to, from]) => ({ from, to, required: true })),
     ...data.related.map(([from, to]) => ({ from, to, required: false })),
-  ];
-  const near = edges
-    .filter((e) => e.from === selected || e.to === selected)
-    .map((e) => (e.from === selected ? e.to : e.from));
+  ].filter(({ from, to }) => keys.includes(from) && keys.includes(to));
+  const from = edges.find((edge) => edge.required && edge.to === selected)?.from;
+  const connections = Array.from(
+    new Set(
+      edges
+        .filter((e) => e.from === selected || e.to === selected)
+        .map((e) => (e.from === selected ? e.to : e.from))
+        .filter((id) => id !== from),
+    ),
+  );
   const show = (id: string) => {
     select(id);
-    if (data.lessons?.[id] || path) setView(initialView);
-    if (filter !== 'all' && nodes.find((n) => n.id === id)?.group !== filter) setFilter('all');
+    setHover('');
+    if (!active.tasks.includes(id)) setView(initialView);
   };
-  const zoom = (by: number) => setView((c) => ({ ...c, zoom: clamp(c.zoom + by, 0.64, 1.65) }));
-  const ordered = nodes
-    .filter((n) =>
-      path
-        ? path.tasks.includes(n.id)
-        : !data.lessons?.[n.id] && (filter === 'all' || n.group === filter),
-    )
-    .sort((a, b) => a.depth - b.depth);
-  const from = data.requires[current.id];
-  const connections = near
-    .filter((k) => k !== from)
-    .sort((a, b) => Number(!!data.lessons?.[a]) - Number(!!data.lessons?.[b]));
+  const zoom = (by: number) => setView((c) => ({ ...c, zoom: clamp(c.zoom + by, 0.8, 1.14) }));
+  const groupLabel = tr(team ? 'board' : 'modules');
+  const legend = team
+    ? ['complete', 'free', 'assigned', 'taken']
+    : ['complete', 'unlocked', 'waiting'];
   const selector = (
     <select
       className="lab-select"
-      aria-label={tr('graphNav')}
+      aria-label={tr(team ? 'task' : 'graphNav')}
       value={selected}
       onChange={(e) => show(e.target.value)}
     >
-      {nodes
-        .filter((n) => n.ticket || (module ? module.tasks.includes(n.id) : !data.lessons?.[n.id]))
-        .map((n) => (
-          <option value={n.id} key={n.id}>
-            {(n.ticket ? n.id + ' · ' : '') + n.label}
-          </option>
-        ))}
+      {visible.map((n) => (
+        <option value={n.id} key={n.id}>
+          {(n.ticket ? n.id + ' · ' : '') + n.label}
+        </option>
+      ))}
     </select>
   );
   const open = (
     <Button
       variant="contained"
-      onClick={() => go(current.group, selected)}
+      onClick={() => go(group, selected)}
       endIcon={<Glyph name="arrow" />}
     >
       {tr(current.done ? 'results' : 'viewTask')}
     </Button>
   );
   return (
-    <div className="lab-map">
-      <header className="lab-between lab-map-head">
-        <div className="lab-row">
-          <button className="lab-plain lab-back" aria-label={tr('close')} onClick={close}>
-            <Glyph name="arrow" />
-          </button>
-          <h2>{tr('map')}</h2>
-        </div>
-        <div className="lab-switch">
-          {['all', 'solo', 'team'].map((f) => (
-            <button
-              className="lab-plain"
-              aria-pressed={mode === f}
-              key={f}
-              onClick={() => {
-                setFilter(f);
-                setView(initialView);
-                if (f === 'all' && path) select(data.steps[0]);
-                if (f !== 'all' && f !== current.group)
-                  select(nodes.find((n) => n.group === f)!.id);
-              }}
-            >
-              {tr(f === 'all' ? 'coreMap' : f + 'Caption')}
-            </button>
-          ))}
-        </div>
+    <div className={'lab-map ' + group}>
+      <header className="lab-map-head lab-row">
+        <button className="lab-plain lab-back" aria-label={tr('close')} onClick={close}>
+          <Glyph name="arrow" />
+        </button>
+        <h2>
+          {tr(group)} · {tr('mapShort')}
+        </h2>
       </header>
-      {data.modules && (
-        <div className="map-subnav lab-between">
-          <label className="lab-row">
-            <Glyph name="layers" />
-            {tr('modules')}
-          </label>
-          <select
-            aria-label={tr('modules')}
-            className="lab-select"
-            value={module?.id || 'team'}
-            onChange={(e) => {
-              const chosen = data.modules?.find((m) => m.id === e.target.value);
-              setView(initialView);
-              setFilter(chosen ? 'solo' : 'team');
-              if (chosen) {
-                select(
-                  chosen.tasks.find(
-                    (k) =>
-                      !data.completed.includes(k) &&
-                      (!data.requires[k] || data.completed.includes(data.requires[k])),
-                  ) ||
-                    chosen.tasks.find((k) => !data.completed.includes(k)) ||
-                    chosen.tasks[0],
-                );
-              } else select(data.tickets.find((t) => !t.done)?.key || data.tickets[0].key);
-            }}
-          >
-            {data.modules.map((m, i) => (
-              <option key={m.id} value={m.id}>
-                {String(i + 1).padStart(2, '0')} · {m.title} ·{' '}
-                {m.tasks.filter((id) => data.completed.includes(id)).length}/{m.tasks.length}
-              </option>
-            ))}
-            <option value="team">
-              {tr('team')} · {data.tickets.filter((t) => t.done).length}/{data.tickets.length}
+      <div className="map-subnav lab-between">
+        <label className="lab-row" htmlFor="map-group">
+          <Glyph name="layers" />
+          {groupLabel}
+        </label>
+        <select
+          id="map-group"
+          className="lab-select"
+          value={active.id}
+          onChange={(e) => {
+            const chosen = groups.find((m) => m.id === e.target.value);
+            const choices = nodes.filter((n) => chosen?.tasks.includes(n.id));
+            const next =
+              choices.find((n) => !n.done && !n.locked && !n.ticket?.taken) ||
+              choices.find((n) => !n.done) ||
+              choices[0];
+            if (next) show(next.id);
+          }}
+        >
+          {groups.map((m, i) => (
+            <option key={m.id} value={m.id}>
+              {!team && String(i + 1).padStart(2, '0') + ' · '}
+              {m.title} · {nodes.filter((n) => m.tasks.includes(n.id) && n.done).length}/
+              {m.tasks.length}
             </option>
-          </select>
-          <span>
-            {data.completed.length} / {data.steps.length} {tr('steps')}
-          </span>
-        </div>
-      )}
+          ))}
+        </select>
+        <span>
+          {nodes.filter((n) => n.done).length} / {nodes.length} {tr(team ? 'tickets' : 'steps')}
+        </span>
+      </div>
       <div className="lab-rule" />
       <div className="map-layout">
         {stacked && (
-          <div className={'map-quick ' + current.group}>
+          <div className={'map-quick ' + group}>
             {selector}
             <div className="lab-between">
               <Status state={current.state} />
@@ -285,14 +213,14 @@ export default function LessonMap({ data, go, initial, close }: Props) {
         )}
         <div className="map-scene">
           <div className="map-legend lab-row">
-            {['complete', 'unlocked', 'waiting'].map((k) => (
+            {legend.map((k) => (
               <Status state={k} key={k} />
             ))}
           </div>
           <svg
             className="map-canvas"
-            viewBox={small ? '170 -87 660 760' : '0 0 1000 600'}
-            aria-label={tr('map')}
+            viewBox={small ? '246 ' + (293 - height / 2) + ' 508 ' + height : '0 -7 1000 600'}
+            aria-label={tr(group) + ' · ' + tr('mapShort')}
             role="group"
             onPointerDown={(e) => {
               if (!e.isPrimary) return;
@@ -316,11 +244,11 @@ export default function LessonMap({ data, go, initial, close }: Props) {
               p.target = undefined;
               setView({
                 ...p.start,
-                yaw: p.start.yaw + dx * 0.006,
+                yaw: clamp(p.start.yaw + dx * 0.006, -0.42, 0.42),
                 pitch:
                   e.pointerType === 'touch'
                     ? p.start.pitch
-                    : clamp(p.start.pitch + dy * 0.006, -1.23, 1.23),
+                    : clamp(p.start.pitch + dy * 0.006, -0.28, 0.38),
               });
             }}
             onPointerUp={(e) => {
@@ -375,7 +303,7 @@ export default function LessonMap({ data, go, initial, close }: Props) {
             </g>
             <g className="map-depth" aria-hidden="true">
               {ordered.map((n) => (
-                <g key={n.id} className={n.group}>
+                <g key={n.id} className={group}>
                   <path
                     d={'M' + n.foot.x + ' ' + n.foot.y + 'L' + n.x + ' ' + n.y}
                     strokeDasharray="3 5"
@@ -409,8 +337,8 @@ export default function LessonMap({ data, go, initial, close }: Props) {
                 b.y;
               return (
                 <g
-                  key={edge.from + edge.to}
-                  className={'map-edge ' + a.group + (highlighted ? ' hot' : '')}
+                  key={edge.from + ':' + edge.to + ':' + edge.required}
+                  className={'map-edge ' + group + (highlighted ? ' hot' : '')}
                   aria-hidden="true"
                 >
                   <path d={path} strokeDasharray={edge.required ? undefined : '5 5'} />
@@ -420,17 +348,19 @@ export default function LessonMap({ data, go, initial, close }: Props) {
             })}
             {ordered.map((n) => {
               const focused = n.id === selected;
-              const size = clamp(n.scale, 0.8, 1.16) * (small ? 1.26 : 1.07);
+              const size = clamp(n.scale, 0.8, 1.12) * (small ? 1.15 : 1.08);
               return (
                 <g
                   key={n.id}
                   transform={'translate(' + n.x + ' ' + n.y + ') scale(' + size + ')'}
                   className={
                     'map-node ' +
-                    n.group +
+                    group +
                     (n.done ? ' finished' : '') +
                     (focused ? ' focused' : '') +
-                    (n.locked ? ' locked' : '')
+                    (n.locked ? ' locked' : '') +
+                    ' ' +
+                    n.state
                   }
                   data-node={n.id}
                   onPointerEnter={() => {
@@ -442,7 +372,7 @@ export default function LessonMap({ data, go, initial, close }: Props) {
                   role="button"
                   aria-pressed={focused}
                   tabIndex={0}
-                  aria-label={n.label}
+                  aria-label={n.name + ' · ' + n.label + ' · ' + tr(n.state)}
                   onClick={(e) => {
                     if (!e.detail) show(n.id);
                   }}
@@ -453,7 +383,9 @@ export default function LessonMap({ data, go, initial, close }: Props) {
                     }
                   }}
                 >
-                  <title>{n.label}</title>
+                  <title>
+                    {n.name} · {n.label}
+                  </title>
                   <circle r="40" fill="transparent" />
                   <circle r={focused ? 81 : 47} fill="url(#map-core)" pointerEvents="none" />
                   {focused && (
@@ -488,10 +420,10 @@ export default function LessonMap({ data, go, initial, close }: Props) {
                     />
                   ) : (
                     <text className="map-number" y="6">
-                      {String(n.ticket ? n.id.slice(4) : n.index).padStart(2, '0')}
+                      {String(n.ticket ? n.id.split('-').pop() : n.index).padStart(2, '0')}
                     </text>
                   )}
-                  <text className="map-label" y="56">
+                  <text className="map-label" y="57">
                     {n.name}
                   </text>
                 </g>
@@ -499,7 +431,7 @@ export default function LessonMap({ data, go, initial, close }: Props) {
             })}
           </svg>
           <div className="lab-between map-footer">
-            <small>{hover || tr('move')}</small>
+            <small>{hover || tr(team ? 'teamMove' : 'move')}</small>
             <div className="lab-row">
               {(['smaller', 'center', 'bigger'] as const).map((k) => (
                 <Tooltip title={tr(k)} key={k}>
@@ -507,7 +439,7 @@ export default function LessonMap({ data, go, initial, close }: Props) {
                     aria-label={tr(k)}
                     size="small"
                     onClick={() =>
-                      k === 'center' ? setView(initialView) : zoom(k === 'smaller' ? -0.14 : 0.14)
+                      k === 'center' ? setView(initialView) : zoom(k === 'smaller' ? -0.1 : 0.1)
                     }
                   >
                     {k === 'smaller' ? '−' : <Glyph name={k === 'center' ? 'target' : 'plus'} />}
@@ -517,10 +449,10 @@ export default function LessonMap({ data, go, initial, close }: Props) {
             </div>
           </div>
         </div>
-        <aside className={'map-info ' + current.group}>
+        <aside className={'map-info ' + group}>
           <div className="lab-between">
             <span className="lab-caption">
-              <Glyph name={current.group} />
+              <Glyph name={group} />
               {current.ticket?.key || tr('soloCaption')}
             </span>
             <Status state={current.state} />
@@ -536,7 +468,7 @@ export default function LessonMap({ data, go, initial, close }: Props) {
           ].map(({ title, list }) =>
             list.length ? (
               <section key={title}>
-                <h3>{tr(title)}</h3>
+                <h3>{tr(team && title === 'related' ? 'teamRelated' : title)}</h3>
                 {list.map((id) => {
                   const n = nodes.find((item) => item.id === id);
                   return n ? (

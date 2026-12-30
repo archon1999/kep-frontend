@@ -3,7 +3,20 @@ import { Button } from '@mui/material';
 import type { Lesson } from '../../../domain';
 import { Glyph, useLabels } from './common';
 
-const reasonable = new Set(['remember', 'development', 'size', 'search', 'filter', 'keyboard']);
+const reasonable = new Set([
+  'remember',
+  'development',
+  'size',
+  'search',
+  'filter',
+  'keyboard',
+  'removeUpload',
+  'uploadHelp',
+  'uploadCount',
+  'nameSort',
+  'projectDetails',
+  'recentSearches',
+]);
 
 export function Exercise({
   kind,
