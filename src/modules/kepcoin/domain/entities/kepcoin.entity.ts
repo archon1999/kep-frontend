@@ -18,6 +18,7 @@ export enum KepcoinEarnType {
   Giveaway = 17,
   DailyTaskSet = 18,
   BirthdayBonus = 19,
+  NewYear2027 = 20,
 }
 
 export enum KepcoinSpendType {

@@ -19,6 +19,7 @@ import { useLoginRedirect } from 'shared/lib/authRedirect';
 import { removeItemFromStore } from 'shared/lib/utils';
 import { SESSION_REQUIRED_EVENT } from 'shared/services/axios/session';
 import { wsService } from 'shared/services/websocket';
+import { scheduleNewYearVisit } from './newYearVisit';
 
 interface AuthContextInterface {
   currentUser: AuthUser | null;
@@ -102,6 +103,10 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
   const isAuthLoading =
     currentUser === null && (isLoading || (data !== undefined && data !== null));
   const isAuthenticated = Boolean(resolvedCurrentUser?.username) && !sessionExpired;
+
+  useEffect(() => {
+    if (isAuthenticated) return scheduleNewYearVisit(refreshCurrentUser);
+  }, [isAuthenticated, refreshCurrentUser, resolvedCurrentUser?.username]);
 
   useLayoutEffect(() => {
     wsService.setEnabled(isAuthenticated);

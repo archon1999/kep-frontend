@@ -33,6 +33,7 @@ const earnTypeKeyMap: Record<KepcoinEarnType, string> = {
   [KepcoinEarnType.TournamentParticipated]: 'kepcoinPage.earnTypes.tournamentParticipant',
   [KepcoinEarnType.ProjectTaskComplete]: 'kepcoinPage.earnTypes.projectTask',
   [KepcoinEarnType.NewYear2026Login]: 'kepcoinPage.earnTypes.newYear2026Login',
+  [KepcoinEarnType.NewYear2027]: 'kepcoinPage.earnTypes.newYear2027',
   [KepcoinEarnType.MerchRefund]: 'kepcoinPage.earnTypes.merchRefund',
   [KepcoinEarnType.OneTimeTaskCompletion]: 'kepcoinPage.earnTypes.oneTimeTaskCompletion',
   [KepcoinEarnType.Giveaway]: 'giveaways.pageTitle',
